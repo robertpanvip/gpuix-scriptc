@@ -29,9 +29,7 @@ function createRootErrorUpdate(root: FiberRoot, errorInfo: CapturedValue<unknown
     element: null
   };
   update.callback = () => {
-    if (__DEV__) {
-      runWithFiberInDEV(errorInfo.source, logUncaughtError, root, errorInfo);
-    } else {
+    {
       logUncaughtError(root, errorInfo);
     }
   };
@@ -50,12 +48,8 @@ function initializeClassErrorUpdate(update: Update<unknown>, root: FiberRoot, fi
       return getDerivedStateFromError(error);
     };
     update.callback = () => {
-      if (__DEV__) {
-        markFailedErrorBoundaryForHotReloading(fiber);
-      }
-      if (__DEV__) {
-        runWithFiberInDEV(errorInfo.source, logCaughtError, root, fiber, errorInfo);
-      } else {
+      
+      {
         logCaughtError(root, fiber, errorInfo);
       }
     };
@@ -63,33 +57,21 @@ function initializeClassErrorUpdate(update: Update<unknown>, root: FiberRoot, fi
   const inst = fiber.stateNode;
   if (inst !== null && typeof inst.componentDidCatch === "function") {
     update.callback = function callback() {
-      if (__DEV__) {
-        markFailedErrorBoundaryForHotReloading(fiber);
-      }
-      if (__DEV__) {
-        runWithFiberInDEV(errorInfo.source, logCaughtError, root, fiber, errorInfo);
-      } else {
+      
+      {
         logCaughtError(root, fiber, errorInfo);
       }
       if (typeof getDerivedStateFromError !== "function") {
         markLegacyErrorBoundaryAsFailed(this);
       }
-      if (__DEV__) {
-        callComponentDidCatchInDEV(this, errorInfo);
-      } else {
+      {
         const error = errorInfo.value;
         const stack = errorInfo.stack;
         this.componentDidCatch(error, {
           componentStack: stack !== null ? stack : ""
         });
       }
-      if (__DEV__) {
-        if (typeof getDerivedStateFromError !== "function") {
-          if (!includesSomeLane(fiber.lanes, SyncLane as Lane)) {
-            console.error("%s: Error boundaries should implement getDerivedStateFromError(). " + "In that method, return a state update to display an error message or fallback UI.", getComponentNameFromFiber(fiber) || "Unknown");
-          }
-        }
-      }
+      
     };
   }
 }
@@ -107,11 +89,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
   if (value !== null && typeof value === "object") {
     if (typeof value.then === "function") {
       const wakeable: Wakeable = value as any;
-      if (__DEV__) {
-        if (getIsHydrating()) {
-          markDidThrowWhileHydratingDEV();
-        }
-      }
+      
       const suspenseBoundary = getSuspenseHandler();
       if (suspenseBoundary !== null) {
         switch (suspenseBoundary.tag) {
@@ -183,11 +161,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
     markDidThrowWhileHydratingDEV();
     const hydrationBoundary = getSuspenseHandler();
     if (hydrationBoundary !== null) {
-      if (__DEV__) {
-        if (hydrationBoundary.tag === SuspenseListComponent) {
-          console.error("SuspenseList should never catch while hydrating. This is a bug in React.");
-        }
-      }
+      
       if ((hydrationBoundary.flags & ShouldCapture) === NoFlags) {
         hydrationBoundary.flags |= ForceClientRender;
       }

@@ -7,7 +7,7 @@ import { NoLanes, mergeLanes } from "./ReactFiberLane";
 type HiddenContext = {
   baseLanes: number;
 };
-export const currentTreeHiddenStackCursor: StackCursor<HiddenContext | null> = createCursor(null);
+export const currentTreeHiddenStackCursor: StackCursor<HiddenContext | null> = createCursor<HiddenContext | null>(null);
 export const prevEntangledRenderLanesCursor: StackCursor<Lanes> = createCursor(NoLanes);
 export function pushHiddenContext(fiber: Fiber, context: HiddenContext): void {
   const prevEntangledRenderLanes = getEntangledRenderLanes();
@@ -20,7 +20,7 @@ export function reuseHiddenContextOnStack(fiber: Fiber): void {
   push(currentTreeHiddenStackCursor, currentTreeHiddenStackCursor.current, fiber);
 }
 export function popHiddenContext(fiber: Fiber): void {
-  setEntangledRenderLanes(prevEntangledRenderLanesCursor.current);
+  setEntangledRenderLanes(prevEntangledRenderLanesCursor.current ?? 0);
   pop(currentTreeHiddenStackCursor, fiber);
   pop(prevEntangledRenderLanesCursor, fiber);
 }

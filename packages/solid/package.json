@@ -1,7 +1,7 @@
 {
-  "name": "@gpuix/solid",
+  "name": "@pan/solid",
   "version": "0.11.0",
-  "description": "Solid renderer for GPUIX",
+  "description": "Solid renderer for PAN",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -89,12 +89,12 @@
   "scripts": {
     "build": "tsc",
     "test": "npm run build && vitest run",
-    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/solid locally. CI is the only release path.'); process.exit(1) }\""
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@babel/core": "^7.28.0",
     "@babel/preset-typescript": "^7.27.1",
-    "@gpuix/native": "file:../native",
+    "@pan/native": "0.11.0",
     "babel-preset-solid": "1.9.15"
   },
   "peerDependencies": {

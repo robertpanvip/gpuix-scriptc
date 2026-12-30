@@ -8,11 +8,11 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import type { HostProps, InputProps, KeyEvent } from "@gpuix/native/host"
+import type { EventPayload } from "@pan/native"
+import type { HostProps, InputProps, KeyEvent } from "@pan/native/host"
 import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
-import { useGpuixRequired } from "../root.js"
+import { usePanRequired } from "../root.js"
 import {
   FloatingLayer,
   floatingRootStyle,
@@ -67,7 +67,7 @@ export interface ComboboxProps extends HostProps {
 }
 
 export function Combobox(props: ComboboxProps): JSX.Element {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   const [internalValue, setInternalValue] = createSignal<ComboboxValue>(props.defaultValue ?? null)
   const [internalInput, setInternalInput] = createSignal(props.defaultInputValue ?? "")
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false)

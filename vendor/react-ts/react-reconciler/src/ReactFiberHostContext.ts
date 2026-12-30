@@ -5,16 +5,13 @@ import type { Container, HostContext, TransitionStatus } from "./ReactFiberConfi
 import type { Hook } from "./ReactFiberHooks";
 import { getChildHostContext, getRootHostContext, HostTransitionContext, NotPendingTransition, isPrimaryRenderer } from "./ReactFiberConfig";
 import { createCursor, push, pop } from "./ReactFiberStack";
-const contextStackCursor: StackCursor<HostContext | null> = createCursor(null);
-const contextFiberStackCursor: StackCursor<Fiber | null> = createCursor(null);
-const rootInstanceStackCursor: StackCursor<Container | null> = createCursor(null);
-const hostTransitionProviderCursor: StackCursor<Fiber | null> = createCursor(null);
+import { setContextValue } from "./ReactContextValues";
+const contextStackCursor: StackCursor<HostContext | null> = createCursor<HostContext | null>(null);
+const contextFiberStackCursor: StackCursor<Fiber | null> = createCursor<Fiber | null>(null);
+const rootInstanceStackCursor: StackCursor<Container | null> = createCursor<Container | null>(null);
+const hostTransitionProviderCursor: StackCursor<Fiber | null> = createCursor<Fiber | null>(null);
 function requiredContext<Value>(c: Value | null): Value {
-  if (__DEV__) {
-    if (c === null) {
-      console.error("Expected host context to exist. This error is likely caused by a bug " + "in React. Please file an issue.");
-    }
-  }
+  
   return c as any;
 }
 function getCurrentRootHostContainer(): null | Container {
@@ -48,11 +45,7 @@ function pushHostContext(fiber: Fiber): void {
   const stateHook: Hook | null = fiber.memoizedState;
   if (stateHook !== null) {
     const transitionStatus: TransitionStatus = stateHook.memoizedState;
-    if (isPrimaryRenderer) {
-      HostTransitionContext._currentValue = transitionStatus;
-    } else {
-      HostTransitionContext._currentValue2 = transitionStatus;
-    }
+    setContextValue(HostTransitionContext.id, transitionStatus, isPrimaryRenderer);
     push(hostTransitionProviderCursor, fiber, fiber);
   }
   const context: HostContext = requiredContext(contextStackCursor.current);
@@ -69,11 +62,7 @@ function popHostContext(fiber: Fiber): void {
   }
   if (hostTransitionProviderCursor.current === fiber) {
     pop(hostTransitionProviderCursor, fiber);
-    if (isPrimaryRenderer) {
-      HostTransitionContext._currentValue = NotPendingTransition;
-    } else {
-      HostTransitionContext._currentValue2 = NotPendingTransition;
-    }
+    setContextValue(HostTransitionContext.id, NotPendingTransition, isPrimaryRenderer);
   }
 }
 export { getHostContext, getCurrentRootHostContainer, getRootHostContainer, popHostContainer, popHostContext, pushHostContainer, pushHostContext };

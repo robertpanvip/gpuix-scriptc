@@ -1,17 +1,18 @@
-/** Headless Base UI-shaped Dialog over a full-window GPUIX anchored layer. */
+/** Headless Base UI-shaped Dialog over a full-window PAN anchored layer. */
 
-import React, {
+import {
   createContext,
   forwardRef,
   useCallback,
   useContext,
   useRef,
 } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { EventPayload } from "@gpuix/native"
-import { resolveFocusTarget } from "@gpuix/native/host"
-import type { FocusTarget, KeyEvent, Props, PublicInstance } from "../types/host.js"
-import { useGpuix } from "../hooks/use-gpuix.js"
+import type { MutableRefObject, ReactElement } from "react"
+import type { EventPayload } from "@pan/native"
+import { resolveFocusTarget } from "@pan/native/host"
+import { createProviderElement } from "./provider.js"
+import type { ElementNode, FocusTarget, KeyEvent, Props, PublicInstance } from "../types/host.js"
+import { usePan } from "../hooks/use-pan.js"
 import { buttonProps } from "./button.js"
 import {
   renderSlot,
@@ -25,7 +26,7 @@ interface DialogContextValue {
   modal: boolean
   disablePointerDismissal: boolean
   setOpen: (open: boolean) => void
-  triggerRef: React.MutableRefObject<PublicInstance | null>
+  triggerRef: MutableRefObject<PublicInstance | null>
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null)
@@ -37,7 +38,7 @@ function useDialogContext(name: string): DialogContextValue {
 }
 
 export interface DialogProps {
-  children?: ReactNode
+  children?: ElementNode
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -68,7 +69,7 @@ export function Dialog({
     setOpen,
     triggerRef,
   }
-  return <DialogContext.Provider value={context}>{children}</DialogContext.Provider>
+  return createProviderElement(DialogContext, context, children)
 }
 
 export interface DialogTriggerProps extends Props {
@@ -180,7 +181,7 @@ export const DialogPopup = forwardRef<PublicInstance, DialogPopupProps>(
     forwardedRef
   ) {
     const context = useDialogContext("DialogPopup")
-    const { renderer } = useGpuix()
+    const { renderer } = usePan()
     const popupRef = useRef<PublicInstance | null>(null)
     if (!context.open) return null
     return (

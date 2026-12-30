@@ -69,7 +69,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: gpuix-ffi-${{ matrix.target }}
+          name: pan-ffi-${{ matrix.target }}
           path: |
             packages/native-ffi/ffi.${{ matrix.target }}.json
             packages/native-ffi/libgpuix_ffi.a

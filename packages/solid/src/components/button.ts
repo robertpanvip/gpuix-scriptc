@@ -1,8 +1,8 @@
 /** Headless Base UI-shaped Button: a focusable `div` that acts like `<button>`. */
 
 import { splitProps, type JSX } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import type { HostProps, KeyEvent } from "@gpuix/native/host"
+import type { EventPayload } from "@pan/native"
+import type { HostProps, KeyEvent } from "@pan/native/host"
 import { renderSlot, resolveStyle, type StateStyle } from "./floating.js"
 
 export interface ButtonState {

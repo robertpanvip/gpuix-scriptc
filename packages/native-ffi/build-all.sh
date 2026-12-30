@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the native FFI archive for the current host, regenerate all manifests,
-# and verify the @gpuix/react scriptc entry compiles against this target.
+# and verify the @pan/react scriptc entry compiles against this target.
 set -euo pipefail
 cd "$(dirname "$0")"
 

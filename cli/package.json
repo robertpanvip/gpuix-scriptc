@@ -1,13 +1,13 @@
 {
-  "name": "@gpuix/cli",
-  "version": "0.1.2",
-  "description": "Create a GPUIX app from the official example template",
+  "name": "@pan/cli",
+  "version": "0.11.0",
+  "description": "Create a PAN app from the official example template",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/cli.js",
   "types": "./dist/cli.d.ts",
   "bin": {
-    "gpuix": "./dist/cli.js"
+    "pan": "./dist/cli.js"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -37,7 +37,7 @@
   "bugs": "https://github.com/robertpanvip/gpuix-scriptc/issues",
   "keywords": [
     "gpui",
-    "gpuix",
+    "pan",
     "react",
     "desktop",
     "scaffold"
@@ -49,11 +49,14 @@
   "scripts": {
     "build": "tsc && node -e \"if (process.platform !== 'win32') require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
     "test": "vitest run src",
-    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/cli locally. CI is the only release path. See AGENTS.md.'); process.exit(1) }\" && rimraf dist \"*.tsbuildinfo\" && npm run build"
+    "prepublishOnly": "rimraf dist \"*.tsbuildinfo\" && npm run build"
   },
   "dependencies": {
+    "@pan/native-ffi": "0.11.0",
+    "@types/node": "^25.3.3",
     "goke": "^6.14.1",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "scriptc": "0.6.0"
   },
   "devDependencies": {
     "@types/node": "^25.3.3",

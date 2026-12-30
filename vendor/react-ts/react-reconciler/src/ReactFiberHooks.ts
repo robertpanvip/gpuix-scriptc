@@ -58,12 +58,7 @@ let didWarnUncachedGetSnapshot: void | true;
 let didWarnAboutUseWrappedInTryCatch;
 let didWarnAboutAsyncClientComponent;
 let didWarnAboutUseFormState;
-if (__DEV__) {
-  didWarnAboutMismatchedHooksForComponent = new Set();
-  didWarnAboutUseWrappedInTryCatch = new Set();
-  didWarnAboutAsyncClientComponent = new Set();
-  didWarnAboutUseFormState = new Set();
-}
+
 export type Hook = {
   memoizedState: any;
   baseState: any;
@@ -79,7 +74,7 @@ export type Effect = {
   inst: EffectInstance;
   create: () => (() => void) | void;
   deps: Array<unknown> | void | null;
-  next: Effect;
+  next: Effect | null;
 };
 type StoreInstance<T> = {
   value: T;
@@ -98,6 +93,7 @@ type EventFunctionPayload<Args, Return, F> = {
 };
 export type FunctionComponentUpdateQueue = {
   lastEffect: Effect | null;
+  effectCount: number;
   events: Array<EventFunctionPayload<any, any, any>> | null;
   stores: Array<StoreConsistencyCheck<any>> | null;
   memoCache: MemoCache | null;
@@ -105,7 +101,7 @@ export type FunctionComponentUpdateQueue = {
 type BasicStateAction<S> = ((arg0: S) => S) | S;
 type Dispatch<A> = (arg0: A) => void;
 let renderLanes: Lanes = NoLanes;
-let currentlyRenderingFiber: Fiber = null as any;
+let currentlyRenderingFiber: Fiber | null = null;
 let currentHook: Hook | null = null;
 let workInProgressHook: Hook | null = null;
 let didScheduleRenderPhaseUpdate: boolean = false;
@@ -122,97 +118,33 @@ let hookTypesDev: Array<HookType> | null = null;
 const devHookState = { hookTypesUpdateIndexDev: -1 };
 let ignorePreviousDependencies: boolean = false;
 function mountHookTypesDev(): void {
-  if (__DEV__) {
-    const hookName = currentHookNameInDev as any as HookType;
-    if (hookTypesDev === null) {
-      hookTypesDev = [hookName];
-    } else {
-      hookTypesDev.push(hookName);
-    }
-  }
+  
 }
 function updateHookTypesDev(): void {
-  if (__DEV__) {
-    const hookName = currentHookNameInDev as any as HookType;
-    if (hookTypesDev !== null) {
-      devHookState.hookTypesUpdateIndexDev = devHookState.hookTypesUpdateIndexDev + 1;
-      if (hookTypesDev[devHookState.hookTypesUpdateIndexDev] !== hookName) {
-        warnOnHookMismatchInDev(hookName);
-      }
-    }
-  }
+  
 }
 function checkDepsAreArrayDev(deps: unknown): void {
-  if (__DEV__) {
-    if (deps !== undefined && deps !== null && !isArray(deps)) {
-      console.error("%s received a final argument that is not an array (instead, received `%s`). When " + "specified, the final argument must be an array.", currentHookNameInDev, typeof deps);
-    }
-  }
+  
 }
 function warnOnHookMismatchInDev(currentHookName: HookType): void {
-  if (__DEV__) {
-    const componentName = getComponentNameFromFiber(currentlyRenderingFiber);
-    if (!didWarnAboutMismatchedHooksForComponent.has(componentName)) {
-      didWarnAboutMismatchedHooksForComponent.add(componentName);
-      if (hookTypesDev !== null) {
-        let table = "";
-        const secondColumnStart = 30;
-        for (let i = 0; i <= (devHookState.hookTypesUpdateIndexDev as any as number); i++) {
-          const oldHookName = hookTypesDev[i];
-          const newHookName = i === devHookState.hookTypesUpdateIndexDev as any as number ? currentHookName : oldHookName;
-          let row = `${i + 1}. ${oldHookName}`;
-          while (row.length < secondColumnStart) {
-            row += " ";
-          }
-          row += newHookName + "\n";
-          table += row;
-        }
-        console.error("React has detected a change in the order of Hooks called by %s. " + "This will lead to bugs and errors if not fixed. " + "For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks\n\n" + "   Previous render            Next render\n" + "   ------------------------------------------------------\n" + "%s" + "   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n", componentName, table);
-      }
-    }
-  }
+  
 }
 function warnOnUseFormStateInDev(): void {
-  if (__DEV__) {
-    const componentName = getComponentNameFromFiber(currentlyRenderingFiber);
-    if (!didWarnAboutUseFormState.has(componentName)) {
-      didWarnAboutUseFormState.add(componentName);
-      console.error("ReactDOM.useFormState has been renamed to React.useActionState. " + "Please update %s to use React.useActionState.", componentName);
-    }
-  }
+  
 }
 function warnIfAsyncClientComponent(Component: Function) {
-  if (__DEV__) {
-    const isAsyncFunction = Object.prototype.toString.call(Component) === "[object AsyncFunction]" || Object.prototype.toString.call(Component) === "[object AsyncGeneratorFunction]";
-    if (isAsyncFunction) {
-      const componentName = getComponentNameFromFiber(currentlyRenderingFiber);
-      if (!didWarnAboutAsyncClientComponent.has(componentName)) {
-        didWarnAboutAsyncClientComponent.add(componentName);
-        console.error("%s is an async Client Component. " + "Only Server Components can be async at the moment. This error is often caused by accidentally " + "adding `'use client'` to a module that was originally written " + "for the server.", componentName === null ? "An unknown Component" : `<${componentName}>`);
-      }
-    }
-  }
+  
 }
 function throwInvalidHookError() {
   throw new Error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for" + " one of the following reasons:\n" + "1. You might have mismatching versions of React and the renderer (such as React DOM)\n" + "2. You might be breaking the Rules of Hooks\n" + "3. You might have more than one copy of React in the same app\n" + "See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
 }
 function areHookInputsEqual(nextDeps: Array<unknown>, prevDeps: Array<unknown> | null): boolean {
-  if (__DEV__) {
-    if (ignorePreviousDependencies) {
-      return false;
-    }
-  }
+  
   if (prevDeps === null) {
-    if (__DEV__) {
-      console.error("%s received a final argument during this render, but not during " + "the previous render. Even though the final argument is optional, " + "its type cannot change between renders.", currentHookNameInDev);
-    }
+    
     return false;
   }
-  if (__DEV__) {
-    if (nextDeps.length !== prevDeps.length) {
-      console.error("The final argument passed to %s changed size between renders. The " + "order and size of this array must remain constant.\n\n" + "Previous: %s\n" + "Incoming: %s", currentHookNameInDev, `[${prevDeps.join(", ")}]`, `[${nextDeps.join(", ")}]`);
-    }
-  }
+  
   for (let i = 0; i < prevDeps.length && i < nextDeps.length; i++) {
     if (is(nextDeps[i], prevDeps[i])) {
       continue;
@@ -225,29 +157,17 @@ export function renderWithHooks<Props, SecondArg>(current: Fiber | null, workInP
   renderLanes = nextRenderLanes;
   currentlyRenderingFiber = workInProgress;
   didSkipUpdateOrChangeState = false;
-  if (__DEV__) {
-    hookTypesDev = current !== null ? current._debugHookTypes as any as Array<HookType> : null;
-    devHookState.hookTypesUpdateIndexDev = -1;
-    ignorePreviousDependencies = current !== null && current.type !== workInProgress.type;
-    warnIfAsyncClientComponent(Component);
-  }
+  
   workInProgress.memoizedState = null;
   workInProgress.updateQueue = null;
+  workInProgress.functionComponentUpdateQueue = null;
   workInProgress.lanes = NoLanes;
-  if (__DEV__) {
-    if (current !== null && current.memoizedState !== null) {
-      ReactSharedInternals.H = HooksDispatcherOnUpdateInDEV;
-    } else if (hookTypesDev !== null) {
-      ReactSharedInternals.H = HooksDispatcherOnMountWithHookTypesInDEV;
-    } else {
-      ReactSharedInternals.H = HooksDispatcherOnMountInDEV;
-    }
-  } else {
+  {
     ReactSharedInternals.H = current === null || current.memoizedState === null ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
   }
-  const shouldDoubleRenderDEV = __DEV__ && (workInProgress.mode & StrictLegacyMode) !== NoMode;
+  const shouldDoubleRenderDEV = false;
   shouldDoubleInvokeUserFnsInHooksDEV = shouldDoubleRenderDEV;
-  let children = __DEV__ ? callComponentInDEV(Component, props, secondArg) : Component(props, secondArg);
+  let children = (Component(props, secondArg));
   shouldDoubleInvokeUserFnsInHooksDEV = false;
   if (didScheduleRenderPhaseUpdateDuringThisPass) {
     children = renderWithHooksAgain(workInProgress, Component, props, secondArg);
@@ -264,35 +184,14 @@ export function renderWithHooks<Props, SecondArg>(current: Fiber | null, workInP
   return children;
 }
 function finishRenderingHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any): void {
-  if (__DEV__) {
-    workInProgress._debugHookTypes = hookTypesDev;
-    if (workInProgress.dependencies === null) {
-      if (thenableState !== null) {
-        workInProgress.dependencies = {
-          lanes: NoLanes,
-          firstContext: null,
-          _debugThenableState: thenableState
-        };
-      }
-    } else {
-      workInProgress.dependencies._debugThenableState = thenableState;
-    }
-    checkIfUseWasUsedBefore(workInProgress, thenableState);
-  }
+  
   ReactSharedInternals.H = ContextOnlyDispatcher;
   const didRenderTooFewHooks = currentHook !== null && currentHook.next !== null;
   renderLanes = NoLanes;
   currentlyRenderingFiber = null as any;
   currentHook = null;
   workInProgressHook = null;
-  if (__DEV__) {
-    currentHookNameInDev = null;
-    hookTypesDev = null;
-    devHookState.hookTypesUpdateIndexDev = -1;
-    if (current !== null && (current.flags & StaticMaskEffect) !== (workInProgress.flags & StaticMaskEffect)) {
-      console.error("Internal React error: Expected static flag was missing. Please " + "notify the React team.");
-    }
-  }
+  
   didScheduleRenderPhaseUpdate = false;
   thenableIndexCounter = 0;
   thenableState = null;
@@ -307,22 +206,12 @@ function finishRenderingHooks<Props, SecondArg>(current: Fiber | null, workInPro
       }
     }
   }
-  if (__DEV__) {
-    if (checkIfUseWrappedInTryCatch()) {
-      const componentName = getComponentNameFromFiber(workInProgress) || "Unknown";
-      if (!didWarnAboutUseWrappedInTryCatch.has(componentName) && !didWarnAboutAsyncClientComponent.has(componentName)) {
-        didWarnAboutUseWrappedInTryCatch.add(componentName);
-        console.error("`use` was called from inside a try/catch block. This is not allowed " + "and can lead to unexpected behavior. To handle errors triggered " + "by `use`, wrap your component in a error boundary.");
-      }
-    }
-  }
+  
 }
 export function replaySuspendedComponentWithHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any, props: Props, secondArg: SecondArg): any {
-  if (__DEV__) {
-    devHookState.hookTypesUpdateIndexDev = -1;
-    ignorePreviousDependencies = current !== null && current.type !== workInProgress.type;
-  }
+  
   workInProgress.updateQueue = null;
+  workInProgress.functionComponentUpdateQueue = null;
   const children = renderWithHooksAgain(workInProgress, Component, props, secondArg);
   finishRenderingHooks(current, workInProgress, Component);
   return children;
@@ -341,19 +230,15 @@ function renderWithHooksAgain<Props, SecondArg>(workInProgress: Fiber, Component
       throw new Error("Too many re-renders. React limits the number of renders to prevent " + "an infinite loop.");
     }
     numberOfReRenders += 1;
-    if (__DEV__) {
-      ignorePreviousDependencies = false;
-    }
+    
     currentHook = null;
     workInProgressHook = null;
-    if (workInProgress.updateQueue != null) {
-      resetFunctionComponentUpdateQueue(workInProgress.updateQueue as any);
+    if (workInProgress.functionComponentUpdateQueue !== null) {
+      resetFunctionComponentUpdateQueue(workInProgress.functionComponentUpdateQueue);
     }
-    if (__DEV__) {
-      devHookState.hookTypesUpdateIndexDev = -1;
-    }
-    ReactSharedInternals.H = __DEV__ ? HooksDispatcherOnRerenderInDEV : HooksDispatcherOnRerender;
-    children = __DEV__ ? callComponentInDEV(Component, props, secondArg) : Component(props, secondArg);
+    
+    ReactSharedInternals.H = (HooksDispatcherOnRerender);
+    children = (Component(props, secondArg));
   } while (didScheduleRenderPhaseUpdateDuringThisPass);
   return children;
 }
@@ -374,7 +259,7 @@ export function TransitionAwareHostComponent(): TransitionStatus {
   const [nextResetState] = dispatcher.useState();
   const prevResetState = currentHook !== null ? currentHook.memoizedState : null;
   if (prevResetState !== nextResetState) {
-    currentlyRenderingFiber.flags |= FormReset;
+    currentlyRenderingFiber.flags = currentlyRenderingFiber.flags | FormReset;
   }
   return nextState;
 }
@@ -389,9 +274,8 @@ function getLanesUpdatedDuringRender(): Lanes {
 }
 export function bailoutHooks(current: Fiber, workInProgress: Fiber, lanes: Lanes): void {
   workInProgress.updateQueue = current.updateQueue;
-  if (__DEV__ && (workInProgress.mode & StrictEffectsMode) !== NoMode) {
-    workInProgress.flags &= ~(MountPassiveDevEffect | MountLayoutDevEffect | PassiveEffect | UpdateEffect);
-  } else {
+  workInProgress.functionComponentUpdateQueue = current.functionComponentUpdateQueue;
+  {
     workInProgress.flags &= ~(PassiveEffect | UpdateEffect);
   }
   if (!didSkipUpdateOrChangeState) {
@@ -418,11 +302,7 @@ export function resetHooksOnUnwind(workInProgress: Fiber): void {
   currentlyRenderingFiber = null as any;
   currentHook = null;
   workInProgressHook = null;
-  if (__DEV__) {
-    hookTypesDev = null;
-    devHookState.hookTypesUpdateIndexDev = -1;
-    currentHookNameInDev = null;
-  }
+  
   didScheduleRenderPhaseUpdateDuringThisPass = false;
   localIdCounter = 0;
   thenableIndexCounter = 0;
@@ -493,6 +373,7 @@ function updateWorkInProgressHook(): Hook {
 function createFunctionComponentUpdateQueue(): FunctionComponentUpdateQueue {
   return {
     lastEffect: null,
+    effectCount: 0,
     events: null,
     stores: null,
     memoCache: null
@@ -500,6 +381,7 @@ function createFunctionComponentUpdateQueue(): FunctionComponentUpdateQueue {
 }
 function resetFunctionComponentUpdateQueue(updateQueue: FunctionComponentUpdateQueue): void {
   updateQueue.lastEffect = null;
+  updateQueue.effectCount = 0;
   updateQueue.events = null;
   updateQueue.stores = null;
   if (updateQueue.memoCache != null) {
@@ -512,18 +394,12 @@ function useThenable<T>(thenable: Thenable<T>): T {
   if (thenableState === null) {
     thenableState = createThenableState();
   }
-  const result = trackUsedThenable(thenableState, thenable, index, __DEV__ ? currentlyRenderingFiber : null);
+  const result = trackUsedThenable(thenableState, thenable, index, (null));
   const workInProgressFiber = currentlyRenderingFiber;
   const nextWorkInProgressHook = workInProgressHook === null ? workInProgressFiber.memoizedState : workInProgressHook.next;
   if (nextWorkInProgressHook !== null) {} else {
     const currentFiber = workInProgressFiber.alternate;
-    if (__DEV__) {
-      if (currentFiber !== null && currentFiber.memoizedState !== null) {
-        ReactSharedInternals.H = HooksDispatcherOnUpdateInDEV;
-      } else {
-        ReactSharedInternals.H = HooksDispatcherOnMountInDEV;
-      }
-    } else {
+    {
       ReactSharedInternals.H = currentFiber === null || currentFiber.memoizedState === null ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
     }
   }
@@ -545,14 +421,14 @@ function use<T>(usable: Usable<T>): T {
 }
 function useMemoCache(size: number): Array<any> {
   let memoCache: any = null;
-  let updateQueue: FunctionComponentUpdateQueue | null = currentlyRenderingFiber.updateQueue as any;
+  let updateQueue: FunctionComponentUpdateQueue | null = currentlyRenderingFiber.functionComponentUpdateQueue;
   if (updateQueue !== null) {
     memoCache = updateQueue.memoCache;
   }
   if (memoCache == null) {
     const current: Fiber | null = currentlyRenderingFiber.alternate;
     if (current !== null) {
-      const currentUpdateQueue: FunctionComponentUpdateQueue | null = current.updateQueue as any;
+      const currentUpdateQueue: FunctionComponentUpdateQueue | null = current.functionComponentUpdateQueue;
       if (currentUpdateQueue !== null) {
         const currentMemoCache: MemoCache | null | undefined = currentUpdateQueue.memoCache;
         if (currentMemoCache != null) {
@@ -572,11 +448,11 @@ function useMemoCache(size: number): Array<any> {
   }
   if (updateQueue === null) {
     updateQueue = createFunctionComponentUpdateQueue();
-    currentlyRenderingFiber.updateQueue = updateQueue;
+    currentlyRenderingFiber.functionComponentUpdateQueue = updateQueue;
   }
   updateQueue.memoCache = memoCache;
   let data: Array<unknown> = memoCache.data[memoCache.index];
-  if (data === undefined || __DEV__ && ignorePreviousDependencies) {
+  if (data === undefined || false) {
     const fresh: Array<unknown> = [];
     for (let i = 0; i < size; i++) {
       fresh.push(REACT_MEMO_CACHE_SENTINEL);
@@ -584,9 +460,7 @@ function useMemoCache(size: number): Array<any> {
     memoCache.data[memoCache.index] = fresh;
     data = fresh;
   } else if (data.length !== size) {
-    if (__DEV__) {
-      console.error("Expected a constant size argument for each invocation of useMemoCache. " + "The previous cache was allocated with size %s but size %s was requested.", data.length, size);
-    }
+    
   }
   memoCache.index = memoCache.index + 1;
   return data;
@@ -619,7 +493,11 @@ function mountReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, 
     lastRenderedState: initialState as any
   };
   hook.queue = queue;
-  const dispatch: Dispatch<A> = queue.dispatch = () => dispatchReducerAction(currentlyRenderingFiber, queue) as any;
+  const fiber = currentlyRenderingFiber;
+  const dispatch: Dispatch<A> = (action: A): void => {
+    dispatchReducerAction(fiber, queue, action);
+  };
+  queue.dispatch = dispatch;
   return [hook.memoizedState, dispatch];
 }
 function updateReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
@@ -641,11 +519,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
       baseQueue.next = pendingFirst;
       pendingQueue.next = baseFirst;
     }
-    if (__DEV__) {
-      if (current.baseQueue !== baseQueue) {
-        console.error("Internal error: Expected work-in-progress queue to be a clone. " + "This is a bug in React.");
-      }
-    }
+    
     current.baseQueue = baseQueue = pendingQueue;
     queue.pending = null;
   }
@@ -858,25 +732,10 @@ function mountSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, 
       throw new Error("Missing getServerSnapshot, which is required for " + "server-rendered content. Will revert to client rendering.");
     }
     nextSnapshot = getServerSnapshot();
-    if (__DEV__) {
-      if (!didWarnUncachedGetSnapshot) {
-        if (nextSnapshot !== getServerSnapshot()) {
-          console.error("The result of getServerSnapshot should be cached to avoid an infinite loop");
-          didWarnUncachedGetSnapshot = true;
-        }
-      }
-    }
+    
   } else {
     nextSnapshot = getSnapshot();
-    if (__DEV__) {
-      if (!didWarnUncachedGetSnapshot) {
-        const cachedSnapshot = getSnapshot();
-        if (!is(nextSnapshot, cachedSnapshot)) {
-          console.error("The result of getSnapshot should be cached to avoid an infinite loop");
-          didWarnUncachedGetSnapshot = true;
-        }
-      }
-    }
+    
     const root: FiberRoot | null = getWorkInProgressRoot();
     if (root === null) {
       throw new Error("Expected a work-in-progress root. This is a bug in React. Please file an issue.");
@@ -893,7 +752,7 @@ function mountSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, 
   };
   hook.queue = inst;
   mountEffect(() => subscribeToStore(fiber, inst, subscribe), [subscribe]);
-  fiber.flags |= PassiveEffect;
+  fiber.flags = fiber.flags | PassiveEffect;
   pushSimpleEffect(HookHasEffect | HookPassive, createEffectInstance(), () => updateStoreInstance(fiber, inst, nextSnapshot, getSnapshot), null);
   return nextSnapshot;
 }
@@ -909,15 +768,7 @@ function updateSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void,
     nextSnapshot = getServerSnapshot();
   } else {
     nextSnapshot = getSnapshot();
-    if (__DEV__) {
-      if (!didWarnUncachedGetSnapshot) {
-        const cachedSnapshot = getSnapshot();
-        if (!is(nextSnapshot, cachedSnapshot)) {
-          console.error("The result of getSnapshot should be cached to avoid an infinite loop");
-          didWarnUncachedGetSnapshot = true;
-        }
-      }
-    }
+    
   }
   const prevSnapshot = (currentHook || hook).memoizedState;
   const snapshotChanged = !is(prevSnapshot, nextSnapshot);
@@ -930,7 +781,7 @@ function updateSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void,
   const storeChanged = inst.getSnapshot !== getSnapshot || snapshotChanged || workInProgressHook !== null && (workInProgressHook.memoizedState.tag & HookHasEffect) !== HookNoFlags;
   pushSimpleEffect(storeChanged ? HookHasEffect | HookPassive : HookPassive, createEffectInstance(), () => updateStoreInstance(fiber, inst, nextSnapshot, getSnapshot), null);
   if (storeChanged) {
-    fiber.flags |= PassiveEffect;
+    fiber.flags = fiber.flags | PassiveEffect;
     const root: FiberRoot | null = getWorkInProgressRoot();
     if (root === null) {
       throw new Error("Expected a work-in-progress root. This is a bug in React. Please file an issue.");
@@ -947,10 +798,10 @@ function pushStoreConsistencyCheck<T>(fiber: Fiber, getSnapshot: () => T, render
     getSnapshot,
     value: renderedSnapshot
   };
-  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.updateQueue as any;
+  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.functionComponentUpdateQueue;
   if (componentUpdateQueue === null) {
     componentUpdateQueue = createFunctionComponentUpdateQueue();
-    currentlyRenderingFiber.updateQueue = componentUpdateQueue as any;
+    currentlyRenderingFiber.functionComponentUpdateQueue = componentUpdateQueue;
     componentUpdateQueue.stores = [check];
   } else {
     const stores = componentUpdateQueue.stores;
@@ -1021,7 +872,10 @@ function mountStateImpl<S>(initialState: (() => S) | S): Hook {
 function mountState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
   const hook = mountStateImpl(initialState);
   const queue = hook.queue;
-  const dispatch: Dispatch<BasicStateAction<S>> = () => dispatchSetState(currentlyRenderingFiber, queue) as any;
+  const fiber = currentlyRenderingFiber;
+  const dispatch: Dispatch<BasicStateAction<S>> = (action: BasicStateAction<S>): void => {
+    dispatchSetState(fiber, queue, action);
+  };
   queue.dispatch = dispatch;
   return [hook.memoizedState, dispatch];
 }
@@ -1042,7 +896,10 @@ function mountOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S
     lastRenderedState: null
   };
   hook.queue = queue;
-  const dispatch: (arg0: A) => void = () => dispatchOptimisticSetState(currentlyRenderingFiber, true, queue) as any;
+  const fiber = currentlyRenderingFiber;
+  const dispatch: (arg0: A) => void = (action: A): void => {
+    dispatchOptimisticSetState(fiber, true, queue, action);
+  };
   queue.dispatch = dispatch;
   return [passthrough, dispatch];
 }
@@ -1137,9 +994,7 @@ function runActionStateAction<S, P>(actionQueue: ActionStateQueue<S, P>, node: A
       currentTransition.name = null;
       currentTransition.startTime = -1;
     }
-    if (__DEV__) {
-      currentTransition._updatedFibers = new Set();
-    }
+    
     ReactSharedInternals.T = currentTransition;
     try {
       const returnValue = action(prevState, payload);
@@ -1152,23 +1007,11 @@ function runActionStateAction<S, P>(actionQueue: ActionStateQueue<S, P>, node: A
       onActionError(actionQueue, node, error);
     } finally {
       if (prevTransition !== null && currentTransition.types !== null) {
-        if (__DEV__) {
-          if (prevTransition.types !== null && prevTransition.types !== currentTransition.types) {
-            console.error("We expected inner Transitions to have transferred the outer types set and " + "that you cannot add to the outer Transition while inside the inner." + "This is a bug in React.");
-          }
-        }
+        
         prevTransition.types = currentTransition.types;
       }
       ReactSharedInternals.T = prevTransition;
-      if (__DEV__) {
-        if (prevTransition === null && currentTransition._updatedFibers) {
-          const updatedFibersCount = currentTransition._updatedFibers.size;
-          currentTransition._updatedFibers.clear();
-          if (updatedFibersCount > 10) {
-            console.warn("Detected a large number of updates inside startTransition. " + "If this is due to a subscription please re-write it to use React provided hooks. " + "Otherwise concurrent mode guarantees are off the table.");
-          }
-        }
-      }
+      
     }
   } else {
     try {
@@ -1182,18 +1025,11 @@ function runActionStateAction<S, P>(actionQueue: ActionStateQueue<S, P>, node: A
 function handleActionReturnValue<S, P>(actionQueue: ActionStateQueue<S, P>, node: ActionStateQueueNode<S, P>, returnValue: unknown) {
   if (returnValue !== null && typeof returnValue === "object" && typeof returnValue.then === "function") {
     const thenable = returnValue as any as Thenable<Awaited<S>>;
-    if (__DEV__) {
-      ReactSharedInternals.asyncTransitions = ReactSharedInternals.asyncTransitions + 1;
-      thenable.then(releaseAsyncTransition, releaseAsyncTransition);
-    }
+    
     thenable.then((nextState: Awaited<S>) => {
       onActionSuccess(actionQueue, node, nextState);
     }, (error: unknown) => onActionError(actionQueue, node, error));
-    if (__DEV__) {
-      if (!node.isTransition) {
-        console.error("An async function with useActionState was called outside of a transition. " + "This is likely not what you intended (for example, isPending will not update " + "correctly). Either call the returned function inside startTransition, or pass it " + "to an `action` or `formAction` prop.");
-      }
-    }
+    
   } else {
     const nextState = returnValue as any as Awaited<S>;
     onActionSuccess(actionQueue, node, nextState);
@@ -1262,10 +1098,15 @@ function mountActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initia
     lastRenderedState: initialState
   };
   stateHook.queue = stateQueue;
-  const setState: Dispatch<S | Awaited<S>> = () => dispatchSetState(currentlyRenderingFiber, stateQueue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>) as any;
+  const fiber = currentlyRenderingFiber;
+  const setState: Dispatch<S | Awaited<S>> = (action: S | Awaited<S>): void => {
+    dispatchSetState(fiber, stateQueue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
+  };
   stateQueue.dispatch = setState;
   const pendingStateHook = mountStateImpl(false as Thenable<boolean> | boolean);
-  const setPendingState: (arg0: boolean) => void = () => dispatchOptimisticSetState(currentlyRenderingFiber, false, pendingStateHook.queue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>) as any;
+  const setPendingState: (arg0: boolean) => void = (action: boolean): void => {
+    dispatchOptimisticSetState(fiber, false, pendingStateHook.queue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
+  };
   const actionQueueHook = mountWorkInProgressHook();
   const actionQueue: ActionStateQueue<S, P> = {
     state: initialState,
@@ -1306,7 +1147,7 @@ function updateActionStateImpl<S, P>(stateHook: Hook, currentStateHook: Hook, ac
   const dispatch = actionQueue.dispatch;
   const prevAction = actionQueueHook.memoizedState;
   if (action !== prevAction) {
-    currentlyRenderingFiber.flags |= PassiveEffect;
+    currentlyRenderingFiber.flags = currentlyRenderingFiber.flags | PassiveEffect;
     pushSimpleEffect(HookHasEffect | HookPassive, createEffectInstance(), () => actionStateActionEffect(actionQueue, action), null);
   }
   return [state, dispatch, isPending];
@@ -1334,25 +1175,27 @@ function pushSimpleEffect(tag: HookFlags, inst: EffectInstance, create: () => ((
     create,
     deps,
     inst,
-    next: null as any
+    next: null
   };
   return pushEffectImpl(effect);
 }
 function pushEffectImpl(effect: Effect): Effect {
-  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.updateQueue as any;
+  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.functionComponentUpdateQueue;
   if (componentUpdateQueue === null) {
     componentUpdateQueue = createFunctionComponentUpdateQueue();
-    currentlyRenderingFiber.updateQueue = componentUpdateQueue as any;
+    currentlyRenderingFiber.functionComponentUpdateQueue = componentUpdateQueue;
   }
   const lastEffect = componentUpdateQueue.lastEffect;
   if (lastEffect === null) {
-    componentUpdateQueue.lastEffect = effect.next = effect;
+    effect.next = effect;
+    componentUpdateQueue.lastEffect = effect;
   } else {
     const firstEffect = lastEffect.next;
     lastEffect.next = effect;
     effect.next = firstEffect;
     componentUpdateQueue.lastEffect = effect;
   }
+  componentUpdateQueue.effectCount += 1;
   return effect;
 }
 function createEffectInstance(): EffectInstance {
@@ -1379,7 +1222,7 @@ function updateRef<T>(initialValue: T): {
 function mountEffectImpl(fiberFlags: Flags, hookFlags: HookFlags, create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
   const hook = mountWorkInProgressHook();
   const nextDeps = deps === undefined ? null : deps;
-  currentlyRenderingFiber.flags |= fiberFlags;
+  currentlyRenderingFiber.flags = currentlyRenderingFiber.flags | fiberFlags;
   hook.memoizedState = pushSimpleEffect(HookHasEffect | hookFlags, createEffectInstance(), create, nextDeps);
 }
 function updateEffectImpl(fiberFlags: Flags, hookFlags: HookFlags, create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
@@ -1397,13 +1240,11 @@ function updateEffectImpl(fiberFlags: Flags, hookFlags: HookFlags, create: () =>
       }
     }
   }
-  currentlyRenderingFiber.flags |= fiberFlags;
+  currentlyRenderingFiber.flags = currentlyRenderingFiber.flags | fiberFlags;
   hook.memoizedState = pushSimpleEffect(HookHasEffect | hookFlags, inst, create, nextDeps);
 }
 function mountEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-  if (__DEV__ && (currentlyRenderingFiber.mode & StrictEffectsMode) !== NoMode) {
-    mountEffectImpl(MountPassiveDevEffect | PassiveEffect | PassiveStaticEffect, HookPassive, create, deps);
-  } else {
+  {
     mountEffectImpl(PassiveEffect | PassiveStaticEffect, HookPassive, create, deps);
   }
 }
@@ -1411,11 +1252,11 @@ function updateEffect(create: () => (() => void) | void, deps: Array<unknown> | 
   updateEffectImpl(PassiveEffect, HookPassive, create, deps);
 }
 function useEffectEventImpl<Args, Return, F extends () => Return>(payload: EventFunctionPayload<Args, Return, F>) {
-  currentlyRenderingFiber.flags |= UpdateEffect;
-  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.updateQueue as any;
+  currentlyRenderingFiber.flags = currentlyRenderingFiber.flags | UpdateEffect;
+  let componentUpdateQueue: null | FunctionComponentUpdateQueue = currentlyRenderingFiber.functionComponentUpdateQueue;
   if (componentUpdateQueue === null) {
     componentUpdateQueue = createFunctionComponentUpdateQueue();
-    currentlyRenderingFiber.updateQueue = componentUpdateQueue as any;
+    currentlyRenderingFiber.functionComponentUpdateQueue = componentUpdateQueue;
     componentUpdateQueue.events = [payload];
   } else {
     const events = componentUpdateQueue.events;
@@ -1461,9 +1302,7 @@ function updateInsertionEffect(create: () => (() => void) | void, deps: Array<un
 }
 function mountLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
   let fiberFlags: Flags = UpdateEffect | LayoutStaticEffect;
-  if (__DEV__ && (currentlyRenderingFiber.mode & StrictEffectsMode) !== NoMode) {
-    fiberFlags |= MountLayoutDevEffect;
-  }
+  
   return mountEffectImpl(fiberFlags, HookLayout, create, deps);
 }
 function updateLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
@@ -1485,11 +1324,7 @@ function imperativeHandleEffect<T>(create: () => T, ref: {
     };
   } else if (ref !== null && ref !== undefined) {
     const refObject = ref;
-    if (__DEV__) {
-      if (!refObject.hasOwnProperty("current")) {
-        console.error("Expected useImperativeHandle() first argument to either be a " + "ref callback or React.createRef() object. Instead received: %s.", "an object with keys {" + Object.keys(refObject).join(", ") + "}");
-      }
-    }
+    
     const inst = create();
     refObject.current = inst;
     return () => {
@@ -1500,26 +1335,16 @@ function imperativeHandleEffect<T>(create: () => T, ref: {
 function mountImperativeHandle<T>(ref: {
   current: T | null;
 } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-  if (__DEV__) {
-    if (typeof create !== "function") {
-      console.error("Expected useImperativeHandle() second argument to be a function " + "that creates a handle. Instead received: %s.", create !== null ? typeof create : "null");
-    }
-  }
+  
   const effectDeps = deps !== null && deps !== undefined ? deps.concat([ref]) : null;
   let fiberFlags: Flags = UpdateEffect | LayoutStaticEffect;
-  if (__DEV__ && (currentlyRenderingFiber.mode & StrictEffectsMode) !== NoMode) {
-    fiberFlags |= MountLayoutDevEffect;
-  }
+  
   mountEffectImpl(fiberFlags, HookLayout, () => imperativeHandleEffect(create, ref), effectDeps);
 }
 function updateImperativeHandle<T>(ref: {
   current: T | null;
 } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-  if (__DEV__) {
-    if (typeof create !== "function") {
-      console.error("Expected useImperativeHandle() second argument to be a function " + "that creates a handle. Instead received: %s.", create !== null ? typeof create : "null");
-    }
-  }
+  
   const effectDeps = deps !== null && deps !== undefined ? deps.concat([ref]) : null;
   updateEffectImpl(UpdateEffect, HookLayout, () => imperativeHandleEffect(create, ref), effectDeps);
 }
@@ -1677,9 +1502,7 @@ function updateDeferredValueImpl<T>(hook: Hook, prevValue: T, prevIsInitial: boo
   }
 }
 function releaseAsyncTransition() {
-  if (__DEV__) {
-    ReactSharedInternals.asyncTransitions = ReactSharedInternals.asyncTransitions - 1;
-  }
+  
 }
 function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, BasicStateAction<S | Thenable<S>>>, pendingState: S, finishedState: S, callback: () => unknown, options: StartTransitionOptions | undefined): void {
   const previousPriority = getCurrentUpdatePriority();
@@ -1696,9 +1519,7 @@ function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, Ba
     currentTransition.name = options !== undefined && options.name !== undefined ? options.name : null;
     currentTransition.startTime = now();
   }
-  if (__DEV__) {
-    currentTransition._updatedFibers = new Set();
-  }
+  
   ReactSharedInternals.T = currentTransition;
   dispatchOptimisticSetState(fiber, false, queue, pendingState);
   try {
@@ -1709,10 +1530,7 @@ function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, Ba
     }
     if (returnValue !== null && typeof returnValue === "object" && typeof returnValue.then === "function") {
       const thenable = returnValue as any as Thenable<unknown>;
-      if (__DEV__) {
-        ReactSharedInternals.asyncTransitions = ReactSharedInternals.asyncTransitions + 1;
-        thenable.then(releaseAsyncTransition, releaseAsyncTransition);
-      }
+      
       const thenableForFinishedState = chainThenableValue(thenable, finishedState);
       dispatchSetStateInternal(fiber, queue, thenableForFinishedState as any, requestUpdateLane(fiber));
     } else {
@@ -1728,23 +1546,11 @@ function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, Ba
   } finally {
     setCurrentUpdatePriority(previousPriority);
     if (prevTransition !== null && currentTransition.types !== null) {
-      if (__DEV__) {
-        if (prevTransition.types !== null && prevTransition.types !== currentTransition.types) {
-          console.error("We expected inner Transitions to have transferred the outer types set and " + "that you cannot add to the outer Transition while inside the inner." + "This is a bug in React.");
-        }
-      }
+      
       prevTransition.types = currentTransition.types;
     }
     ReactSharedInternals.T = prevTransition;
-    if (__DEV__) {
-      if (prevTransition === null && currentTransition._updatedFibers) {
-        const updatedFibersCount = currentTransition._updatedFibers.size;
-        currentTransition._updatedFibers.clear();
-        if (updatedFibersCount > 10) {
-          console.warn("Detected a large number of updates inside startTransition. " + "If this is due to a subscription please re-write it to use React provided hooks. " + "Otherwise concurrent mode guarantees are off the table.");
-        }
-      }
-    }
+    
   }
 }
 const noop = () => {};
@@ -1805,9 +1611,7 @@ function ensureFormComponentIsStateful(formFiber: Fiber) {
 export function requestFormReset(formFiber: Fiber) {
   const transition = requestCurrentTransition();
   if (transition === null) {
-    if (__DEV__) {
-      console.error("requestFormReset was called outside a transition or action. To " + "fix, move to an action, or wrap with startTransition.");
-    }
+    
   } else if (enableGestureTransition && transition.gesture) {
     throw new Error("Cannot requestFormReset() inside a startGestureTransition. " + "There should be no side-effects associated with starting a " + "Gesture until its Action is invoked. Move side-effects to the " + "Action instead.");
   }
@@ -1822,7 +1626,10 @@ export function requestFormReset(formFiber: Fiber) {
 }
 function mountTransition(): [boolean, (callback: () => void, options: StartTransitionOptions | undefined) => void] {
   const stateHook = mountStateImpl(false as Thenable<boolean> | boolean);
-  const start = () => startTransition(currentlyRenderingFiber, stateHook.queue, true, false, () => {});
+  const fiber = currentlyRenderingFiber;
+  const start = (callback: () => void, options?: StartTransitionOptions): void => {
+    startTransition(fiber, stateHook.queue, true, false, callback, options);
+  };
   const hook = mountWorkInProgressHook();
   hook.memoizedState = start;
   return [false, start];
@@ -1870,11 +1677,7 @@ function updateId(): string {
   return id;
 }
 function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<any>): void {
-  if (__DEV__) {
-    if (typeof args[0] === "function") {
-      console.error("State updates from the useState() and useReducer() Hooks don't support the " + "second callback argument. To execute a side effect after " + "rendering, declare it in the component body with useEffect().");
-    }
-  }
+  
   const lane = requestUpdateLane(fiber);
   const update: Update<S, A> = {
     lane,
@@ -1898,11 +1701,7 @@ function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, act
   markUpdateInDevTools(fiber, lane, action);
 }
 function dispatchSetState<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<any>): void {
-  if (__DEV__) {
-    if (typeof args[0] === "function") {
-      console.error("State updates from the useState() and useReducer() Hooks don't support the " + "second callback argument. To execute a side effect after " + "rendering, declare it in the component body with useEffect().");
-    }
-  }
+  
   const lane = requestUpdateLane(fiber);
   const didScheduleUpdate = dispatchSetStateInternal(fiber, queue, action, lane);
   if (didScheduleUpdate) {
@@ -1928,10 +1727,7 @@ function dispatchSetStateInternal<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, 
       const lastRenderedReducer = queue.lastRenderedReducer;
       if (lastRenderedReducer !== null) {
         let prevDispatcher: any = null;
-        if (__DEV__) {
-          prevDispatcher = ReactSharedInternals.H;
-          ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-        }
+        
         try {
           const currentState: S = queue.lastRenderedState as any;
           const eagerState = lastRenderedReducer(currentState, action);
@@ -1942,9 +1738,7 @@ function dispatchSetStateInternal<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, 
             return false;
           }
         } catch (error) {} finally {
-          if (__DEV__) {
-            ReactSharedInternals.H = prevDispatcher;
-          }
+          
         }
       }
     }
@@ -1959,13 +1753,7 @@ function dispatchSetStateInternal<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, 
 }
 function dispatchOptimisticSetState<S, A>(fiber: Fiber, throwIfDuringRender: boolean, queue: UpdateQueue<S, A>, action: A): void {
   const transition = requestCurrentTransition();
-  if (__DEV__) {
-    if (transition === null) {
-      if (peekEntangledActionLane() !== NoLane) {} else {
-        console.error("An optimistic state update occurred outside a transition or " + "action. To fix, move the update to an action, or wrap " + "with startTransition.");
-      }
-    }
-  }
+  
   const lane = enableGestureTransition && transition !== null && transition.gesture ? GestureLane : SyncLane;
   const update: Update<S, A> = {
     lane: lane,
@@ -1980,9 +1768,7 @@ function dispatchOptimisticSetState<S, A>(fiber: Fiber, throwIfDuringRender: boo
     if (throwIfDuringRender) {
       throw new Error("Cannot update optimistic state while rendering.");
     } else {
-      if (__DEV__) {
-        console.error("Cannot call startTransition while rendering.");
-      }
+      
     }
   } else {
     const root = enqueueConcurrentHookUpdate(fiber, queue, update, lane);
@@ -2145,974 +1931,3 @@ let HooksDispatcherOnRerenderInDEV: Dispatcher | null = null;
 let InvalidNestedHooksDispatcherOnMountInDEV: Dispatcher | null = null;
 let InvalidNestedHooksDispatcherOnUpdateInDEV: Dispatcher | null = null;
 let InvalidNestedHooksDispatcherOnRerenderInDEV: Dispatcher | null = null;
-if (__DEV__) {
-  const warnInvalidContextAccess = () => {
-    console.error("Context can only be read while React is rendering. " + "In classes, you can read it in the render method or getDerivedStateFromProps. " + "In function components, you can read it directly in the function body, but not " + "inside Hooks like useReducer() or useMemo().");
-  };
-  const warnInvalidHookAccess = () => {
-    console.error("Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. " + "You can only call Hooks at the top level of your React function. " + "For more information, see " + "https://react.dev/link/rules-of-hooks");
-  };
-  HooksDispatcherOnMountInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      return readContext(context);
-    },
-    use,
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      return mountCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      mountHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      return mountEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      return mountImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      return mountInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      return mountLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      mountHookTypesDev();
-      checkDepsAreArrayDev(deps);
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      mountHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      mountHookTypesDev();
-      return mountRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      mountHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      mountHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      mountHookTypesDev();
-      return mountDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      mountHookTypesDev();
-      return mountTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      mountHookTypesDev();
-      return mountSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      mountHookTypesDev();
-      return mountId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      mountHookTypesDev();
-      warnOnUseFormStateInDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      mountHookTypesDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      mountHookTypesDev();
-      return mountOptimistic(passthrough, reducer);
-    },
-    useHostTransitionStatus,
-    useMemoCache,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      mountHookTypesDev();
-      return mountEvent(callback);
-    }
-  };
-  HooksDispatcherOnMountWithHookTypesInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      return readContext(context);
-    },
-    use,
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      updateHookTypesDev();
-      return mountCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      updateHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      updateHookTypesDev();
-      return mountEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      updateHookTypesDev();
-      return mountImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      updateHookTypesDev();
-      return mountInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      updateHookTypesDev();
-      return mountLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      updateHookTypesDev();
-      return mountRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      updateHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      updateHookTypesDev();
-      return mountDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      updateHookTypesDev();
-      return mountTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      updateHookTypesDev();
-      return mountSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      updateHookTypesDev();
-      return mountId();
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      updateHookTypesDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      updateHookTypesDev();
-      warnOnUseFormStateInDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      updateHookTypesDev();
-      return mountOptimistic(passthrough, reducer);
-    },
-    useHostTransitionStatus,
-    useMemoCache,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      updateHookTypesDev();
-      return mountEvent(callback);
-    }
-  };
-  HooksDispatcherOnUpdateInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      return readContext(context);
-    },
-    use,
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      updateHookTypesDev();
-      return updateCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      updateHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      updateHookTypesDev();
-      return updateEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      updateHookTypesDev();
-      return updateImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      updateHookTypesDev();
-      return updateInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      updateHookTypesDev();
-      return updateLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      updateHookTypesDev();
-      return updateRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      updateHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      updateHookTypesDev();
-      return updateDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      updateHookTypesDev();
-      return updateTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      updateHookTypesDev();
-      return updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      updateHookTypesDev();
-      return updateId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      updateHookTypesDev();
-      warnOnUseFormStateInDev();
-      return updateActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      updateHookTypesDev();
-      return updateActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      updateHookTypesDev();
-      return updateOptimistic(passthrough, reducer);
-    },
-    useHostTransitionStatus,
-    useMemoCache,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      updateHookTypesDev();
-      return updateEvent(callback);
-    }
-  };
-  HooksDispatcherOnRerenderInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      return readContext(context);
-    },
-    use,
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      updateHookTypesDev();
-      return updateCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      updateHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      updateHookTypesDev();
-      return updateEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      updateHookTypesDev();
-      return updateImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      updateHookTypesDev();
-      return updateInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      updateHookTypesDev();
-      return updateLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnRerenderInDEV;
-      try {
-        return updateMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnRerenderInDEV;
-      try {
-        return rerenderReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      updateHookTypesDev();
-      return updateRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnRerenderInDEV;
-      try {
-        return rerenderState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      updateHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      updateHookTypesDev();
-      return rerenderDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      updateHookTypesDev();
-      return rerenderTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      updateHookTypesDev();
-      return updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      updateHookTypesDev();
-      return updateId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      updateHookTypesDev();
-      warnOnUseFormStateInDev();
-      return rerenderActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      updateHookTypesDev();
-      return rerenderActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      updateHookTypesDev();
-      return rerenderOptimistic(passthrough, reducer);
-    },
-    useHostTransitionStatus,
-    useMemoCache,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      updateHookTypesDev();
-      return updateEvent(callback);
-    }
-  };
-  InvalidNestedHooksDispatcherOnMountInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      warnInvalidContextAccess();
-      return readContext(context);
-    },
-    use<T>(usable: Usable<T>): T {
-      warnInvalidHookAccess();
-      return use(usable);
-    },
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnMountInDEV;
-      try {
-        return mountState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountOptimistic(passthrough, reducer);
-    },
-    useMemoCache(size: number): Array<any> {
-      warnInvalidHookAccess();
-      return useMemoCache(size);
-    },
-    useHostTransitionStatus,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      warnInvalidHookAccess();
-      mountHookTypesDev();
-      return mountEvent(callback);
-    }
-  };
-  InvalidNestedHooksDispatcherOnUpdateInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      warnInvalidContextAccess();
-      return readContext(context);
-    },
-    use<T>(usable: Usable<T>): T {
-      warnInvalidHookAccess();
-      return use(usable);
-    },
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateOptimistic(passthrough, reducer);
-    },
-    useMemoCache(size: number): Array<any> {
-      warnInvalidHookAccess();
-      return useMemoCache(size);
-    },
-    useHostTransitionStatus,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateEvent(callback);
-    }
-  };
-  InvalidNestedHooksDispatcherOnRerenderInDEV = {
-    readContext<T>(context: ReactContext<T>): T {
-      warnInvalidContextAccess();
-      return readContext(context);
-    },
-    use<T>(usable: Usable<T>): T {
-      warnInvalidHookAccess();
-      return use(usable);
-    },
-    useCallback<T>(callback: T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useCallback";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateCallback(callback, deps);
-    },
-    useContext<T>(context: ReactContext<T>): T {
-      currentHookNameInDev = "useContext";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return readContext(context);
-    },
-    useEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateEffect(create, deps);
-    },
-    useImperativeHandle<T>(ref: {
-      current: T | null;
-    } | ((inst: T | null) => unknown) | null | void, create: () => T, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useImperativeHandle";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateImperativeHandle(ref, create, deps);
-    },
-    useInsertionEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useInsertionEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateInsertionEffect(create, deps);
-    },
-    useLayoutEffect(create: () => (() => void) | void, deps: Array<unknown> | void | null): void {
-      currentHookNameInDev = "useLayoutEffect";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateLayoutEffect(create, deps);
-    },
-    useMemo<T>(create: () => T, deps: Array<unknown> | void | null): T {
-      currentHookNameInDev = "useMemo";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return updateMemo(create, deps);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
-      currentHookNameInDev = "useReducer";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return rerenderReducer(reducer, initialArg, init);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useRef<T>(initialValue: T): {
-      current: T;
-    } {
-      currentHookNameInDev = "useRef";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateRef(initialValue);
-    },
-    useState<S>(initialState: (() => S) | S): [S, Dispatch<BasicStateAction<S>>] {
-      currentHookNameInDev = "useState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      const prevDispatcher = ReactSharedInternals.H;
-      ReactSharedInternals.H = InvalidNestedHooksDispatcherOnUpdateInDEV;
-      try {
-        return rerenderState(initialState);
-      } finally {
-        ReactSharedInternals.H = prevDispatcher;
-      }
-    },
-    useDebugValue<T>(value: T, formatterFn: ((value: T) => unknown) | null | undefined): void {
-      currentHookNameInDev = "useDebugValue";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return mountDebugValue(value, formatterFn);
-    },
-    useDeferredValue<T>(value: T, initialValue?: T): T {
-      currentHookNameInDev = "useDeferredValue";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return rerenderDeferredValue(value, initialValue);
-    },
-    useTransition(): [boolean, (arg0: () => void) => void] {
-      currentHookNameInDev = "useTransition";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return rerenderTransition();
-    },
-    useSyncExternalStore<T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T): T {
-      currentHookNameInDev = "useSyncExternalStore";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    },
-    useId(): string {
-      currentHookNameInDev = "useId";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateId();
-    },
-    useFormState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useFormState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return rerenderActionState(action, initialState, permalink);
-    },
-    useActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
-      currentHookNameInDev = "useActionState";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return rerenderActionState(action, initialState, permalink);
-    },
-    useOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
-      currentHookNameInDev = "useOptimistic";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return rerenderOptimistic(passthrough, reducer);
-    },
-    useMemoCache(size: number): Array<any> {
-      warnInvalidHookAccess();
-      return useMemoCache(size);
-    },
-    useHostTransitionStatus,
-    useEffectEvent<Args, Return, F extends () => Return>(callback: F): F {
-      currentHookNameInDev = "useEffectEvent";
-      warnInvalidHookAccess();
-      updateHookTypesDev();
-      return updateEvent(callback);
-    }
-  };
-}

@@ -1,5 +1,5 @@
-import { GpuixRenderer } from "@gpuix/native"
-import type { EventPayload } from "@gpuix/native"
+import { PanRenderer } from "@pan/native"
+import type { EventPayload } from "@pan/native"
 import {
   App,
   browserRendererAsTest,
@@ -24,9 +24,9 @@ export interface CreateNativeRendererOptions {
 
 export function createNativeRenderer(
   options: CreateNativeRendererOptions = {}
-): GpuixRenderer {
-  let renderer!: GpuixRenderer
-  renderer = new GpuixRenderer((error, event) => {
+): PanRenderer {
+  let renderer!: PanRenderer
+  renderer = new PanRenderer((error, event) => {
     if (error) {
       options.onError?.(error)
       return
@@ -48,8 +48,8 @@ export function createNativeRenderer(
 }
 
 export function startFrameLoop(
-  renderer: Pick<GpuixRenderer, "requiresTick" | "tick"> &
-    Partial<Pick<GpuixRenderer, "setFrameWakeCallback">>,
+  renderer: Pick<PanRenderer, "requiresTick" | "tick"> &
+    Partial<Pick<PanRenderer, "setFrameWakeCallback">>,
   options: {
     frameMs?: number
     onTerminated?: () => void

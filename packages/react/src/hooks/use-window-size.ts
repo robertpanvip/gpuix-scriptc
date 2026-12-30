@@ -4,13 +4,13 @@ import {
   observeWindowSize,
   readWindowInsets,
   readWindowSize,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import type {
   ObserverOptions,
   WindowInsets,
   WindowSize,
-} from "@gpuix/native/host"
-import { useGpuix } from "./use-gpuix.js"
+} from "@pan/native/host"
+import { usePan } from "./use-pan.js"
 
 export interface WindowSizeOptions extends ObserverOptions {}
 export interface WindowInsetsOptions extends ObserverOptions {}
@@ -18,7 +18,7 @@ export type { WindowInsets, WindowSize }
 
 /** The current window size, sampled every 100ms by default. */
 export function useWindowSize(options: WindowSizeOptions = {}): WindowSize {
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   const [size, setSize] = useState(() => readWindowSize(renderer))
   const intervalMs = options.intervalMs ?? 100
   useEffect(
@@ -32,7 +32,7 @@ export function useWindowSize(options: WindowSizeOptions = {}): WindowSize {
 export function useWindowInsets(
   options: WindowInsetsOptions = {}
 ): WindowInsets {
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   const [insets, setInsets] = useState(() => readWindowInsets(renderer))
   const intervalMs = options.intervalMs ?? 100
   useEffect(

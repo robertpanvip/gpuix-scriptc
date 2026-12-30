@@ -45,12 +45,13 @@ export function commitHookLayoutUnmountEffects(finishedWork: Fiber, nearestMount
 }
 export function commitHookEffectListMount(flags: HookFlags, finishedWork: Fiber) {
   try {
-    const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as any;
+    const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.functionComponentUpdateQueue;
     const lastEffect = updateQueue !== null ? updateQueue.lastEffect : null;
+    const count = updateQueue !== null ? updateQueue.effectCount : 0;
     if (lastEffect !== null) {
-      const firstEffect = lastEffect.next;
-      let effect = firstEffect;
-      do {
+      let effect = lastEffect.next;
+      for (let i = 0; i < count; i++) {
+        if (effect === null) break;
         if ((effect.tag & flags) === flags) {
           if (enableSchedulingProfiler) {
             if ((flags & HookPassive) !== NoHookEffect) {
@@ -60,15 +61,7 @@ export function commitHookEffectListMount(flags: HookFlags, finishedWork: Fiber)
             }
           }
           let destroy;
-          if (__DEV__) {
-            if ((flags & HookInsertion) !== NoHookEffect) {
-              setIsRunningInsertionEffect(true);
-            }
-            destroy = runWithFiberInDEV(finishedWork, callCreateInDEV, effect);
-            if ((flags & HookInsertion) !== NoHookEffect) {
-              setIsRunningInsertionEffect(false);
-            }
-          } else {
+          {
             const create = effect.create;
             const inst = effect.inst;
             destroy = create();
@@ -81,32 +74,10 @@ export function commitHookEffectListMount(flags: HookFlags, finishedWork: Fiber)
               markComponentLayoutEffectMountStopped();
             }
           }
-          if (__DEV__) {
-            if (destroy !== undefined && typeof destroy !== "function") {
-              let hookName;
-              if ((effect.tag & HookLayout) !== NoFlags) {
-                hookName = "useLayoutEffect";
-              } else if ((effect.tag & HookInsertion) !== NoFlags) {
-                hookName = "useInsertionEffect";
-              } else {
-                hookName = "useEffect";
-              }
-              let addendum;
-              if (destroy === null) {
-                addendum = " You returned null. If your effect does not require clean " + "up, return undefined (or nothing).";
-              } else if (typeof destroy.then === "function") {
-                addendum = "\n\nIt looks like you wrote " + hookName + "(async () => ...) or returned a Promise. " + "Instead, write the async function inside your effect " + "and call it immediately:\n\n" + hookName + "(() => {\n" + "  async function fetchData() {\n" + "    // You can await here\n" + "    const response = await MyAPI.getData(someId);\n" + "    // ...\n" + "  }\n" + "  fetchData();\n" + `}, [someId]); // Or [] if effect doesn't need props or state\n\n` + "Learn more about data fetching with Hooks: https://react.dev/link/hooks-data-fetching";
-              } else {
-                addendum = " You returned: " + destroy;
-              }
-              runWithFiberInDEV(finishedWork, (n, a) => {
-                console.error("%s must not return anything besides a function, " + "which is used for clean-up.%s", n, a);
-              }, hookName, addendum);
-            }
-          }
+          
         }
         effect = effect.next;
-      } while (effect !== firstEffect);
+      }
     }
   } catch (error) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
@@ -114,12 +85,13 @@ export function commitHookEffectListMount(flags: HookFlags, finishedWork: Fiber)
 }
 export function commitHookEffectListUnmount(flags: HookFlags, finishedWork: Fiber, nearestMountedAncestor: Fiber | null) {
   try {
-    const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as any;
+    const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.functionComponentUpdateQueue;
     const lastEffect = updateQueue !== null ? updateQueue.lastEffect : null;
+    const count = updateQueue !== null ? updateQueue.effectCount : 0;
     if (lastEffect !== null) {
-      const firstEffect = lastEffect.next;
-      let effect = firstEffect;
-      do {
+      let effect = lastEffect.next;
+      for (let i = 0; i < count; i++) {
+        if (effect === null) break;
         if ((effect.tag & flags) === flags) {
           const inst = effect.inst;
           const destroy = inst.destroy;
@@ -132,17 +104,9 @@ export function commitHookEffectListUnmount(flags: HookFlags, finishedWork: Fibe
                 markComponentLayoutEffectUnmountStarted(finishedWork);
               }
             }
-            if (__DEV__) {
-              if ((flags & HookInsertion) !== NoHookEffect) {
-                setIsRunningInsertionEffect(true);
-              }
-            }
+            
             safelyCallDestroy(finishedWork, nearestMountedAncestor, destroy);
-            if (__DEV__) {
-              if ((flags & HookInsertion) !== NoHookEffect) {
-                setIsRunningInsertionEffect(false);
-              }
-            }
+            
             if (enableSchedulingProfiler) {
               if ((flags & HookPassive) !== NoHookEffect) {
                 markComponentPassiveEffectUnmountStopped();
@@ -153,7 +117,7 @@ export function commitHookEffectListUnmount(flags: HookFlags, finishedWork: Fibe
           }
         }
         effect = effect.next;
-      } while (effect !== firstEffect);
+      }
     }
   } catch (error) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
@@ -180,21 +144,10 @@ export function commitHookPassiveUnmountEffects(finishedWork: Fiber, nearestMoun
 export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber | null) {
   const instance = finishedWork.stateNode;
   if (current === null) {
-    if (__DEV__) {
-      if (!finishedWork.type.defaultProps && !("ref" in finishedWork.memoizedProps) && !didWarnAboutReassigningProps) {
-        if (instance.props !== finishedWork.memoizedProps) {
-          console.error("Expected %s props to match memoized props before " + "componentDidMount. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.props`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-        if (instance.state !== finishedWork.memoizedState) {
-          console.error("Expected %s state to match memoized state before " + "componentDidMount. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.state`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-      }
-    }
+    
     if (shouldProfile(finishedWork)) {
       startEffectTimer();
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, callComponentDidMountInDEV, finishedWork, instance);
-      } else {
+      {
         try {
           instance.componentDidMount();
         } catch (error) {
@@ -203,9 +156,7 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
       }
       recordEffectDuration(finishedWork);
     } else {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, callComponentDidMountInDEV, finishedWork, instance);
-      } else {
+      {
         try {
           instance.componentDidMount();
         } catch (error) {
@@ -216,21 +167,10 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
   } else {
     const prevProps = resolveClassComponentProps(finishedWork.type, current.memoizedProps);
     const prevState = current.memoizedState;
-    if (__DEV__) {
-      if (!finishedWork.type.defaultProps && !("ref" in finishedWork.memoizedProps) && !didWarnAboutReassigningProps) {
-        if (instance.props !== finishedWork.memoizedProps) {
-          console.error("Expected %s props to match memoized props before " + "componentDidUpdate. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.props`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-        if (instance.state !== finishedWork.memoizedState) {
-          console.error("Expected %s state to match memoized state before " + "componentDidUpdate. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.state`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-      }
-    }
+    
     if (shouldProfile(finishedWork)) {
       startEffectTimer();
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, callComponentDidUpdateInDEV, finishedWork, instance, prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
-      } else {
+      {
         try {
           instance.componentDidUpdate(prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
         } catch (error) {
@@ -239,9 +179,7 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
       }
       recordEffectDuration(finishedWork);
     } else {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, callComponentDidUpdateInDEV, finishedWork, instance, prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
-      } else {
+      {
         try {
           instance.componentDidUpdate(prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
         } catch (error) {
@@ -254,9 +192,7 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
 export function commitClassDidMount(finishedWork: Fiber) {
   const instance = finishedWork.stateNode;
   if (typeof instance.componentDidMount === "function") {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, callComponentDidMountInDEV, finishedWork, instance);
-    } else {
+    {
       try {
         instance.componentDidMount();
       } catch (error) {
@@ -269,20 +205,9 @@ export function commitClassCallbacks(finishedWork: Fiber) {
   const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as any;
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
-    if (__DEV__) {
-      if (!finishedWork.type.defaultProps && !("ref" in finishedWork.memoizedProps) && !didWarnAboutReassigningProps) {
-        if (instance.props !== finishedWork.memoizedProps) {
-          console.error("Expected %s props to match memoized props before " + "processing the update queue. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.props`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-        if (instance.state !== finishedWork.memoizedState) {
-          console.error("Expected %s state to match memoized state before " + "processing the update queue. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.state`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-        }
-      }
-    }
+    
     try {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, commitCallbacks, updateQueue, instance);
-      } else {
+      {
         commitCallbacks(updateQueue, instance);
       }
     } catch (error) {
@@ -295,9 +220,7 @@ export function commitClassHiddenCallbacks(finishedWork: Fiber) {
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
     try {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, commitHiddenCallbacks, updateQueue, instance);
-      } else {
+      {
         commitHiddenCallbacks(updateQueue, instance);
       }
     } catch (error) {
@@ -321,9 +244,7 @@ export function commitRootCallbacks(finishedWork: Fiber) {
       }
     }
     try {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, commitCallbacks, updateQueue, instance);
-      } else {
+      {
         commitCallbacks(updateQueue, instance);
       }
     } catch (error) {
@@ -332,9 +253,7 @@ export function commitRootCallbacks(finishedWork: Fiber) {
   }
 }
 let didWarnAboutUndefinedSnapshotBeforeUpdate: Set<unknown> | null = null;
-if (__DEV__) {
-  didWarnAboutUndefinedSnapshotBeforeUpdate = new Set();
-}
+
 function callGetSnapshotBeforeUpdates(instance: any, prevProps: any, prevState: any) {
   return instance.getSnapshotBeforeUpdate(prevProps, prevState);
 }
@@ -342,29 +261,11 @@ export function commitClassSnapshot(finishedWork: Fiber, current: Fiber) {
   const prevProps = current.memoizedProps;
   const prevState = current.memoizedState;
   const instance = finishedWork.stateNode;
-  if (__DEV__) {
-    if (!finishedWork.type.defaultProps && !("ref" in finishedWork.memoizedProps) && !didWarnAboutReassigningProps) {
-      if (instance.props !== finishedWork.memoizedProps) {
-        console.error("Expected %s props to match memoized props before " + "getSnapshotBeforeUpdate. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.props`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-      }
-      if (instance.state !== finishedWork.memoizedState) {
-        console.error("Expected %s state to match memoized state before " + "getSnapshotBeforeUpdate. " + "This might either be because of a bug in React, or because " + "a component reassigns its own `this.state`. " + "Please file an issue.", getComponentNameFromFiber(finishedWork) || "instance");
-      }
-    }
-  }
+  
   try {
     const resolvedPrevProps = resolveClassComponentProps(finishedWork.type, prevProps);
     let snapshot;
-    if (__DEV__) {
-      snapshot = runWithFiberInDEV(finishedWork, callGetSnapshotBeforeUpdates, instance, resolvedPrevProps, prevState);
-      const didWarnSet = didWarnAboutUndefinedSnapshotBeforeUpdate as any as Set<unknown>;
-      if (snapshot === undefined && !didWarnSet.has(finishedWork.type)) {
-        didWarnSet.add(finishedWork.type);
-        runWithFiberInDEV(finishedWork, () => {
-          console.error("%s.getSnapshotBeforeUpdate(): A snapshot value (or null) " + "must be returned. You have returned undefined.", getComponentNameFromFiber(finishedWork));
-        });
-      }
-    } else {
+    {
       snapshot = callGetSnapshotBeforeUpdates(instance, resolvedPrevProps, prevState);
     }
     instance.__reactInternalSnapshotBeforeUpdate = snapshot;
@@ -377,9 +278,7 @@ export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAnc
   instance.state = current.memoizedState;
   if (shouldProfile(current)) {
     startEffectTimer();
-    if (__DEV__) {
-      runWithFiberInDEV(current, callComponentWillUnmountInDEV, current, nearestMountedAncestor, instance);
-    } else {
+    {
       try {
         instance.componentWillUnmount();
       } catch (error) {
@@ -388,9 +287,7 @@ export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAnc
     }
     recordEffectDuration(current);
   } else {
-    if (__DEV__) {
-      runWithFiberInDEV(current, callComponentWillUnmountInDEV, current, nearestMountedAncestor, instance);
-    } else {
+    {
       try {
         instance.componentWillUnmount();
       } catch (error) {
@@ -448,22 +345,14 @@ function commitAttachRef(finishedWork: Fiber) {
         finishedWork.refCleanup = ref(instanceToUse) as any;
       }
     } else {
-      if (__DEV__) {
-        if (typeof ref === "string") {
-          console.error("String refs are no longer supported.");
-        } else if (!ref.hasOwnProperty("current")) {
-          console.error("Unexpected ref object provided for %s. " + "Use either a ref-setter function or React.createRef().", getComponentNameFromFiber(finishedWork));
-        }
-      }
+      
       ref.current = instanceToUse;
     }
   }
 }
 export function safelyAttachRef(current: Fiber, nearestMountedAncestor: Fiber | null) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(current, commitAttachRef, current);
-    } else {
+    {
       commitAttachRef(current);
     }
   } catch (error) {
@@ -479,18 +368,14 @@ export function safelyDetachRef(current: Fiber, nearestMountedAncestor: Fiber | 
         if (shouldProfile(current)) {
           try {
             startEffectTimer();
-            if (__DEV__) {
-              runWithFiberInDEV(current, refCleanup);
-            } else {
+            {
               refCleanup();
             }
           } finally {
             recordEffectDuration(current);
           }
         } else {
-          if (__DEV__) {
-            runWithFiberInDEV(current, refCleanup);
-          } else {
+          {
             refCleanup();
           }
         }
@@ -508,18 +393,14 @@ export function safelyDetachRef(current: Fiber, nearestMountedAncestor: Fiber | 
         if (shouldProfile(current)) {
           try {
             startEffectTimer();
-            if (__DEV__) {
-              runWithFiberInDEV(current, ref, null) as void;
-            } else {
+            {
               ref(null);
             }
           } finally {
             recordEffectDuration(current);
           }
         } else {
-          if (__DEV__) {
-            runWithFiberInDEV(current, ref, null) as void;
-          } else {
+          {
             ref(null);
           }
         }
@@ -533,9 +414,7 @@ export function safelyDetachRef(current: Fiber, nearestMountedAncestor: Fiber | 
 }
 function safelyCallDestroy(current: Fiber, nearestMountedAncestor: Fiber | null, destroy: (() => void) | ((arg0: {}) => void), resource?: {} | void | null) {
   const destroy_ = resource == null ? destroy : () => destroy(resource);
-  if (__DEV__) {
-    runWithFiberInDEV(current, callDestroyInDEV, current, nearestMountedAncestor, destroy_);
-  } else {
+  {
     try {
       destroy_();
     } catch (error) {
@@ -567,9 +446,7 @@ function commitProfiler(finishedWork: Fiber, current: Fiber | null, commitStartT
 export function commitProfilerUpdate(finishedWork: Fiber, current: Fiber | null, commitStartTime: number, effectDuration: number) {
   if (enableProfilerTimer) {
     try {
-      if (__DEV__) {
-        runWithFiberInDEV(finishedWork, commitProfiler, finishedWork, current, commitStartTime, effectDuration);
-      } else {
+      {
         commitProfiler(finishedWork, current, commitStartTime, effectDuration);
       }
     } catch (error) {
@@ -594,9 +471,7 @@ function commitProfilerPostCommitImpl(finishedWork: Fiber, current: Fiber | null
 }
 export function commitProfilerPostCommit(finishedWork: Fiber, current: Fiber | null, commitStartTime: number, passiveEffectDuration: number) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitProfilerPostCommitImpl, finishedWork, current, commitStartTime, passiveEffectDuration);
-    } else {
+    {
       commitProfilerPostCommitImpl(finishedWork, current, commitStartTime, passiveEffectDuration);
     }
   } catch (error) {

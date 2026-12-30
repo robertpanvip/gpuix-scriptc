@@ -1,10 +1,10 @@
-// Verifies that the CLI creates a usable app from the real GPUIX template.
+// Verifies that the CLI creates a usable app from the real PAN template.
 
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
-import { createGpuixApp, isEntryPoint } from './cli.ts'
+import { createPanApp, isEntryPoint } from './cli.ts'
 
 const testWithGitHub = process.env.GITHUB_TOKEN ? test : test.skip
 const temporaryDirectories: string[] = []
@@ -17,13 +17,13 @@ afterEach(async () => {
   )
 })
 
-describe('createGpuixApp', () => {
+describe('createPanApp', () => {
   testWithGitHub('extracts example-app and makes its dependencies installable', async () => {
-    const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'gpuix-cli-'))
+    const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'pan-cli-'))
     temporaryDirectories.push(parentDirectory)
     const targetDirectory = path.join(parentDirectory, 'my-app')
 
-    await createGpuixApp({
+    await createPanApp({
       targetDirectory,
       githubToken: process.env.GITHUB_TOKEN,
     })
@@ -36,14 +36,14 @@ describe('createGpuixApp', () => {
     expect(files).toContain('app.tsx')
     expect(files).toContain('assets')
     expect(packageJson.name).toBe('my-app')
-    expect(packageJson.dependencies['@gpuix/react']).toMatch(/^\^\d+\.\d+\.\d+/)
+    expect(packageJson.dependencies['@pan/react']).toMatch(/^\^\d+\.\d+\.\d+/)
   })
 })
 
 test('recognizes the CLI through a package-manager symlink', async () => {
-  const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'gpuix-cli-'))
+  const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'pan-cli-'))
   temporaryDirectories.push(parentDirectory)
-  const symlinkPath = path.join(parentDirectory, 'gpuix')
+  const symlinkPath = path.join(parentDirectory, 'pan')
   await fs.symlink(path.join(import.meta.dirname, 'cli.ts'), symlinkPath)
 
   expect(await isEntryPoint(symlinkPath)).toBe(true)

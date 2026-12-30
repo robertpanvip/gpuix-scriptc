@@ -1,6 +1,6 @@
 ---
 title: Native text components plan
-description: Port Comet's selectable text, syntax highlighting, markdown and diff renderers into GPUIX as core features and custom elements
+description: Port Comet's selectable text, syntax highlighting, markdown and diff renderers into PAN as core features and custom elements
 ---
 
 # Native text components plan
@@ -15,7 +15,7 @@ description: Port Comet's selectable text, syntax highlighting, markdown and dif
 >
 > Two other deviations from the plan below:
 >
-> - Selection state is a value on `GpuixView`, not a process global. GPUIX is a
+> - Selection state is a value on `PanView`, not a process global. PAN is a
 >   library and a process may host more than one renderer.
 > - `TypeScript` highlighting concatenates the JavaScript query before the
 >   TypeScript one. Comet ships the TS query alone, which colours type
@@ -23,7 +23,7 @@ description: Port Comet's selectable text, syntax highlighting, markdown and dif
 
 Source of the port: [zeronsh/comet](https://github.com/zeronsh/comet) (MIT), a GPUI desktop app
 for coding agents. Its `crates/ui` contains a complete, production-quality implementation of
-things GPUIX is missing: **cross-element text selection**, **Tree-sitter syntax highlighting**,
+things PAN is missing: **cross-element text selection**, **Tree-sitter syntax highlighting**,
 a **streaming markdown renderer**, and a **virtualized unified diff viewer**.
 
 A local copy is at `tmp/comet/` (gitignored). Fetch it again with
@@ -80,7 +80,7 @@ widget.
 
 ### Approach B — selection in the core renderer, then components on top (recommended)
 
-Make **every** text node in GPUIX render through `StyledText` + a selection-aware underlay.
+Make **every** text node in PAN render through `StyledText` + a selection-aware underlay.
 Selection then works across the whole tree for free, including inside future `<markdown>` and
 `<diff>` elements, because they paint into the same frame-ordered registry.
 
@@ -90,7 +90,7 @@ This is exactly how Comet does it. The doc comment in `selection.rs:1-14` says i
 > model; zeron renders a TREE of text elements inside a virtualized list, so this module rebuilds
 > that continuity.
 
-GPUIX is a tree of text elements too. Same problem, same solution.
+PAN is a tree of text elements too. Same problem, same solution.
 
 **Recommendation: Approach B.** Stage 1 alone (selectable text) is the highest-value, lowest-risk
 piece and unblocks everything else.
@@ -98,7 +98,7 @@ piece and unblocks everything else.
 ## How selection works
 
 ```
- GpuixView::render
+ PanView::render
         │
         ├─► selection_frame_reset()  ──► canvas paints FIRST, clears REGISTRY
         │
@@ -153,15 +153,15 @@ Tests:
 
 # Stage 1 — selectable text in the core renderer
 
-The centrepiece. After this, all GPUIX text is selectable and copyable.
+The centrepiece. After this, all PAN text is selectable and copyable.
 
 ## New files
 
 `packages/native/src/text/selection.rs` (~300 lines)
 : Near-verbatim port of `tmp/comet/crates/ui/src/markdown/selection.rs`. Pure state, no gpui
   imports, keeps its own unit tests (`resolve_spans`, `word_range`, drag lifecycle). One change:
-  replace the process-global `OnceLock<Mutex<Option<MdSelection>>>` with a field on `GpuixView`,
-  passed by `&mut`. Comet can afford a global because it is one app; GPUIX is a library and a
+  replace the process-global `OnceLock<Mutex<Option<MdSelection>>>` with a field on `PanView`,
+  passed by `&mut`. Comet can afford a global because it is one app; PAN is a library and a
   process may host more than one renderer.
 
 `packages/native/src/text/paint.rs` (~250 lines)
@@ -169,7 +169,7 @@ The centrepiece. After this, all GPUIX text is selectable and copyable.
   `range_rects`, `RegEntry`, `REGISTRY`, `registry_point`, `resolve_drag`,
   `register_selection_listeners`, `paint_text_selection`, `selection_frame_reset`.
   Plus one addition Comet does not need: a `window.on_key_event` listener that copies on
-  `cmd-c` / `ctrl-c`, since GPUIX has no keymap or action system.
+  `cmd-c` / `ctrl-c`, since PAN has no keymap or action system.
 
 `packages/native/src/text/mod.rs`
 : Re-exports, plus `selectable_text_element(text, runs, key, theme) -> AnyElement` — the single
@@ -183,10 +183,10 @@ The centrepiece. After this, all GPUIX text is selectable and copyable.
   `TextRun` only needs `font` + `color`.
 - `build_div` (line 968): route `element.content` through the same helper instead of
   `el.child(content.clone())`.
-- `GpuixView::render` (line 515): wrap the built root in
+- `PanView::render` (line 515): wrap the built root in
   `div().size_full().child(selection_frame_reset()).child(result)`.
-- `GpuixView`: add `selection: SelectionState` field.
-- New napi methods on `GpuixRenderer`: `getSelectedText() -> Option<String>` and
+- `PanView`: add `selection: SelectionState` field.
+- New napi methods on `PanRenderer`: `getSelectedText() -> Option<String>` and
   `clearSelection()`.
 
 `packages/native/src/style.rs` + `packages/react/src/types/host.ts`
@@ -203,7 +203,7 @@ The centrepiece. After this, all GPUIX text is selectable and copyable.
   layout tree shape. Flex children counts change for anyone relying on `nth-child`-like
   positioning; we have no such selectors, so impact should be nil, but styles tests must be
   re-snapshotted.
-- **`window.on_mouse_event` in the test renderer.** Our `TestGpuixRenderer` uses
+- **`window.on_mouse_event` in the test renderer.** Our `TestPanRenderer` uses
   `simulate_mouse_down/move/up`. Frame-scoped window listeners registered during *paint* only
   exist after a paint pass, so the test must `flush()` before simulating. Needs verification
   early; if window-level listeners do not dispatch in the test context, Stage 1's test story
@@ -401,7 +401,7 @@ links, and selection dragging across blocks. Rust unit tests for the parser can 
 
 Stages 4 and 5 both need it, and it fixes the performance cost Stage 1 introduces.
 
-GPUI's `list()` wants a closure that builds row N on demand. Because GPUIX keeps a retained tree
+GPUI's `list()` wants a closure that builds row N on demand. Because PAN keeps a retained tree
 in Rust, we do **not** need a JS round trip: `<list>` can simply build only the children whose
 indices fall in the visible range.
 

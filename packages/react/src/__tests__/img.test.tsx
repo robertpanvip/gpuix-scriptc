@@ -1,4 +1,4 @@
-/// Tests for GPUIX custom <img> element — validates native image rendering
+/// Tests for PAN custom <img> element — validates native image rendering
 /// via the custom-element pipeline and visual screenshot behavior.
 
 import fs from "fs"
@@ -28,7 +28,7 @@ function rgbaFill(
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip
 
-const IMAGE_FIXTURE_PATH = `${SHOTS_DIR}/gpuix-img-fixture.svg`
+const IMAGE_FIXTURE_PATH = `${SHOTS_DIR}/pan-img-fixture.svg`
 const SVG_FIXTURE = [
   '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140">',
   '<rect x="0" y="0" width="240" height="140" fill="#1e2d59"/>',
@@ -90,7 +90,7 @@ describeNative("custom element: img", () => {
         <div style={{ width: 400, height: 240, padding: 16 }}>
           <img
             testId="remote"
-            src="https://example.test/gpuix-img.svg"
+            src="https://example.test/pan-img.svg"
             objectFit="cover"
             style={{ width: 220, height: 120 }}
           />
@@ -142,8 +142,8 @@ describeNative("custom element: img", () => {
         )
       }
 
-      const square = `${SHOTS_DIR}/gpuix-img-square.png`
-      const circle = `${SHOTS_DIR}/gpuix-img-circle.png`
+      const square = `${SHOTS_DIR}/pan-img-square.png`
+      const circle = `${SHOTS_DIR}/pan-img-circle.png`
       if (fs.existsSync(square)) fs.unlinkSync(square)
       if (fs.existsSync(circle)) fs.unlinkSync(circle)
 
@@ -169,8 +169,8 @@ describeNative("custom element: img", () => {
         return <img src={src} style={{ width: 240, height: 140 }} />
       }
 
-      const pathImage = `${SHOTS_DIR}/gpuix-img-path-url.png`
-      const urlImage = `${SHOTS_DIR}/gpuix-img-http-url.png`
+      const pathImage = `${SHOTS_DIR}/pan-img-path-url.png`
+      const urlImage = `${SHOTS_DIR}/pan-img-http-url.png`
       if (fs.existsSync(pathImage)) fs.unlinkSync(pathImage)
       if (fs.existsSync(urlImage)) fs.unlinkSync(urlImage)
 
@@ -179,7 +179,7 @@ describeNative("custom element: img", () => {
       testRoot.renderer.flush()
       testRoot.renderer.captureScreenshot(pathImage)
 
-      testRoot.render(<App src="https://example.test/gpuix-img.svg" />)
+      testRoot.render(<App src="https://example.test/pan-img.svg" />)
       testRoot.renderer.flush()
       testRoot.renderer.flush()
       testRoot.renderer.flush()
@@ -197,8 +197,8 @@ describeNative("custom element: img", () => {
         return <img src={src} style={{ width: 240, height: 140 }} />
       }
 
-      const pathImage = `${SHOTS_DIR}/gpuix-img-path.png`
-      const dataImage = `${SHOTS_DIR}/gpuix-img-data-url.png`
+      const pathImage = `${SHOTS_DIR}/pan-img-path.png`
+      const dataImage = `${SHOTS_DIR}/pan-img-data-url.png`
       if (fs.existsSync(pathImage)) fs.unlinkSync(pathImage)
       if (fs.existsSync(dataImage)) fs.unlinkSync(dataImage)
 
@@ -262,8 +262,8 @@ describeNative("custom element: img", () => {
 
       testRoot.render(<ImageScreenshotProbe />)
 
-      const path0 = `${SHOTS_DIR}/gpuix-img-0.png`
-      const path1 = `${SHOTS_DIR}/gpuix-img-1.png`
+      const path0 = `${SHOTS_DIR}/pan-img-0.png`
+      const path1 = `${SHOTS_DIR}/pan-img-1.png`
 
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
       if (fs.existsSync(path1)) fs.unlinkSync(path1)
@@ -306,8 +306,8 @@ describeNative("custom element: img", () => {
         )
       }
 
-      const emptyPath = `${SHOTS_DIR}/gpuix-img-pixels-empty.png`
-      const filledPath = `${SHOTS_DIR}/gpuix-img-pixels-filled.png`
+      const emptyPath = `${SHOTS_DIR}/pan-img-pixels-empty.png`
+      const filledPath = `${SHOTS_DIR}/pan-img-pixels-filled.png`
       if (fs.existsSync(emptyPath)) fs.unlinkSync(emptyPath)
       if (fs.existsSync(filledPath)) fs.unlinkSync(filledPath)
 
@@ -342,8 +342,8 @@ describeNative("custom element: img", () => {
       expect(imgRef).not.toBeNull()
       expect(typeof imgRef!.setImagePixels).toBe("function")
 
-      const redPath = `${SHOTS_DIR}/gpuix-img-pixels-red.png`
-      const bluePath = `${SHOTS_DIR}/gpuix-img-pixels-blue.png`
+      const redPath = `${SHOTS_DIR}/pan-img-pixels-red.png`
+      const bluePath = `${SHOTS_DIR}/pan-img-pixels-blue.png`
       if (fs.existsSync(redPath)) fs.unlinkSync(redPath)
       if (fs.existsSync(bluePath)) fs.unlinkSync(bluePath)
 
@@ -374,7 +374,7 @@ describeNative("custom element: img", () => {
         />,
       )
       const paths = ["rgba", "bgra", "bgra-misread"].map(
-        (name) => `${SHOTS_DIR}/gpuix-img-pixels-${name}.png`,
+        (name) => `${SHOTS_DIR}/pan-img-pixels-${name}.png`,
       )
       const [rgbaPath, bgraPath, misreadPath] = paths as [string, string, string]
       for (const path of paths) if (fs.existsSync(path)) fs.unlinkSync(path)
@@ -413,8 +413,8 @@ describeNative("custom element: img", () => {
 
     it("paints encoded bytes from setImage on the img ref", () => {
       let imgRef: ImgInstance | null = null
-      const emptyPath = `${SHOTS_DIR}/gpuix-img-setimage-empty.png`
-      const filledPath = `${SHOTS_DIR}/gpuix-img-setimage-filled.png`
+      const emptyPath = `${SHOTS_DIR}/pan-img-setimage-empty.png`
+      const filledPath = `${SHOTS_DIR}/pan-img-setimage-filled.png`
       if (fs.existsSync(emptyPath)) fs.unlinkSync(emptyPath)
       if (fs.existsSync(filledPath)) fs.unlinkSync(filledPath)
 
@@ -475,8 +475,8 @@ describeNative("custom element: svg", () => {
 
     testRoot.render(<SvgScreenshotProbe />)
 
-    const beforePath = `${SHOTS_DIR}/gpuix-svg-0.png`
-    const afterPath = `${SHOTS_DIR}/gpuix-svg-1.png`
+    const beforePath = `${SHOTS_DIR}/pan-svg-0.png`
+    const afterPath = `${SHOTS_DIR}/pan-svg-1.png`
     if (fs.existsSync(beforePath)) fs.unlinkSync(beforePath)
     if (fs.existsSync(afterPath)) fs.unlinkSync(afterPath)
 

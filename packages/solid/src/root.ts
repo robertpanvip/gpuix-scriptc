@@ -1,32 +1,32 @@
 import { createComponent, createContext, useContext, type JSX } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
+import type { EventPayload } from "@pan/native"
 import {
   createMutationQueue,
   createRendererState,
   unregisterEventHandlers,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import type {
   NativeRenderer,
   RendererRootBinding,
   RootEventHandlers,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import { HostRoot, removeHostNode } from "./host.js"
 import { universalRender } from "./universal.js"
 
-export interface GpuixContextValue {
+export interface PanContextValue {
   renderer: NativeRenderer
   subscribeSelection(callback: (text: string | null) => void): () => void
 }
 
-export const GpuixContext = createContext<GpuixContextValue>()
+export const PanContext = createContext<PanContextValue>()
 
-export function useGpuix(): GpuixContextValue | undefined {
-  return useContext(GpuixContext)
+export function usePan(): PanContextValue | undefined {
+  return useContext(PanContext)
 }
 
-export function useGpuixRequired(): NativeRenderer {
-  const value = useGpuix()
-  if (!value) throw new Error("useGpuixRequired must be used inside a GPUIX root")
+export function usePanRequired(): NativeRenderer {
+  const value = usePan()
+  if (!value) throw new Error("usePanRequired must be used inside a PAN root")
   return value.renderer
 }
 
@@ -125,7 +125,7 @@ export function createRoot(
         attach()
       }
       dispose = universalRender(
-        () => createComponent(GpuixContext.Provider, {
+        () => createComponent(PanContext.Provider, {
           value: {
             renderer,
             subscribeSelection(callback) {

@@ -36,12 +36,7 @@ export function ensureRootIsScheduled(root: FiberRoot): void {
   ensureScheduleIsScheduled();
 }
 export function ensureScheduleIsScheduled(): void {
-  if (__DEV__ && ReactSharedInternals.actQueue !== null) {
-    if (!didScheduleMicrotask_act) {
-      didScheduleMicrotask_act = true;
-      scheduleImmediateRootScheduleTask();
-    }
-  } else {
+  {
     if (!didScheduleMicrotask) {
       didScheduleMicrotask = true;
       scheduleImmediateRootScheduleTask();
@@ -93,9 +88,7 @@ function processRootScheduleInImmediateTask() {
 }
 function processRootScheduleInMicrotask() {
   didScheduleMicrotask = false;
-  if (__DEV__) {
-    didScheduleMicrotask_act = false;
-  }
+  
   mightHavePendingSyncWork = false;
   let syncTransitionLanes = NoLanes;
   if (currentEventTransitionLane !== NoLane) {
@@ -188,7 +181,7 @@ function scheduleTaskForRootDuringMicrotask(root: FiberRoot, currentTime: number
   } else {
     const existingCallbackPriority = root.callbackPriority;
     const newCallbackPriority = getHighestPriorityLane(nextLanes);
-    if (newCallbackPriority === existingCallbackPriority && !(__DEV__ && ReactSharedInternals.actQueue !== null && existingCallbackNode !== fakeActCallbackNode)) {
+    if (newCallbackPriority === existingCallbackPriority && !(false)) {
       return newCallbackPriority;
     } else {
       cancelCallback(existingCallbackNode);
@@ -263,25 +256,17 @@ function performSyncWorkOnRoot(root: FiberRoot, lanes: Lanes) {
 }
 const fakeActCallbackNode = {};
 function scheduleCallback(priorityLevel: PriorityLevel, callback: RenderTaskFn) {
-  if (__DEV__ && ReactSharedInternals.actQueue !== null) {
-    ReactSharedInternals.actQueue.push(callback);
-    return fakeActCallbackNode;
-  } else {
+  {
     return Scheduler_scheduleCallback(priorityLevel, callback);
   }
 }
 function cancelCallback(callbackNode: unknown) {
-  if (__DEV__ && callbackNode === fakeActCallbackNode) {} else if (callbackNode !== null) {
+  { if (callbackNode !== null) {
     Scheduler_cancelCallback(callbackNode);
-  }
+  } }
 }
 function scheduleImmediateRootScheduleTask() {
-  if (__DEV__ && ReactSharedInternals.actQueue !== null) {
-    ReactSharedInternals.actQueue.push(() => {
-      processRootScheduleInMicrotask();
-      return null;
-    });
-  }
+  
   if (supportsMicrotasks) {
     scheduleMicrotask(() => {
       const executionContext = getExecutionContext();

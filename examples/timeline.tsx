@@ -1,7 +1,7 @@
 /**
  * A video-editor timeline, rendered directly on the GPU.
  *
- * It exists to answer one question: can GPUIX carry a real editing surface?
+ * It exists to answer one question: can PAN carry a real editing surface?
  * So it drags clips between tracks, trims both edges with snapping, scrubs a
  * playhead, marquee-selects, zooms under the pointer, and pans on both axes,
  * with a frozen ruler and a frozen track column.
@@ -51,7 +51,7 @@ import {
   useWindowSize,
   type EventPayload,
   type StyleDesc,
-} from '@gpuix/react'
+} from '@pan/react'
 import {
   createProject,
   formatTimecode,
@@ -1455,11 +1455,11 @@ const isEntryPoint =
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()
   render(<TimelineApp />, {
-    title: 'GPUIX · Timeline',
+    title: 'PAN · Timeline',
     width: 1280,
     height: 800,
     debugFrameOverlay: 'full',
     // Agent checks need real GPU paint, not control of the user's keyboard.
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
   })
 }

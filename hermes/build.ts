@@ -1,5 +1,5 @@
 /**
- * Bundle GPUIX apps to CJS for hermes-node. Hermes has no ESM, so dynamic
+ * Bundle PAN apps to CJS for hermes-node. Hermes has no ESM, so dynamic
  * import() in the automation client is stubbed out.
  */
 import * as esbuild from 'esbuild'
@@ -16,12 +16,12 @@ const common: esbuild.BuildOptions = {
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  external: ['@gpuix/native'],
+  external: ['@pan/native'],
   jsx: 'automatic',
-  jsxImportSource: '@gpuix/react',
+  jsxImportSource: '@pan/react',
   define: { 'process.env.NODE_ENV': '"production"' },
   alias: {
-    '@gpuix/react': path.join(repo, 'packages/react'),
+    '@pan/react': path.join(repo, 'packages/react'),
     react: path.join(repo, 'node_modules/react'),
   },
   plugins: [

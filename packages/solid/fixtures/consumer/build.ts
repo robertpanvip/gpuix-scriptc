@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 import * as esbuild from "esbuild"
-import solidPlugin from "@gpuix/solid/bun-plugin"
+import solidPlugin from "@pan/solid/bun-plugin"
 
 const result = await esbuild.build({
   entryPoints: [fileURLToPath(new URL("./build-entry.tsx", import.meta.url))],

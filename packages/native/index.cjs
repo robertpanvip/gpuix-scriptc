@@ -82,13 +82,13 @@ function requireNative() {
   } else if (process.platform === 'android') {
     if (process.arch === 'arm64') {
       try {
-        return require('./gpuix-native.android-arm64.node')
+        return require('./pan-native.android-arm64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-android-arm64')
-        const bindingPackageVersion = require('@gpuix/native-android-arm64/package.json').version
+        const binding = require('@pan/native-android-arm64')
+        const bindingPackageVersion = require('@pan/native-android-arm64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -98,13 +98,13 @@ function requireNative() {
       }
     } else if (process.arch === 'arm') {
       try {
-        return require('./gpuix-native.android-arm-eabi.node')
+        return require('./pan-native.android-arm-eabi.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-android-arm-eabi')
-        const bindingPackageVersion = require('@gpuix/native-android-arm-eabi/package.json').version
+        const binding = require('@pan/native-android-arm-eabi')
+        const bindingPackageVersion = require('@pan/native-android-arm-eabi/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -119,13 +119,13 @@ function requireNative() {
     if (process.arch === 'x64') {
       if ((process.config && process.config.variables && process.config.variables.shlib_suffix === 'dll.a') || (process.config && process.config.variables && process.config.variables.node_target_type === 'shared_library')) {
         try {
-          return require('./gpuix-native.win32-x64-gnu.node')
+          return require('./pan-native.win32-x64-gnu.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-win32-x64-gnu')
-          const bindingPackageVersion = require('@gpuix/native-win32-x64-gnu/package.json').version
+          const binding = require('@pan/native-win32-x64-gnu')
+          const bindingPackageVersion = require('@pan/native-win32-x64-gnu/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -135,13 +135,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.win32-x64-msvc.node')
+          return require('./pan-native.win32-x64-msvc.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-win32-x64-msvc')
-          const bindingPackageVersion = require('@gpuix/native-win32-x64-msvc/package.json').version
+          const binding = require('@pan/native-win32-x64-msvc')
+          const bindingPackageVersion = require('@pan/native-win32-x64-msvc/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -152,13 +152,13 @@ function requireNative() {
       }
     } else if (process.arch === 'ia32') {
       try {
-        return require('./gpuix-native.win32-ia32-msvc.node')
+        return require('./pan-native.win32-ia32-msvc.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-win32-ia32-msvc')
-        const bindingPackageVersion = require('@gpuix/native-win32-ia32-msvc/package.json').version
+        const binding = require('@pan/native-win32-ia32-msvc')
+        const bindingPackageVersion = require('@pan/native-win32-ia32-msvc/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -168,13 +168,13 @@ function requireNative() {
       }
     } else if (process.arch === 'arm64') {
       try {
-        return require('./gpuix-native.win32-arm64-msvc.node')
+        return require('./pan-native.win32-arm64-msvc.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-win32-arm64-msvc')
-        const bindingPackageVersion = require('@gpuix/native-win32-arm64-msvc/package.json').version
+        const binding = require('@pan/native-win32-arm64-msvc')
+        const bindingPackageVersion = require('@pan/native-win32-arm64-msvc/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -187,13 +187,13 @@ function requireNative() {
     }
   } else if (process.platform === 'darwin') {
     try {
-      return require('./gpuix-native.darwin-universal.node')
+      return require('./pan-native.darwin-universal.node')
     } catch (e) {
       loadErrors.push(e)
     }
     try {
-      const binding = require('@gpuix/native-darwin-universal')
-      const bindingPackageVersion = require('@gpuix/native-darwin-universal/package.json').version
+      const binding = require('@pan/native-darwin-universal')
+      const bindingPackageVersion = require('@pan/native-darwin-universal/package.json').version
       if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
         throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
       }
@@ -203,13 +203,13 @@ function requireNative() {
     }
     if (process.arch === 'x64') {
       try {
-        return require('./gpuix-native.darwin-x64.node')
+        return require('./pan-native.darwin-x64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-darwin-x64')
-        const bindingPackageVersion = require('@gpuix/native-darwin-x64/package.json').version
+        const binding = require('@pan/native-darwin-x64')
+        const bindingPackageVersion = require('@pan/native-darwin-x64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -219,13 +219,13 @@ function requireNative() {
       }
     } else if (process.arch === 'arm64') {
       try {
-        return require('./gpuix-native.darwin-arm64.node')
+        return require('./pan-native.darwin-arm64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-darwin-arm64')
-        const bindingPackageVersion = require('@gpuix/native-darwin-arm64/package.json').version
+        const binding = require('@pan/native-darwin-arm64')
+        const bindingPackageVersion = require('@pan/native-darwin-arm64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -239,13 +239,13 @@ function requireNative() {
   } else if (process.platform === 'freebsd') {
     if (process.arch === 'x64') {
       try {
-        return require('./gpuix-native.freebsd-x64.node')
+        return require('./pan-native.freebsd-x64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-freebsd-x64')
-        const bindingPackageVersion = require('@gpuix/native-freebsd-x64/package.json').version
+        const binding = require('@pan/native-freebsd-x64')
+        const bindingPackageVersion = require('@pan/native-freebsd-x64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -255,13 +255,13 @@ function requireNative() {
       }
     } else if (process.arch === 'arm64') {
       try {
-        return require('./gpuix-native.freebsd-arm64.node')
+        return require('./pan-native.freebsd-arm64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-freebsd-arm64')
-        const bindingPackageVersion = require('@gpuix/native-freebsd-arm64/package.json').version
+        const binding = require('@pan/native-freebsd-arm64')
+        const bindingPackageVersion = require('@pan/native-freebsd-arm64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -276,13 +276,13 @@ function requireNative() {
     if (process.arch === 'x64') {
       if (isMusl()) {
         try {
-          return require('./gpuix-native.linux-x64-musl.node')
+          return require('./pan-native.linux-x64-musl.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-x64-musl')
-          const bindingPackageVersion = require('@gpuix/native-linux-x64-musl/package.json').version
+          const binding = require('@pan/native-linux-x64-musl')
+          const bindingPackageVersion = require('@pan/native-linux-x64-musl/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -292,13 +292,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.linux-x64-gnu.node')
+          return require('./pan-native.linux-x64-gnu.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-x64-gnu')
-          const bindingPackageVersion = require('@gpuix/native-linux-x64-gnu/package.json').version
+          const binding = require('@pan/native-linux-x64-gnu')
+          const bindingPackageVersion = require('@pan/native-linux-x64-gnu/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -310,13 +310,13 @@ function requireNative() {
     } else if (process.arch === 'arm64') {
       if (isMusl()) {
         try {
-          return require('./gpuix-native.linux-arm64-musl.node')
+          return require('./pan-native.linux-arm64-musl.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-arm64-musl')
-          const bindingPackageVersion = require('@gpuix/native-linux-arm64-musl/package.json').version
+          const binding = require('@pan/native-linux-arm64-musl')
+          const bindingPackageVersion = require('@pan/native-linux-arm64-musl/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -326,13 +326,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.linux-arm64-gnu.node')
+          return require('./pan-native.linux-arm64-gnu.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-arm64-gnu')
-          const bindingPackageVersion = require('@gpuix/native-linux-arm64-gnu/package.json').version
+          const binding = require('@pan/native-linux-arm64-gnu')
+          const bindingPackageVersion = require('@pan/native-linux-arm64-gnu/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -344,13 +344,13 @@ function requireNative() {
     } else if (process.arch === 'arm') {
       if (isMusl()) {
         try {
-          return require('./gpuix-native.linux-arm-musleabihf.node')
+          return require('./pan-native.linux-arm-musleabihf.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-arm-musleabihf')
-          const bindingPackageVersion = require('@gpuix/native-linux-arm-musleabihf/package.json').version
+          const binding = require('@pan/native-linux-arm-musleabihf')
+          const bindingPackageVersion = require('@pan/native-linux-arm-musleabihf/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -360,13 +360,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.linux-arm-gnueabihf.node')
+          return require('./pan-native.linux-arm-gnueabihf.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-arm-gnueabihf')
-          const bindingPackageVersion = require('@gpuix/native-linux-arm-gnueabihf/package.json').version
+          const binding = require('@pan/native-linux-arm-gnueabihf')
+          const bindingPackageVersion = require('@pan/native-linux-arm-gnueabihf/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -378,13 +378,13 @@ function requireNative() {
     } else if (process.arch === 'loong64') {
       if (isMusl()) {
         try {
-          return require('./gpuix-native.linux-loong64-musl.node')
+          return require('./pan-native.linux-loong64-musl.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-loong64-musl')
-          const bindingPackageVersion = require('@gpuix/native-linux-loong64-musl/package.json').version
+          const binding = require('@pan/native-linux-loong64-musl')
+          const bindingPackageVersion = require('@pan/native-linux-loong64-musl/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -394,13 +394,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.linux-loong64-gnu.node')
+          return require('./pan-native.linux-loong64-gnu.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-loong64-gnu')
-          const bindingPackageVersion = require('@gpuix/native-linux-loong64-gnu/package.json').version
+          const binding = require('@pan/native-linux-loong64-gnu')
+          const bindingPackageVersion = require('@pan/native-linux-loong64-gnu/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -412,13 +412,13 @@ function requireNative() {
     } else if (process.arch === 'riscv64') {
       if (isMusl()) {
         try {
-          return require('./gpuix-native.linux-riscv64-musl.node')
+          return require('./pan-native.linux-riscv64-musl.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-riscv64-musl')
-          const bindingPackageVersion = require('@gpuix/native-linux-riscv64-musl/package.json').version
+          const binding = require('@pan/native-linux-riscv64-musl')
+          const bindingPackageVersion = require('@pan/native-linux-riscv64-musl/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -428,13 +428,13 @@ function requireNative() {
         }
       } else {
         try {
-          return require('./gpuix-native.linux-riscv64-gnu.node')
+          return require('./pan-native.linux-riscv64-gnu.node')
         } catch (e) {
           loadErrors.push(e)
         }
         try {
-          const binding = require('@gpuix/native-linux-riscv64-gnu')
-          const bindingPackageVersion = require('@gpuix/native-linux-riscv64-gnu/package.json').version
+          const binding = require('@pan/native-linux-riscv64-gnu')
+          const bindingPackageVersion = require('@pan/native-linux-riscv64-gnu/package.json').version
           if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
@@ -445,13 +445,13 @@ function requireNative() {
       }
     } else if (process.arch === 'ppc64') {
       try {
-        return require('./gpuix-native.linux-ppc64-gnu.node')
+        return require('./pan-native.linux-ppc64-gnu.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-linux-ppc64-gnu')
-        const bindingPackageVersion = require('@gpuix/native-linux-ppc64-gnu/package.json').version
+        const binding = require('@pan/native-linux-ppc64-gnu')
+        const bindingPackageVersion = require('@pan/native-linux-ppc64-gnu/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -461,13 +461,13 @@ function requireNative() {
       }
     } else if (process.arch === 's390x') {
       try {
-        return require('./gpuix-native.linux-s390x-gnu.node')
+        return require('./pan-native.linux-s390x-gnu.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-linux-s390x-gnu')
-        const bindingPackageVersion = require('@gpuix/native-linux-s390x-gnu/package.json').version
+        const binding = require('@pan/native-linux-s390x-gnu')
+        const bindingPackageVersion = require('@pan/native-linux-s390x-gnu/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -481,13 +481,13 @@ function requireNative() {
   } else if (process.platform === 'openharmony') {
     if (process.arch === 'arm64') {
       try {
-        return require('./gpuix-native.openharmony-arm64.node')
+        return require('./pan-native.openharmony-arm64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-openharmony-arm64')
-        const bindingPackageVersion = require('@gpuix/native-openharmony-arm64/package.json').version
+        const binding = require('@pan/native-openharmony-arm64')
+        const bindingPackageVersion = require('@pan/native-openharmony-arm64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -497,13 +497,13 @@ function requireNative() {
       }
     } else if (process.arch === 'x64') {
       try {
-        return require('./gpuix-native.openharmony-x64.node')
+        return require('./pan-native.openharmony-x64.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-openharmony-x64')
-        const bindingPackageVersion = require('@gpuix/native-openharmony-x64/package.json').version
+        const binding = require('@pan/native-openharmony-x64')
+        const bindingPackageVersion = require('@pan/native-openharmony-x64/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -513,13 +513,13 @@ function requireNative() {
       }
     } else if (process.arch === 'arm') {
       try {
-        return require('./gpuix-native.openharmony-arm.node')
+        return require('./pan-native.openharmony-arm.node')
       } catch (e) {
         loadErrors.push(e)
       }
       try {
-        const binding = require('@gpuix/native-openharmony-arm')
-        const bindingPackageVersion = require('@gpuix/native-openharmony-arm/package.json').version
+        const binding = require('@pan/native-openharmony-arm')
+        const bindingPackageVersion = require('@pan/native-openharmony-arm/package.json').version
         if (bindingPackageVersion !== '0.11.0' && process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           throw new Error(`Native binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
@@ -635,10 +635,10 @@ if (!nativeBinding || forceWasi) {
     let candidateError = null
     let candidateFailed = false
     try {
-      candidateError = __napiWasiResolveCandidate('./gpuix-native.wasi.cjs', false, ['./gpuix-native.wasm32-wasi.debug.wasm', './gpuix-native.wasm32-wasi.wasm'])
+      candidateError = __napiWasiResolveCandidate('./pan-native.wasi.cjs', false, ['./pan-native.wasm32-wasi.debug.wasm', './pan-native.wasm32-wasi.wasm'])
       candidateFailed = candidateError !== null
       if (!candidateFailed) {
-        wasiBinding = require('./gpuix-native.wasi.cjs')
+        wasiBinding = require('./pan-native.wasi.cjs')
         nativeBinding = wasiBinding
         __napiLoadedBindingTarget = 'wasm32-wasi'
         wasiBindingLoaded = true
@@ -656,16 +656,16 @@ if (!nativeBinding || forceWasi) {
     let candidateError = null
     let candidateFailed = false
     try {
-      candidateError = __napiWasiResolveCandidate('@gpuix/native-wasm32-wasi', true, undefined)
+      candidateError = __napiWasiResolveCandidate('@pan/native-wasm32-wasi', true, undefined)
       candidateFailed = candidateError !== null
       if (!candidateFailed) {
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
-          const bindingPackageVersion = require('@gpuix/native-wasm32-wasi/package.json').version
+          const bindingPackageVersion = require('@pan/native-wasm32-wasi/package.json').version
           if (bindingPackageVersion !== '0.11.0') {
             throw new Error(`WASI binding package version mismatch, expected 0.11.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
-        wasiBinding = require('@gpuix/native-wasm32-wasi')
+        wasiBinding = require('@pan/native-wasm32-wasi')
         nativeBinding = wasiBinding
         __napiLoadedBindingTarget = 'wasm32-wasi'
         wasiBindingLoaded = true
@@ -779,9 +779,9 @@ function __napiStampBindingTarget(exportsObject, target) {
 module.exports.__napiBindingTarget = __napiStampBindingTarget(nativeBinding, __napiLoadedBindingTarget)
 module.exports = nativeBinding
 module.exports.AvailableUpdate = nativeBinding.AvailableUpdate
-module.exports.GpuixRenderer = nativeBinding.GpuixRenderer
-module.exports.TestGpuixRenderer = nativeBinding.TestGpuixRenderer
+module.exports.PanRenderer = nativeBinding.PanRenderer
+module.exports.TestPanRenderer = nativeBinding.TestPanRenderer
 module.exports.checkUpdate = nativeBinding.checkUpdate
-module.exports.hasTestGpuixRenderer = nativeBinding.hasTestGpuixRenderer
+module.exports.hasTestPanRenderer = nativeBinding.hasTestPanRenderer
 module.exports.isTerminal = nativeBinding.isTerminal
 module.exports.rollbackUpdate = nativeBinding.rollbackUpdate

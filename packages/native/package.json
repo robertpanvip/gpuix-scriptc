@@ -1,5 +1,5 @@
 {
-  "name": "@gpuix/native",
+  "name": "@pan/native",
   "version": "0.11.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -7,7 +7,9 @@
   "types": "index.d.ts",
   "browser": "browser.mjs",
   "exports": {
+    "./package.json": "./package.json",
     ".": {
+      "scriptc": "./js/ffi.ts",
       "browser": "./browser.mjs",
       "types": "./index.d.ts",
       "import": "./index.js",
@@ -24,11 +26,6 @@
       "import": "./dist/testing.js",
       "default": "./dist/testing.js"
     },
-    "./automation": {
-      "types": "./dist/automation/index.d.ts",
-      "import": "./dist/automation/index.js",
-      "default": "./dist/automation/index.js"
-    },
     "./cpu-throttle": {
       "types": "./dist/cpu-throttle.d.ts",
       "import": "./dist/cpu-throttle.js",
@@ -40,9 +37,16 @@
       "default": "./dist/idle-gc.js"
     },
     "./runtime": {
+      "scriptc": "./js/scriptc-runtime.ts",
       "types": "./dist/runtime.d.ts",
       "import": "./dist/runtime.js",
       "default": "./dist/runtime.js"
+    },
+    "./automation": {
+      "scriptc": "./js/scriptc-automation.ts",
+      "types": "./dist/automation/index.d.ts",
+      "import": "./dist/automation/index.js",
+      "default": "./dist/automation/index.js"
     }
   },
   "repository": {
@@ -55,12 +59,13 @@
   },
   "scripts": {
     "build": "npm run build:js",
-    "build:js": "tsc",
+    "build:js": "cp ../native-ffi/index.d.ts ffi-declarations.d.ts && tsc",
     "build:web": "npx tsx ../../scripts/web.ts --build-only",
-    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/native locally. CI builds all platform binaries. See AGENTS.md.'); process.exit(1) }\" && npm run build:js && npm run build:web",
+    "prepublishOnly": "npm run build:js",
     "test": "vitest run js/__tests__"
   },
   "dependencies": {
+    "@pan/native-ffi": "0.11.0",
     "eventsource-parser": "^4.1.0",
     "zod": "^4.4.3"
   },
@@ -73,9 +78,14 @@
     "index.js",
     "index.cjs",
     "index.d.ts",
+    "ffi-declarations.d.ts",
     "browser.mjs",
     "dist",
+    "js",
     "wasm",
     "LICENSE"
-  ]
+  ],
+  "scriptc": {
+    "source": true
+  }
 }

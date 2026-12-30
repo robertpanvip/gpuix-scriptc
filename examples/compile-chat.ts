@@ -1,6 +1,6 @@
 import { compileNative } from '../scripts/node-compat.ts'
 /**
- * Compile the GPUIX chat example into a standalone Bun binary.
+ * Compile the PAN chat example into a standalone Bun binary.
  * On macOS also wraps it in a .app so Finder and Dock can show a custom icon.
  *
  * CI sets COMPILE_OUT, COMPILE_TARGET, COMPILE_SKIP_ICONS, COMPILE_SKIP_APP.
@@ -20,7 +20,7 @@ const COMPILE_TARGET = process.env.COMPILE_TARGET
 const WINDOWS =
   process.platform === 'win32' || (COMPILE_TARGET ?? '').includes('windows')
 const BINARY = path.join(DIST, outputName())
-const APP_NAME = 'GPUIX Chat'
+const APP_NAME = 'PAN Chat'
 const APP_BUNDLE = path.join(DIST, `${APP_NAME}.app`)
 
 function outputName(): string {
@@ -141,9 +141,9 @@ async function compileBinary(): Promise<void> {
     compile.windows = {
       hideConsole: true,
       title: APP_NAME,
-      publisher: 'GPUIX',
+      publisher: 'PAN',
       version: '0.1.0',
-      description: 'Native GPUIX chat example',
+      description: 'Native PAN chat example',
     }
     if (process.platform === 'win32' && existsSync(ICO)) {
       compile.windows.icon = ICO
@@ -192,7 +192,7 @@ function wrapMacApp(): void {
     '  <string>chat</string>',
     ...iconEntries,
     '  <key>CFBundleIdentifier</key>',
-    '  <string>dev.gpuix.chat</string>',
+    '  <string>dev.pan.chat</string>',
     '  <key>CFBundleInfoDictionaryVersion</key>',
     '  <string>6.0</string>',
     '  <key>CFBundleName</key>',

@@ -9,7 +9,7 @@
     "target": "ESNext",
     "lib": ["ESNext"],
     "jsx": "react-jsx",
-    "jsxImportSource": "@gpuix/react",
+    "jsxImportSource": "@pan/react",
     "types": ["node"],
     "declaration": true,
     "declarationMap": true,

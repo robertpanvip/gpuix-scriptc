@@ -3,7 +3,7 @@ import type {
   EdgeInsets,
   ElementBounds,
   EventPayload,
-  GpuixRenderer,
+  PanRenderer,
   HighlightMatch,
   PathPromptOptions,
   WindowInsets as NativeWindowInsets,
@@ -241,7 +241,7 @@ export type StateStyleDesc = Omit<
   "hover" | "active" | "focusVisible" | "keyboardFocusDim"
 >
 
-// Element types supported by GPUIX
+// Element types supported by PAN
 export type ElementType =
   | "div"
   | "text"
@@ -295,7 +295,7 @@ export interface SyntaxTheme {
  * These live in the theme, not in Rust constants, so tuning a row height or a
  * heading scale is a framework render and needs no native rebuild.
  */
-export interface GpuixMetrics {
+export interface PanMetrics {
   // Code blocks. Shared by <code> and the markdown fenced block.
   codeTextSize?: number
   codeLineHeight?: number
@@ -341,7 +341,7 @@ export interface GpuixMetrics {
  * Theme tokens for the native text components. Every field is optional and
  * layers on top of the built-in dark theme (or light, via `appearance`).
  */
-export interface GpuixTheme {
+export interface PanTheme {
   appearance?: "dark" | "light"
   bg?: string
   border?: string
@@ -359,7 +359,7 @@ export interface GpuixTheme {
   fontSans?: string
   fontMono?: string
   syntax?: SyntaxTheme
-  metrics?: GpuixMetrics
+  metrics?: PanMetrics
 }
 
 /** One `highlight` entry. See `HostProps.highlight`. */
@@ -515,11 +515,6 @@ export interface HostProps {
   "aria-valuetext"?: string
   /** Heading level, 1-based. */
   "aria-level"?: number
-  /**
-   * Any other ARIA attribute. The native mapper in `accessibility.rs` is the
-   * only list of supported names (README "Accessibility"); it ignores the rest.
-   */
-  [aria: `aria-${string}`]: AriaPropValue
   /** Stable locator id for automation. */
   testId?: string
   /** Internal native animation description used by motion components. */
@@ -532,7 +527,7 @@ export interface InputProps extends HostProps {
   value?: string
   placeholder?: string
   readOnly?: boolean
-  theme?: GpuixTheme
+  theme?: PanTheme
 }
 
 export interface TextareaProps extends InputProps {
@@ -549,8 +544,14 @@ export type VirtualListShared = {
   overdraw?: number
   onVisibleRange?: (event: EventPayload) => void
   role?: string
-  /** Any `aria-*` attribute; see `HostProps`. */
-  [aria: `aria-${string}`]: AriaPropValue
+  /** Supported `aria-*` attributes; see `HostProps`. */
+  "aria-label"?: string
+  "aria-description"?: string
+  "aria-id"?: string
+  "aria-expanded"?: boolean
+  "aria-selected"?: boolean
+  "aria-valuetext"?: string
+  "aria-level"?: number
   testId?: string
 }
 
@@ -611,7 +612,7 @@ export interface CodeProps extends HostProps {
   /** File path, used for extension-based language detection. */
   path?: string
   showLineNumbers?: boolean
-  theme?: GpuixTheme
+  theme?: PanTheme
 }
 
 // Props for the <diff> custom element — a unified diff viewer.
@@ -629,7 +630,7 @@ export interface DiffProps extends HostProps {
   scroll?: boolean
   /** Paint this many line rows, then a Show more row. */
   maxLines?: number
-  theme?: GpuixTheme
+  theme?: PanTheme
   /** Fires when a file header is clicked. `event.value` is the file path. */
   onToggleFile?: (event: EventPayload) => void
   /** Fires when Show more is clicked. `event.value` is the hidden line count. */
@@ -643,7 +644,7 @@ export interface DiffProps extends HostProps {
 export interface MarkdownProps extends HostProps {
   /** GitHub-flavoured markdown. Tables, strikethrough and task lists are on. */
   source?: string
-  theme?: GpuixTheme
+  theme?: PanTheme
   /** Fires when a block containing links is clicked. `event.value` is the URL. */
   onLinkClick?: (event: EventPayload) => void
 }
@@ -674,15 +675,15 @@ export interface AnchoredProps extends HostProps {
   fill?: "window"
 }
 
-export type MutationHost = Pick<GpuixRenderer, "applyBatch">
-export type WindowSizeHost = Pick<GpuixRenderer, "getWindowSize">
-export type WindowInsetsHost = Pick<GpuixRenderer, "getWindowInsets">
-export type SelectionHost = Pick<GpuixRenderer, "getSelectedText">
+export type MutationHost = Pick<PanRenderer, "applyBatch">
+export type WindowSizeHost = Pick<PanRenderer, "getWindowSize">
+export type WindowInsetsHost = Pick<PanRenderer, "getWindowInsets">
+export type SelectionHost = Pick<PanRenderer, "getSelectedText">
 /** `applyBatch` plus the live renderer methods a host may also expose. */
 export type NativeRenderer = MutationHost &
   Partial<
     Pick<
-      GpuixRenderer,
+      PanRenderer,
       | "focusElement"
       | "focusNext"
       | "focusPrevious"

@@ -3,8 +3,7 @@ export function createRef(): RefObject {
   const refObject = {
     current: null
   };
-  if (__DEV__) {
-    Object.seal(refObject);
-  }
+  // Note: the official build calls Object.seal(refObject) in dev, but scriptc
+  // has no lowering for Object.seal, so the dev-only freeze is dropped here.
   return refObject;
 }

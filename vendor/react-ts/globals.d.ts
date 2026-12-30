@@ -1,5 +1,4 @@
 // @ts-nocheck
-declare const __DEV__: boolean;
 declare const __PROFILE__: boolean;
 declare const __VARIANT__: boolean;
 declare const __EXPERIMENTAL__: boolean;

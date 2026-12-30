@@ -1,4 +1,4 @@
-/// Tests for GPUIX style properties added for diff-viewer support.
+/// Tests for PAN style properties added for diff-viewer support.
 ///
 /// Validates: alignSelf, flexShrink/flexGrow values, fontFamily, fontWeight,
 /// text backgroundColor, and flexWrap — all through the full native GPUI
@@ -104,7 +104,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-align-self.png`
+      const path = `${SCREENSHOT_DIR}/pan-align-self.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -166,7 +166,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-flex-shrink.png`
+      const path = `${SCREENSHOT_DIR}/pan-flex-shrink.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -234,7 +234,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-flex-grow.png`
+      const path = `${SCREENSHOT_DIR}/pan-flex-grow.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -293,7 +293,7 @@ describeNative("style properties", () => {
       `)
 
       // Screenshot to verify visual difference between fonts
-      const path = `${SCREENSHOT_DIR}/gpuix-font-family.png`
+      const path = `${SCREENSHOT_DIR}/pan-font-family.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -323,7 +323,7 @@ describeNative("style properties", () => {
       }
 
       testRoot.render(<DefaultFont />)
-      const pathDefault = `${SCREENSHOT_DIR}/gpuix-font-default.png`
+      const pathDefault = `${SCREENSHOT_DIR}/pan-font-default.png`
       if (fs.existsSync(pathDefault)) fs.unlinkSync(pathDefault)
       testRoot.renderer.captureScreenshot(pathDefault)
 
@@ -351,7 +351,7 @@ describeNative("style properties", () => {
       // Need a fresh test root for the second render
       const testRoot2 = createTestRoot()
       testRoot2.render(<MonoFont />)
-      const pathMono = `${SCREENSHOT_DIR}/gpuix-font-mono.png`
+      const pathMono = `${SCREENSHOT_DIR}/pan-font-mono.png`
       if (fs.existsSync(pathMono)) fs.unlinkSync(pathMono)
       testRoot2.renderer.captureScreenshot(pathMono)
 
@@ -404,7 +404,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-font-weight.png`
+      const path = `${SCREENSHOT_DIR}/pan-font-weight.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -455,7 +455,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-font-weight-numeric.png`
+      const path = `${SCREENSHOT_DIR}/pan-font-weight-numeric.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -531,7 +531,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-text-bg.png`
+      const path = `${SCREENSHOT_DIR}/pan-text-bg.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -593,7 +593,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-flex-wrap.png`
+      const path = `${SCREENSHOT_DIR}/pan-flex-wrap.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -755,7 +755,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-row.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-row.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -801,7 +801,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-whitespace-nowrap.png`
+      const path = `${SCREENSHOT_DIR}/pan-whitespace-nowrap.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -837,7 +837,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<WrapTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-whitespace-normal.png`
+      const path = `${SCREENSHOT_DIR}/pan-whitespace-normal.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -884,13 +884,13 @@ describeNative("style properties", () => {
       }
 
       testRoot.render(<NowrapBox />)
-      const pathNowrap = `${SCREENSHOT_DIR}/gpuix-ws-nowrap-cmp.png`
+      const pathNowrap = `${SCREENSHOT_DIR}/pan-ws-nowrap-cmp.png`
       if (fs.existsSync(pathNowrap)) fs.unlinkSync(pathNowrap)
       testRoot.renderer.captureScreenshot(pathNowrap)
 
       const testRoot2 = createTestRoot()
       testRoot2.render(<NormalBox />)
-      const pathNormal = `${SCREENSHOT_DIR}/gpuix-ws-normal-cmp.png`
+      const pathNormal = `${SCREENSHOT_DIR}/pan-ws-normal-cmp.png`
       if (fs.existsSync(pathNormal)) fs.unlinkSync(pathNormal)
       testRoot2.renderer.captureScreenshot(pathNormal)
 
@@ -924,7 +924,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<DivNowrapTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-whitespace-div-nowrap.png`
+      const path = `${SCREENSHOT_DIR}/pan-whitespace-div-nowrap.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -972,7 +972,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<EllipsisTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-text-overflow-ellipsis.png`
+      const path = `${SCREENSHOT_DIR}/pan-text-overflow-ellipsis.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1016,7 +1016,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<EllipsisStartTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-text-overflow-start.png`
+      const path = `${SCREENSHOT_DIR}/pan-text-overflow-start.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1057,13 +1057,13 @@ describeNative("style properties", () => {
       }
 
       testRoot.render(<EndEllipsis />)
-      const pathEnd = `${SCREENSHOT_DIR}/gpuix-ellipsis-end-cmp.png`
+      const pathEnd = `${SCREENSHOT_DIR}/pan-ellipsis-end-cmp.png`
       if (fs.existsSync(pathEnd)) fs.unlinkSync(pathEnd)
       testRoot.renderer.captureScreenshot(pathEnd)
 
       const testRoot2 = createTestRoot()
       testRoot2.render(<StartEllipsis />)
-      const pathStart = `${SCREENSHOT_DIR}/gpuix-ellipsis-start-cmp.png`
+      const pathStart = `${SCREENSHOT_DIR}/pan-ellipsis-start-cmp.png`
       if (fs.existsSync(pathStart)) fs.unlinkSync(pathStart)
       testRoot2.renderer.captureScreenshot(pathStart)
 
@@ -1108,7 +1108,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-text-overflow-short.png`
+      const path = `${SCREENSHOT_DIR}/pan-text-overflow-short.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1171,7 +1171,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<LineClampTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-line-clamp.png`
+      const path = `${SCREENSHOT_DIR}/pan-line-clamp.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1202,7 +1202,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<DivClampTest />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-line-clamp-div.png`
+      const path = `${SCREENSHOT_DIR}/pan-line-clamp-div.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1237,13 +1237,13 @@ describeNative("style properties", () => {
       }
 
       testRoot.render(<Clamp1 />)
-      const path1 = `${SCREENSHOT_DIR}/gpuix-clamp1-cmp.png`
+      const path1 = `${SCREENSHOT_DIR}/pan-clamp1-cmp.png`
       if (fs.existsSync(path1)) fs.unlinkSync(path1)
       testRoot.renderer.captureScreenshot(path1)
 
       const testRoot2 = createTestRoot()
       testRoot2.render(<Clamp3 />)
-      const path3 = `${SCREENSHOT_DIR}/gpuix-clamp3-cmp.png`
+      const path3 = `${SCREENSHOT_DIR}/pan-clamp3-cmp.png`
       if (fs.existsSync(path3)) fs.unlinkSync(path3)
       testRoot2.renderer.captureScreenshot(path3)
 
@@ -1275,7 +1275,7 @@ describeNative("style properties", () => {
 
       testRoot.render(<Clamp0Test />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-line-clamp-zero.png`
+      const path = `${SCREENSHOT_DIR}/pan-line-clamp-zero.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1336,7 +1336,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-hover-style.png`
+      const path = `${SCREENSHOT_DIR}/pan-hover-style.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1375,7 +1375,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-hover-color.png`
+      const path = `${SCREENSHOT_DIR}/pan-hover-color.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1440,7 +1440,7 @@ describeNative("style properties", () => {
 
       // 1) Baseline screenshot — cursor far away from the element
       testRoot.renderer.nativeSimulateMouseMove(10, 10)
-      const pathBefore = `${SCREENSHOT_DIR}/gpuix-hover-before.png`
+      const pathBefore = `${SCREENSHOT_DIR}/pan-hover-before.png`
       if (fs.existsSync(pathBefore)) fs.unlinkSync(pathBefore)
       testRoot.renderer.captureScreenshot(pathBefore)
       expect(fs.existsSync(pathBefore)).toBe(true)
@@ -1452,7 +1452,7 @@ describeNative("style properties", () => {
       testRoot.renderer.nativeSimulateMouseMove(640, 346)
       // Flush to let GPUI re-render with hover state
       testRoot.renderer.flush()
-      const pathAfter = `${SCREENSHOT_DIR}/gpuix-hover-after.png`
+      const pathAfter = `${SCREENSHOT_DIR}/pan-hover-after.png`
       if (fs.existsSync(pathAfter)) fs.unlinkSync(pathAfter)
       testRoot.renderer.captureScreenshot(pathAfter)
       expect(fs.existsSync(pathAfter)).toBe(true)
@@ -1547,7 +1547,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-active-style.png`
+      const path = `${SCREENSHOT_DIR}/pan-active-style.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1607,7 +1607,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-hover-active.png`
+      const path = `${SCREENSHOT_DIR}/pan-hover-active.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1648,7 +1648,7 @@ describeNative("style properties", () => {
       `)
 
       // Verify it renders and screenshots without crash
-      const path = `${SCREENSHOT_DIR}/gpuix-hover-click.png`
+      const path = `${SCREENSHOT_DIR}/pan-hover-click.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -1708,7 +1708,7 @@ describeNative("style properties", () => {
         ]
       `)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-pre-like.png`
+      const path = `${SCREENSHOT_DIR}/pan-pre-like.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)

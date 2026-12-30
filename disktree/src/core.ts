@@ -2,7 +2,7 @@
  * disktree core: scan, classify, lay out, and rank a directory tree.
  *
  * A TypeScript port of the parts of https://github.com/tobi/disktree that the
- * GPUIX example needs. No UI here, so the logic is testable on its own.
+ * PAN example needs. No UI here, so the logic is testable on its own.
  *
  *   scan()        parallel lstat walk, disk usage = st_blocks × 512, hardlinks once
  *   classify()    kind of data from directory names, and what is reclaimable

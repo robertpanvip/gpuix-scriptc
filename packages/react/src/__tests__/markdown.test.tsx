@@ -11,7 +11,7 @@ import { expectScreenshotsDiffer, SHOTS_DIR } from "./test-utils.js"
 const describeNative = hasNativeTestRenderer ? describe : describe.skip
 
 const DOC = [
-  "# GPUIX",
+  "# PAN",
   "",
   "Build **native** desktop apps with *React*, rendered on the `GPU`.",
   "",

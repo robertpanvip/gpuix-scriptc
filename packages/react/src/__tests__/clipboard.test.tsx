@@ -10,7 +10,7 @@
 
 import React from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { GpuixRenderer } from "@gpuix/native"
+import { PanRenderer } from "@pan/native"
 import { render, resetRender } from "../reconciler/renderer.js"
 import { hasNativeTestRenderer, TestRenderer } from "../testing.js"
 
@@ -28,8 +28,8 @@ describeNative("clipboard", () => {
 
   it("reads back the text it wrote", () => {
     const renderer = mountClipboardWindow()
-    renderer.writeToClipboard("gpuix clipboard — é世")
-    expect(renderer.readFromClipboard()).toBe("gpuix clipboard — é世")
+    renderer.writeToClipboard("pan clipboard — é世")
+    expect(renderer.readFromClipboard()).toBe("pan clipboard — é世")
   })
 
   it("writes an empty string as an entry instead of no-op", () => {
@@ -45,7 +45,7 @@ describeNative("clipboard", () => {
   })
 
   it("fails to read through a renderer that never opened a window", () => {
-    const renderer = new GpuixRenderer()
+    const renderer = new PanRenderer()
     expect(() => renderer.readFromClipboard()).toThrow(/not initialized|not running/)
   })
 })

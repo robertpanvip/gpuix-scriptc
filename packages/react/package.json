@@ -1,13 +1,15 @@
 {
-  "name": "@gpuix/react",
+  "name": "@pan/react",
   "version": "0.11.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./package.json": "./package.json",
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./scriptc/index.ts",
+      "scriptc": "./scriptc/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
@@ -64,6 +66,8 @@
   },
   "files": [
     "dist",
+    "src",
+    "scriptc",
     "jsx-runtime.js",
     "jsx-runtime.d.ts",
     "jsx-dev-runtime.js",
@@ -79,7 +83,7 @@
     "access": "public"
   },
   "scripts": {
-    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/react locally. CI is the only release path. See AGENTS.md.'); process.exit(1) }\"",
+    "prepublishOnly": "npm run build",
     "build": "tsc",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "dev": "tsc --watch",
@@ -87,7 +91,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@gpuix/native": "file:../native",
+    "@pan/native": "0.11.0",
     "react-reconciler": "^0.33.0"
   },
   "peerDependencies": {
@@ -101,5 +105,8 @@
     "react-refresh": "^0.18.0",
     "typescript": "^7.1.2",
     "vitest": "^4.0.18"
+  },
+  "scriptc": {
+    "source": true
   }
 }

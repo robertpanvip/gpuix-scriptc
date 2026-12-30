@@ -1,6 +1,6 @@
 // GPUI renderer host configuration for the statically compiled React 19 reconciler.
 //
-// Mirrors gpuix's mutation-based protocol (`packages/react/src/reconciler/host-config.ts`):
+// Mirrors pan's mutation-based protocol (`packages/react/src/reconciler/host-config.ts`):
 // host nodes carry numeric GPUI element ids; every host callback translates into a
 // MutationRenderer call on the container, flushed atomically in `resetAfterCommit`.
 // No `Object.defineProperties` object-shape mutation, no runtime code generation:
@@ -25,20 +25,18 @@ export interface MutationRenderer {
   appendChild(parentId: number, childId: number): void
   insertBefore(parentId: number, childId: number, beforeId: number): void
   setStyle(id: number, style: unknown): void
-  setProperty(id: number, name: string, value: unknown): void
-  removeProperty(id: number, name: string): void
   flushMutations(): void
 }
 
-export interface GpuixContainer {
+export interface PanContainer {
   renderer: MutationRenderer
   ids: { nextElementId: number }
   portalTarget?: HostNode
 }
 
-const hostNodeContainers = new WeakMap<HostNode | HostTextNode, GpuixContainer>()
+const hostNodeContainers = new WeakMap<HostNode | HostTextNode, PanContainer>()
 
-function containerFor(node: HostNode | HostTextNode): GpuixContainer {
+function containerFor(node: HostNode | HostTextNode): PanContainer {
   const container = hostNodeContainers.get(node)
   if (container === undefined) {
     throw new Error("GPUI host node does not belong to a root")
@@ -46,7 +44,7 @@ function containerFor(node: HostNode | HostTextNode): GpuixContainer {
   return container
 }
 
-function nextId(container: GpuixContainer): number {
+function nextId(container: PanContainer): number {
   return ++container.ids.nextElementId
 }
 
@@ -55,11 +53,11 @@ let activeHostConfig: Record<string, any> | null = null
 
 export type ActivityInstance = HostNode
 export type ChildSet = Array<HostNode | HostTextNode>
-export type Container = GpuixContainer
+export type Container = PanContainer
 export type FormInstance = HostNode
 export type FragmentInstanceType = HostNode
 export type GestureTimeline = null
-export type HoistableRoot = GpuixContainer
+export type HoistableRoot = PanContainer
 export type HostContext = { isInsideText: boolean }
 export type HydratableInstance = HostNode | HostTextNode
 export type Instance = HostNode
@@ -78,7 +76,8 @@ export type TransitionStatus = number
 export type Type = string
 export type ViewTransitionInstance = HostNode
 
-export let HostTransitionContext: any = { $$typeof: 0, _currentValue: null, _currentValue2: null, _threadCount: 0, Provider: null, Consumer: null, displayName: undefined };
+import { registerContextValue } from "./ReactContextValues";
+export let HostTransitionContext: any = { id: registerContextValue(null), $$typeof: 0, _currentValue: null, _currentValue2: null, _threadCount: 0, Provider: null, Consumer: null, displayName: undefined };
 export const NotPendingTransition = null;
 export function acquireResource(_a0: any, _a1: any, _a2: any): any { return null; }
 export function acquireSingletonInstance(_a0: any, _a1: any, _a2: any, _a3: any): any { return null; }
@@ -100,7 +99,8 @@ export function appendChild(parent: any, child: any): void {  if (activeHostConf
 
   containerFor(parent).renderer.appendChild(parent.id, child.id);
 }
-export function appendChildToContainer(container: any, child: any): void {  if (activeHostConfig !== null) {
+export function appendChildToContainer(container: any, child: any): void {
+  if (activeHostConfig !== null) {
     const fn: any = activeHostConfig.appendChildToContainer;
     if (typeof fn === "function") {
       fn(container, child);
@@ -416,7 +416,7 @@ export function removeChildFromContainer(container: any, child: any): void {  if
   container.renderer.destroyElement(child.id);
 }
 export function removeRootViewTransitionClone(_a0: any, _a1: any): any { return null; }
-export const rendererPackageName = "@gpuix/react";
+export const rendererPackageName = "@pan/react";
 export const rendererVersion = "0.11.0";
 export function replaceContainerChildren(_a0: any, _a1: any): any { return null; }
 export function requestPostPaintCallback(_a0: any): any {  if (activeHostConfig !== null) {

@@ -4,14 +4,32 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@gpuix/react",
+    "jsxImportSource": "@pan/react",
     "strict": true,
+    "noImplicitAny": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    // Bun runs these files straight from source and `compile-chat.ts` bundles
-    // them. Nothing here is ever compiled by tsc, so an accidental `tsc -p .`
-    // must not litter the folder with .js next to every .tsx.
+    "paths": {
+      "solid-js": ["./.scriptc/generated/solid-scriptc.js"],
+      "solid-js/universal": ["../node_modules/solid-js/universal/dist/universal.js"],
+      "solid-js/store": ["../node_modules/solid-js/store/dist/store.js"],
+      "@pan/native": ["../packages/native/js/ffi.ts"],
+      "@pan/native/runtime": ["../packages/native/js/scriptc-runtime.ts"],
+      "@pan/native/automation": ["../packages/native/js/scriptc-automation.ts"],
+      "react": ["../vendor/react-ts/react/index.ts"],
+      "react/jsx-runtime": ["../vendor/react-ts/react/jsx-runtime.ts"],
+      "react-reconciler": ["../vendor/react-ts/react-reconciler/src/ReactFiberReconciler.ts"],
+      "react-reconciler/constants.js": ["../vendor/react-ts/react-reconciler/src/ReactReconcilerConstants.ts"],
+      "shared/*": ["../vendor/react-ts/shared/*"],
+      "react/*": ["../vendor/react-ts/react/*"],
+      "react-reconciler/*": ["../vendor/react-ts/react-reconciler/*"],
+      "scheduler/*": ["../vendor/react-ts/scheduler/*"],
+      "scheduler": ["../vendor/react-ts/scheduler/src/forks/Scheduler.ts"]
+    },
     "noEmit": true
   },
-  "include": ["./*.tsx"]
+  "include": [
+    "./*.tsx",
+    "../vendor/react-ts/globals.d.ts"
+  ]
 }

@@ -23,18 +23,14 @@ export function injectInternals(internals: Object): boolean {
     return true;
   }
   if (!hook.supportsFiber) {
-    if (__DEV__) {
-      console.error("The installed version of React DevTools is too old and will not work " + "with the current version of React. Please update React DevTools. " + "https://react.dev/link/react-devtools");
-    }
+    
     return true;
   }
   try {
     rendererID = hook.inject(internals);
     injectedHook = hook;
   } catch (err) {
-    if (__DEV__) {
-      console.error("React instrumentation encountered an error: %o.", err);
-    }
+    
   }
   if (hook.checkDCE) {
     return true;
@@ -43,18 +39,7 @@ export function injectInternals(internals: Object): boolean {
   }
 }
 export function onScheduleRoot(root: FiberRoot, children: ReactNodeList) {
-  if (__DEV__) {
-    if (injectedHook && typeof injectedHook.onScheduleFiberRoot === "function") {
-      try {
-        injectedHook.onScheduleFiberRoot(rendererID, root, children);
-      } catch (err) {
-        if (__DEV__ && !hasLoggedError) {
-          hasLoggedError = true;
-          console.error("React instrumentation encountered an error: %o", err);
-        }
-      }
-    }
-  }
+  
 }
 export function onCommitRoot(root: FiberRoot, eventPriority: EventPriority) {
   if (injectedHook && typeof injectedHook.onCommitFiberRoot === "function") {
@@ -84,12 +69,7 @@ export function onCommitRoot(root: FiberRoot, eventPriority: EventPriority) {
         injectedHook.onCommitFiberRoot(rendererID, root, undefined, didError);
       }
     } catch (err) {
-      if (__DEV__) {
-        if (!hasLoggedError) {
-          hasLoggedError = true;
-          console.error("React instrumentation encountered an error: %o", err);
-        }
-      }
+      
     }
   }
 }
@@ -98,12 +78,7 @@ export function onPostCommitRoot(root: FiberRoot) {
     try {
       injectedHook.onPostCommitFiberRoot(rendererID, root);
     } catch (err) {
-      if (__DEV__) {
-        if (!hasLoggedError) {
-          hasLoggedError = true;
-          console.error("React instrumentation encountered an error: %o", err);
-        }
-      }
+      
     }
   }
 }
@@ -112,12 +87,7 @@ export function onCommitUnmount(fiber: Fiber) {
     try {
       injectedHook.onCommitFiberUnmount(rendererID, fiber);
     } catch (err) {
-      if (__DEV__) {
-        if (!hasLoggedError) {
-          hasLoggedError = true;
-          console.error("React instrumentation encountered an error: %o", err);
-        }
-      }
+      
     }
   }
 }
@@ -129,12 +99,7 @@ export function setIsStrictModeForDevtools(newIsStrictMode: boolean) {
     try {
       injectedHook.setStrictMode(rendererID, newIsStrictMode);
     } catch (err) {
-      if (__DEV__) {
-        if (!hasLoggedError) {
-          hasLoggedError = true;
-          console.error("React instrumentation encountered an error: %o", err);
-        }
-      }
+      
     }
   }
 }

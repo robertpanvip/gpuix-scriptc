@@ -10,8 +10,8 @@
 
 import React from 'react'
 import { describe, expect, it } from 'vitest'
-import { connectTest } from '@gpuix/react/automation'
-import { createTestRoot, hasNativeTestRenderer } from '@gpuix/react/testing'
+import { connectTest } from '@pan/react/automation'
+import { createTestRoot, hasNativeTestRenderer } from '@pan/react/testing'
 
 import { TodoApp } from './app'
 
@@ -122,7 +122,7 @@ describeNative('todo app', () => {
       Settings
       Done
       2
-      Read the GPUIX quickstart
+      Read the PAN quickstart
       Draw the first window
       Add a task
       Add"
@@ -229,7 +229,7 @@ describeNative('todo app', () => {
     await app.getByTestId('view-done').click()
     expect(rowTitles(renderer.getPaintedText())).toMatchInlineSnapshot(`
       [
-        "Read the GPUIX quickstart",
+        "Read the PAN quickstart",
         "Draw the first window",
         "Wire a native <input> to React state",
         "Add a task",

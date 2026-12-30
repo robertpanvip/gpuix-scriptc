@@ -133,9 +133,5 @@ export function restoreSuspendedTreeContext(workInProgress: Fiber, suspendedCont
   treeContextProvider = workInProgress;
 }
 function warnIfNotHydrating() {
-  if (__DEV__) {
-    if (!getIsHydrating()) {
-      console.error("Expected to be hydrating. This is a bug in React. Please file " + "an issue.");
-    }
-  }
+  
 }

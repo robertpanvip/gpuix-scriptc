@@ -60,16 +60,10 @@ function buildHydrationDiffNode(fiber: Fiber, distanceFromLeaf: number): Hydrati
   return newNode;
 }
 function warnIfHydrating() {
-  if (__DEV__) {
-    if (isHydrating) {
-      console.error("We should not be hydrating here. This is a bug in React. Please file a bug.");
-    }
-  }
+  
 }
 export function markDidThrowWhileHydratingDEV() {
-  if (__DEV__) {
-    didSuspendOrErrorDEV = true;
-  }
+  
 }
 function enterHydrationState(fiber: Fiber): boolean {
   if (!supportsHydration) {
@@ -118,31 +112,13 @@ function reenterHydrationStateFromDehydratedSuspenseInstance(fiber: Fiber, suspe
   return true;
 }
 function warnNonHydratedInstance(fiber: Fiber, rejectedCandidate: null | HydratableInstance) {
-  if (__DEV__) {
-    if (didSuspendOrErrorDEV) {
-      return;
-    }
-    const diffNode = buildHydrationDiffNode(fiber, 0);
-    diffNode.serverProps = null;
-    if (rejectedCandidate !== null) {
-      const description = describeHydratableInstanceForDevWarnings(rejectedCandidate);
-      diffNode.serverTail.push(description);
-    }
-  }
+  
 }
 function tryHydrateInstance(fiber: Fiber, nextInstance: any, hostContext: HostContext) {
   const instance = canHydrateInstance(nextInstance, fiber.type, fiber.pendingProps, rootOrSingletonContext);
   if (instance !== null) {
     fiber.stateNode = instance as Instance;
-    if (__DEV__) {
-      if (!didSuspendOrErrorDEV) {
-        const differences = diffHydratedPropsForDevWarnings(instance, fiber.type, fiber.pendingProps, hostContext);
-        if (differences !== null) {
-          const diffNode = buildHydrationDiffNode(fiber, 0);
-          diffNode.serverProps = differences;
-        }
-      }
-    }
+    
     hydrationParentFiber = fiber;
     nextHydratableInstance = getFirstHydratableChild(instance);
     rootOrSingletonContext = false;
@@ -202,13 +178,7 @@ function tryHydrateSuspense(fiber: Fiber, nextInstance: any): null | SuspenseIns
 export const HydrationMismatchException: unknown = new Error("Hydration Mismatch Exception: This is not a real error, and should not leak into " + "userspace. If you're seeing this, it's likely a bug in React.");
 function throwOnHydrationMismatch(fiber: Fiber, fromText: boolean = false) {
   let diff = "";
-  if (__DEV__) {
-    const diffRoot = hydrationDiffRootDEV;
-    if (diffRoot !== null) {
-      hydrationDiffRootDEV = null;
-      diff = describeDiff(diffRoot);
-    }
-  }
+  
   const error = new Error(`Hydration failed because the server rendered ${fromText ? "text" : "HTML"} didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
 ` + "\n" + "- A server/client branch `if (typeof window !== 'undefined')`.\n" + "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" + "- Date formatting in a user's locale which doesn't match the server.\n" + "- External changing data without sending a snapshot of it along with the HTML.\n" + "- Invalid HTML tag nesting.\n" + "\n" + "It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n" + "\n" + "https://react.dev/link/hydration-mismatch" + diff);
   queueHydrationError(createCapturedValueAtFiber(error, fiber));
@@ -222,15 +192,7 @@ function claimHydratableSingleton(fiber: Fiber): void {
     const currentRootContainer = getRootHostContainer();
     const currentHostContext = getHostContext();
     const instance = fiber.stateNode = resolveSingletonInstance(fiber.type, fiber.pendingProps, currentRootContainer, currentHostContext, false);
-    if (__DEV__) {
-      if (!didSuspendOrErrorDEV) {
-        const differences = diffHydratedPropsForDevWarnings(instance, fiber.type, fiber.pendingProps, currentHostContext);
-        if (differences !== null) {
-          const diffNode = buildHydrationDiffNode(fiber, 0);
-          diffNode.serverProps = differences;
-        }
-      }
-    }
+    
     hydrationParentFiber = fiber;
     rootOrSingletonContext = true;
     nextHydratableInstance = getFirstHydratableChildWithinSingleton(fiber.type, instance, nextHydratableInstance);
@@ -323,30 +285,14 @@ function prepareToHydrateHostTextInstance(fiber: Fiber): void {
     switch (returnFiber.tag) {
       case HostRoot:
         {
-          if (__DEV__) {
-            if (shouldWarnIfMismatchDev) {
-              const difference = diffHydratedTextForDevWarnings(textInstance, textContent, parentProps);
-              if (difference !== null) {
-                const diffNode = buildHydrationDiffNode(fiber, 0);
-                diffNode.serverProps = difference;
-              }
-            }
-          }
+          
           break;
         }
       case HostSingleton:
       case HostComponent:
         {
           parentProps = returnFiber.memoizedProps;
-          if (__DEV__) {
-            if (shouldWarnIfMismatchDev) {
-              const difference = diffHydratedTextForDevWarnings(textInstance, textContent, parentProps);
-              if (difference !== null) {
-                const diffNode = buildHydrationDiffNode(fiber, 0);
-                diffNode.serverProps = difference;
-              }
-            }
-          }
+          
           break;
         }
     }
@@ -458,20 +404,7 @@ function popHydrationState(fiber: Fiber): boolean {
   return true;
 }
 function warnIfUnhydratedTailNodes(fiber: Fiber) {
-  if (__DEV__) {
-    let nextInstance = nextHydratableInstance;
-    while (nextInstance) {
-      const diffNode = buildHydrationDiffNode(fiber, 0);
-      const description = describeHydratableInstanceForDevWarnings(nextInstance);
-      diffNode.serverTail.push(description);
-      if (description.type === "Suspense") {
-        const suspenseInstance: SuspenseInstance = nextInstance as any;
-        nextInstance = getNextHydratableInstanceAfterSuspenseInstance(suspenseInstance);
-      } else {
-        nextInstance = getNextHydratableSibling(nextInstance);
-      }
-    }
-  }
+  
 }
 function resetHydrationState(): void {
   if (!supportsHydration) {
@@ -520,19 +453,6 @@ export function queueHydrationError(error: CapturedValue<unknown>): void {
   }
 }
 export function emitPendingHydrationWarnings() {
-  if (__DEV__) {
-    const diffRoot = hydrationDiffRootDEV;
-    if (diffRoot !== null) {
-      hydrationDiffRootDEV = null;
-      const diff = describeDiff(diffRoot);
-      let diffOwner: HydrationDiffNode = diffRoot;
-      while (diffOwner.children.length > 0) {
-        diffOwner = diffOwner.children[0];
-      }
-      runWithFiberInDEV(diffOwner.fiber, () => {
-        console.error("A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. " + "This can happen if a SSR-ed Client Component used:\n" + "\n" + "- A server/client branch `if (typeof window !== 'undefined')`.\n" + "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" + "- Date formatting in a user's locale which doesn't match the server.\n" + "- External changing data without sending a snapshot of it along with the HTML.\n" + "- Invalid HTML tag nesting.\n" + "\n" + "It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n" + "\n" + "%s%s", "https://react.dev/link/hydration-mismatch", diff);
-      });
-    }
-  }
+  
 }
 export { warnIfHydrating, enterHydrationState, getIsHydrating, reenterHydrationStateFromDehydratedActivityInstance, reenterHydrationStateFromDehydratedSuspenseInstance, resetHydrationState, popHydrationStateOnInterruptedWork, claimHydratableSingleton, tryToClaimNextHydratableInstance, tryToClaimNextHydratableTextInstance, claimNextHydratableActivityInstance, claimNextHydratableSuspenseInstance, prepareToHydrateHostInstance, prepareToHydrateHostTextInstance, prepareToHydrateHostActivityInstance, prepareToHydrateHostSuspenseInstance, popHydrationState };

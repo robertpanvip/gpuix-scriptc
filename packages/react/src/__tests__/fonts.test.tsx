@@ -9,7 +9,7 @@ const fixture = (name: string) => fs.readFileSync(new URL(`./fixtures/${name}`, 
 // "A" is one em wide and "B" two, both drawn as squares, so "AB" at 20px is 60
 // wide in this font (layout rounds to a whole pixel) and nowhere near that in
 // the system fonts it falls back to.
-const SQUARE_FONT = fixture("gpuix-test-square.ttf")
+const SQUARE_FONT = fixture("pan-test-square.ttf")
 
 const row = (family: string) => (
   <div style={{ display: "flex", flexDirection: "row", width: 400 }}>
@@ -35,7 +35,7 @@ describeNative("registerFont", () => {
   it("makes a font that is not installed available to fontFamily", () => {
     const { render, renderer, unmount } = createTestRoot()
     try {
-      render(row("GpuixTestSquare"))
+      render(row("PanTestSquare"))
       expect(
         Math.abs(wordWidth(renderer) - 60),
         "an unregistered family falls back to another font",
@@ -52,7 +52,7 @@ describeNative("registerFont", () => {
     const { render, renderer, unmount } = createTestRoot()
     try {
       renderer.registerFont(SQUARE_FONT)
-      render(row("GpuixTestSquare"))
+      render(row("PanTestSquare"))
       expectSquareWidth(renderer)
     } finally {
       unmount()
@@ -63,7 +63,7 @@ describeNative("registerFont", () => {
     const { render, renderer, unmount } = createTestRoot()
     try {
       expect(() => renderer.registerFont(new Uint8Array([1, 2, 3, 4]))).toThrow(/not a TrueType/)
-      render(row("GpuixTestSquare"))
+      render(row("PanTestSquare"))
       renderer.registerFont(SQUARE_FONT)
       expectSquareWidth(renderer)
     } finally {
@@ -74,8 +74,8 @@ describeNative("registerFont", () => {
   it("rejects a font GPUI would abort on instead of crashing the process", () => {
     const { render, renderer, unmount } = createTestRoot()
     try {
-      render(row("GpuixTestNameless"))
-      expect(() => renderer.registerFont(fixture("gpuix-test-nameless.ttf"))).toThrow(/full name/)
+      render(row("PanTestNameless"))
+      expect(() => renderer.registerFont(fixture("pan-test-nameless.ttf"))).toThrow(/full name/)
       expect(wordWidth(renderer)).toBeGreaterThan(0)
     } finally {
       unmount()

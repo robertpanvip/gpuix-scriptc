@@ -1,0 +1,434 @@
+import type { ReactElement } from "shared/ReactElementType";
+import type { ReactFragment, ReactPortal, ReactScope, ViewTransitionProps, ActivityProps, ReactKey } from "shared/ReactTypes";
+import type { Fiber } from "./ReactInternalTypes";
+import type { WorkTag } from "./ReactWorkTags";
+import type { TypeOfMode } from "./ReactTypeOfMode";
+import type { Lanes } from "./ReactFiberLane";
+import type { ActivityInstance, SuspenseInstance } from "./ReactFiberConfig";
+import type { LegacyHiddenProps, OffscreenProps } from "./ReactFiberOffscreenComponent";
+import type { ViewTransitionState } from "./ReactFiberViewTransitionComponent";
+import type { TracingMarkerInstance } from "./ReactFiberTracingMarkerComponent";
+import { supportsResources, supportsSingletons, isHostHoistableType, isHostSingletonType } from "./ReactFiberConfig";
+import { enableProfilerTimer, enableScopeAPI, enableLegacyHidden, enableTransitionTracing, enableObjectFiber, enableViewTransition, enableSuspenseyImages, enableOptimisticKey } from "shared/ReactFeatureFlags";
+import { NoFlags, Placement, StaticMask } from "./ReactFiberFlags";
+import { ClassComponent, HostRoot, HostComponent, HostText, HostPortal, HostHoistable, HostSingleton, ForwardRef, Fragment, Mode, ContextProvider, ContextConsumer, Profiler, SuspenseComponent, SuspenseListComponent, DehydratedFragment, FunctionComponent, MemoComponent, SimpleMemoComponent, LazyComponent, ScopeComponent, OffscreenComponent, LegacyHiddenComponent, TracingMarkerComponent, Throw, ViewTransitionComponent, ActivityComponent } from "./ReactWorkTags";
+import { getComponentNameFromOwner } from "react-reconciler/src/getComponentNameFromFiber";
+import { isDevToolsPresent } from "./ReactFiberDevToolsHook";
+import { resolveTypeForHotReloading } from "./ReactFiberHotReloading";
+import { NoLanes } from "./ReactFiberLane";
+import { NoMode, ConcurrentMode, ProfileMode, StrictLegacyMode, StrictEffectsMode, SuspenseyImagesMode } from "./ReactTypeOfMode";
+import { REACT_FORWARD_REF_TYPE, REACT_FRAGMENT_TYPE, REACT_STRICT_MODE_TYPE, REACT_PROFILER_TYPE, REACT_CONTEXT_TYPE, REACT_CONSUMER_TYPE, REACT_SUSPENSE_TYPE, REACT_SUSPENSE_LIST_TYPE, REACT_MEMO_TYPE, REACT_LAZY_TYPE, REACT_SCOPE_TYPE, REACT_LEGACY_HIDDEN_TYPE, REACT_TRACING_MARKER_TYPE, REACT_ELEMENT_TYPE, REACT_VIEW_TRANSITION_TYPE, REACT_ACTIVITY_TYPE } from "shared/ReactSymbols";
+import { TransitionTracingMarker } from "./ReactFiberTracingMarkerComponent";
+import { getHostContext } from "./ReactFiberHostContext";
+import type { ReactComponentInfo } from "../../shared/ReactTypes";
+import isArray from "shared/isArray";
+import getComponentNameFromType from "shared/getComponentNameFromType";
+export type { Fiber };
+let hasBadMapPolyfill;
+
+function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode) {
+  this.tag = tag;
+  this.key = key;
+  this.elementType = null;
+  this.type = null;
+  this.stateNode = null;
+  this.return = null;
+  this.child = null;
+  this.sibling = null;
+  this.index = 0;
+  this.ref = null;
+  this.refCleanup = null;
+  this.pendingProps = pendingProps;
+  this.memoizedProps = null;
+  this.updateQueue = null;
+  this.updateQueueState = null;
+  this.updateQueueShared = null;
+  this.functionComponentUpdateQueue = null;
+  this.memoizedState = null;
+  this.dependencies = null;
+  this.mode = mode;
+  this.flags = NoFlags;
+  this.subtreeFlags = NoFlags;
+  this.deletions = null;
+  this.lanes = NoLanes;
+  this.childLanes = NoLanes;
+  this.alternate = null;
+  if (enableProfilerTimer) {
+    this.actualDuration = -0;
+    this.actualStartTime = -1.1;
+    this.selfBaseDuration = -0;
+    this.treeBaseDuration = -0;
+  }
+  
+}
+function createFiberImplClass(tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber {
+  return new FiberNode(tag, pendingProps, key, mode);
+}
+function createFiberImplObject(tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber {
+  const fiber: Fiber = {
+    elementType: null,
+    type: null,
+    stateNode: null,
+    return: null,
+    child: null,
+    sibling: null,
+    index: 0,
+    ref: null,
+    refCleanup: null,
+    memoizedProps: null,
+    updateQueue: null,
+    updateQueueState: null,
+    updateQueueShared: null,
+    functionComponentUpdateQueue: null,
+    memoizedState: null,
+    dependencies: null,
+    flags: NoFlags,
+    subtreeFlags: NoFlags,
+    deletions: null,
+    lanes: NoLanes,
+    childLanes: NoLanes,
+    alternate: null,
+    tag,
+    key,
+    pendingProps,
+    mode
+  };
+  if (enableProfilerTimer) {
+    fiber.actualDuration = -0;
+    fiber.actualStartTime = -1.1;
+    fiber.selfBaseDuration = -0;
+    fiber.treeBaseDuration = -0;
+  }
+  
+  return fiber;
+}
+const createFiber = enableObjectFiber ? createFiberImplObject : createFiberImplClass;
+function shouldConstruct(Component: Function) {
+  const prototype = Component.prototype;
+  return !!(prototype && prototype.isReactComponent);
+}
+export function isSimpleFunctionComponent(type: any): boolean {
+  return typeof type === "function" && !shouldConstruct(type) && type.defaultProps === undefined && type.$$typeof === undefined;
+}
+export function isFunctionClassComponent(type: () => unknown): boolean {
+  return shouldConstruct(type);
+}
+export function createWorkInProgress(current: Fiber, pendingProps: any): Fiber {
+  let workInProgress = current.alternate;
+  if (workInProgress === null) {
+    workInProgress = createFiber(current.tag, pendingProps, current.key, current.mode);
+    workInProgress.elementType = current.elementType;
+    workInProgress.type = current.type;
+    workInProgress.stateNode = current.stateNode;
+    
+    workInProgress.alternate = current;
+    current.alternate = workInProgress;
+  } else {
+    workInProgress.pendingProps = pendingProps;
+    workInProgress.type = current.type;
+    workInProgress.flags = NoFlags;
+    workInProgress.subtreeFlags = NoFlags;
+    workInProgress.deletions = null;
+    if (enableOptimisticKey) {
+      workInProgress.key = current.key;
+    }
+    if (enableProfilerTimer) {
+      workInProgress.actualDuration = -0;
+      workInProgress.actualStartTime = -1.1;
+    }
+  }
+  workInProgress.flags = current.flags & StaticMask;
+  workInProgress.childLanes = current.childLanes;
+  workInProgress.lanes = current.lanes;
+  workInProgress.child = current.child;
+  workInProgress.memoizedProps = current.memoizedProps;
+  workInProgress.memoizedState = current.memoizedState;
+  workInProgress.updateQueue = current.updateQueue;
+  workInProgress.updateQueueState = current.updateQueueState;
+  workInProgress.updateQueueShared = current.updateQueueShared;
+  workInProgress.functionComponentUpdateQueue = current.functionComponentUpdateQueue;
+  const currentDependencies = current.dependencies;
+  workInProgress.dependencies = currentDependencies === null ? null : ({
+    lanes: currentDependencies.lanes,
+    firstContext: currentDependencies.firstContext
+  });
+  workInProgress.sibling = current.sibling;
+  workInProgress.index = current.index;
+  workInProgress.ref = current.ref;
+  workInProgress.refCleanup = current.refCleanup;
+  if (enableProfilerTimer) {
+    workInProgress.selfBaseDuration = current.selfBaseDuration;
+    workInProgress.treeBaseDuration = current.treeBaseDuration;
+  }
+  
+  return workInProgress;
+}
+export function resetWorkInProgress(workInProgress: Fiber, renderLanes: Lanes): Fiber {
+  workInProgress.flags &= StaticMask | Placement;
+  const current = workInProgress.alternate;
+  if (current === null) {
+    workInProgress.childLanes = NoLanes;
+    workInProgress.lanes = renderLanes;
+    workInProgress.child = null;
+    workInProgress.subtreeFlags = NoFlags;
+    workInProgress.memoizedProps = null;
+    workInProgress.memoizedState = null;
+    workInProgress.updateQueue = null;
+    workInProgress.dependencies = null;
+    workInProgress.stateNode = null;
+    if (enableProfilerTimer) {
+      workInProgress.selfBaseDuration = 0;
+      workInProgress.treeBaseDuration = 0;
+    }
+  } else {
+    workInProgress.childLanes = current.childLanes;
+    workInProgress.lanes = current.lanes;
+    workInProgress.child = current.child;
+    workInProgress.subtreeFlags = NoFlags;
+    workInProgress.deletions = null;
+    workInProgress.memoizedProps = current.memoizedProps;
+    workInProgress.memoizedState = current.memoizedState;
+    workInProgress.updateQueue = current.updateQueue;
+    workInProgress.type = current.type;
+    if (enableOptimisticKey) {
+      workInProgress.key = current.key;
+    }
+    const currentDependencies = current.dependencies;
+    workInProgress.dependencies = currentDependencies === null ? null : ({
+      lanes: currentDependencies.lanes,
+      firstContext: currentDependencies.firstContext
+    });
+    if (enableProfilerTimer) {
+      workInProgress.selfBaseDuration = current.selfBaseDuration;
+      workInProgress.treeBaseDuration = current.treeBaseDuration;
+    }
+  }
+  return workInProgress;
+}
+export function createHostRootFiber(isStrictMode: boolean): Fiber {
+  let mode: number = ConcurrentMode;
+  if (isStrictMode === true) {
+    mode |= StrictLegacyMode | StrictEffectsMode;
+  }
+  if ((enableProfilerTimer && isDevToolsPresent)) {
+    mode |= ProfileMode;
+  }
+  return createFiber(HostRoot, null, null, mode);
+}
+export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingProps: any, owner: null | ReactComponentInfo | Fiber, mode: TypeOfMode, lanes: Lanes): Fiber {
+  let fiberTag: WorkTag = FunctionComponent;
+  let resolvedType = type;
+  
+  if (typeof resolvedType === "function" && resolvedType.$$typeof === REACT_FORWARD_REF_TYPE) {
+    // A callable forwardRef carries the official $$typeof/render fields so
+    // scriptc can cast it to the callable exotic component type. The official
+    // tag takes precedence over the plain function component classification.
+    fiberTag = ForwardRef;
+  } else if (typeof resolvedType === "function") {
+    if (shouldConstruct(resolvedType)) {
+      fiberTag = ClassComponent;
+    }
+  } else if (typeof resolvedType === "string") {
+    if (supportsResources && supportsSingletons) {
+      const hostContext = getHostContext();
+      fiberTag = isHostHoistableType(type, pendingProps, hostContext) ? HostHoistable : isHostSingletonType(type) ? HostSingleton : HostComponent;
+    } else if (supportsResources) {
+      const hostContext = getHostContext();
+      fiberTag = isHostHoistableType(type, pendingProps, hostContext) ? HostHoistable : HostComponent;
+    } else if (supportsSingletons) {
+      fiberTag = isHostSingletonType(type) ? HostSingleton : HostComponent;
+    } else {
+      fiberTag = HostComponent;
+    }
+  } else {
+    getTag: switch (resolvedType) {
+      case REACT_ACTIVITY_TYPE:
+        return createFiberFromActivity(pendingProps, mode, lanes, key);
+      case REACT_FRAGMENT_TYPE:
+        return createFiberFromFragment(pendingProps.children, mode, lanes, key);
+      case REACT_STRICT_MODE_TYPE:
+        fiberTag = Mode;
+        mode |= StrictLegacyMode | StrictEffectsMode;
+        break;
+      case REACT_PROFILER_TYPE:
+        return createFiberFromProfiler(pendingProps, mode, lanes, key);
+      case REACT_SUSPENSE_TYPE:
+        return createFiberFromSuspense(pendingProps, mode, lanes, key);
+      case REACT_SUSPENSE_LIST_TYPE:
+        return createFiberFromSuspenseList(pendingProps, mode, lanes, key);
+      case REACT_LEGACY_HIDDEN_TYPE:
+        if (enableLegacyHidden) {
+          return createFiberFromLegacyHidden(pendingProps, mode, lanes, key);
+        }
+      case REACT_VIEW_TRANSITION_TYPE:
+        if (enableViewTransition) {
+          return createFiberFromViewTransition(pendingProps, mode, lanes, key);
+        }
+      case REACT_SCOPE_TYPE:
+        if (enableScopeAPI) {
+          return createFiberFromScope(type, pendingProps, mode, lanes, key);
+        }
+      case REACT_TRACING_MARKER_TYPE:
+        if (enableTransitionTracing) {
+          return createFiberFromTracingMarker(pendingProps, mode, lanes, key);
+        }
+      default:
+        {
+          if (typeof resolvedType === "object" && resolvedType !== null) {
+            switch (resolvedType.$$typeof) {
+              case REACT_CONTEXT_TYPE:
+                fiberTag = ContextProvider;
+                break getTag;
+              case REACT_CONSUMER_TYPE:
+                fiberTag = ContextConsumer;
+                break getTag;
+              case REACT_FORWARD_REF_TYPE:
+                fiberTag = ForwardRef;
+                break getTag;
+              case REACT_MEMO_TYPE:
+                fiberTag = MemoComponent;
+                break getTag;
+              case REACT_LAZY_TYPE:
+                fiberTag = LazyComponent;
+                resolvedType = null;
+                break getTag;
+            }
+          }
+          let info = "";
+          let typeString;
+          {
+            typeString = type === null ? "null" : typeof type;
+          }
+          fiberTag = Throw;
+          pendingProps = new Error("Element type is invalid: expected a string (for built-in " + "components) or a class/function (for composite components) " + `but got: ${typeString}.${info}`);
+          resolvedType = null;
+        }
+    }
+  }
+  const fiber = createFiber(fiberTag, pendingProps, key, mode);
+  fiber.elementType = type;
+  fiber.type = resolvedType;
+  fiber.lanes = lanes;
+  
+  return fiber;
+}
+export function createFiberFromElement(element: ReactElement, mode: TypeOfMode, lanes: Lanes): Fiber {
+  let owner: any = null;
+  
+  const type = element.type;
+  const key = element.key;
+  const pendingProps = element.props;
+  const fiber = createFiberFromTypeAndProps(type, key, pendingProps, owner, mode, lanes);
+  
+  return fiber;
+}
+export function createFiberFromFragment(elements: ReactFragment, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(Fragment, elements, key, mode);
+  fiber.lanes = lanes;
+  return fiber;
+}
+function createFiberFromScope(scope: ReactScope, pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey) {
+  const fiber = createFiber(ScopeComponent, pendingProps, key, mode);
+  fiber.type = scope;
+  fiber.elementType = scope;
+  fiber.lanes = lanes;
+  return fiber;
+}
+function createFiberFromProfiler(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  
+  const fiber = createFiber(Profiler, pendingProps, key, mode | ProfileMode);
+  fiber.elementType = REACT_PROFILER_TYPE;
+  fiber.lanes = lanes;
+  if (enableProfilerTimer) {
+    fiber.stateNode = {
+      effectDuration: 0,
+      passiveEffectDuration: 0
+    };
+  }
+  return fiber;
+}
+export function createFiberFromSuspense(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(SuspenseComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_SUSPENSE_TYPE;
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromSuspenseList(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(SuspenseListComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_SUSPENSE_LIST_TYPE;
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromOffscreen(pendingProps: OffscreenProps, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(OffscreenComponent, pendingProps, key, mode);
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromActivity(pendingProps: ActivityProps, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(ActivityComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_ACTIVITY_TYPE;
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromViewTransition(pendingProps: ViewTransitionProps, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  if (!enableSuspenseyImages) {
+    mode |= SuspenseyImagesMode;
+  }
+  const fiber = createFiber(ViewTransitionComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_VIEW_TRANSITION_TYPE;
+  fiber.lanes = lanes;
+  const instance: ViewTransitionState = {
+    autoName: null,
+    paired: null,
+    clones: null,
+    ref: null
+  };
+  fiber.stateNode = instance;
+  return fiber;
+}
+export function createFiberFromLegacyHidden(pendingProps: LegacyHiddenProps, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(LegacyHiddenComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_LEGACY_HIDDEN_TYPE;
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromTracingMarker(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+  const fiber = createFiber(TracingMarkerComponent, pendingProps, key, mode);
+  fiber.elementType = REACT_TRACING_MARKER_TYPE;
+  fiber.lanes = lanes;
+  const tracingMarkerInstance: TracingMarkerInstance = {
+    tag: TransitionTracingMarker,
+    transitions: null,
+    pendingBoundaries: null,
+    aborts: null,
+    name: pendingProps.name
+  };
+  fiber.stateNode = tracingMarkerInstance;
+  return fiber;
+}
+export function createFiberFromText(content: string, mode: TypeOfMode, lanes: Lanes): Fiber {
+  const fiber = createFiber(HostText, content, null, mode);
+  fiber.lanes = lanes;
+  return fiber;
+}
+export function createFiberFromDehydratedFragment(dehydratedNode: SuspenseInstance | ActivityInstance): Fiber {
+  const fiber = createFiber(DehydratedFragment, null, null, NoMode);
+  fiber.stateNode = dehydratedNode;
+  return fiber;
+}
+export function createFiberFromPortal(portal: ReactPortal, mode: TypeOfMode, lanes: Lanes): Fiber {
+  const pendingProps = portal.children !== null ? portal.children : [];
+  const fiber = createFiber(HostPortal, pendingProps, portal.key, mode);
+  fiber.lanes = lanes;
+  fiber.stateNode = {
+    containerInfo: portal.containerInfo,
+    pendingChildren: null,
+    implementation: portal.implementation
+  };
+  return fiber;
+}
+export function createFiberFromThrow(error: unknown, mode: TypeOfMode, lanes: Lanes): Fiber {
+  const fiber = createFiber(Throw, error, null, mode);
+  fiber.lanes = lanes;
+  return fiber;
+}

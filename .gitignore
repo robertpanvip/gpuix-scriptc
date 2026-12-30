@@ -14,6 +14,8 @@ packages/native/wasm/
 examples/web-dist/
 examples/bundle/
 examples/idle-hello.cjs
+# scriptc build artifacts and Babel-precompiled Solid entries
+examples/.scriptc/
 examples/AppIcon.icns
 tmp-icons/
 # Test output churns every run; the curated set the README links to lives in
@@ -23,3 +25,5 @@ tmp-icons/
 packages/native-ffi/libgpuix_ffi.a
 packages/native-ffi/libgpuix_ffi.lib
 packages/native-ffi/*.o
+# Generated npm publish tarballs (reproducible via npm pack)
+release/

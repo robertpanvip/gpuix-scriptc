@@ -1,0 +1,73 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noImplicitAny": false,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "shared/*": [
+        "./shared/*"
+      ],
+      "react/*": [
+        "./react/*"
+      ],
+      "react-reconciler/*": [
+        "./react-reconciler/*"
+      ],
+      "scheduler/*": [
+        "./scheduler/*"
+      ],
+      "react": [
+        "./react/src/ReactClient.ts"
+      ],
+      "react-reconciler": [
+        "./react-reconciler/src/ReactFiberReconciler.ts"
+      ],
+      "scheduler": [
+        "./scheduler/src/forks/Scheduler.ts"
+      ]
+    },
+    "strictNullChecks": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "globals.d.ts"
+  ],
+  "exclude": [
+    "react-reconciler/src/forks/ReactFiberConfig.art.ts",
+    "react-reconciler/src/forks/ReactFiberConfig.dom.ts",
+    "react-reconciler/src/forks/ReactFiberConfig.fabric.ts",
+    "react-reconciler/src/forks/ReactFiberConfig.markup.ts",
+    "react-reconciler/src/forks/ReactFiberConfig.noop.ts",
+    "react-reconciler/src/forks/ReactFiberConfig.test.ts",
+    "react/src/ReactServer*.ts",
+    "react/src/ReactCacheServer.ts",
+    "react/src/ReactLedgers.ts",
+    "react/src/ReactTaint.ts",
+    "scheduler/src/forks/SchedulerMock.ts",
+    "scheduler/src/forks/SchedulerNative.ts",
+    "scheduler/src/forks/SchedulerPostTask.ts",
+    "shared/DefaultPrepareStackTraceV8.ts",
+    "shared/forks/DefaultPrepareStackTrace.*.ts",
+    "shared/ReactComponentInfoStack.ts",
+    "shared/ReactDOMFragmentRefShared.ts",
+    "shared/ReactIODescription.ts",
+    "shared/ReactSerializationErrors.ts",
+    "shared/binaryToComparableString.ts",
+    "shared/forks/ReactFeatureFlags.experimental.ts",
+    "shared/forks/ReactFeatureFlags.native-fb.ts",
+    "shared/forks/ReactFeatureFlags.native-oss.ts",
+    "shared/forks/ReactFeatureFlags.test-renderer.native-fb.ts",
+    "shared/forks/ReactFeatureFlags.test-renderer.ts",
+    "shared/forks/ReactFeatureFlags.test-renderer.www.ts",
+    "shared/forks/ReactFeatureFlags.www.ts"
+  ]
+}

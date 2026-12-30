@@ -1,5 +1,5 @@
 /**
- * Visual tests for the GPUIX chat example.
+ * Visual tests for the PAN chat example.
  *
  * Renders the real app through the GPU test renderer and captures screenshots
  * into `examples/screenshots/`, so the layout can be inspected after a run.
@@ -10,9 +10,9 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import React from 'react'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { render, resetRender } from '@gpuix/react'
-import { connectTest, launch } from '@gpuix/react/automation'
-import { createTestRoot, hasNativeTestRenderer, TestRenderer } from '@gpuix/react/testing'
+import { render, resetRender } from '@pan/react'
+import { connectTest, launch } from '@pan/react/automation'
+import { createTestRoot, hasNativeTestRenderer, TestRenderer } from '@pan/react/testing'
 import { ChatApp, SafeMdxContent, SafeMdxTranscript } from './chat'
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip
@@ -30,7 +30,7 @@ describeNative('chat example', () => {
         command: 'bun',
         args: ['chat.tsx'],
         cwd: path.dirname(fileURLToPath(import.meta.url)),
-        env: { GPUIX_BACKGROUND: '1' },
+        env: { PAN_BACKGROUND: '1' },
       })
 
       try {
@@ -45,9 +45,9 @@ describeNative('chat example', () => {
         await app.getByTestId('sidebar-expand').waitFor()
 
         const composer = app.getByTestId('composer')
-        await composer.fill('hello gpuix')
+        await composer.fill('hello pan')
         await composer.press('enter')
-        await app.getByText('GPUIX chat demo').waitFor()
+        await app.getByText('PAN chat demo').waitFor()
       } finally {
         await app.close()
       }
@@ -55,7 +55,7 @@ describeNative('chat example', () => {
     30_000
   )
 
-  it('renders safe-mdx through GPUIX primitives', () => {
+  it('renders safe-mdx through PAN primitives', () => {
     const { render, renderer } = createTestRoot()
     render(<SafeMdxTranscript />)
 
@@ -82,7 +82,7 @@ describeNative('chat example', () => {
         "a link",
         ".",
         "The parser runs in TypeScript. Every Markdown node becomes a normal React component.",
-        "GPUIX renders the resulting ",
+        "PAN renders the resulting ",
         "div",
         ", ",
         "text",
@@ -127,7 +127,7 @@ describeNative('chat example', () => {
         "2",
         "return <SafeMdxRenderer markdown={source} mdast={tree} />",
         "Custom MDX component",
-        "MDX components also map to ordinary GPUIX React components.",
+        "MDX components also map to ordinary PAN React components.",
       ]
     `)
   })
@@ -261,7 +261,7 @@ describeNative('chat example', () => {
     renderer.flush()
     expect(renderer.getPaintedText()).toContain('hello')
     expect(
-      renderer.getPaintedText().some((line) => line.includes('GPUIX chat demo')),
+      renderer.getPaintedText().some((line) => line.includes('PAN chat demo')),
     ).toBe(true)
     expect(renderer.getPaintedText().some((line) => line.trimStart().startsWith('. '))).toBe(false)
     expect(
@@ -314,7 +314,7 @@ describeNative('chat example', () => {
       renderer.flush()
       expect(renderer.getPaintedText()).toContain('ping')
       expect(
-        renderer.getPaintedText().some((line) => line.includes('GPUIX chat demo')),
+        renderer.getPaintedText().some((line) => line.includes('PAN chat demo')),
       ).toBe(true)
     } finally {
       await app.close()

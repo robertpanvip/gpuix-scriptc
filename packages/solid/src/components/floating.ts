@@ -1,8 +1,8 @@
 import { createComponent, createContext, onCleanup, onMount, useContext, type JSX } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import { pushDismissLayer } from "@gpuix/native/host"
-import type { DismissLayer, HostProps, KeyEvent, StyleDesc } from "@gpuix/native/host"
-import { useGpuixRequired } from "../root.js"
+import type { EventPayload } from "@pan/native"
+import { pushDismissLayer } from "@pan/native/host"
+import type { DismissLayer, HostProps, KeyEvent, StyleDesc } from "@pan/native/host"
+import { usePanRequired } from "../root.js"
 import { isHostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
 import { spread } from "../universal.js"
@@ -58,7 +58,7 @@ export interface DismissableLayerProps {
  * are always above it. The stack also moves focus in and out, in stack order.
  */
 export function DismissableLayer(props: DismissableLayerProps): JSX.Element {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   // Read now: Solid has not created this layer's elements yet.
   const previousFocus = renderer.getFocusedElementId?.() ?? null
   const layer: DismissLayer = {
@@ -109,7 +109,7 @@ export function renderSlot(args: {
   const tabIndex = descriptors.tabIndex
   const child = args.asChild ? args.children : undefined
   if (args.asChild && !isHostElement(child)) {
-    throw new Error("asChild requires one GPUIX intrinsic element")
+    throw new Error("asChild requires one PAN intrinsic element")
   }
   const childTabIndex = isHostElement(child) ? child.props.get("tabIndex") : undefined
   if (args.defaultTabIndex !== undefined || childTabIndex !== undefined) {

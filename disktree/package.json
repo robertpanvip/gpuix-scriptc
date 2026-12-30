@@ -1,7 +1,7 @@
 {
   "name": "disktree",
   "version": "0.2.2",
-  "description": "See what fills your disk: a GPU-rendered treemap of any folder, built with GPUIX",
+  "description": "See what fills your disk: a GPU-rendered treemap of any folder, built with PAN",
   "license": "Apache-2.0",
   "type": "module",
   "bin": "dist/cli.js",
@@ -44,15 +44,15 @@
     "disk-usage",
     "treemap",
     "du",
-    "gpuix",
+    "pan",
     "gpui"
   ],
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@gpuix/native": "file:../packages/native",
-    "@gpuix/react": "file:../packages/react",
+    "@pan/native": "file:../packages/native",
+    "@pan/react": "file:../packages/react",
     "react": "^19.2.4"
   },
   "devDependencies": {

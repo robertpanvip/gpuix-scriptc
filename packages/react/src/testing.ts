@@ -1,14 +1,14 @@
 import type { ReactNode } from "react"
-import type { EventPayload } from "@gpuix/native"
+import type { EventPayload } from "@pan/native"
 import {
   TestRenderer,
   hasNativeTestRenderer,
   type TestWindowOptions,
-} from "@gpuix/native/testing"
+} from "@pan/native/testing"
 import { createRoot, flushSync, type Root } from "./reconciler/reconciler.js"
-import { handleGpuixEvent } from "./reconciler/event-registry.js"
+import { handlePanEvent } from "./reconciler/event-registry.js"
 
-export * from "@gpuix/native/testing"
+export * from "@pan/native/testing"
 
 export interface TestRoot {
   root: Root
@@ -22,7 +22,7 @@ export function createTestRoot(options: TestWindowOptions = {}): TestRoot {
   renderer = new TestRenderer({
     ...options,
     dispatchEvent: (event: EventPayload) => {
-      flushSync(() => handleGpuixEvent(event, renderer))
+      flushSync(() => handlePanEvent(event, renderer))
     },
   })
   const root = createRoot(renderer, {

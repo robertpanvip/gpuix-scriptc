@@ -31,9 +31,12 @@ export type ReactConsumer<T> = {
   };
 };
 export type ReactContext<T> = {
+  id: number;
   $$typeof: symbol | number;
-  Consumer: ReactConsumerType<T>;
-  Provider: ReactContext<T>;
+  // Initialized to null and filled with self-references in createContext;
+  // union types keep the null slot legal under scriptc's object model.
+  Consumer: ReactConsumerType<T> | null;
+  Provider: ReactContext<T> | null;
   _currentValue: T;
   _currentValue2: T;
   _threadCount: number;

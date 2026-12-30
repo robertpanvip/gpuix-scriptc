@@ -26,8 +26,8 @@
 // Must run before Mediabunny looks for `VideoDecoder` and `AudioDecoder`.
 import '@napi-rs/webcodecs/polyfill'
 import React, { useRef, useSyncExternalStore } from 'react'
-import { render, useGpuix } from '@gpuix/react'
-import type { EventPayload, ImgInstance, PublicInstance } from '@gpuix/react'
+import { render, usePan } from '@pan/react'
+import type { EventPayload, ImgInstance, PublicInstance } from '@pan/react'
 import {
   ALL_FORMATS,
   AudioSampleSink,
@@ -378,7 +378,7 @@ function IconButton({
 }
 
 function SeekBar({ player, state }: { player: VideoPlayer; state: PlayerState }) {
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   const bar = useRef<PublicInstance>(null)
   const resumeAfterScrub = useRef(false)
   const progress = state.duration > 0 ? Math.min(state.currentTime / state.duration, 1) : 0
@@ -577,12 +577,12 @@ export function VideoPlayerApp({ player }: { player: VideoPlayer }) {
 if (import.meta.main) {
   const player = new VideoPlayer(process.argv[2] ?? DEFAULT_SOURCE)
   render(<VideoPlayerApp player={player} />, {
-    title: 'GPUIX · Video Player',
+    title: 'PAN · Video Player',
     width: 1040,
     height: 720,
     minWidth: 560,
     minHeight: 400,
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
     onKeyDown(event) {
       if (event.key === 'space') player.togglePlay()
       if (event.key === 'left') player.skip(-SEEK_STEP_SECONDS)

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-// Downloads the example app and exposes the `gpuix new` command.
+// Exposes `pan new` and forwards `pan build` / `pan run` / `pan coverage` to scriptc
+// with the PAN static FFI manifest bound by default.
 
 import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
@@ -9,14 +10,20 @@ import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { goke } from 'goke'
 import JSZip from 'jszip'
+import { FFI_COMMANDS, ensurePanTsconfig, runScriptc } from './scriptc.ts'
 
 const require = createRequire(import.meta.url)
 const packageJson = require('../package.json') as { version: string }
 const archiveUrl = 'https://github.com/robertpanvip/gpuix-scriptc/archive/refs/heads/main.zip'
-const templatePrefix = 'gpuix-scriptc-main/example-app/'
-const reactPackageUrl = 'https://registry.npmjs.org/@gpuix%2Freact/latest'
 
-export async function createGpuixApp({
+interface TemplatePackage {
+  name: string
+  dependencies: Record<string, string>
+  scripts?: Record<string, string>
+  [key: string]: unknown
+}
+
+export async function createPanApp({
   targetDirectory,
   githubToken,
 }: {
@@ -33,30 +40,24 @@ export async function createGpuixApp({
   const headers = githubToken
     ? { Authorization: `Bearer ${githubToken}` }
     : undefined
-  const [archiveResponse, reactPackageResponse] = await Promise.all([
-    fetch(archiveUrl, { headers }),
-    fetch(reactPackageUrl),
-  ])
-
+  const archiveResponse = await fetch(archiveUrl, { headers })
   if (!archiveResponse.ok) {
     throw new Error(`Failed to download template: ${archiveResponse.status}`)
   }
-  if (!reactPackageResponse.ok) {
-    throw new Error(
-      `Failed to resolve @gpuix/react: ${reactPackageResponse.status}`,
-    )
-  }
 
-  const reactPackage = (await reactPackageResponse.json()) as { version: string }
   const zip = await JSZip.loadAsync(await archiveResponse.arrayBuffer())
+  const appEntry = Object.values(zip.files).find(
+    (entry) => !entry.dir && entry.name.endsWith('/example-app/package.json'),
+  )
+  if (!appEntry) {
+    throw new Error('example-app was not found in the downloaded archive')
+  }
+  const templatePrefix = appEntry.name.slice(0, -'package.json'.length)
   const templateFiles = Object.values(zip.files).filter(
     (entry) => entry.name.startsWith(templatePrefix) && !entry.dir,
   )
 
-  if (templateFiles.length === 0) {
-    throw new Error('example-app was not found in the downloaded archive')
-  }
-
+  const version = `^${packageJson.version}`
   await fs.mkdir(targetDirectory, { recursive: true })
   try {
     await Promise.all(
@@ -71,9 +72,20 @@ export async function createGpuixApp({
     const targetPackagePath = path.join(targetDirectory, 'package.json')
     const targetPackage = JSON.parse(
       await fs.readFile(targetPackagePath, 'utf8'),
-    )
+    ) as TemplatePackage
     targetPackage.name = path.basename(targetDirectory)
-    targetPackage.dependencies['@gpuix/react'] = `^${reactPackage.version}`
+    targetPackage.dependencies = {
+      ...targetPackage.dependencies,
+      '@pan/react': version,
+      '@pan/native': version,
+      '@pan/cli': version,
+      react: '^19.2.4',
+    }
+    targetPackage.scripts = {
+      ...targetPackage.scripts,
+      dev: 'pan run app.tsx',
+      build: 'pan build --release --strip app.tsx -o dist/app',
+    }
     await fs.writeFile(
       targetPackagePath,
       `${JSON.stringify(targetPackage, null, 2)}\n`,
@@ -98,16 +110,16 @@ async function installDependencies(targetDirectory: string) {
   })
 }
 
-export const cli = goke('gpuix')
+export const cli = goke('pan')
 
 cli
-  .command('new <name>', 'Create a GPUIX app from the official example')
+  .command('new <name>', 'Create a PAN app from the official example')
   .option('--no-install', 'Skip `npm install`')
-  .example('gpuix new my-app')
+  .example('pan new my-app')
   .action(async (name, options, { console, process }) => {
     const targetDirectory = path.resolve(process.cwd, name)
     console.log(`Creating ${name}...`)
-    await createGpuixApp({
+    await createPanApp({
       targetDirectory,
       githubToken: process.env.GITHUB_TOKEN,
     })
@@ -115,6 +127,7 @@ cli
     if (!options.noInstall) {
       console.log('Installing dependencies...')
       await installDependencies(targetDirectory)
+      ensurePanTsconfig(targetDirectory)
     }
 
     console.log(`Created ${name}`)
@@ -132,5 +145,9 @@ export async function isEntryPoint(entryPath?: string) {
 }
 
 if (await isEntryPoint(process.argv[1])) {
-  await cli.parse()
+  if (FFI_COMMANDS.has(process.argv[2] ?? '')) {
+    process.exitCode = await runScriptc(process.argv)
+  } else {
+    await cli.parse()
+  }
 }

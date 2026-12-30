@@ -1,7 +1,7 @@
 ---
-'@gpuix/native': minor
-'@gpuix/react': minor
-'@gpuix/solid': minor
+'@pan/native': minor
+'@pan/react': minor
+'@pan/solid': minor
 ---
 
 Add `app.recordVideo({ path, fps })` to the automation client. It pauses the

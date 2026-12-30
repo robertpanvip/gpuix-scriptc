@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** @jsxImportSource @gpuix/react */
+/** @jsxImportSource @pan/react */
 /**
  * disktree [dir]: scan `dir`, or the directory it runs from, and open the window.
  *
@@ -9,7 +9,7 @@
  */
 
 import path from 'node:path'
-import { render } from '@gpuix/react'
+import { render } from '@pan/react'
 
 import { DisktreeApp, createDisktreeStore, type DisktreeStore } from './app.tsx'
 
@@ -34,5 +34,5 @@ render(<DisktreeApp store={store} />, {
   trafficLightX: 18,
   trafficLightY: 20,
   // Agent checks need real GPU paint, not the user's keyboard.
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })

@@ -8,8 +8,8 @@ export default defineConfig({
     holocron({
       entry: './src/server.tsx',
       pagesDir: './src',
-      // Routes list both gpuix.dev and www.gpuix.dev, so pick one for prerendered pages.
-      prerenderOrigin: 'https://gpuix.dev',
+      // Routes list both pan.dev and www.pan.dev, so pick one for prerendered pages.
+      prerenderOrigin: 'https://pan.dev',
     }),
     cloudflare({
       viteEnvironment: {

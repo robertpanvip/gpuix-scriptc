@@ -66,7 +66,7 @@ test-support = [
 ┌─────────────────────────────────────────────────────────────┐
 │  vitest (JS)                                                │
 │                                                             │
-│  const t = new TestGpuixRenderer(cb)                        │
+│  const t = new TestPanRenderer(cb)                        │
 │  t.createElement(1, "div")                                  │
 │  t.appendChild(0, 1)                                        │
 │  t.setRoot(1)                                               │
@@ -74,13 +74,13 @@ test-support = [
 │  t.flush()              ─────────────────────┐              │
 │  t.simulateClick(50, 50) ────────────────────┤              │
 │  const events = t.drainEvents() ─────────────┤              │
-│  handleGpuixEvent(events[0])                 │              │
+│  handlePanEvent(events[0])                 │              │
 │  t.flush()                                   │              │
 │  t.getAllText() ─────────────────────────────┤              │
 └──────────────────────────────────────────────┤──────────────┘
                                                │ napi-rs
 ┌──────────────────────────────────────────────┤──────────────┐
-│  Rust (TestGpuixRenderer)                    │              │
+│  Rust (TestPanRenderer)                    │              │
 │                                              ▼              │
 │  ┌──────────────────────────────────────────────────────┐   │
 │  │  TestAppContext (gpui test infrastructure)            │   │
@@ -88,7 +88,7 @@ test-support = [
 │  │    TestWindow   → draw() is a no-op                  │   │
 │  │    TestDispatcher → deterministic scheduler           │   │
 │  ├──────────────────────────────────────────────────────┤   │
-│  │  GpuixView (same as production)                      │   │
+│  │  PanView (same as production)                      │   │
 │  │    RetainedTree ← receives mutations from JS         │   │
 │  │    build_element() → real GPUI elements              │   │
 │  │    apply_styles() → real GPUI style methods          │   │
@@ -104,11 +104,11 @@ test-support = [
 ### Shared code between production and test
 
 ```
-Production:  GpuixRenderer → NodePlatform → winit + wgpu → GPU
-Tests:       TestGpuixRenderer → TestPlatform → no-op draw → no GPU
+Production:  PanRenderer → NodePlatform → winit + wgpu → GPU
+Tests:       TestPanRenderer → TestPlatform → no-op draw → no GPU
 
 Both use the exact same:
-  GpuixView::render()
+  PanView::render()
   build_element() / build_div() / build_text()
   apply_styles()
   emit_event_full()
@@ -118,7 +118,7 @@ Both use the exact same:
 
 ## Event Callback Abstraction
 
-Current `GpuixView` stores `Option<ThreadsafeFunction<EventPayload>>`. `ThreadsafeFunction` is async (queues on Node.js event loop), breaking synchronous test flow.
+Current `PanView` stores `Option<ThreadsafeFunction<EventPayload>>`. `ThreadsafeFunction` is async (queues on Node.js event loop), breaking synchronous test flow.
 
 **Solution**: Abstract the callback as `Arc<dyn Fn(EventPayload) + Send + Sync>`:
 
@@ -150,26 +150,26 @@ mod test_renderer;
 
 ### 3. `packages/native/src/renderer.rs` (refactor)
 
-- Change `GpuixView.event_callback` type from `Option<ThreadsafeFunction<EventPayload>>` to `Arc<dyn Fn(EventPayload) + Send + Sync>`
+- Change `PanView.event_callback` type from `Option<ThreadsafeFunction<EventPayload>>` to `Arc<dyn Fn(EventPayload) + Send + Sync>`
 - Update `build_div`, `emit_event_full` to use the new callback type
-- Production `GpuixRenderer` wraps ThreadsafeFunction in the Arc at construction time
-- Consider extracting `GpuixView` to its own module so both renderers can import it
+- Production `PanRenderer` wraps ThreadsafeFunction in the Arc at construction time
+- Consider extracting `PanView` to its own module so both renderers can import it
 
 ### 4. New file: `packages/native/src/test_renderer.rs`
 
-`TestGpuixRenderer` napi class:
+`TestPanRenderer` napi class:
 
 ```rust
 #[napi]
-pub struct TestGpuixRenderer {
+pub struct TestPanRenderer {
     tree: Arc<Mutex<RetainedTree>>,
     events: Arc<Mutex<Vec<EventPayload>>>,
 }
 ```
 
-**Constructor**: creates `TestAppContext::single()`, opens window with `GpuixView` (shared RetainedTree), stores TestAppContext + VisualTestContext in `thread_local!` (they are !Send).
+**Constructor**: creates `TestAppContext::single()`, opens window with `PanView` (shared RetainedTree), stores TestAppContext + VisualTestContext in `thread_local!` (they are !Send).
 
-**Mutation API** (same as GpuixRenderer):
+**Mutation API** (same as PanRenderer):
 - `createElement(id, elementType)`
 - `destroyElement(id) → Vec<f64>`
 - `appendChild(parentId, childId)`
@@ -182,7 +182,7 @@ pub struct TestGpuixRenderer {
 - `commitMutations()`
 
 **Test-specific methods**:
-- `flush()` — calls `draw()` + `run_until_parked()` via VisualTestContext. Triggers GpuixView::render() which rebuilds GPUI elements from RetainedTree.
+- `flush()` — calls `draw()` + `run_until_parked()` via VisualTestContext. Triggers PanView::render() which rebuilds GPUI elements from RetainedTree.
 - `simulateClick(x, y)` — calls `VisualTestContext::simulate_click(point, modifiers)`
 - `simulateKeyDown(key, modifiers?)` — calls `VisualTestContext::simulate_keystrokes()`
 - `simulateMouseMove(x, y)` — calls `simulate_event(MouseMoveEvent { ... })`
@@ -196,15 +196,15 @@ pub struct TestGpuixRenderer {
 
 ### 5. `packages/native/index.d.ts`
 
-Add type declarations for `TestGpuixRenderer` (auto-generated by napi build with test-support feature).
+Add type declarations for `TestPanRenderer` (auto-generated by napi build with test-support feature).
 
 ### 6. `packages/react/src/testing.ts`
 
-Replace mock `TestRenderer` with wrapper around `TestGpuixRenderer`:
+Replace mock `TestRenderer` with wrapper around `TestPanRenderer`:
 
-- `createTestRoot()` creates a `TestGpuixRenderer` and wires it as the `NativeRenderer`
+- `createTestRoot()` creates a `TestPanRenderer` and wires it as the `NativeRenderer`
 - `simulateClick(elementId)` → look up element position from tree, call `testRenderer.simulateClick(x, y)`
-- After each simulate, call `drainEvents()` and process through `handleGpuixEvent()` with `flushSync`
+- After each simulate, call `drainEvents()` and process through `handlePanEvent()` with `flushSync`
 - Tree inspection delegates to napi methods
 
 ### 7. `packages/react/src/__tests__/events.test.tsx`
@@ -220,7 +220,7 @@ Adapt tests to new API. Main differences:
 Two napi builds — same source, different features:
 
 - **Default** (`cargo build`): production `.node` binary, no test infrastructure
-- **test-support** (`cargo build --features test-support`): test `.node` binary, includes `TestGpuixRenderer`
+- **test-support** (`cargo build --features test-support`): test `.node` binary, includes `TestPanRenderer`
 
 Test script in `packages/react/package.json`:
 
@@ -233,7 +233,7 @@ Test script in `packages/react/package.json`:
 
 ```typescript
 // JS test
-const testRenderer = new TestGpuixRenderer()
+const testRenderer = new TestPanRenderer()
 
 // React sends mutations
 testRenderer.createElement(1, "div")
@@ -254,7 +254,7 @@ const events = testRenderer.drainEvents()
 
 // Process through React
 flushSync(() => {
-  for (const e of events) handleGpuixEvent(e)
+  for (const e of events) handlePanEvent(e)
 })
 
 // React re-renders, sends new mutations
@@ -270,7 +270,7 @@ expect(testRenderer.getAllText()).toEqual(["Count: 1"])
 
 | Code | Lines |
 |---|---|
-| `GpuixView::render()`, `sync_focus_handles()` | ~70 |
+| `PanView::render()`, `sync_focus_handles()` | ~70 |
 | `build_element()`, `build_div()`, `build_text()` | ~230 |
 | All 12 event handler closures (click, mouseDown×3, mouseUp×3, mouseMove, hover, mouseDownOutside, scroll, keyDown, keyUp, focus, blur) | ~180 |
 | `apply_styles()` — 30+ CSS properties | ~130 |
@@ -286,7 +286,7 @@ expect(testRenderer.getAllText()).toEqual(["Count: 1"])
 | `NodePlatform` (~578 lines) | Test uses gpui's TestPlatform instead |
 | `NodeWindow` (~383 lines) | Test uses gpui's TestWindow (no-op draw) |
 | `NodeDisplay`, `NodeDispatcher` (~130 lines) | Test uses gpui's TestDisplay/TestDispatcher |
-| `GpuixRenderer.init()`, `tick()` (~170 lines) | Platform setup, not rendering logic |
+| `PanRenderer.init()`, `tick()` (~170 lines) | Platform setup, not rendering logic |
 
 ### Summary
 
@@ -297,8 +297,8 @@ The rendering pipeline, event wiring, focus management, and style mapping are **
 | Risk | Mitigation |
 |---|---|
 | `test-support` pulls unexpected deps at pinned commit | Test `cargo build --features test-support` early; wayland/x11 are confirmed no-ops on macOS |
-| `TestAppContext` thread_local conflicts with `GpuixRenderer` | Use separate thread_local keys; tests shouldn't mix both renderers |
-| `draw()` + `run_until_parked()` don't trigger `GpuixView::render()` | May need explicit `cx.notify()` on the entity after mutations |
+| `TestAppContext` thread_local conflicts with `PanRenderer` | Use separate thread_local keys; tests shouldn't mix both renderers |
+| `draw()` + `run_until_parked()` don't trigger `PanView::render()` | May need explicit `cx.notify()` on the entity after mutations |
 | `simulateClick(x, y)` needs real pixel coordinates for hit testing | Tree inspection returns element bounds, or use large elements in tests |
 | napi-rs `#[napi]` requires Send, but TestAppContext is !Send | thread_local storage (same pattern as NodePlatform) |
 

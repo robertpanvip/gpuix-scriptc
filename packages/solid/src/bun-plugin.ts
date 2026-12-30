@@ -5,7 +5,7 @@ import solid from "babel-preset-solid"
 import type { Plugin } from "esbuild"
 import { readFile } from "node:fs/promises"
 
-const PLUGIN_STATE = Symbol.for("@gpuix/solid/bun-plugin")
+const PLUGIN_STATE = Symbol.for("@pan/solid/bun-plugin")
 
 function stripQuery(path: string): string {
   return path.split(/[?#]/, 1)[0]!
@@ -14,7 +14,7 @@ function stripQuery(path: string): string {
 async function transformSource(code: string, filename: string): Promise<string> {
   const presets: NonNullable<Parameters<typeof transformAsync>[1]>["presets"] = []
   if (/\.[cm]?[jt]sx$/.test(filename)) {
-    presets.push([solid, { generate: "universal", moduleName: "@gpuix/solid" }])
+    presets.push([solid, { generate: "universal", moduleName: "@pan/solid" }])
   }
   if (/\.[cm]?tsx?$/.test(filename)) presets.push([typescript])
   const result = await transformAsync(code, {
@@ -28,7 +28,7 @@ async function transformSource(code: string, filename: string): Promise<string> 
 
 export function createSolidPlugin(): Plugin {
   return {
-    name: "gpuix-solid",
+    name: "pan-solid",
     setup(build) {
       build.onLoad(
         { filter: /[/\\]node_modules[/\\]solid-js[/\\]dist[/\\]server\.js(?:[?#].*)?$/ },

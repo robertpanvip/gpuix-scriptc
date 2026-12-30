@@ -1,14 +1,14 @@
 ---
-title: GPUIX on iOS
+title: PAN on iOS
 description: >
-  Ship a GPUIX React app as an App Store IPA by embedding Hermes
-  (bytecode, no JIT), loading @gpuix/native through Hermes Node-API,
+  Ship a PAN React app as an App Store IPA by embedding Hermes
+  (bytecode, no JIT), loading @pan/native through Hermes Node-API,
   and painting with upstream gpui_ios. Not a Bun compile. Not Flutter AOT.
 ---
 
-# GPUIX on iOS
+# PAN on iOS
 
-Ship a **React + TypeScript** GPUIX app as a normal **IPA**.
+Ship a **React + TypeScript** PAN app as a normal **IPA**.
 
 This design **avoids JIT** and is **consistent with guideline 2.5.2** when
 all JS bytecode ships inside the reviewed IPA. That is not an App Review
@@ -16,7 +16,7 @@ guarantee. Apple says the guidelines do not guarantee approval
 ([App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)).
 
 The architecture is **plausible**. The parts exist separately. They have
-**not** been proven together as a GPUIX IPA. Node-API addons **have** been
+**not** been proven together as a PAN IPA. Node-API addons **have** been
 loaded on iOS Hermes already, by
 [callstackincubator/react-native-node-api](https://github.com/callstackincubator/react-native-node-api).
 
@@ -30,8 +30,8 @@ A Hermes+napi-rs host can fail without GPUI. Do not write `init_ios`
 until the spike loads a `#[napi]` function from `.hbc` and a TSFN
 round-trips.
 
-`gpui_ios` still must land, or be cherry-picked onto the `gpuix` Zed
-branch, before any GPUIX window on a phone.
+`gpui_ios` still must land, or be cherry-picked onto the `pan` Zed
+branch, before any PAN window on a phone.
 
 ## Gist
 
@@ -40,8 +40,8 @@ Today (desktop)                         iOS (this plan)
 
   node / node / hermes-node                tiny ObjC / Swift runner
        ►  process.dlopen                       ►  libhermes (static_h interpreter)
-       ►  gpuix-native.node                    ►  app.hbc
-       ►  gpui_macos                           ►  libgpuix.a  OR  gpuix.framework
+       ►  pan-native.node                    ►  app.hbc
+       ►  gpui_macos                           ►  libgpuix.a  OR  pan.framework
                                                ►  gpui_ios + Metal
 ```
 
@@ -63,7 +63,7 @@ alone. The combination is the work:
    branch implements `napi_*` including `napi_create_threadsafe_function`
    ([API/napi](https://github.com/facebook/hermes/tree/static_h/API/napi),
    [COMPATIBILITY.md](https://github.com/facebook/hermes/blob/static_h/API/napi/COMPATIBILITY.md)).
-    `@gpuix/native` already speaks that ABI. The desktop
+    `@pan/native` already speaks that ABI. The desktop
     Bun / hermes-node `process.dlopen` **sidecar** does not come along.
     An in-bundle signed `.framework` **can** still `dlopen`. See
     [In-bundle dlopen](#in-bundle-dlopen-is-real).
@@ -72,7 +72,7 @@ alone. The combination is the work:
    [`window.rs` on `gpui-ios-platform`](https://github.com/zed-industries/zed/blob/gpui-ios-platform/crates/gpui_ios/src/ios/window.rs)
    and the example
    [`main.m`](https://github.com/zed-industries/zed/blob/gpui-ios-platform/crates/gpui_ios/examples/ios/app/main.m).
-   GPUIX already embeds GPUI with `Application::run_embedded` on macOS
+   PAN already embeds GPUI with `Application::run_embedded` on macOS
    (`packages/native/src/renderer.rs` `init_macos`). Same call, different
    platform.
 
@@ -118,7 +118,7 @@ configuration.
 ```
 Mac (CI / Xcode build)
 
-  app.tsx + @gpuix/react
+  app.tsx + @pan/react
        ►  bundler (one JS file, no Node builtins)
        ►  hermesc / hermes -emit-binary
           https://github.com/facebook/hermes/blob/static_h/doc/BuildingAndRunning.md
@@ -134,7 +134,7 @@ Phone
 React Native ships this every day
 ([Using Hermes](https://reactnative.dev/docs/hermes),
 [Bundled Hermes](https://reactnative.dev/architecture/bundled-hermes)).
-GPUIX would ship the same engine, not RN, and paint with GPUI instead
+PAN would ship the same engine, not RN, and paint with GPUI instead
 of UIKit views.
 
 Flutter is the contrast, not the copy. iOS cannot mark pages executable
@@ -160,7 +160,7 @@ What **fails** review if we ship it:
 What is **consistent with this policy**, if we do it like RN:
 
 - Hermes in the IPA (static or RN-style framework)
-- `@gpuix/native` either **statically linked** (`libgpuix.a`) or a **signed
+- `@pan/native` either **statically linked** (`libgpuix.a`) or a **signed
   `.framework` inside the IPA** loaded with `hermes_napi_load_module`
 - `app.hbc` in the bundle, compiled at **build** time from the submitted
   source
@@ -214,15 +214,15 @@ Apple's own XCFramework note, quoted in PREBUILDS.md:
 ```
 Desktop hermes-node                 iOS (Callstack, ships today)
 
-  gpuix-hermes                      GpuixApp.app
-  gpuix-native.*.node  (sidecar)    Contents/Frameworks/gpuix.framework
+  pan-hermes                      PanApp.app
+  pan-native.*.node  (sidecar)    Contents/Frameworks/pan.framework
          │                                    │
          ▼                                    ▼
   process.dlopen(path)              hermes_napi_load_module(path)
   path = next to exe                path = signed framework IN the IPA
 ```
 
-Two legal loaders for `@gpuix/native` on iOS:
+Two legal loaders for `@pan/native` on iOS:
 
 | Loader | When |
 |---|---|
@@ -262,7 +262,7 @@ interpreter is production; native compilation is experimental.
 ```
                           IPA
   ┌─────────────────────────────────────────────────────────────────┐
-  │  GpuixApp.app                                                   │
+  │  PanApp.app                                                   │
   │                                                                 │
   │   main.m / AppDelegate.swift                                    │
   │        ►  UIApplicationMain                                     │
@@ -271,9 +271,9 @@ interpreter is production; native compilation is experimental.
    │   libhermes.a          interpreter, no JIT                      │
    │   libhermesNapi.a      napi_* + hermes_napi_create_env          │
    │   libgpuix.a           default: static, force-load              │
-   │   or gpuix.framework   alt: signed, hermes_napi_load_module     │
+   │   or pan.framework   alt: signed, hermes_napi_load_module     │
    │   gpui_ios             UIKit + Metal                            │
-   │   app.hbc              React tree + @gpuix/react                │
+   │   app.hbc              React tree + @pan/react                │
   │                                                                 │
   │   optional Swift       Camera.present(from: vc)                 │
   └─────────────────────────────────────────────────────────────────┘
@@ -285,11 +285,11 @@ Runtime once the scene connects:
 UIKit run loop
     ►  CADisplayLink
     ►  gpui_ios_request_frame
-    ►  GpuixView::render        GPUI / Taffy / Metal
+    ►  PanView::render        GPUI / Taffy / Metal
 
 Hermes on the same thread as JS today (Node main thread analogue)
     ►  hermes_run_bytecode(app.hbc)
-    ►  JS calls napi GpuixRenderer
+    ►  JS calls napi PanRenderer
     ►  applyBatch JSON          same protocol as desktop
 
 GPU / UIKit thread → JS
@@ -340,7 +340,7 @@ Key files on `gpui-ios-platform`:
 | [`crates/gpui_ios/src/ios/ffi.rs`](https://github.com/zed-industries/zed/blob/gpui-ios-platform/crates/gpui_ios/src/ios/ffi.rs) | `gpui_ios_run`, scene lifecycle, `run_embedded` |
 | [`crates/gpui_ios/examples/ios/app/main.m`](https://github.com/zed-industries/zed/blob/gpui-ios-platform/crates/gpui_ios/examples/ios/app/main.m) | `UIApplicationMain` + `CADisplayLink` |
 
-The example already does what GPUIX does on Mac:
+The example already does what PAN does on Mac:
 
 ```
 main.m
@@ -353,8 +353,8 @@ main.m
 `Application::with_platform(...).run_embedded`. iOS is a second
 `init_ios` that uses `gpui_ios` instead of `gpui_macos`.
 
-Do **not** write a GPUIX UIKit backend. Bump the `zed/` submodule when
-`gpui_ios` is on the `gpuix` branch.
+Do **not** write a PAN UIKit backend. Bump the `zed/` submodule when
+`gpui_ios` is on the `pan` branch.
 
 ### 2. Hermes + Node-API
 
@@ -402,9 +402,9 @@ hermes_run_bytecode(env, hbc, size, ...);
 ([struct in hermes_napi.h](https://github.com/facebook/hermes/blob/static_h/API/napi/hermes_napi.h),
 [napi_create_threadsafe_function](https://github.com/facebook/hermes/blob/static_h/API/napi/hermes_napi_tsfn.cpp)):
 
-| Hook | GPUIX need |
+| Hook | PAN need |
 |---|---|
-| `post_task` | **Required.** TSFN dispatch. napi-rs also creates a TSFN inside `napi_register_module_v1` ([module_register.rs](https://github.com/napi-rs/napi-rs/blob/napi-v3.8.3/crates/napi/src/bindgen_runtime/module_register.rs)). Install `post_task` **before** registration, not only before `GpuixRenderer` |
+| `post_task` | **Required.** TSFN dispatch. napi-rs also creates a TSFN inside `napi_register_module_v1` ([module_register.rs](https://github.com/napi-rs/napi-rs/blob/napi-v3.8.3/crates/napi/src/bindgen_runtime/module_register.rs)). Install `post_task` **before** registration, not only before `PanRenderer` |
 | `post_work` / `cancel_work` | Needed if any `#[napi] async` / `napi_queue_async_work` (camera Promise) |
 | `ref_loop` / `unref_loop` | Optional. Without them, TSFN ref state does not keep the loop alive |
 | `uv_loop` | leave null. Hermes has no libuv (COMPATIBILITY note 11) |
@@ -432,7 +432,7 @@ hermes -emit-binary -out app.hbc app.js
 # or hermesc, compiler-only, no VM
 ```
 
-### 3. @gpuix/native over Node-API, without Node
+### 3. @pan/native over Node-API, without Node
 
 napi-rs emits a `.node` plus `index.js` that calls `process.dlopen`
 ([napi-rs](https://napi.rs/),
@@ -445,11 +445,11 @@ Keep the **Rust crate**. Change the **artifact**. Adding `staticlib` is
 **not** enough.
 
 ```
-desktop     crate-type = ["cdylib"]     gpuix-native.node
+desktop     crate-type = ["cdylib"]     pan-native.node
             napi default features (dyn-symbols)
 
 iOS         one final static archive, force-loaded
-            libgpuix_ios.a = gpuix-native rlib + gpui + gpui_ios
+            libgpuix_ios.a = pan-native rlib + gpui + gpui_ios
             napi default-features = false, features = ["napi8", "serde-json"]
             no dyn-symbols: napi_sys::setup() dlopen/dlsym will not
             see statically linked napi_*
@@ -469,7 +469,7 @@ Registration sketch for the **static** loader (not a sidecar `dlopen`):
 napi_open_handle_scope(env, &scope);
 napi_create_object(env, &exports);
 registered = napi_register_module_v1(env, exports);
-napi_set_named_property(env, global, "__gpuixNative", registered);
+napi_set_named_property(env, global, "__panNative", registered);
 // persist registered; then close scope
 ```
 
@@ -499,15 +499,15 @@ The iOS bundle is **one file**, with a **defined** native contract.
 Do not leave "global or require shim" open.
 
 `packages/react/src/reconciler/renderer.ts` does
-`import { GpuixRenderer } from "@gpuix/native"`. The published
-`@gpuix/native` loader is Node/`process.dlopen`. A normal bundle of
-`@gpuix/react` will pull that loader and die.
+`import { PanRenderer } from "@pan/native"`. The published
+`@pan/native` loader is Node/`process.dlopen`. A normal bundle of
+`@pan/react` will pull that loader and die.
 
 Concrete contract:
 
-- alias `@gpuix/native` to a tiny iOS module that reads
-  `globalThis.__gpuixNative`
-- do **not** start the desktop frame loop (`instanceof GpuixRenderer`
+- alias `@pan/native` to a tiny iOS module that reads
+  `globalThis.__panNative`
+- do **not** start the desktop frame loop (`instanceof PanRenderer`
   + `process` in `renderer.ts`)
 - fail the build if the bundle still contains `process.dlopen`,
   `node:fs`, or node APIs
@@ -516,7 +516,7 @@ Hermes also has almost no host stdlib
 ([hermes-host-starter](https://github.com/serishema/hermes-host-starter)).
 The runner must install, before `hermes_run_bytecode`:
 
-| Required for GPUIX / React | Later / app |
+| Required for PAN / React | Later / app |
 |---|---|
 | `console` | `fetch` |
 | `setTimeout` / `clearTimeout` (host config uses them) | `URL` |
@@ -545,7 +545,7 @@ or
 ```
 JS  ►  napi Camera.present({ onResult })
     ►  Xcode host (not IosPlatform::root_view_controller; that is private)
-    ►  Swift / ObjC GpuixCamera.present(from: scene.rootVC)
+    ►  Swift / ObjC PanCamera.present(from: scene.rootVC)
     ►  UIImagePickerController
     ►  completion: image | cancel | permission denied
 ```
@@ -578,9 +578,9 @@ Privacy strings for camera:
 ## App Store packaging
 
 ```
-Xcode GpuixApp.xcodeproj
+Xcode PanApp.xcodeproj
 
-  GpuixApp (UIKit runner)
+  PanApp (UIKit runner)
     main.m / SceneDelegate
     Info.plist, icons, privacy strings
     Swift Camera / Share / whatever
@@ -598,7 +598,7 @@ Xcode GpuixApp.xcodeproj
 CI:
 
 1. `hermesc` the app → `app.hbc`
-2. `cargo build -p gpuix-native --target aarch64-apple-ios --release`
+2. `cargo build -p pan-native --target aarch64-apple-ios --release`
    with `staticlib` + `gpui_ios`
 3. CMake/build Hermes `static_h` for iOS
 4. `xcodebuild -archive` → `.xcarchive`, then
@@ -610,7 +610,7 @@ Simulator is `aarch64-apple-ios-sim` (Apple Silicon) or
 `x86_64-apple-ios-sim`. Device is `aarch64-apple-ios`. Same three
 triples RN uses.
 
-Code signing: one binary, all static libs linked in. Hermes and GPUIX
+Code signing: one binary, all static libs linked in. Hermes and PAN
 are not downloaded. Bitcode is dead; ignore it.
 
 Privacy: camera and photos need
@@ -636,8 +636,8 @@ Order. Do not skip.
    6. that callback schedules a Promise; `drainJobs` runs it
    7. teardown with a live TSFN does not crash
 1. **Wait / bump** `zed/` to a commit that has `gpui_ios` on the
-   `gpuix` branch. Cherry-pick from `gpui-ios-platform` if upstream
-   stalls. Do not build GPUIX APIs on the PR's **private** details
+   `pan` branch. Cherry-pick from `gpui-ios-platform` if upstream
+   stalls. Do not build PAN APIs on the PR's **private** details
    (Anthony-Eid still needs to review architecture on #63068).
 2. **Register a GPUI app callback** and let `gpui_ios` own startup:
    `gpui_ios::ios::ffi::set_app_callback` then `run_app()`
@@ -650,14 +650,14 @@ Order. Do not skip.
    - creates Hermes with microtasks on
    - installs `hermes_napi_host` **then** `napi_env`
    - creates exports, `napi_register_module_v1`, roots
-     `globalThis.__gpuixNative`
+     `globalThis.__panNative`
    - installs `console` / timers / `queueMicrotask` / `performance`
    - runs `app.hbc`, `drainJobs`
    - forwards scene lifecycle to `gpui_ios_*`
 4. **Cargo iOS target**: one `libgpuix_ios.a`, no `wayland`/`x11`,
    no `dyn-symbols`, no `test-support`. Inventory `renderer.rs`
    public methods for iOS.
-5. **JS bundle script**: alias `@gpuix/native`, one file in, `.hbc`
+5. **JS bundle script**: alias `@pan/native`, one file in, `.hbc`
    out. Fail if `process.dlopen` remains.
 6. **Native modules as napi**: camera completion in the Xcode host.
 7. **Docs + changeset** when any of this is user-facing. Until then
@@ -669,7 +669,7 @@ Out of scope for v1:
 - Inline UIView-in-div
 - Fast Refresh on device (RN has it; we do not need it to ship)
 - Sharing the desktop Bun / hermes-node host with the phone
-- Rewriting `@gpuix/native` in JSI / TurboModules
+- Rewriting `@pan/native` in JSI / TurboModules
 - `scriptc build --release --strip` or hermes-node `--build-exe` for iOS
 - AOT `shermes` of the React tree (experimental, does not pull GPUI)
 
@@ -678,7 +678,7 @@ Out of scope for v1:
 iOS is a **second host**. Desktop keeps:
 
 ```
-node / node / hermes-node  ►  gpuix-native.node  ►  gpui_macos / linux / windows
+node / node / hermes-node  ►  pan-native.node  ►  gpui_macos / linux / windows
 ```
 
 Do not embed a custom Hermes host on desktop. napi-rs + Node / Bun /
@@ -711,14 +711,14 @@ in-bundle framework on iOS.
 - **Bundle size.** Hermes + GPUI + Syntect is larger than a RN hello
   world. Measure before promising Flutter-like IPAs.
 - **No nested scroll, no DOM.** iOS users will expect Safari gestures.
-  GPUIX still has one scroll parent. That constraint does not go away
+  PAN still has one scroll parent. That constraint does not go away
   on a phone.
 
 ## How to tell it worked
 
 A simulator build that:
 
-1. Shows a GPUIX `<div>` with a button
+1. Shows a PAN `<div>` with a button
 2. Fires `onClick` through Hermes TSFN
 3. Re-renders through `applyBatch`
 4. Presents `UIImagePickerController` from that click

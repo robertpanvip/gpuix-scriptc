@@ -141,15 +141,15 @@ Ctrl-c quits only when the app did not handle it. Raw mode turns off the termina
 - **Without `XDG_RUNTIME_DIR`**, the wgpu GL probe prints a Wayland error to the terminal.
   Real sessions set it; a bare Docker shell does not
 
-## GPUIX integration
+## PAN integration
 
-`render(<App />, { terminal: true })` or `GPUIX_TERMINAL=1`. `terminal_requested()` in
+`render(<App />, { terminal: true })` or `PAN_TERMINAL=1`. `terminal_requested()` in
 `renderer.rs` reads both.
 
 ```
             macOS                                   Linux
 renderer.init ─► init_macos                 renderer.init ─► init_threaded
-  EmbeddedPlatform::Terminal                  gpuix-ui thread
+  EmbeddedPlatform::Terminal                  pan-ui thread
   TerminalPlatform::new_embedded()            gpui_terminal::application().run()
   run() returns after launch                  blocking loop, like the X11 path
   tick() ─► pump_events()                     tick() reports ui_running
@@ -234,4 +234,4 @@ nothing. xterm.js sizes kitty images in CSS pixels, so the right scale there is 
 
 - **Copy shortcut**: Ghostty takes cmd-c for itself and ctrl-c quits, so a text field has
   no copy key in terminal mode
-- **Linux GPUIX run**: `gpuix-native` type-checks on Linux, but no app ran there yet
+- **Linux PAN run**: `pan-native` type-checks on Linux, but no app ran there yet

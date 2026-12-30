@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the GPUIX native FFI static archive.
+# Build the PAN native FFI static archive.
 #
 # Default: real standalone GPUI from crates.io (gpui + gpui_platform 0.3.0),
 # compiled to a C ABI staticlib. No zed/ submodule, no Node-API, no dlopen.
@@ -18,14 +18,14 @@ if [ "${1:-}" = "--reference" ]; then
   ar rcs libgpuix_ffi.a gpuix_ffi.o
   echo "built reference $(pwd)/libgpuix_ffi.a"
 else
-  cargo build --release -p gpuix-native-ffi
+  cargo build --release -p pan-native-ffi
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
-      cp ./target/release/gpuix_native_ffi.lib ./libgpuix_ffi.lib
+      cp ./target/release/pan_native_ffi.lib ./libgpuix_ffi.lib
       echo "built GPUI $(pwd)/libgpuix_ffi.lib"
       ;;
     *)
-      cp ./target/release/libgpuix_native_ffi.a ./libgpuix_ffi.a
+      cp ./target/release/libpan_native_ffi.a ./libgpuix_ffi.a
       echo "built GPUI $(pwd)/libgpuix_ffi.a"
       ;;
   esac

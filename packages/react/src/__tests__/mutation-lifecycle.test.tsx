@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import { describe, expect, it, vi } from "vitest"
-import { handleGpuixEvent } from "../reconciler/event-registry.js"
+import { handlePanEvent } from "../reconciler/event-registry.js"
 import { hostConfig } from "../reconciler/host-config.js"
 import { createRoot, flushSync } from "../reconciler/reconciler.js"
 import { createTestRoot, hasNativeTestRenderer, TestRenderer } from "../testing.js"
@@ -181,7 +181,7 @@ describeNative("mutation lifecycle", () => {
       expect([...first.events]).toEqual(["greet"])
       expect(first.customProps).toEqual({ onTop: true })
 
-      handleGpuixEvent(
+      handlePanEvent(
         { elementId: first.id, eventType: "greet", detail: { name: "world" } },
         renderer
       )
@@ -227,11 +227,11 @@ describeNative("mutation lifecycle", () => {
       expect(b.renderer.getRoot()?.id).toBe(2)
 
       const click = { elementId: 2, eventType: "click" }
-      handleGpuixEvent(click, a.renderer)
+      handlePanEvent(click, a.renderer)
       expect(onA).toHaveBeenCalledTimes(1)
       expect(onB).not.toHaveBeenCalled()
 
-      handleGpuixEvent(click, b.renderer)
+      handlePanEvent(click, b.renderer)
       expect(onA).toHaveBeenCalledTimes(1)
       expect(onB).toHaveBeenCalledTimes(1)
     } finally {
@@ -263,7 +263,7 @@ describeNative("mutation lifecycle", () => {
       renderer.flush()
       expect(renderer.getRoot()?.id).not.toBe(firstRootId)
 
-      handleGpuixEvent({ elementId: firstRootId!, eventType: "click" }, renderer)
+      handlePanEvent({ elementId: firstRootId!, eventType: "click" }, renderer)
       expect(onSecond).not.toHaveBeenCalled()
     } finally {
       second.unmount()
@@ -319,11 +319,11 @@ describeNative("mutation lifecycle", () => {
       renderer.flush()
 
       expect(() => createRoot(renderer)).toThrowErrorMatchingInlineSnapshot(
-        `[Error: This renderer already drives a mounted GPUIX root. One renderer owns one window, one native root id, and one event map, so a second root would silently take both over. Unmount the first root first.]`
+        `[Error: This renderer already drives a mounted PAN root. One renderer owns one window, one native root id, and one event map, so a second root would silently take both over. Unmount the first root first.]`
       )
 
       // The rejected root must not have disturbed the live one.
-      handleGpuixEvent({ elementId: renderer.getRoot()!.id, eventType: "click" }, renderer)
+      handlePanEvent({ elementId: renderer.getRoot()!.id, eventType: "click" }, renderer)
       expect(onFirst).toHaveBeenCalledTimes(1)
       renderer.simulateKeystrokes("tab")
       expect(onFirstKey).toHaveBeenCalledTimes(1)
@@ -350,7 +350,7 @@ describeNative("mutation lifecycle", () => {
         )
       )
       renderer.flush()
-      handleGpuixEvent({ elementId: renderer.getRoot()!.id, eventType: "click" }, renderer)
+      handlePanEvent({ elementId: renderer.getRoot()!.id, eventType: "click" }, renderer)
       expect(onSecond).toHaveBeenCalledTimes(1)
     } finally {
       second.unmount()

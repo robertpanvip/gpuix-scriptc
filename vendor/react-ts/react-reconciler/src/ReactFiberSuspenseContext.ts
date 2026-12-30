@@ -7,7 +7,7 @@ import { createCursor, push, pop } from "./ReactFiberStack";
 import { pushHeldLaneStorage, pushHiddenOffscreenLaneStorage, reuseHeldLaneStorageOnStack, popHeldLaneStorage } from "./ReactFiberLaneStorage";
 import { isCurrentTreeHidden } from "./ReactFiberHiddenContext";
 import { OffscreenComponent } from "./ReactWorkTags";
-const suspenseHandlerStackCursor: StackCursor<Fiber | null> = createCursor(null);
+const suspenseHandlerStackCursor: StackCursor<Fiber | null> = createCursor<Fiber | null>(null);
 let shellBoundary: Fiber | null = null;
 export function getShellBoundary(): Fiber | null {
   return shellBoundary;
@@ -16,7 +16,7 @@ export function pushPrimaryTreeSuspenseHandler(handler: Fiber): void {
   pushHeldLaneStorage(handler);
   const current = handler.alternate;
   const props: SuspenseProps = handler.pendingProps;
-  push(suspenseStackCursor, setDefaultShallowSuspenseListContext(suspenseStackCursor.current), handler);
+  push(suspenseStackCursor, setDefaultShallowSuspenseListContext(suspenseStackCursor.current ?? 0), handler);
   if (enableSuspenseAvoidThisFallback && props.unstable_avoidThisFallback === true && (current === null || isCurrentTreeHidden())) {
     if (shellBoundary === null) {
       push(suspenseHandlerStackCursor, handler, handler);

@@ -25,7 +25,7 @@ const NOTES = [
 
 const SNIPPET = `async function main() {
   const renderer = createRenderer()
-  renderer.init({ title: 'GPUIX' })
+  renderer.init({ title: 'PAN' })
   startFrameLoop(renderer)
 }`
 

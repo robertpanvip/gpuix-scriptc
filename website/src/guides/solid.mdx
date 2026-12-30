@@ -2,7 +2,7 @@
 $schema: https://holocron.so/frontmatter.json
 title: "Build native GPUI desktop apps with Solid 1"
 sidebarTitle: Solid
-description: "Paint a Solid 1 tree with GPUI. Covers preload, render, primitives, motion, Select, testing, automation, and every @gpuix/solid export."
+description: "Paint a Solid 1 tree with GPUI. Covers preload, render, primitives, motion, Select, testing, automation, and every @pan/solid export."
 icon: "lucide:layers"
 prompt: |
   Write the Solid renderer guide from @/packages/solid/, @/README.md,
@@ -16,36 +16,36 @@ prompt: |
   Do not invent APIs. Match Solid names (Select, not Root).
 ---
 
-**`@gpuix/solid`** paints a Solid 1 tree with GPUI. Same host elements, styles, events, and native addon as React. The adapter is Solid. The window is not a web view.
+**`@pan/solid`** paints a Solid 1 tree with GPUI. Same host elements, styles, events, and native addon as React. The adapter is Solid. The window is not a web view.
 
 ```diagram
-  bunfig.toml          babel-preset-solid         @gpuix/native
+  bunfig.toml          babel-preset-solid         @pan/native
   preload ──────────►  universal compiler ──────► host mutations ──► GPUI ──► GPU
        │                      │
        ▼                      ▼
-  app.tsx              @gpuix/solid renderer
+  app.tsx              @pan/solid renderer
   createSignal()       render(() => <App />)
 ```
 
 <Aside>
 <Note>
-Host elements, styles, events, virtual lists, and native text are the same as React. This page covers the **Solid adapter**. See the [homepage](../index.mdx) for the shared GPUIX surface.
+Host elements, styles, events, virtual lists, and native text are the same as React. This page covers the **Solid adapter**. See the [homepage](../index.mdx) for the shared PAN surface.
 </Note>
 </Aside>
 
 ## Install
 
-Pin **`@gpuix/solid`** and **`@gpuix/native`** to the same exact version. GPUIX is still pre-1.0. Upgrade them together.
+Pin **`@pan/solid`** and **`@pan/native`** to the same exact version. PAN is still pre-1.0. Upgrade them together.
 
 ```bash
-node add --exact @gpuix/solid @gpuix/native solid-js
+node add --exact @pan/solid @pan/native solid-js
 ```
 
 The peer range is **`solid-js` `>=1.9 <2`**.
 
 ### TypeScript
 
-**`jsx: "preserve"`** and **`jsxImportSource: "@gpuix/solid"`** are required. Without them TypeScript uses DOM types, so `<virtual-list>`, `<markdown>`, and `style.hover` fail to typecheck.
+**`jsx: "preserve"`** and **`jsxImportSource: "@pan/solid"`** are required. Without them TypeScript uses DOM types, so `<virtual-list>`, `<markdown>`, and `style.hover` fail to typecheck.
 
 ```json
 {
@@ -54,7 +54,7 @@ The peer range is **`solid-js` `>=1.9 <2`**.
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "preserve",
-    "jsxImportSource": "@gpuix/solid",
+    "jsxImportSource": "@pan/solid",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
@@ -67,16 +67,16 @@ The peer range is **`solid-js` `>=1.9 <2`**.
 The preload compiles application `.tsx` and `.jsx` for Solid's **universal renderer** and selects the reactive client runtime. Do not add Vite.
 
 ```toml
-preload = ["@gpuix/solid/preload"]
+preload = ["@pan/solid/preload"]
 ```
 
 That is the whole Bun setup. `examples/solid/bunfig.toml` also preloads tests:
 
 ```toml
-preload = ["@gpuix/solid/preload"]
+preload = ["@pan/solid/preload"]
 
 [test]
-preload = ["@gpuix/solid/preload"]
+preload = ["@pan/solid/preload"]
 ```
 
 ## First app
@@ -85,7 +85,7 @@ End the file with **`render()`**. That call creates the window, mounts Solid, an
 
 ```tsx
 import { createSignal } from 'solid-js'
-import { render } from '@gpuix/solid'
+import { render } from '@pan/solid'
 
 function App() {
   const [count, setCount] = createSignal(0)
@@ -107,7 +107,7 @@ function App() {
   )
 }
 
-render(() => <App />, { title: 'Solid GPUIX', width: 800, height: 600 })
+render(() => <App />, { title: 'Solid PAN', width: 800, height: 600 })
 ```
 
 Give every **`<text>`** a `color`. GPUI does not inherit color from a parent. Text with no color paints black and disappears on a dark surface.
@@ -136,7 +136,7 @@ Desktop `scriptc run` remounts the tree. It does not keep `createSignal` state. 
 For **`Bun.build`**, pass the exported plugin. The preload is for `node app.tsx`. The plugin is for a production build.
 
 ```ts
-import solidPlugin from '@gpuix/solid/node-plugin'
+import solidPlugin from '@pan/solid/node-plugin'
 
 await Bun.build({
   entrypoints: ['./app.tsx'],
@@ -157,17 +157,17 @@ A worked chat lives in `examples/solid/chat.tsx`. Run it with `cd examples && sc
 
 | Import                         | What it is                                           |
 | ------------------------------ | ---------------------------------------------------- |
-| `@gpuix/solid`                 | Renderer, primitives, motion, controls, host types   |
-| `@gpuix/solid/jsx-runtime`     | `jsx`, `jsxs`, `Fragment`. Used by `jsxImportSource` |
-| `@gpuix/solid/jsx-dev-runtime` | `jsxDEV`, `Fragment`                                 |
-| `@gpuix/solid/preload`         | Bun preload. Put it in `bunfig.toml`                 |
-| `@gpuix/solid/node-plugin`      | `Bun.build` plugin                                   |
-| `@gpuix/solid/testing`         | `createTestRoot`, `TestRenderer`                     |
-| `@gpuix/solid/automation`      | `launch`, `connectTest`                              |
-| `@gpuix/solid/select`          | Select primitives                                    |
-| `@gpuix/solid/combobox`        | Combobox primitives                                  |
-| `@gpuix/solid/tooltip`         | Tooltip primitives                                   |
-| `@gpuix/solid/floating`        | `FloatingLayer`, `renderSlot`                        |
+| `@pan/solid`                 | Renderer, primitives, motion, controls, host types   |
+| `@pan/solid/jsx-runtime`     | `jsx`, `jsxs`, `Fragment`. Used by `jsxImportSource` |
+| `@pan/solid/jsx-dev-runtime` | `jsxDEV`, `Fragment`                                 |
+| `@pan/solid/preload`         | Bun preload. Put it in `bunfig.toml`                 |
+| `@pan/solid/node-plugin`      | `Bun.build` plugin                                   |
+| `@pan/solid/testing`         | `createTestRoot`, `TestRenderer`                     |
+| `@pan/solid/automation`      | `launch`, `connectTest`                              |
+| `@pan/solid/select`          | Select primitives                                    |
+| `@pan/solid/combobox`        | Combobox primitives                                  |
+| `@pan/solid/tooltip`         | Tooltip primitives                                   |
+| `@pan/solid/floating`        | `FloatingLayer`, `renderSlot`                        |
 
 There is no **`./cpu-throttle`**. Testing and automation are subpaths only.
 
@@ -175,7 +175,7 @@ There is no **`./cpu-throttle`**. Testing and automation are subpaths only.
 
 ```ts
 function render(code: () => JSX.Element, options?: RenderOptions): Root
-function createRenderer(onEvent?: (event: EventPayload) => void): GpuixRenderer
+function createRenderer(onEvent?: (event: EventPayload) => void): PanRenderer
 function resetRender(): void
 ```
 
@@ -210,7 +210,7 @@ render(() => <App />, {
   height: 600,
   titlebarTransparent: true,
   windowBackground: 'blurred',
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
   debugFrameOverlay: 'full',
 })
 ```
@@ -241,8 +241,8 @@ interface Root {
 `flush()` sends the mutation queue to native. **`flushSync(fn)`** runs `fn`, then flushes. It does not wait for GPUI paint. Call `renderer.flush()` in a test to see pixels.
 
 ```tsx
-import { createRoot } from '@gpuix/solid'
-import { TestRenderer } from '@gpuix/solid/testing'
+import { createRoot } from '@pan/solid'
+import { TestRenderer } from '@pan/solid/testing'
 
 const renderer = new TestRenderer()
 const root = createRoot(renderer)
@@ -255,10 +255,10 @@ Prefer **`createTestRoot()`** over this pair. It wires event dispatch for you.
 ## Context
 
 ```ts
-function useGpuix(): GpuixContextValue | undefined
-function useGpuixRequired(): NativeRenderer
+function usePan(): PanContextValue | undefined
+function usePanRequired(): NativeRenderer
 
-interface GpuixContextValue {
+interface PanContextValue {
   renderer: NativeRenderer
   subscribeSelection(callback: (text: string | null) => void): () => void
 }
@@ -267,10 +267,10 @@ interface GpuixContextValue {
 Call them **inside** a tree that `render()` or `createRoot()` mounted.
 
 ```tsx
-import { useGpuixRequired } from '@gpuix/solid'
+import { usePanRequired } from '@pan/solid'
 
 function WindowControls() {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   return (
     <div style={{ display: 'flex', gap: 8 }}>
       <div onClick={() => renderer.minimizeWindow?.()}>
@@ -289,7 +289,7 @@ function WindowControls() {
 
 ```tsx
 function AttachFiles() {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   const attach = async () => {
     const paths = await renderer.promptForPaths?.({
       files: true,
@@ -306,15 +306,15 @@ function AttachFiles() {
 }
 ```
 
-`useGpuix()` returns **`undefined`** outside a root. `useGpuixRequired()` throws.
+`usePan()` returns **`undefined`** outside a root. `usePanRequired()` throws.
 
 ## Primitives
 
-These are the Solid adapters over `@gpuix/native/host`. Call them in a component under a GPUIX root. They return **accessors**, not hook objects.
+These are the Solid adapters over `@pan/native/host`. Call them in a component under a PAN root. They return **accessors**, not hook objects.
 
 <Aside>
 <Tip>
-There is no Solid `useWindowSize`. Use `createWindowSize()`. React keeps `useWindowSize`. The native helpers stay on `@gpuix/native/host`.
+There is no Solid `useWindowSize`. Use `createWindowSize()`. React keeps `useWindowSize`. The native helpers stay on `@pan/native/host`.
 </Tip>
 </Aside>
 
@@ -343,7 +343,7 @@ Poll interval defaults to **100 ms**. Pass `intervalMs: false` for one read.
 ### Window size and insets
 
 ```tsx
-import { createWindowInsets, createWindowSize } from '@gpuix/solid'
+import { createWindowInsets, createWindowSize } from '@pan/solid'
 
 function Layout() {
   const size = createWindowSize()
@@ -363,7 +363,7 @@ function Layout() {
 ### Selected text
 
 ```tsx
-import { createSelectedText } from '@gpuix/solid'
+import { createSelectedText } from '@pan/solid'
 
 function SelectionLabel() {
   const selected = createSelectedText()
@@ -375,7 +375,7 @@ function SelectionLabel() {
 
 ```tsx
 import { createSignal } from 'solid-js'
-import { createTextSearch } from '@gpuix/solid'
+import { createTextSearch } from '@pan/solid'
 
 function FindBar() {
   const [query, setQuery] = createSignal('')
@@ -399,13 +399,13 @@ function FindBar() {
 
 Pass an **accessor** into `createTextSearch`, so a query signal stays live. Spread **`search.props`** onto the container you want to search.
 
-The agnostic helpers still live on **`@gpuix/native/host`**: `readWindowSize`, `observeWindowSize`, `createTextSearchController`, `findRanges`. The Solid wrappers add a signal and `onCleanup`.
+The agnostic helpers still live on **`@pan/native/host`**: `readWindowSize`, `observeWindowSize`, `createTextSearchController`, `findRanges`. The Solid wrappers add a signal and `onCleanup`.
 
 ## Motion
 
 ```tsx
 import { Show } from 'solid-js'
-import { AnimatePresence, motion } from '@gpuix/solid'
+import { AnimatePresence, motion } from '@pan/solid'
 
 function WelcomeCard() {
   return (
@@ -456,7 +456,7 @@ Solid names the root **`Select`**, not `Root`.
 
 <Aside>
 <Note>
-`@gpuix/react/select` exports `Root`. `@gpuix/solid/select` exports `Select`. Copy a React snippet only after you rename the root.
+`@pan/react/select` exports `Root`. `@pan/solid/select` exports `Select`. Copy a React snippet only after you rename the root.
 </Note>
 </Aside>
 
@@ -475,7 +475,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@gpuix/solid'
+} from '@pan/solid'
 
 function Controls() {
   const [value, setValue] = createSignal('a')
@@ -496,10 +496,10 @@ function Controls() {
 Dedicated subpaths:
 
 ```ts
-import { Select, SelectTrigger, SelectContent, SelectItem } from '@gpuix/solid/select'
-import { Combobox, ComboboxInput, ComboboxContent, ComboboxItem } from '@gpuix/solid/combobox'
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@gpuix/solid/tooltip'
-import { FloatingLayer, renderSlot } from '@gpuix/solid/floating'
+import { Select, SelectTrigger, SelectContent, SelectItem } from '@pan/solid/select'
+import { Combobox, ComboboxInput, ComboboxContent, ComboboxItem } from '@pan/solid/combobox'
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@pan/solid/tooltip'
+import { FloatingLayer, renderSlot } from '@pan/solid/floating'
 ```
 
 | Root       | Main parts                                                                          |
@@ -525,7 +525,7 @@ Menus go through **`SelectContent` / `ComboboxContent` / `<anchored deferred>`**
 ## Testing
 
 ```ts
-import { createTestRoot, hasNativeTestRenderer } from '@gpuix/solid/testing'
+import { createTestRoot, hasNativeTestRenderer } from '@pan/solid/testing'
 
 const app = createTestRoot()
 app.render(() => (
@@ -560,17 +560,17 @@ Prefer `createTestRoot()` when you can. Reach for `launch()` plus `focus: false`
 
 `getAllText()` only sees **`<text>`** nodes. For `<code>`, `<diff>`, and `<markdown>`, use `renderer.getPaintedText()`.
 
-The subpath re-exports **`@gpuix/native/testing`**, including `TestRenderer` and `hasNativeTestRenderer`.
+The subpath re-exports **`@pan/native/testing`**, including `TestRenderer` and `hasNativeTestRenderer`.
 
 ## Automation
 
 ```ts
-import { launch } from '@gpuix/solid/automation'
+import { launch } from '@pan/solid/automation'
 
 const app = await launch({
   command: 'node',
   args: ['app.tsx'],
-  env: { GPUIX_BACKGROUND: '1' },
+  env: { PAN_BACKGROUND: '1' },
 })
 await app.getByTestId('bump').waitFor()
 await app.getByTestId('bump').click()
@@ -579,8 +579,8 @@ await app.close()
 ```
 
 ```ts
-import { createTestRoot } from '@gpuix/solid/testing'
-import { connectTest } from '@gpuix/solid/automation'
+import { createTestRoot } from '@pan/solid/testing'
+import { connectTest } from '@pan/solid/automation'
 
 const { renderer, render } = createTestRoot()
 render(() => <App />)
@@ -590,17 +590,17 @@ await app.getByTestId('bump').click()
 
 Mark targets with **`testId`**. `click()` hits last painted bounds. `fill()` and `press()` use the live GPUI input pipeline. They do not need window focus.
 
-`@gpuix/solid/automation` re-exports **`@gpuix/native/automation`**: `launch`, `connectTest`, `connectStdio`, `App`, `Locator`.
+`@pan/solid/automation` re-exports **`@pan/native/automation`**: `launch`, `connectTest`, `connectStdio`, `App`, `Locator`.
 
-A browser `render()` installs **`globalThis.gpuix`**.
+A browser `render()` installs **`globalThis.pan`**.
 
 ## Shared host types
 
-`@gpuix/solid` re-exports **`@gpuix/native/host`**. App code can import `StyleDesc`, `HostProps`, `findRanges`, and `createMutationQueue` from either package.
+`@pan/solid` re-exports **`@pan/native/host`**. App code can import `StyleDesc`, `HostProps`, `findRanges`, and `createMutationQueue` from either package.
 
 ```ts
-import { GpuixRenderer } from '@gpuix/solid'
-import type { EventPayload, WindowOptions, StyleDesc } from '@gpuix/solid'
+import { PanRenderer } from '@pan/solid'
+import type { EventPayload, WindowOptions, StyleDesc } from '@pan/solid'
 ```
 
 Host elements are the same as React:
@@ -619,7 +619,7 @@ JSX adds Solid **`children`** and **`ref`** on top of `HostProps`.
 
 ## Compiler internals
 
-These exist because **`babel-preset-solid`** targets `@gpuix/solid` as the universal module. Application code does not import them.
+These exist because **`babel-preset-solid`** targets `@pan/solid` as the universal module. Application code does not import them.
 
 ```ts
 createElement, createTextNode, insert, insertNode, setProp,
@@ -627,7 +627,7 @@ spread, memo, effect, createComponent, mergeProps, use
 ```
 
 ```ts
-import { jsx, jsxs, Fragment } from '@gpuix/solid/jsx-runtime'
+import { jsx, jsxs, Fragment } from '@pan/solid/jsx-runtime'
 ```
 
 `jsxImportSource` already points here. Do not import the JSX runtime by hand.

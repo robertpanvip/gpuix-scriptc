@@ -1,19 +1,21 @@
 /** Headless shadcn-shaped Combobox components with native GPUI text input. */
 
-import React, {
+import {
   createContext,
   forwardRef,
   useContext,
   useRef,
   useState,
 } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { EventPayload } from "@gpuix/native"
-import type { InputProps, KeyEvent, Props, PublicInstance } from "../types/host.js"
-import { useGpuix } from "../hooks/use-gpuix.js"
+import type { MutableRefObject, ReactElement } from "react"
+import type { EventPayload } from "@pan/native"
+import type { ElementChild, ElementNode, InputProps, KeyEvent, Props, PublicInstance } from "../types/host.js"
+import { usePan } from "../hooks/use-pan.js"
+import { createProviderElement } from "./provider.js"
 import {
   FloatingLayer,
   floatingRootStyle,
+  hostProps,
   renderSlot,
   resolveStyle,
   setRefs,
@@ -32,7 +34,7 @@ interface ComboboxContextValue {
   inputValue: string
   filteredItems: readonly string[]
   activeIndex: number | null
-  inputRef: React.MutableRefObject<PublicInstance | null>
+  inputRef: MutableRefObject<PublicInstance | null>
   itemToString: (item: string) => string
   setOpen: (open: boolean) => void
   setInputValue: (value: string) => void
@@ -72,8 +74,8 @@ function defaultFilter({
     .map((match) => match.item)
 }
 
-export interface ComboboxProps extends Omit<Props, "children" | "onChange"> {
-  children?: ReactNode
+export interface ComboboxProps extends Props {
+  children?: ElementNode
   items?: readonly string[]
   value?: ComboboxValue
   defaultValue?: ComboboxValue
@@ -91,27 +93,27 @@ export interface ComboboxProps extends Omit<Props, "children" | "onChange"> {
   itemToStringValue?: (item: string) => string
 }
 
-export function Combobox({
-  children,
-  items = [],
-  value: valueProp,
-  defaultValue = null,
-  onValueChange,
-  inputValue: inputValueProp,
-  defaultInputValue = "",
-  onInputValueChange,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  multiple = false,
-  disabled = false,
-  autoHighlight = false,
-  filter,
-  itemToStringValue = (item) => item,
-  style,
-  ...props
-}: ComboboxProps): ReactElement {
-  const { renderer } = useGpuix()
+export function Combobox(allProps: ComboboxProps): ReactElement {
+  const {
+    children,
+    items = [],
+    value: valueProp,
+    defaultValue = null,
+    onValueChange,
+    inputValue: inputValueProp,
+    defaultInputValue = "",
+    onInputValueChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    multiple = false,
+    disabled = false,
+    autoHighlight = false,
+    filter,
+    itemToStringValue = (item) => item,
+    style,
+  } = allProps
+  const { renderer } = usePan()
   const [value, setValue] = useControllableState<ComboboxValue>({
     value: valueProp,
     defaultValue,
@@ -212,10 +214,13 @@ export function Combobox({
     registerItem,
   }
 
-  return (
-    <ComboboxContext.Provider value={context}>
-      <div {...props} style={floatingRootStyle(style)}>{children}</div>
-    </ComboboxContext.Provider>
+  return createProviderElement(
+    ComboboxContext,
+    context,
+    renderSlot({
+      children,
+      props: hostProps(allProps, style),
+    })
   )
 }
 
@@ -320,8 +325,8 @@ export const ComboboxTrigger = forwardRef<PublicInstance, ComboboxTriggerProps>(
 )
 
 export interface ComboboxValueProps extends Omit<Props, "children"> {
-  placeholder?: ReactNode
-  children?: ReactNode | ((value: ComboboxValue) => ReactNode)
+  placeholder?: ElementNode
+  children?: ElementNode | ((value: ComboboxValue) => ElementNode)
 }
 
 export const ComboboxValue = forwardRef<PublicInstance, ComboboxValueProps>(
@@ -359,7 +364,7 @@ export const ComboboxContent = forwardRef<PublicInstance, FloatingContentProps>(
 )
 
 export interface ComboboxListProps extends Omit<Props, "children"> {
-  children?: ReactNode | ((item: string) => ReactNode)
+  children?: ElementNode | ((item: string) => ElementChild)
 }
 
 export const ComboboxList = forwardRef<PublicInstance, ComboboxListProps>(
@@ -385,7 +390,7 @@ export interface ComboboxItemProps extends Omit<Props, "children" | "style"> {
   value: string
   disabled?: boolean
   asChild?: boolean
-  children?: ReactNode | ((state: ComboboxItemState) => ReactNode)
+  children?: ElementNode | ((state: ComboboxItemState) => ElementNode)
   style?: StateStyle<ComboboxItemState>
 }
 

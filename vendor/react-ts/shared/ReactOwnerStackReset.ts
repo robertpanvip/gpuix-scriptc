@@ -10,14 +10,7 @@ if (hasPerformanceNow) {
   getCurrentTime = () => localDate.now();
 }
 export function resetOwnerStackLimit() {
-  if (__DEV__) {
-    const now = getCurrentTime();
-    const timeSinceLastReset = now - lastResetTime;
-    if (timeSinceLastReset > 1000) {
-      ReactSharedInternals.recentlyCreatedOwnerStacks = 0;
-      lastResetTime = now;
-    }
-  } else {
+  {
     throw new Error("resetOwnerStackLimit should never be called in production mode. This is a bug in React.");
   }
 }

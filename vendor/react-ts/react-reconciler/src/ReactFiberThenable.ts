@@ -15,10 +15,7 @@ type ThenableStateDev = {
 type ThenableStateProd = Array<Thenable<any>>;
 export type ThenableState = ThenableStateDev | ThenableStateProd;
 function getThenablesFromState(state: ThenableState): Array<Thenable<any>> {
-  if (__DEV__) {
-    const devState: ThenableStateDev = state as any;
-    return devState.thenables;
-  } else {
+  {
     const prodState = state as any;
     return prodState;
   }
@@ -28,18 +25,11 @@ export const SuspenseyCommitException: unknown = new Error("Suspense Exception: 
 export const SuspenseActionException: unknown = new Error("Suspense Exception: This is not a real error! It's an implementation " + "detail of `useActionState` to interrupt the current render. You must either " + "rethrow it immediately, or move the `useActionState` call outside of the " + "`try/catch` block. Capturing without rethrowing will lead to " + "unexpected behavior.\n\n" + "To handle async errors, wrap your component in an error boundary.");
 export const noopSuspenseyCommitThenable = {
   then() {
-    if (__DEV__) {
-      console.error("Internal React error: A listener was unexpectedly attached to a " + "\"noop\" thenable. This is a bug in React. Please file an issue.");
-    }
+    
   }
 };
 export function createThenableState(): ThenableState {
-  if (__DEV__) {
-    return {
-      didWarnAboutUncachedPromise: false,
-      thenables: []
-    };
-  } else {
+  {
     return [];
   }
 }
@@ -57,45 +47,19 @@ export function clearUseWarnings() {
   lastSuspendedFiber = null;
 }
 export function trackUsedThenable<T>(thenableState: ThenableState, thenable: Thenable<T>, index: number, fiber: null | Fiber): T {
-  if (__DEV__ && ReactSharedInternals.actQueue !== null) {
-    ReactSharedInternals.didUsePromise = true;
-  }
+  
   const trackedThenables = getThenablesFromState(thenableState);
   const previous = trackedThenables[index];
   if (previous === undefined) {
     trackedThenables.push(thenable);
   } else {
     if (previous !== thenable) {
-      if (__DEV__) {
-        const thenableStateDev: ThenableStateDev = thenableState as any;
-        if (!thenableStateDev.didWarnAboutUncachedPromise) {
-          thenableStateDev.didWarnAboutUncachedPromise = true;
-          console.error("A component was suspended by an uncached promise. Creating " + "promises inside a Client Component or hook is not yet " + "supported, except via a Suspense-compatible library or framework.");
-        }
-      }
+      
       thenable.then(noop, noop);
       thenable = previous;
     }
   }
-  if (__DEV__ && thenable._debugInfo === undefined && Object.isExtensible(thenable)) {
-    const startTime = performance.now();
-    const displayName = thenable.displayName;
-    const ioInfo: ReactIOInfo = {
-      name: typeof displayName === "string" ? displayName : "Promise",
-      start: startTime,
-      end: startTime,
-      value: thenable as any
-    };
-    thenable._debugInfo = [{
-      awaited: ioInfo
-    }];
-    if (thenable.status !== "fulfilled" && thenable.status !== "rejected") {
-      const trackEndTime = () => {
-        ioInfo.end = performance.now();
-      };
-      thenable.then(trackEndTime, trackEndTime);
-    }
-  }
+  
   switch (thenable.status) {
     case "fulfilled":
       {
@@ -151,13 +115,7 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
             }
         }
         suspendedThenable = thenable;
-        if (__DEV__) {
-          needsToResetSuspendedThenableDEV = true;
-          if (enableConditionalUseWarning && !didIssueUseWarning && fiber !== null && fiber.alternate === null) {
-            lastSuspendedFiber = fiber;
-            lastSuspendedStack = new Error("This library called use() to suspend in a previous render but " + "did not call use() when it finished. This indicates an incorrect use of use(). " + "Learn more: https://react.dev/warnings/conditional-use-of-use");
-          }
-        }
+        
         throw SuspenseException;
       }
   }
@@ -168,18 +126,14 @@ export function suspendCommit(): void {
 }
 export function resolveLazy<T>(lazyType: LazyComponentType<T, any>): T {
   try {
-    if (__DEV__) {
-      return callLazyInitInDEV(lazyType);
-    }
+    
     const payload = lazyType._payload;
     const init = lazyType._init;
     return init(payload);
   } catch (x) {
     if (x !== null && typeof x === "object" && typeof x.then === "function") {
       suspendedThenable = x;
-      if (__DEV__) {
-        needsToResetSuspendedThenableDEV = true;
-      }
+      
       throw SuspenseException;
     }
     throw x;
@@ -193,18 +147,11 @@ export function getSuspendedThenable(): Thenable<unknown> {
   }
   const thenable = suspendedThenable;
   suspendedThenable = null;
-  if (__DEV__) {
-    needsToResetSuspendedThenableDEV = false;
-  }
+  
   return thenable;
 }
 export function checkIfUseWrappedInTryCatch(): boolean {
-  if (__DEV__) {
-    if (needsToResetSuspendedThenableDEV) {
-      needsToResetSuspendedThenableDEV = false;
-      return true;
-    }
-  }
+  
   return false;
 }
 export function checkIfUseWrappedInAsyncCatch(rejectedReason: any) {
@@ -228,19 +175,5 @@ function areSameKeyPath(a: Fiber, b: Fiber): boolean {
   return areSameKeyPath(a.return, b.return);
 }
 export function checkIfUseWasUsedBefore(unsuspendedFiber: Fiber, thenableState: null | ThenableState): void {
-  if (__DEV__ && enableConditionalUseWarning) {
-    if (lastSuspendedFiber !== null && areSameKeyPath(lastSuspendedFiber, unsuspendedFiber)) {
-      if (thenableState !== null) {
-        lastSuspendedFiber = null;
-        lastSuspendedStack = null;
-      } else {
-        if (lastSuspendedStack !== null && !didIssueUseWarning) {
-          didIssueUseWarning = true;
-          console["error"](lastSuspendedStack);
-        }
-        lastSuspendedFiber = null;
-        lastSuspendedStack = null;
-      }
-    }
-  }
+  
 }

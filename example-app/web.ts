@@ -4,7 +4,7 @@
  * The Wasm renderer uses shared memory, so every response needs the two
  * cross-origin isolation headers. A production host must send the same ones.
  *
- * `@gpuix/native` resolves to its `browser` entry during the browser bundle.
+ * `@pan/native` resolves to its `browser` entry during the browser bundle.
  * That entry imports the Wasm file, so esbuild copies it next to the bundle.
  */
 
@@ -25,7 +25,7 @@ const bundle = await buildBrowserBundle({
 if (!bundle.success) {
   for (const message of bundle.logs) console.error(message)
   console.error(
-    '\nweb: if the Wasm renderer is missing and this is the GPUIX repository,' +
+    '\nweb: if the Wasm renderer is missing and this is the PAN repository,' +
       ' run `npm run build:web` in packages/native'
   )
   process.exit(1)

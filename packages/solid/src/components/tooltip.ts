@@ -7,8 +7,8 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import type { HostProps } from "@gpuix/native/host"
+import type { EventPayload } from "@pan/native"
+import type { HostProps } from "@pan/native/host"
 import { jsx } from "../jsx-runtime.js"
 import {
   FloatingLayer,

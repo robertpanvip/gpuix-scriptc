@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const temp = mkdtempSync(join(tmpdir(), "gpuix-native-package-"))
+const temp = mkdtempSync(join(tmpdir(), "pan-native-package-"))
 afterAll(() => rmSync(temp, { recursive: true, force: true }))
 
 function run(command: string[], cwd = temp) {
@@ -18,7 +18,7 @@ describe("native ESM package", () => {
       "node",
       "--input-type=module",
       "-e",
-      `import(${JSON.stringify(new URL("../../index.js", import.meta.url).href)}).then((native) => console.log(typeof native.GpuixRenderer))`,
+      `import(${JSON.stringify(new URL("../../index.js", import.meta.url).href)}).then((native) => console.log(typeof native.PanRenderer))`,
     ])
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout.trim()).toBe("function")
@@ -26,7 +26,7 @@ describe("native ESM package", () => {
     const commonJs = run([
       "node",
       "-e",
-      `console.log(typeof require(${JSON.stringify(fileURLToPath(new URL("../../index.cjs", import.meta.url)))}).GpuixRenderer)`,
+      `console.log(typeof require(${JSON.stringify(fileURLToPath(new URL("../../index.cjs", import.meta.url)))}).PanRenderer)`,
     ])
     expect(commonJs.status, commonJs.stderr).toBe(0)
     expect(commonJs.stdout.trim()).toBe("function")
@@ -54,7 +54,7 @@ describe("native ESM package", () => {
       "node",
       "--input-type=module",
       "-e",
-      "Promise.all([import('@gpuix/native/host'), import('@gpuix/native/automation')]).then(([host, automation]) => console.log(typeof host.createMutationQueue, typeof automation.connectTest))",
+      "Promise.all([import('@pan/native/host'), import('@pan/native/automation')]).then(([host, automation]) => console.log(typeof host.createMutationQueue, typeof automation.connectTest))",
     ])
     expect(imported.status, imported.stderr).toBe(0)
     expect(imported.stdout.trim()).toBe("function function")
@@ -64,7 +64,7 @@ describe("native ESM package", () => {
       "--conditions=browser",
       "--input-type=module",
       "-e",
-      "console.log(import.meta.resolve('@gpuix/native'))",
+      "console.log(import.meta.resolve('@pan/native'))",
     ])
     expect(browser.status, browser.stderr).toBe(0)
     expect(browser.stdout).toContain("browser.mjs")

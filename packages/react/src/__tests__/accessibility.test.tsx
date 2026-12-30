@@ -322,7 +322,7 @@ describeNative("accessibility", () => {
   })
 
   it("uses img alt as the accessible name", () => {
-    const src = path.join(SHOTS_DIR, "gpuix-a11y-img.svg")
+    const src = path.join(SHOTS_DIR, "pan-a11y-img.svg")
     fs.writeFileSync(
       src,
       '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#000"/></svg>',

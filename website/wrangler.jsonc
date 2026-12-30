@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gpuix-website",
+  "name": "pan-website",
   "main": "./src/server.tsx",
   "compatibility_date": "2026-03-15",
   "compatibility_flags": ["nodejs_compat"],
@@ -9,11 +9,11 @@
   "routes": [
     {
       "custom_domain": true,
-      "pattern": "gpuix.dev"
+      "pattern": "pan.dev"
     },
     {
       "custom_domain": true,
-      "pattern": "www.gpuix.dev"
+      "pattern": "www.pan.dev"
     }
   ],
 }

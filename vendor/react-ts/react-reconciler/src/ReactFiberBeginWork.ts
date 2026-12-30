@@ -39,6 +39,7 @@ import { peekEntangledActionLane, peekEntangledActionThenable } from "./ReactFib
 import { pushHiddenContext, reuseHiddenContextOnStack, isCurrentTreeHidden } from "./ReactFiberHiddenContext";
 import { findFirstSuspended } from "./ReactFiberSuspenseComponent";
 import { pushProvider, lazilyPropagateParentContextChanges, propagateParentContextChangesToDeferredTree, checkIfContextChanged, readContext, prepareToReadContext, scheduleContextWorkOnParentPath } from "./ReactFiberNewContext";
+import { setContextValue } from "./ReactContextValues";
 import { renderWithHooks, checkDidRenderIdHook, bailoutHooks, replaySuspendedComponentWithHooks, renderTransitionAwareHostComponentWithHooks } from "./ReactFiberHooks";
 import { stopProfilerTimerIfRunning } from "./ReactProfilerTimer";
 import { getMaskedContext, getUnmaskedContext, hasContextChanged as hasLegacyContextChanged, pushContextProvider as pushLegacyContextProvider, isContextProvider as isLegacyContextProvider, pushTopLevelContextObject, invalidateContextProvider } from "./ReactFiberLegacyContext";
@@ -65,30 +66,7 @@ export let didWarnAboutReassigningProps: boolean;
 let didWarnAboutRevealOrder;
 let didWarnAboutTailOptions;
 let didWarnAboutClassNameOnViewTransition;
-if (__DEV__) {
-  didWarnAboutBadClass = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutContextTypeOnFunctionComponent = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutContextTypes = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutGetDerivedStateOnFunctionComponent = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutReassigningProps = false;
-  didWarnAboutRevealOrder = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutTailOptions = {} as {
-    [key: string]: boolean;
-  };
-  didWarnAboutClassNameOnViewTransition = {} as {
-    [key: string]: boolean;
-  };
-}
+
 export function reconcileChildren(current: Fiber | null, workInProgress: Fiber, nextChildren: any, renderLanes: Lanes) {
   if (current === null) {
     workInProgress.child = mountChildFibers(workInProgress, null, nextChildren, renderLanes);
@@ -102,15 +80,7 @@ function forceUnmountCurrentAndReconcile(current: Fiber, workInProgress: Fiber, 
 }
 function updateForwardRef(current: Fiber | null, workInProgress: Fiber, Component: any, nextProps: any, renderLanes: Lanes) {
   let render = Component.render;
-  if (__DEV__) {
-    const resolvedRender = resolveTypeForHotReloading(render);
-    if (resolvedRender !== render) {
-      render = resolvedRender;
-      if (current !== null) {
-        didReceiveUpdate = true;
-      }
-    }
-  }
+  
   const ref = workInProgress.ref;
   let propsWithoutRef;
   if ("ref" in nextProps) {
@@ -150,14 +120,10 @@ function updateMemoComponent(current: Fiber | null, workInProgress: Fiber, Compo
     const type = Component.type;
     if (isSimpleFunctionComponent(type) && Component.compare === null) {
       let resolvedType = type;
-      if (__DEV__) {
-        resolvedType = resolveTypeForHotReloading(type);
-      }
+      
       workInProgress.tag = SimpleMemoComponent;
       workInProgress.type = resolvedType;
-      if (__DEV__) {
-        validateFunctionComponentInDev(workInProgress, type);
-      }
+      
       return updateSimpleMemoComponent(current, workInProgress, resolvedType, nextProps, renderLanes);
     }
     const child = createFiberFromTypeAndProps(Component.type, null, nextProps, workInProgress, workInProgress.mode, renderLanes);
@@ -186,7 +152,7 @@ function updateMemoComponent(current: Fiber | null, workInProgress: Fiber, Compo
 function updateSimpleMemoComponent(current: Fiber | null, workInProgress: Fiber, Component: any, nextProps: any, renderLanes: Lanes): null | Fiber {
   if (current !== null) {
     const prevProps = current.memoizedProps;
-    if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress.ref && (__DEV__ ? workInProgress.type === current.type : true)) {
+    if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress.ref && ((true))) {
       didReceiveUpdate = false;
       workInProgress.pendingProps = nextProps = prevProps;
       if (!checkScheduledUpdateOrContext(current, renderLanes)) {
@@ -359,13 +325,7 @@ function updateLegacyHiddenComponent(current: null | Fiber, workInProgress: Fibe
   return updateOffscreenComponent(current, workInProgress, renderLanes, nextProps);
 }
 function mountActivityChildren(workInProgress: Fiber, nextProps: ActivityProps, renderLanes: Lanes) {
-  if (__DEV__) {
-    const activityProps: Record<string, any> = nextProps as any;
-    const hiddenProp = activityProps.hidden;
-    if (hiddenProp !== undefined) {
-      console.error("<Activity> doesn't accept a hidden prop. Use mode=\"hidden\" instead.\n" + "- <Activity %s>\n" + "+ <Activity %s>", hiddenProp === true ? "hidden" : hiddenProp === false ? "hidden={false}" : "hidden={...}", hiddenProp ? "mode=\"hidden\"" : "mode=\"visible\"");
-    }
-  }
+  
   const nextChildren = nextProps.children;
   const nextMode = nextProps.mode;
   const mode = workInProgress.mode;
@@ -503,11 +463,7 @@ function updateTracingMarkerComponent(current: Fiber | null, workInProgress: Fib
       workInProgress.flags |= Passive;
     }
   } else {
-    if (__DEV__) {
-      if (current.memoizedProps.name !== nextProps.name) {
-        console.error("Changing the name of a tracing marker after mount is not supported. " + "To remount the tracing marker, pass it a new key.");
-      }
-    }
+    
   }
   const instance: TracingMarkerInstance | null = workInProgress.stateNode;
   if (instance !== null) {
@@ -559,32 +515,7 @@ function markRef(current: Fiber | null, workInProgress: Fiber) {
   }
 }
 function updateFunctionComponent(current: null | Fiber, workInProgress: Fiber, Component: any, nextProps: any, renderLanes: Lanes) {
-  if (__DEV__) {
-    if (Component.prototype && typeof Component.prototype.render === "function") {
-      const componentName = getComponentNameFromType(Component) || "Unknown";
-      if (!didWarnAboutBadClass[componentName]) {
-        console.error("The <%s /> component appears to have a render method, but doesn't extend React.Component. " + "This is likely to cause errors. Change %s to extend React.Component instead.", componentName, componentName);
-        didWarnAboutBadClass[componentName] = true;
-      }
-    }
-    if (workInProgress.mode & StrictLegacyMode) {
-      ReactStrictModeWarnings.recordLegacyContextWarning(workInProgress, null);
-    }
-    if (current === null) {
-      validateFunctionComponentInDev(workInProgress, workInProgress.type);
-      if (Component.contextTypes) {
-        const componentName = getComponentNameFromType(Component) || "Unknown";
-        if (!didWarnAboutContextTypes[componentName]) {
-          didWarnAboutContextTypes[componentName] = true;
-          if (disableLegacyContext) {
-            console.error("%s uses the legacy contextTypes API which was removed in React 19. " + "Use React.createContext() with React.useContext() instead. " + "(https://react.dev/link/legacy-context)", componentName);
-          } else {
-            console.error("%s uses the legacy contextTypes API which will be removed soon. " + "Use React.createContext() with React.useContext() instead. " + "(https://react.dev/link/legacy-context)", componentName);
-          }
-        }
-      }
-    }
-  }
+  
   let context;
   if (!disableLegacyContext && !disableLegacyContextForFunctionComponents) {
     const unmaskedContext = getUnmaskedContext(workInProgress, Component, true);
@@ -596,10 +527,7 @@ function updateFunctionComponent(current: null | Fiber, workInProgress: Fiber, C
   if (enableSchedulingProfiler) {
     markComponentRenderStarted(workInProgress);
   }
-  if (__DEV__) {
-    nextChildren = renderWithHooks(current, workInProgress, Component, nextProps, context, renderLanes);
-    hasId = checkDidRenderIdHook();
-  } else {
+  {
     nextChildren = renderWithHooks(current, workInProgress, Component, nextProps, context, renderLanes);
     hasId = checkDidRenderIdHook();
   }
@@ -639,35 +567,7 @@ export function replayFunctionComponent(current: Fiber | null, workInProgress: F
   return workInProgress.child;
 }
 function updateClassComponent(current: Fiber | null, workInProgress: Fiber, Component: any, nextProps: any, renderLanes: Lanes) {
-  if (__DEV__) {
-    switch (shouldError(workInProgress)) {
-      case false:
-        {
-          const instance = workInProgress.stateNode;
-          const ctor = workInProgress.type;
-          const tempInstance = new ctor(workInProgress.memoizedProps, instance.context);
-          const state = tempInstance.state;
-          instance.updater.enqueueSetState(instance, state, null);
-          break;
-        }
-      case true:
-        {
-          workInProgress.flags |= DidCapture;
-          workInProgress.flags |= ShouldCapture;
-          const error = new Error("Simulated error coming from DevTools");
-          const lane = pickArbitraryLane(renderLanes);
-          workInProgress.lanes = mergeLanes(workInProgress.lanes, lane);
-          const root: FiberRoot | null = getWorkInProgressRoot();
-          if (root === null) {
-            throw new Error("Expected a work-in-progress root. This is a bug in React. Please file an issue.");
-          }
-          const update = createClassErrorUpdate(lane);
-          initializeClassErrorUpdate(update, root, workInProgress, createCapturedValueAtFiber(error, workInProgress));
-          enqueueCapturedUpdate(workInProgress, update);
-          break;
-        }
-    }
-  }
+  
   let hasContext;
   if (isLegacyContextProvider(Component)) {
     hasContext = true;
@@ -688,15 +588,7 @@ function updateClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
     shouldUpdate = updateClassInstance(current, workInProgress, Component, nextProps, renderLanes);
   }
   const nextUnitOfWork = finishClassComponent(current, workInProgress, Component, shouldUpdate, hasContext, renderLanes);
-  if (__DEV__) {
-    const inst = workInProgress.stateNode;
-    if (shouldUpdate && inst.props !== nextProps) {
-      if (!didWarnAboutReassigningProps) {
-        console.error("It looks like %s is reassigning its own `this.props` while rendering. " + "This is not supported and can lead to confusing bugs.", getComponentNameFromFiber(workInProgress) || "a component");
-      }
-      didWarnAboutReassigningProps = true;
-    }
-  }
+  
   return nextUnitOfWork;
 }
 function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Component: any, shouldUpdate: boolean, hasContext: boolean, renderLanes: Lanes) {
@@ -709,9 +601,7 @@ function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
     return bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes);
   }
   const instance = workInProgress.stateNode;
-  if (__DEV__) {
-    setCurrentFiber(workInProgress);
-  }
+  
   let nextChildren;
   if (didCaptureError && typeof Component.getDerivedStateFromError !== "function") {
     nextChildren = null;
@@ -722,17 +612,7 @@ function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
     if (enableSchedulingProfiler) {
       markComponentRenderStarted(workInProgress);
     }
-    if (__DEV__) {
-      nextChildren = callRenderInDEV(instance);
-      if (workInProgress.mode & StrictLegacyMode) {
-        setIsStrictModeForDevtools(true);
-        try {
-          callRenderInDEV(instance);
-        } finally {
-          setIsStrictModeForDevtools(false);
-        }
-      }
-    } else {
+    {
       nextChildren = instance.render();
     }
     if (enableSchedulingProfiler) {
@@ -835,11 +715,7 @@ function updateHostComponent(current: Fiber | null, workInProgress: Fiber, rende
   const memoizedState = workInProgress.memoizedState;
   if (memoizedState !== null) {
     const newState = renderTransitionAwareHostComponentWithHooks(current, workInProgress, renderLanes);
-    if (isPrimaryRenderer) {
-      HostTransitionContext._currentValue = newState;
-    } else {
-      HostTransitionContext._currentValue2 = newState;
-    }
+    setContextValue(HostTransitionContext.id, newState, isPrimaryRenderer);
   }
   markRef(current, workInProgress);
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
@@ -884,20 +760,16 @@ function mountLazyComponent(workInProgress: Fiber, elementType: any, renderLanes
   const props = workInProgress.pendingProps;
   const lazyComponent: LazyComponentType<any, any> = elementType;
   let Component = resolveLazy(lazyComponent);
-  if (__DEV__) {
-    Component = resolveTypeForHotReloading(Component);
-  }
+  
   workInProgress.type = Component;
-  if (typeof Component === "function") {
+  if (typeof Component === "function" && (Component as { $$typeof?: symbol }).$$typeof !== REACT_FORWARD_REF_TYPE) {
     if (isFunctionClassComponent(Component)) {
       const resolvedProps = resolveClassComponentProps(Component, props);
       workInProgress.tag = ClassComponent;
       return updateClassComponent(null, workInProgress, Component, resolvedProps, renderLanes);
     } else {
       workInProgress.tag = FunctionComponent;
-      if (__DEV__) {
-        validateFunctionComponentInDev(workInProgress, Component);
-      }
+      
       return updateFunctionComponent(null, workInProgress, Component, props, renderLanes);
     }
   } else if (Component !== undefined && Component !== null) {
@@ -915,34 +787,12 @@ function mountLazyComponent(workInProgress: Fiber, elementType: any, renderLanes
     }
   }
   let hint = "";
-  if (__DEV__) {
-    if (Component !== null && typeof Component === "object" && Component.$$typeof === REACT_LAZY_TYPE) {
-      hint = " Did you wrap a component in React.lazy() more than once?";
-    }
-  }
+  
   const loggedComponent = getComponentNameFromType(Component) || Component;
   throw new Error(`Element type is invalid. Received a promise that resolves to: ${loggedComponent}. ` + `Lazy element type must resolve to a class or function.${hint}`);
 }
 function validateFunctionComponentInDev(workInProgress: Fiber, Component: any) {
-  if (__DEV__) {
-    if (Component && Component.childContextTypes) {
-      console.error("childContextTypes cannot be defined on a function component.\n" + "  %s.childContextTypes = ...", Component.displayName || Component.name || "Component");
-    }
-    if (typeof Component.getDerivedStateFromProps === "function") {
-      const componentName = getComponentNameFromType(Component) || "Unknown";
-      if (!didWarnAboutGetDerivedStateOnFunctionComponent[componentName]) {
-        console.error("%s: Function components do not support getDerivedStateFromProps.", componentName);
-        didWarnAboutGetDerivedStateOnFunctionComponent[componentName] = true;
-      }
-    }
-    if (typeof Component.contextType === "object" && Component.contextType !== null) {
-      const componentName = getComponentNameFromType(Component) || "Unknown";
-      if (!didWarnAboutContextTypeOnFunctionComponent[componentName]) {
-        console.error("%s: Function components do not support contextType.", componentName);
-        didWarnAboutContextTypeOnFunctionComponent[componentName] = true;
-      }
-    }
-  }
+  
 }
 const SUSPENDED_MARKER: SuspenseState = {
   dehydrated: null,
@@ -984,14 +834,7 @@ function getRemainingWorkInPrimaryTree(current: Fiber | null, primaryTreeDidDefe
 }
 function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
   const nextProps: SuspenseProps = workInProgress.pendingProps;
-  if (__DEV__) {
-    if (shouldSuspend(workInProgress)) {
-      workInProgress.flags |= DidCapture;
-    }
-    if (enableSuspenseThrottleConfig) {
-      validateSuspenseThrottle(nextProps.unstable_throttle, "The `unstable_throttle` prop on <Suspense>");
-    }
-  }
+  
   let showFallback = false;
   const didSuspend = (workInProgress.flags & DidCapture) !== NoFlags;
   if (didSuspend || shouldRemainOnFallback(current, workInProgress, renderLanes)) {
@@ -1234,26 +1077,17 @@ function updateDehydratedSuspenseComponent(current: Fiber, workInProgress: Fiber
       let message;
       let stack: any = null;
       let componentStack: any = null;
-      if (__DEV__) {
-        ({
-          digest,
-          message,
-          stack,
-          componentStack
-        } = getSuspenseInstanceFallbackErrorDetails(suspenseInstance));
-      } else {
+      {
         ({
           digest
         } = getSuspenseInstanceFallbackErrorDetails(suspenseInstance));
       }
       if (digest !== REACT_RECOVERABLE_DIGEST) {
         let error: Error;
-        if (__DEV__ && message) {
-          error = new Error(message);
-        } else {
+        {
           error = new Error("The server could not finish this Suspense boundary, likely " + "due to an error during server rendering. " + "Switched to client rendering.");
         }
-        error.stack = __DEV__ && stack || "";
+        error.stack = ("");
         (error as any).digest = digest;
         const capturedValue = createCapturedValueFromError(error, componentStack === undefined ? null : componentStack);
         queueHydrationError(capturedValue);
@@ -1365,49 +1199,10 @@ function findLastContentRow(firstChild: null | Fiber): null | Fiber {
   return lastContentRow;
 }
 function validateRevealOrder(revealOrder: SuspenseListRevealOrder) {
-  if (__DEV__) {
-    const cacheKey = revealOrder == null ? "null" : revealOrder;
-    if (revealOrder != null && revealOrder !== "forwards" && revealOrder !== "backwards" && revealOrder !== "unstable_legacy-backwards" && revealOrder !== "together" && revealOrder !== "independent" && !didWarnAboutRevealOrder[cacheKey]) {
-      didWarnAboutRevealOrder[cacheKey] = true;
-      if (typeof revealOrder === "string") {
-        switch (revealOrder.toLowerCase()) {
-          case "together":
-          case "forwards":
-          case "backwards":
-          case "independent":
-            {
-              console.error("\"%s\" is not a valid value for revealOrder on <SuspenseList />. " + "Use lowercase \"%s\" instead.", revealOrder, revealOrder.toLowerCase());
-              break;
-            }
-          case "forward":
-          case "backward":
-            {
-              console.error("\"%s\" is not a valid value for revealOrder on <SuspenseList />. " + "React uses the -s suffix in the spelling. Use \"%ss\" instead.", revealOrder, revealOrder.toLowerCase());
-              break;
-            }
-          default:
-            console.error("\"%s\" is not a supported revealOrder on <SuspenseList />. " + "Did you mean \"independent\", \"together\", \"forwards\" or \"backwards\"?", revealOrder);
-            break;
-        }
-      } else {
-        console.error("%s is not a supported value for revealOrder on <SuspenseList />. " + "Did you mean \"independent\", \"together\", \"forwards\" or \"backwards\"?", revealOrder);
-      }
-    }
-  }
+  
 }
 function validateTailOptions(tailMode: SuspenseListTailMode, revealOrder: SuspenseListRevealOrder) {
-  if (__DEV__) {
-    const cacheKey = tailMode == null ? "null" : tailMode;
-    if (!didWarnAboutTailOptions[cacheKey]) {
-      if (tailMode == null) {} else if (tailMode !== "visible" && tailMode !== "collapsed" && tailMode !== "hidden") {
-        didWarnAboutTailOptions[cacheKey] = true;
-        console.error("\"%s\" is not a supported value for tail on <SuspenseList />. " + "Did you mean \"visible\", \"collapsed\" or \"hidden\"?", tailMode);
-      } else if (revealOrder != null && revealOrder !== "forwards" && revealOrder !== "backwards" && revealOrder !== "unstable_legacy-backwards") {
-        didWarnAboutTailOptions[cacheKey] = true;
-        console.error("<SuspenseList tail=\"%s\" /> is only valid if revealOrder is " + "\"forwards\" (default) or \"backwards\". " + "Did you mean to specify revealOrder=\"forwards\"?", tailMode);
-      }
-    }
-  }
+  
 }
 function initSuspenseListRenderState(workInProgress: Fiber, isBackwards: boolean, tail: null | Fiber, lastContentRow: null | Fiber, tailMode: SuspenseListTailMode, treeForkCount: number): void {
   const renderState: null | SuspenseListRenderState = workInProgress.memoizedState;
@@ -1561,16 +1356,7 @@ function updateViewTransition(current: Fiber | null, workInProgress: Fiber, rend
       pushMaterializedTreeId(workInProgress);
     }
   }
-  if (__DEV__) {
-    const viewProps: Record<string, any> = pendingProps as any;
-    if (viewProps.className !== undefined) {
-      const example = typeof viewProps.className === "string" ? JSON.stringify(viewProps.className) : "{...}";
-      if (!didWarnAboutClassNameOnViewTransition[example]) {
-        didWarnAboutClassNameOnViewTransition[example] = true;
-        console.error("<ViewTransition> doesn't accept a \"className\" prop. It has been renamed to \"default\".\n" + "-   <ViewTransition className=%s>\n" + "+   <ViewTransition default=%s>", example, example);
-      }
-    }
-  }
+  
   if (current !== null && current.memoizedProps.name !== pendingProps.name) {
     workInProgress.flags |= Ref | RefStatic;
   } else {
@@ -1595,14 +1381,7 @@ function updateContextProvider(current: Fiber | null, workInProgress: Fiber, ren
   const context: ReactContext<any> = workInProgress.type;
   const newProps = workInProgress.pendingProps;
   const newValue = newProps.value;
-  if (__DEV__) {
-    if (!("value" in newProps)) {
-      if (!hasWarnedAboutUsingNoValuePropOnContextProvider) {
-        hasWarnedAboutUsingNoValuePropOnContextProvider = true;
-        console.error("The `value` prop is required for the `<Context.Provider>`. Did you misspell it or forget to pass it?");
-      }
-    }
-  }
+  
   pushProvider(workInProgress, context, newValue);
   const newChildren = newProps.children;
   reconcileChildren(current, workInProgress, newChildren, renderLanes);
@@ -1613,20 +1392,14 @@ function updateContextConsumer(current: Fiber | null, workInProgress: Fiber, ren
   const context: ReactContext<any> = consumerType._context;
   const newProps = workInProgress.pendingProps;
   const render = newProps.children;
-  if (__DEV__) {
-    if (typeof render !== "function") {
-      console.error("A context consumer was rendered with multiple children, or a child " + "that isn't a function. A context consumer expects a single child " + "that is a function. If you did pass a function, make sure there " + "is no trailing or leading whitespace around it.");
-    }
-  }
+  
   prepareToReadContext(workInProgress, renderLanes);
   const newValue = readContext(context);
   if (enableSchedulingProfiler) {
     markComponentRenderStarted(workInProgress);
   }
   let newChildren;
-  if (__DEV__) {
-    newChildren = callComponentInDEV(render, newValue, undefined);
-  } else {
+  {
     newChildren = render(newValue);
   }
   if (enableSchedulingProfiler) {
@@ -1671,45 +1444,7 @@ function bailoutOnAlreadyFinishedWork(current: Fiber | null, workInProgress: Fib
   return workInProgress.child;
 }
 function remountFiber(current: Fiber, oldWorkInProgress: Fiber, newWorkInProgress: Fiber): Fiber | null {
-  if (__DEV__) {
-    const returnFiber = oldWorkInProgress.return;
-    if (returnFiber === null) {
-      throw new Error("Cannot swap the root fiber.");
-    }
-    current.alternate = null;
-    oldWorkInProgress.alternate = null;
-    newWorkInProgress.index = oldWorkInProgress.index;
-    newWorkInProgress.sibling = oldWorkInProgress.sibling;
-    newWorkInProgress.return = oldWorkInProgress.return;
-    newWorkInProgress.ref = oldWorkInProgress.ref;
-    if (__DEV__) {
-      newWorkInProgress._debugInfo = oldWorkInProgress._debugInfo;
-    }
-    if (oldWorkInProgress === returnFiber.child) {
-      returnFiber.child = newWorkInProgress;
-    } else {
-      let prevSibling = returnFiber.child;
-      if (prevSibling === null) {
-        throw new Error("Expected parent to have a child.");
-      }
-      while (prevSibling.sibling !== oldWorkInProgress) {
-        prevSibling = prevSibling.sibling;
-        if (prevSibling === null) {
-          throw new Error("Expected to find the previous sibling.");
-        }
-      }
-      prevSibling.sibling = newWorkInProgress;
-    }
-    const deletions = returnFiber.deletions;
-    if (deletions === null) {
-      returnFiber.deletions = [current];
-      returnFiber.flags |= ChildDeletion;
-    } else {
-      deletions.push(current);
-    }
-    newWorkInProgress.flags |= Placement | PlacementDEV;
-    return newWorkInProgress;
-  } else {
+  {
     throw new Error("Did not expect this call in production. " + "This is a bug in React. Please file an issue.");
   }
 }
@@ -1867,18 +1602,11 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
   return bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes);
 }
 function beginWork(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes): Fiber | null {
-  if (__DEV__) {
-    if (workInProgress._debugNeedsRemount && current !== null) {
-      const copiedFiber = createFiberFromTypeAndProps(resolveTypeForHotReloading(workInProgress.elementType), workInProgress.key, workInProgress.pendingProps, workInProgress._debugOwner || null, workInProgress.mode, workInProgress.lanes);
-      copiedFiber._debugStack = workInProgress._debugStack;
-      copiedFiber._debugTask = workInProgress._debugTask;
-      return remountFiber(current, workInProgress, copiedFiber);
-    }
-  }
+  
   if (current !== null) {
     const oldProps = current.memoizedProps;
     const newProps = workInProgress.pendingProps;
-    if (oldProps !== newProps || hasLegacyContextChanged() || (__DEV__ ? workInProgress.type !== current.type : false)) {
+    if (oldProps !== newProps || hasLegacyContextChanged() || ((false))) {
       didReceiveUpdate = true;
     } else {
       const hasScheduledUpdateOrContext = checkScheduledUpdateOrContext(current, renderLanes);

@@ -1,5 +1,5 @@
 /**
- * The GPUIX chat example, rendered directly on the GPU.
+ * The PAN chat example, rendered directly on the GPU.
  *
  * It demonstrates a transparent titlebar, traffic lights in the sidebar,
  * graphite surfaces, composer chips, and a workspace footer. Threads, sends,
@@ -28,12 +28,12 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-  useGpuix,
+  usePan,
   useWindowInsets,
   type Props,
   type PublicInstance,
   type StyleDesc,
-} from '@gpuix/react'
+} from '@pan/react'
 import { SafeMdxRenderer } from 'safe-mdx'
 import { mdxParse } from 'safe-mdx/parse'
 import type { Root } from 'mdast'
@@ -229,7 +229,7 @@ const ACCESS = [
 ]
 
 const PROJECTS = [
-  { id: 'gpuix', label: 'gpuix' },
+  { id: 'pan', label: 'pan' },
   { id: 'example-app', label: 'example-app' },
   { id: 'none', label: 'No project' },
 ]
@@ -245,7 +245,7 @@ const BRANCHES = [
   { id: 'chat-example', label: 'chat-example' },
 ]
 
-const OVERVIEW = `**GPUIX** is a React renderer for GPUI, Zed's GPU-accelerated UI framework. It renders native desktop interfaces through Metal, DirectX, or Vulkan. No Electron or web view.`
+const OVERVIEW = `**PAN** is a React renderer for GPUI, Zed's GPU-accelerated UI framework. It renders native desktop interfaces through Metal, DirectX, or Vulkan. No Electron or web view.`
 
 const ARCHITECTURE = `React sends host mutations through napi-rs. Rust keeps the retained tree and translates it into GPUI elements for each frame.`
 
@@ -291,9 +291,9 @@ const SKILLS = `Skills are \`SKILL.md\` files. A mail-style list on the left, th
 
 const WIRE_MODELS = `Default is DeepSeek V4 Flash. Keep Opus for long diffs. Hide GPT-5.4 behind the picker.`
 
-const SDK_VS_GPUI = `GPUI is the renderer. A native SDK would still talk to it. GPUIX is the React layer on that same GPUI tree, so you keep JSX and skip a second UI stack.`
+const SDK_VS_GPUI = `GPUI is the renderer. A native SDK would still talk to it. PAN is the React layer on that same GPUI tree, so you keep JSX and skip a second UI stack.`
 
-const SCRIPT_C = `scriptc is a Vercel Labs experiment. This demo has no live runtime for it. The chat still shows how a coding agent would walk that kind of patch in GPUIX.`
+const SCRIPT_C = `scriptc is a Vercel Labs experiment. This demo has no live runtime for it. The chat still shows how a coding agent would walk that kind of patch in PAN.`
 
 const MEMORY = `The chat example keeps one retained React child per turn. Pass \`itemCount\` and a window when the list grows. Native paint stays on visible rows only.`
 
@@ -328,7 +328,7 @@ const CONVERSATIONS: Conversation[] = [
     id: 'c1',
     title: 'give me a quick overview',
     group: 'Yesterday',
-    project: 'gpuix',
+    project: 'pan',
     time: '16m',
     turns: TURNS,
   },
@@ -360,7 +360,7 @@ const CONVERSATIONS: Conversation[] = [
     id: 'c4',
     title: 'check if any memory optimizatio...',
     group: 'This Month',
-    project: 'gpuix',
+    project: 'pan',
     time: '2d',
     turns: [
       { kind: 'user', text: 'check if any memory optimizations are left' },
@@ -377,7 +377,7 @@ This message uses **safe-mdx**, *styled spans*, ~~deleted text~~, an
 
 > The parser runs in TypeScript. Every Markdown node becomes a normal React component.
 >
-> GPUIX renders the resulting \`div\`, \`text\`, and \`code\` tree.
+> PAN renders the resulting \`div\`, \`text\`, and \`code\` tree.
 
 - nested **inline formatting** inside a list
 - a second item with a long sentence that must wrap without leaving the transcript column
@@ -395,7 +395,7 @@ return <SafeMdxRenderer markdown={source} mdast={tree} />
 \`\`\`
 
 <Callout title="Custom MDX component">
-  MDX components also map to ordinary GPUIX React components.
+  MDX components also map to ordinary PAN React components.
 </Callout>`
 
 function IconButton({
@@ -915,7 +915,7 @@ function demoReply({
     { kind: 'fold', duration: 'Worked for 2 seconds' },
     {
       kind: 'markdown',
-      source: `This is the GPUIX chat demo. No model ran. You wrote "${quoted}". ${modelLabel} would answer here. ${modeLine}`,
+      source: `This is the PAN chat demo. No model ran. You wrote "${quoted}". ${modelLabel} would answer here. ${modeLine}`,
     },
   ]
 }
@@ -1594,7 +1594,7 @@ function Composer({
   focusTick: number
 }) {
   const composerRef = useRef<PublicInstance | null>(null)
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   useEffect(() => {
     const id = composerRef.current?.id
     if (id == null) return
@@ -2174,7 +2174,7 @@ export function ChatApp({
   const [reasoning, setReasoning] = useState('high')
   const [access, setAccess] = useState('full')
   const [mode, setMode] = useState<'build' | 'plan'>('build')
-  const [project, setProject] = useState('gpuix')
+  const [project, setProject] = useState('pan')
   const [workspace, setWorkspace] = useState('local')
   const [branch, setBranch] = useState('main')
   const [tailTick, setTailTick] = useState(0)
@@ -2182,7 +2182,7 @@ export function ChatApp({
 
   const listRef = useRef<PublicInstance | null>(null)
   const nextTask = useRef(1)
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   const { ime } = useWindowInsets()
   const active = conversations.find((conversation) => conversation.id === activeId)
   const turns = active?.turns ?? []
@@ -2451,7 +2451,7 @@ export function ChatApp({
       </OverlayCard>
       <OverlayCard title="Settings" open={overlay === 'settings'} onClose={() => setOverlay(null)}>
         <text style={{ fontSize: 13, lineHeight: 18, color: C.secondary }}>
-          This is the GPUIX chat demo. Threads, drafts, and replies stay in this window.
+          This is the PAN chat demo. Threads, drafts, and replies stay in this window.
         </text>
         <Button
           testId="cycle-overlay"
@@ -2480,7 +2480,7 @@ const isEntryPoint =
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()
   render(<ChatApp turnCount={1_000} includeSafeMdx />, {
-    title: 'GPUIX Chat · 1,000 messages',
+    title: 'PAN Chat · 1,000 messages',
     width: 1180,
     height: 820,
     titlebarTransparent: process.platform !== 'win32',
@@ -2490,6 +2490,6 @@ if (isEntryPoint) {
     debugFrameOverlay: 'full',
     // An agent launching this to check its own work must not take the keyboard
     // away from whoever is typing. Automation needs no focus.
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
   })
 }

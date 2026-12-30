@@ -1,7 +1,7 @@
 /** Browser entry for the bidirectional infinite history example. */
 
 import React from 'react'
-import { render } from '@gpuix/react'
+import { render } from '@pan/react'
 import { InfiniteChatApp } from './infinite-chat'
 
 // Do NOT add `import.meta.hot.accept("./infinite-chat", ...)` here. See the note
@@ -9,10 +9,10 @@ import { InfiniteChatApp } from './infinite-chat'
 // the imported module already self-accepted for Fast Refresh, so it would remount
 // on top of a successful refresh and throw away every `useState`.
 render(<InfiniteChatApp />, {
-  title: 'GPUIX Infinite History',
+  title: 'PAN Infinite History',
   width: 920,
   height: 760,
   debugFrameOverlay: 'full',
 })
 
-document.getElementById('gpuix-loader')?.remove()
+document.getElementById('pan-loader')?.remove()

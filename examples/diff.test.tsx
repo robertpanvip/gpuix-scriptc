@@ -1,8 +1,8 @@
 /**
- * Visual tests for the GPUIX diff viewer example.
+ * Visual tests for the PAN diff viewer example.
  *
  * Uses the native GPUI test renderer (real Metal rendering on macOS) to
- * validate diff rendering end-to-end: React → Rust RetainedTree → GpuixView →
+ * validate diff rendering end-to-end: React → Rust RetainedTree → PanView →
  * GPUI layout → Metal → screenshot.
  *
  * Each test renders a diff, takes a screenshot, and verifies text content.
@@ -16,7 +16,7 @@ import path from "path"
 import { fileURLToPath } from "url"
 import { describe, it, expect, beforeEach } from "vitest"
 import React from "react"
-import { createTestRoot, hasNativeTestRenderer, type TestRoot } from "@gpuix/react/testing"
+import { createTestRoot, hasNativeTestRenderer, type TestRoot } from "@pan/react/testing"
 import type { StructuredPatchHunk as Hunk } from "diff"
 import { DiffViewer } from "./diff"
 
@@ -170,7 +170,7 @@ describeNative("diff viewer", () => {
       // Line numbers and code should be present
       expect(allText.some((t) => t.includes("const"))).toBe(true)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-unified-simple.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-unified-simple.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -206,7 +206,7 @@ describeNative("diff viewer", () => {
       // Should have hunk separator
       expect(allText.some((t) => t.includes("..."))).toBe(true)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-unified-multi.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-unified-multi.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -240,7 +240,7 @@ describeNative("diff viewer", () => {
       const allText = testRoot.renderer.getAllText()
       expect(allText.some((t) => t.includes("const"))).toBe(true)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-split-simple.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-split-simple.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -269,7 +269,7 @@ describeNative("diff viewer", () => {
 
       testRoot.render(<SplitMultiHunk />)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-split-multi.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-split-multi.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)
@@ -302,8 +302,8 @@ describeNative("diff viewer", () => {
 
       testRoot.render(<LongDiff />)
 
-      const pathBefore = `${SCREENSHOT_DIR}/gpuix-diff-scroll-before.png`
-      const pathAfter = `${SCREENSHOT_DIR}/gpuix-diff-scroll-after.png`
+      const pathBefore = `${SCREENSHOT_DIR}/pan-diff-scroll-before.png`
+      const pathAfter = `${SCREENSHOT_DIR}/pan-diff-scroll-after.png`
       if (fs.existsSync(pathBefore)) fs.unlinkSync(pathBefore)
       if (fs.existsSync(pathAfter)) fs.unlinkSync(pathAfter)
 
@@ -350,7 +350,7 @@ describeNative("diff viewer", () => {
       const allText = testRoot.renderer.getAllText()
       expect(allText.some((t) => t.includes("No changes"))).toBe(true)
 
-      const path = `${SCREENSHOT_DIR}/gpuix-diff-empty.png`
+      const path = `${SCREENSHOT_DIR}/pan-diff-empty.png`
       if (fs.existsSync(path)) fs.unlinkSync(path)
       testRoot.renderer.captureScreenshot(path)
       expect(fs.existsSync(path)).toBe(true)

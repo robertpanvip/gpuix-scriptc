@@ -92,7 +92,7 @@ describeNative("automation", () => {
     const { render, renderer } = createTestRoot()
     render(<Fade />)
     const app = await connectTest(renderer)
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gpuix-automation-"))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pan-automation-"))
     const frames = await app.captureFrames(dir, [0, 300])
     expect(frames).toHaveLength(2)
     expect(fs.statSync(frames[0]).size).toBeGreaterThan(0)

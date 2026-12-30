@@ -14,10 +14,10 @@ import {
   applyMacCpuThrottleFromEnv,
   flushSync,
   render,
-  useGpuix,
+  usePan,
   type EventPayload,
   type PublicInstance,
-} from '@gpuix/react'
+} from '@pan/react'
 import dedent from 'string-dedent'
 import { SafeMdxContent } from './chat'
 
@@ -234,7 +234,7 @@ export function createFakeMessageApi({
   const messages = Array.from({ length: messageCount }, (_, index): Message => ({
     id: messageId(index),
     index,
-    author: index % 4 === 0 ? 'Tommy' : 'GPUIX',
+    author: index % 4 === 0 ? 'Tommy' : 'PAN',
     time: `${9 + Math.floor(index / 12)}:${String((index * 7) % 60).padStart(2, '0')}`,
     source: messageSource(index, messageCount),
   }))
@@ -444,7 +444,7 @@ export function InfiniteChatApp({
   const [loading, setLoading] = useState<'previous' | 'next' | 'route' | null>(null)
   const pending = useRef(false)
   const listRef = useRef<PublicInstance | null>(null)
-  const { renderer } = useGpuix()
+  const { renderer } = usePan()
   // A new array on every chrome render would defeat `memo(Transcript)`.
   const messages = useMemo(() => pages.flatMap((page) => page.items), [pages])
   const before = pages[0]?.before ?? null
@@ -648,13 +648,13 @@ const isEntryPoint =
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()
   render(<InfiniteChatApp />, {
-    title: 'GPUIX Infinite History',
+    title: 'PAN Infinite History',
     width: 920,
     height: 760,
     titlebarTransparent: true,
     windowBackground: C.canvas,
     debugFrameOverlay: 'full',
     // Agent checks need real GPU paint, not control of the user's keyboard.
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
   })
 }

@@ -1,4 +1,4 @@
-/// GPUIX TestRenderer — thin wrapper over the native TestGpuixRenderer.
+/// PAN TestRenderer — thin wrapper over the native TestPanRenderer.
 ///
 /// All state lives in Rust's RetainedTree. All mutations go directly to
 /// the native renderer via napi. Inspection methods (findByType, getAllText,
@@ -10,8 +10,8 @@
 /// the injected framework event dispatcher.
 
 import {
-  hasTestGpuixRenderer,
-  TestGpuixRenderer,
+  hasTestPanRenderer,
+  TestPanRenderer,
   type EventPayload,
 } from "../index.js"
 import type {
@@ -127,15 +127,15 @@ export type TestWindowOptions = TestRendererOptions & WindowKeyEventHandlers
 
 // The Linux stub has no test methods; the native availability check guards the full API.
 function hasNativeTestRendererClass(
-  renderer: typeof TestGpuixRenderer
-): renderer is typeof TestGpuixRenderer & NativeTestRendererConstructor {
-  return hasTestGpuixRenderer()
+  renderer: typeof TestPanRenderer
+): renderer is typeof TestPanRenderer & NativeTestRendererConstructor {
+  return hasTestPanRenderer()
 }
 
 const NativeTestRenderer: NativeTestRendererConstructor | null =
-  hasNativeTestRendererClass(TestGpuixRenderer) ? TestGpuixRenderer : null
+  hasNativeTestRendererClass(TestPanRenderer) ? TestPanRenderer : null
 
-/** Whether the native TestGpuixRenderer is available (for conditional test registration). */
+/** Whether the native TestPanRenderer is available (for conditional test registration). */
 export const hasNativeTestRenderer = NativeTestRenderer != null
 
 // ── Test element tree ────────────────────────────────────────────────
@@ -190,7 +190,7 @@ export interface A11yTreeDump {
 // ── TestRenderer ─────────────────────────────────────────────────────
 
 export class TestRenderer implements NativeRenderer {
-  /** Native TestGpuixRenderer — all state lives here in Rust's RetainedTree. */
+  /** Native TestPanRenderer — all state lives here in Rust's RetainedTree. */
   private native: NativeTestRendererApi
   readonly applyBatch: NativeRenderer["applyBatch"]
   readonly focusNext: () => void
@@ -207,7 +207,7 @@ export class TestRenderer implements NativeRenderer {
   constructor(options: TestRendererOptions = {}) {
     if (!NativeTestRenderer) {
       throw new Error(
-        "TestGpuixRenderer is macOS and Windows only. Linux builds have no test-support because wgpu cannot read a rendered image back yet. GpuixRenderer still works on Linux."
+        "TestPanRenderer is macOS and Windows only. Linux builds have no test-support because wgpu cannot read a rendered image back yet. PanRenderer still works on Linux."
       )
     }
     this.native = new NativeTestRenderer(options.width, options.height)
@@ -228,7 +228,7 @@ export class TestRenderer implements NativeRenderer {
 
   // ── GPUI pipeline methods ───────────────────────────────────────
 
-  /** Trigger the real GPUI rendering pipeline (GpuixView::render() →
+  /** Trigger the real GPUI rendering pipeline (PanView::render() →
    *  build_element() → apply_styles() → layout). */
   flush(): void {
     this.native.flush()

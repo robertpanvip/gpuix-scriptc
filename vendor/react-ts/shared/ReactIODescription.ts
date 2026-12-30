@@ -1,5 +1,5 @@
 export function getIODescription(value: unknown): string {
-  if (!__DEV__) {
+  {
     return "";
   }
   try {

@@ -24,16 +24,12 @@ function clientCache<A extends Iterable<unknown>, T>(fn: () => T): () => T {
     const prevDispatcher = ReactSharedInternals.H;
     ReactSharedInternals.H = null;
     let prevIsCallingInDEV = false;
-    if (__DEV__) {
-      prevIsCallingInDEV = setIsCallingCachedFunctionInDEV(true);
-    }
+    
     try {
       return call(fn, args) as any;
     } finally {
       ReactSharedInternals.H = prevDispatcher;
-      if (__DEV__) {
-        setIsCallingCachedFunctionInDEV(prevIsCallingInDEV);
-      }
+      
     }
   };
 }

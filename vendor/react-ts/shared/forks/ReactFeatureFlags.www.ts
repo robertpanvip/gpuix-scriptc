@@ -20,10 +20,10 @@ export const {
   enableInternalInstanceMap,
   enableViewTransitionParentEnterExit
 } = dynamicFeatureFlags;
-export const enableProfilerTimer = __PROFILE__;
-export const enableProfilerCommitHooks = __PROFILE__;
-export const enableProfilerNestedUpdatePhase = __PROFILE__;
-export const enableUpdaterTracking = __PROFILE__;
+export const enableProfilerTimer = false;
+export const enableProfilerCommitHooks = false;
+export const enableProfilerNestedUpdatePhase = false;
+export const enableUpdaterTracking = false;
 export const enableSuspenseAvoidThisFallback: boolean = true;
 export const enableCPUSuspense: boolean = true;
 export const enableMoveBefore: boolean = false;
@@ -33,8 +33,8 @@ export const enableYieldingBeforePassive: boolean = false;
 export const enableThrottledScheduling: boolean = false;
 export const enableComponentPerformanceTrack: boolean = true;
 export const enablePerformanceIssueReporting: boolean = false;
-export const enableSchedulingProfiler: boolean = __PROFILE__ && dynamicFeatureFlags.enableSchedulingProfiler;
-export const disableLegacyContext = __EXPERIMENTAL__;
+export const enableSchedulingProfiler: boolean = false && dynamicFeatureFlags.enableSchedulingProfiler;
+export const disableLegacyContext = false;
 export const enableAsyncIterableChildren: boolean = false;
 export const enableFlightWeakThenables: boolean = false;
 export const enableFlightTee: boolean = false;
@@ -46,7 +46,7 @@ export const enableCreateEventHandleAPI: boolean = true;
 export const enableScopeAPI: boolean = true;
 export const enableSuspenseCallback: boolean = true;
 export const enableLegacyHidden: boolean = true;
-export const disableTextareaChildren = __EXPERIMENTAL__;
+export const disableTextareaChildren = false;
 export const enableFizzExternalRuntime: boolean = true;
 export const passChildrenWhenCloningPersistedNodes: boolean = false;
 export const disableClientCache: boolean = true;

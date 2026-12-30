@@ -1,2 +1,2 @@
-export { collectGarbageWhenIdle } from "@gpuix/native/idle-gc"
-export type { IdleGcOptions } from "@gpuix/native/idle-gc"
+export { collectGarbageWhenIdle } from "@pan/native/idle-gc"
+export type { IdleGcOptions } from "@pan/native/idle-gc"

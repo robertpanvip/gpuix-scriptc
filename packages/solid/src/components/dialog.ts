@@ -1,4 +1,4 @@
-/** Headless Base UI-shaped Dialog over a full-window GPUIX anchored layer. */
+/** Headless Base UI-shaped Dialog over a full-window PAN anchored layer. */
 
 import {
   createComponent,
@@ -9,12 +9,12 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import { resolveFocusTarget } from "@gpuix/native/host"
-import type { FocusTarget, HostProps, KeyEvent } from "@gpuix/native/host"
+import type { EventPayload } from "@pan/native"
+import { resolveFocusTarget } from "@pan/native/host"
+import type { FocusTarget, HostProps, KeyEvent } from "@pan/native/host"
 import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
-import { useGpuixRequired } from "../root.js"
+import { usePanRequired } from "../root.js"
 import { buttonProps } from "./button.js"
 import { DismissableLayer, renderSlot } from "./floating.js"
 
@@ -172,7 +172,7 @@ export interface DialogPopupProps extends HostProps {
 export function DialogPopup(allProps: DialogPopupProps): JSX.Element {
   const [focus, props] = splitProps(allProps, ["initialFocus", "finalFocus"])
   const state = context("DialogPopup")
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   let popup: HostElement | null = null
   return createComponent(Show, {
     get when() { return state.open() },

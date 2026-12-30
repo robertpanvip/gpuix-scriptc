@@ -12,79 +12,35 @@ import { NoLanes, isSubsetOfLanes, mergeLanes } from "./ReactFiberLane";
 import { NoFlags, DidPropagateContext, NeedsPropagation } from "./ReactFiberFlags";
 import is from "shared/objectIs";
 import { getHostTransitionProvider } from "./ReactFiberHostContext";
-const valueCursor: StackCursor<unknown> = createCursor(null);
+import { getContextValue, setContextValue } from "./ReactContextValues";
+const valueCursor: StackCursor<unknown> = createCursor<unknown>(null);
 let rendererCursorDEV: StackCursor<Object | null>;
-if (__DEV__) {
-  rendererCursorDEV = createCursor(null);
-}
+
 let renderer2CursorDEV: StackCursor<Object | null>;
-if (__DEV__) {
-  renderer2CursorDEV = createCursor(null);
-}
+
 let rendererSigil;
-if (__DEV__) {
-  rendererSigil = {};
-}
+
 let currentlyRenderingFiber: Fiber | null = null;
 let lastContextDependency: ContextDependency<unknown> | null = null;
 let isDisallowedContextReadInDEV: boolean = false;
 export function resetContextDependencies(): void {
   currentlyRenderingFiber = null;
   lastContextDependency = null;
-  if (__DEV__) {
-    isDisallowedContextReadInDEV = false;
-  }
+  
 }
 export function enterDisallowedContextReadInDEV(): void {
-  if (__DEV__) {
-    isDisallowedContextReadInDEV = true;
-  }
+  
 }
 export function exitDisallowedContextReadInDEV(): void {
-  if (__DEV__) {
-    isDisallowedContextReadInDEV = false;
-  }
+  
 }
 export function pushProvider<T>(providerFiber: Fiber, context: ReactContext<T>, nextValue: T): void {
-  if (isPrimaryRenderer) {
-    push(valueCursor, context._currentValue, providerFiber);
-    context._currentValue = nextValue;
-    if (__DEV__) {
-      push(rendererCursorDEV, context._currentRenderer, providerFiber);
-      if (context._currentRenderer !== undefined && context._currentRenderer !== null && context._currentRenderer !== rendererSigil) {
-        console.error("Detected multiple renderers concurrently rendering the " + "same context provider. This is currently unsupported.");
-      }
-      context._currentRenderer = rendererSigil;
-    }
-  } else {
-    push(valueCursor, context._currentValue2, providerFiber);
-    context._currentValue2 = nextValue;
-    if (__DEV__) {
-      push(renderer2CursorDEV, context._currentRenderer2, providerFiber);
-      if (context._currentRenderer2 !== undefined && context._currentRenderer2 !== null && context._currentRenderer2 !== rendererSigil) {
-        console.error("Detected multiple renderers concurrently rendering the " + "same context provider. This is currently unsupported.");
-      }
-      context._currentRenderer2 = rendererSigil;
-    }
-  }
+  push(valueCursor, getContextValue<T>(context.id, isPrimaryRenderer), providerFiber);
+  setContextValue(context.id, nextValue, isPrimaryRenderer);
 }
 export function popProvider(context: ReactContext<any>, providerFiber: Fiber): void {
   const currentValue = valueCursor.current;
-  if (isPrimaryRenderer) {
-    context._currentValue = currentValue;
-    if (__DEV__) {
-      const currentRenderer = rendererCursorDEV.current;
-      pop(rendererCursorDEV, providerFiber);
-      context._currentRenderer = currentRenderer;
-    }
-  } else {
-    context._currentValue2 = currentValue;
-    if (__DEV__) {
-      const currentRenderer2 = renderer2CursorDEV.current;
-      pop(renderer2CursorDEV, providerFiber);
-      context._currentRenderer2 = currentRenderer2;
-    }
-  }
+  setContextValue(context.id, currentValue, isPrimaryRenderer);
   pop(valueCursor, providerFiber);
 }
 export function scheduleContextWorkOnParentPath(parent: Fiber | null, renderLanes: Lanes, propagationRoot: Fiber) {
@@ -104,11 +60,7 @@ export function scheduleContextWorkOnParentPath(parent: Fiber | null, renderLane
     }
     node = node.return;
   }
-  if (__DEV__) {
-    if (node !== propagationRoot) {
-      console.error("Expected to find the propagation root when scheduling context work. " + "This error is likely caused by a bug in React. Please file an issue.");
-    }
-  }
+  
 }
 function propagateContextChanges<T>(workInProgress: Fiber, contexts: Array<any>, renderLanes: Lanes, forcePropagateEntireTree: boolean): void {
   let fiber = workInProgress.child;
@@ -271,11 +223,7 @@ export function prepareToReadContext(workInProgress: Fiber, renderLanes: Lanes):
   }
 }
 export function readContext<T>(context: ReactContext<T>): T {
-  if (__DEV__) {
-    if (isDisallowedContextReadInDEV) {
-      console.error("Context can only be read while React is rendering. " + "In classes, you can read it in the render method or getDerivedStateFromProps. " + "In function components, you can read it directly in the function body, but not " + "inside Hooks like useReducer() or useMemo().");
-    }
-  }
+  
   return readContextForConsumer(currentlyRenderingFiber, context);
 }
 export function readContextDuringReconciliation<T>(consumer: Fiber, context: ReactContext<T>, renderLanes: Lanes): T {
@@ -285,7 +233,7 @@ export function readContextDuringReconciliation<T>(consumer: Fiber, context: Rea
   return readContextForConsumer(consumer, context);
 }
 function readContextForConsumer<T>(consumer: Fiber | null, context: ReactContext<T>): T {
-  const value = isPrimaryRenderer ? context._currentValue : context._currentValue2;
+  const value = getContextValue<T>(context.id, isPrimaryRenderer);
   const contextItem = {
     context: context as any as ReactContext<unknown>,
     memoizedValue: value,
@@ -296,14 +244,10 @@ function readContextForConsumer<T>(consumer: Fiber | null, context: ReactContext
       throw new Error("Context can only be read while React is rendering. " + "In classes, you can read it in the render method or getDerivedStateFromProps. " + "In function components, you can read it directly in the function body, but not " + "inside Hooks like useReducer() or useMemo().");
     }
     lastContextDependency = contextItem;
-    consumer.dependencies = __DEV__ ? {
-      lanes: NoLanes,
-      firstContext: contextItem,
-      _debugThenableState: null
-    } : {
+    consumer.dependencies = ({
       lanes: NoLanes,
       firstContext: contextItem
-    };
+    });
     consumer.flags |= NeedsPropagation;
   } else {
     lastContextDependency = lastContextDependency.next = contextItem;

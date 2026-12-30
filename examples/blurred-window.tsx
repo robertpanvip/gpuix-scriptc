@@ -1,6 +1,6 @@
 /** A macOS frosted-glass window using GPUI's native blurred backdrop. */
 
-import { render } from '@gpuix/react'
+import { render } from '@pan/react'
 
 const glass = {
   display: 'flex' as const,
@@ -133,8 +133,8 @@ function App() {
 }
 
 render(<App />, {
-  title: 'GPUIX Blurred Window',
-  appName: 'GPUIX Blurred Window',
+  title: 'PAN Blurred Window',
+  appName: 'PAN Blurred Window',
   width: 760,
   height: 510,
   minWidth: 640,
@@ -143,5 +143,5 @@ render(<App />, {
   windowBackground: 'blurred',
   trafficLightX: 18,
   trafficLightY: 18,
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })

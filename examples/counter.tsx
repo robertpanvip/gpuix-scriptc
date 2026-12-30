@@ -1,13 +1,13 @@
 /**
- * GPUIX Counter Example
+ * PAN Counter Example
  *
- * This example shows how to use React with GPUI via GPUIX.
+ * This example shows how to use React with GPUI via PAN.
  * React reconciler mutations go directly to Rust via napi calls —
  * no JSON serialization of the full tree.
  */
 
-import React, { useState } from 'react'
-import { render } from '@gpuix/react'
+import { useState } from 'react'
+import { render } from '@pan/react'
 
 function Counter() {
   const [count, setCount] = useState(0)
@@ -121,9 +121,9 @@ function App() {
 }
 
 render(<App />, {
-  title: 'GPUIX Counter',
+  title: 'PAN Counter',
   width: 800,
   height: 600,
   // Agent checks need real GPU paint, not control of the user's keyboard.
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })

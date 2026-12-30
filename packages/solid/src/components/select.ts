@@ -8,11 +8,11 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@gpuix/native"
-import type { HostProps, KeyEvent } from "@gpuix/native/host"
+import type { EventPayload } from "@pan/native"
+import type { HostProps, KeyEvent } from "@pan/native/host"
 import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
-import { useGpuixRequired } from "../root.js"
+import { usePanRequired } from "../root.js"
 import {
   FloatingLayer,
   floatingRootStyle,
@@ -66,7 +66,7 @@ export interface SelectProps extends HostProps {
 }
 
 export function Select(props: SelectProps): JSX.Element {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   const [internalValue, setInternalValue] = createSignal(props.defaultValue)
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false)
   const [active, setActive] = createSignal<string | null>(null)

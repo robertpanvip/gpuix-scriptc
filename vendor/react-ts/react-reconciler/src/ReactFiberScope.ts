@@ -93,8 +93,12 @@ function collectNearestChildContextValues<T>(startingChild: Fiber | null, contex
     child = child.sibling;
   }
 }
-function DO_NOT_USE_queryAllNodes(this: $FlowFixMe, fn: ReactScopeQuery): null | Array<Object> {
-  const currentFiber = getInstanceFromScope(this);
+// The official sources define these as `this`-bound functions attached to the
+// scope instance. scriptc cannot lower `this` outside a class method, so each
+// takes the scope instance as an explicit first parameter and
+// createScopeInstance returns closures that capture it.
+function doQueryAllNodes(scopeInstance: ReactScopeInstance, fn: ReactScopeQuery): null | Array<Object> {
+  const currentFiber = getInstanceFromScope(scopeInstance);
   if (currentFiber === null) {
     return null;
   }
@@ -105,8 +109,8 @@ function DO_NOT_USE_queryAllNodes(this: $FlowFixMe, fn: ReactScopeQuery): null |
   }
   return scopedNodes.length === 0 ? null : scopedNodes;
 }
-function DO_NOT_USE_queryFirstNode(this: $FlowFixMe, fn: ReactScopeQuery): null | Object {
-  const currentFiber = getInstanceFromScope(this);
+function doQueryFirstNode(scopeInstance: ReactScopeInstance, fn: ReactScopeQuery): null | Object {
+  const currentFiber = getInstanceFromScope(scopeInstance);
   if (currentFiber === null) {
     return null;
   }
@@ -116,18 +120,18 @@ function DO_NOT_USE_queryFirstNode(this: $FlowFixMe, fn: ReactScopeQuery): null 
   }
   return null;
 }
-function containsNode(this: $FlowFixMe, node: Object): boolean {
+function scopeContainsNode(scopeInstance: ReactScopeInstance, node: Object): boolean {
   let fiber = getInstanceFromNode(node);
   while (fiber !== null) {
-    if (fiber.tag === ScopeComponent && fiber.stateNode === this) {
+    if (fiber.tag === ScopeComponent && fiber.stateNode === scopeInstance) {
       return true;
     }
     fiber = fiber.return;
   }
   return false;
 }
-function getChildContextValues<T>(this: $FlowFixMe, context: ReactContext<T>): Array<T> {
-  const currentFiber = getInstanceFromScope(this);
+function getChildContextValues<T>(scopeInstance: ReactScopeInstance, context: ReactContext<T>): Array<T> {
+  const currentFiber = getInstanceFromScope(scopeInstance);
   if (currentFiber === null) {
     return [];
   }
@@ -139,10 +143,10 @@ function getChildContextValues<T>(this: $FlowFixMe, context: ReactContext<T>): A
   return childContextValues;
 }
 export function createScopeInstance(): ReactScopeInstance {
-  return {
-    DO_NOT_USE_queryAllNodes,
-    DO_NOT_USE_queryFirstNode,
-    containsNode,
-    getChildContextValues
-  };
+  const scopeInstance: ReactScopeInstance = {} as any;
+  scopeInstance.DO_NOT_USE_queryAllNodes = (fn: ReactScopeQuery) => doQueryAllNodes(scopeInstance, fn);
+  scopeInstance.DO_NOT_USE_queryFirstNode = (fn: ReactScopeQuery) => doQueryFirstNode(scopeInstance, fn);
+  scopeInstance.containsNode = (node: Object) => scopeContainsNode(scopeInstance, node);
+  scopeInstance.getChildContextValues = <T,>(context: ReactContext<T>) => getChildContextValues(scopeInstance, context);
+  return scopeInstance;
 }

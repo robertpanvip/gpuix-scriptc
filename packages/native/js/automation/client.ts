@@ -1,4 +1,4 @@
-/// Playwright-like automation client for GPUIX.
+/// Playwright-like automation client for PAN.
 ///
 /// In-process tests talk to TestRenderer through the same typed method catalog
 /// as a live app on SSE stdin/stdout. Locators query the retained tree.
@@ -20,6 +20,7 @@ import {
   type ResultOf,
   type TreeNode,
 } from "./protocol.js"
+import type { LiveAutomationRenderer } from "./types.js"
 
 function importNodeModule<T>(specifier: string): Promise<T> {
   return import(specifier)
@@ -748,7 +749,7 @@ export class App {
     const fs = await importNodeModule<typeof import("node:fs/promises")>("node:fs/promises")
     const os = await importNodeModule<typeof import("node:os")>("node:os")
     const path = await importNodeModule<typeof import("node:path")>("node:path")
-    const framesDir = await fs.mkdtemp(path.join(os.tmpdir(), "gpuix-video-"))
+    const framesDir = await fs.mkdtemp(path.join(os.tmpdir(), "pan-video-"))
     const startMs = await this.clock.pause()
     const recording = new VideoRecording({
       app: this,
@@ -866,49 +867,7 @@ export class VideoRecording {
   }
 }
 
-export interface LiveAutomationRenderer {
-  simulateClick(x: number, y: number, button?: number, modifiers?: string): void
-  simulateMouseDown(
-    x: number,
-    y: number,
-    button?: number,
-    modifiers?: string
-  ): void
-  simulateMouseUp(x: number, y: number, button?: number, modifiers?: string): void
-  simulateMouseMove(
-    x: number,
-    y: number,
-    pressedButton?: number,
-    modifiers?: string
-  ): void
-  simulateScrollWheel(
-    x: number,
-    y: number,
-    deltaX: number,
-    deltaY: number,
-    modifiers?: string
-  ): void
-  simulateKeystrokes?(keystrokes: string): void
-  simulateKeyDown?(keystroke: string, isHeld?: boolean): void
-  simulateKeyUp?(keystroke: string): void
-  tick?(): void
-  focusElement(elementId: number): void
-  blur(): void
-  scrollTo(elementId: number, x: number, y: number): void
-  scrollIntoView(elementId: number): void
-  getScrollOffset(elementId: number): number[] | null
-  getAllText(): string[]
-  getPaintedText(): string[]
-  getSelectedText(): string | null
-  clearSelection(): void
-  captureScreenshot?(path: string): void
-  getAutomationTree(): string
-  getElementBounds(elementId: number): { x: number; y: number; width: number; height: number } | null
-  clockPause(): number
-  clockSet(nowMs: number): number
-  clockFastForward(deltaMs: number): number
-  clockResume(): number
-}
+export type { LiveAutomationRenderer } from "./types.js";
 
 export function liveRendererAsTest(
   renderer: LiveAutomationRenderer
@@ -1043,7 +1002,7 @@ export function browserKeystrokeInit(
  * and this element takes **every keyboard and IME event**. `gpui_web` attaches
  * its `keydown` / `keyup` listeners here, not to the window or the canvas, so
  * dispatching a synthetic `KeyboardEvent` at this element is the only way to
- * type into a browser GPUIX app.
+ * type into a browser PAN app.
  *
  * Match on the attribute alone. The element used to be an `<input>` and is now
  * a `<textarea>`, because a single-line input strips newlines from an assigned
@@ -1107,7 +1066,7 @@ export async function connectTest(
   const app = new App(new InProcessBackend(renderer))
   await app.call("initialize", {
     protocolVersion: PROTOCOL_VERSION,
-    client: "@gpuix/native/automation",
+    client: "@pan/native/automation",
   })
   return app
 }
@@ -1122,7 +1081,7 @@ export async function connectStdio(options: {
   )
   await app.call("initialize", {
     protocolVersion: PROTOCOL_VERSION,
-    client: "@gpuix/native/automation",
+    client: "@pan/native/automation",
   })
   return app
 }

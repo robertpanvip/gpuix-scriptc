@@ -1,4 +1,4 @@
-/// GPUIX Playwright-like automation API.
+/// PAN Playwright-like automation API.
 
 export {
   App,

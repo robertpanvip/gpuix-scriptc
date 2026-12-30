@@ -27,14 +27,10 @@ function escapeUserProvidedKey(text: string): string {
 function getElementKey(element: any, index: number): string {
   if (typeof element === "object" && element !== null && element.key != null) {
     if (enableOptimisticKey && element.key === REACT_OPTIMISTIC_KEY) {
-      if (__DEV__) {
-        console.error("React.Children helpers don't support optimisticKey.");
-      }
+      
       return index.toString(36);
     }
-    if (__DEV__) {
-      checkKeyStringCoercion(element.key);
-    }
+    
     return escape("" + element.key);
   }
   return index.toString(36);
@@ -129,21 +125,9 @@ function mapIntoArray(children: ReactNodeList | null | undefined, array: Array<R
       mapIntoArray(mappedChild, array, escapedChildKey, "", c => c);
     } else if (mappedChild != null) {
       if (isValidElement(mappedChild)) {
-        if (__DEV__) {
-          if (mappedChild.key != null) {
-            if (!child || child.key !== mappedChild.key) {
-              checkKeyStringCoercion(mappedChild.key);
-            }
-          }
-        }
+        
         const newChild = cloneAndReplaceKey(mappedChild, escapedPrefix + (mappedChild.key != null && (!child || child.key !== mappedChild.key) ? escapeUserProvidedKey("" + mappedChild.key) + "/" : "") + childKey);
-        if (__DEV__) {
-          if (nameSoFar !== "" && child != null && isValidElement(child) && child.key == null) {
-            if (child._store && !child._store.validated) {
-              newChild._store.validated = 2;
-            }
-          }
-        }
+        
         mappedChild = newChild;
       }
       array.push(mappedChild);
@@ -166,14 +150,7 @@ function mapIntoArray(children: ReactNodeList | null | undefined, array: Array<R
       const iterableChildren: Iterable<React$Node> & {
         entries: any;
       } = children as any;
-      if (__DEV__) {
-        if (iteratorFn === iterableChildren.entries) {
-          if (!didWarnAboutMaps) {
-            console.warn("Using Maps as children is not supported. " + "Use an array of keyed ReactElements instead.");
-          }
-          didWarnAboutMaps = true;
-        }
-      }
+      
       const iterator = iteratorFn.call(iterableChildren);
       let step;
       let ii = 0;
@@ -211,10 +188,13 @@ function countChildren(children: ReactNodeList | null | undefined): number {
   });
   return n;
 }
-type ForEachFunc = (child: React$Node | null | undefined) => void;
-function forEachChildren(children: ReactNodeList | null | undefined, forEachFunc: ForEachFunc, forEachContext: unknown): void {
-  mapChildren(children, function () {
-    forEachFunc.apply(this, arguments);
+type ForEachFunc = (child: React$Node | null | undefined, index?: number) => void;
+function forEachChildren(children: ReactNodeList | null | undefined, forEachFunc: ForEachFunc, forEachContext?: unknown): void {
+  // Rewrite of `forEachFunc.apply(this, arguments)`: scriptc cannot lower the
+  // `arguments` binding. mapChildren invokes the callback as
+  // `func.call(context, child, count++)`, so forward both parameters.
+  mapChildren(children, (child, index) => {
+    forEachFunc.call(forEachContext, child, index);
   }, forEachContext);
 }
 function toArray(children: ReactNodeList | null | undefined): Array<React$Node> {

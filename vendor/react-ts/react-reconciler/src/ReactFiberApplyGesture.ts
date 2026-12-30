@@ -209,11 +209,7 @@ function recursivelyInsertNewFiber(finishedWork: Fiber, hostParentClone: Instanc
       {
         if (supportsSingletons) {
           recursivelyInsertNew(finishedWork, hostParentClone, parentViewTransition, visitPhase);
-          if (__DEV__) {
-            if (finishedWork.flags & Update) {
-              console.error("startGestureTransition() caused something to render a new <%s>. " + "This is not possible in the current implementation. " + "Make sure that the swipe doesn't mount any new <%s> elements.", finishedWork.type, finishedWork.type);
-            }
-          }
+          
           break;
         }
       }
@@ -421,24 +417,7 @@ function insertDestinationClonesOfFiber(finishedWork: Fiber, hostParentClone: In
       {
         if (supportsSingletons) {
           recursivelyInsertClones(finishedWork, hostParentClone, parentViewTransition, visitPhase);
-          if (__DEV__) {
-            if (flags & Update) {
-              const newProps = finishedWork.memoizedProps;
-              const oldProps = current.memoizedProps;
-              const instance = finishedWork.stateNode;
-              const type = finishedWork.type;
-              const prev = pushMutationContext();
-              try {
-                commitUpdate(instance, type, oldProps, newProps, finishedWork);
-                if (viewTransitionMutationContext) {
-                  console.error("startGestureTransition() caused something to mutate <%s>. " + "This is not possible in the current implementation. " + "Make sure that the swipe doesn't update any state which " + "causes <%s> to change.", finishedWork.type, finishedWork.type);
-                }
-                commitUpdate(instance, type, newProps, oldProps, finishedWork);
-              } finally {
-                popMutationContext(prev);
-              }
-            }
-          }
+          
           break;
         }
       }

@@ -1,13 +1,13 @@
 /*
- * GPUIX native FFI - ABI reference implementation.
+ * PAN native FFI - ABI reference implementation.
  *
  * This archive can be compiled and linked on any host without GPUI, so the
  * scriptc FFI call chain can be built and verified before the Rust/GPUI
  * static library is available. It implements the exact C ABI in gpuix_ffi.h
- * and the mutation-batch protocol used by @gpuix/react -> ReactFiberConfig.
+ * and the mutation-batch protocol used by @pan/react -> ReactFiberConfig.
  *
- * The production implementation is src/lib.rs, which calls gpuix_native's
- * GpuixRenderer and the Zed GPUI fork through the same symbols.
+ * The production implementation is src/lib.rs, which calls pan_native's
+ * PanRenderer and the Zed GPUI fork through the same symbols.
  */
 
 #include "gpuix_ffi.h"
@@ -96,7 +96,7 @@ static uint32_t copy_bytes(char *dst, size_t cap, const uint8_t *src, size_t len
 }
 
 /* ------------------------------------------------------------------ */
-/* Minimal JSON tuple scanner for the GPUIX mutation batch protocol     */
+/* Minimal JSON tuple scanner for the PAN mutation batch protocol     */
 /* ------------------------------------------------------------------ */
 
 typedef struct {
@@ -294,7 +294,7 @@ uint64_t gpuix_ffi_create(void) {
       g_renderers[i].used = 1;
       g_renderers[i].width = 800.0;
       g_renderers[i].height = 600.0;
-      strcpy(g_renderers[i].title, "GPUIX");
+      strcpy(g_renderers[i].title, "PAN");
       return (uint64_t)(i + 1);
     }
   }

@@ -1,8 +1,8 @@
 /**
- * GPUIX counter for hermes-node. Bundled to CJS; the .node stays external.
+ * PAN counter for hermes-node. Bundled to CJS; the .node stays external.
  */
 import React, { useState } from 'react'
-import { render } from '@gpuix/react'
+import { render } from '@pan/react'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -20,7 +20,7 @@ function App() {
       }}
     >
       <text style={{ fontSize: 28, color: '#cdd6f4', fontWeight: 700 }}>
-        GPUIX on Hermes
+        PAN on Hermes
       </text>
       <div
         testId="count"
@@ -41,16 +41,16 @@ function App() {
 }
 
 render(<App />, {
-  title: 'GPUIX Hermes',
+  title: 'PAN Hermes',
   width: 480,
   height: 320,
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })
 
-const screenshotPath = process.env.GPUIX_SCREENSHOT
+const screenshotPath = process.env.PAN_SCREENSHOT
 if (screenshotPath) {
   setTimeout(() => {
-    const slot = globalThis.__gpuixRenderHost as
+    const slot = globalThis.__panRenderHost as
       | { renderer?: { captureScreenshot?: (path: string) => void; getPaintedText?: () => string[] } }
       | undefined
     const renderer = slot?.renderer

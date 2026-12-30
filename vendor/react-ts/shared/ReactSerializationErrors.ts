@@ -148,32 +148,7 @@ export function describeObjectForErrorMessage(objectOrArray: {
   let start = -1;
   let length = 0;
   if (isArray(objectOrArray)) {
-    if (__DEV__ && jsxChildrenParents.has(objectOrArray)) {
-      const type = jsxChildrenParents.get(objectOrArray);
-      str = "<" + describeElementType(type) + ">";
-      const array: ReadonlyArray<unknown> = objectOrArray;
-      for (let i = 0; i < array.length; i++) {
-        const value = array[i];
-        let substr;
-        if (typeof value === "string") {
-          substr = value;
-        } else if (typeof value === "object" && value !== null) {
-          substr = "{" + describeObjectForErrorMessage(value) + "}";
-        } else {
-          substr = "{" + describeValueForErrorMessage(value) + "}";
-        }
-        if ("" + i === expandedName) {
-          start = str.length;
-          length = substr.length;
-          str += substr;
-        } else if (substr.length < 15 && str.length + substr.length < 40) {
-          str += substr;
-        } else {
-          str += "{...}";
-        }
-      }
-      str += "</" + describeElementType(type) + ">";
-    } else {
+    {
       str = "[";
       const array: ReadonlyArray<unknown> = objectOrArray;
       for (let i = 0; i < array.length; i++) {
@@ -208,38 +183,6 @@ export function describeObjectForErrorMessage(objectOrArray: {
       return "LedgerData";
     } else if (objectOrArray.$$typeof === REACT_LEDGER_TOTAL_TYPE) {
       return "LedgerTotal";
-    } else if (__DEV__ && jsxPropsParents.has(objectOrArray)) {
-      const type = jsxPropsParents.get(objectOrArray);
-      str = "<" + (describeElementType(type) || "...");
-      const object: {
-        [key: string | number]: unknown;
-      } = objectOrArray;
-      const names = Object.keys(object);
-      for (let i = 0; i < names.length; i++) {
-        str += " ";
-        const name = names[i];
-        str += describeKeyForErrorMessage(name) + "=";
-        const value = object[name];
-        let substr;
-        if (name === expandedName && typeof value === "object" && value !== null) {
-          substr = describeObjectForErrorMessage(value);
-        } else {
-          substr = describeValueForErrorMessage(value);
-        }
-        if (typeof value !== "string") {
-          substr = "{" + substr + "}";
-        }
-        if (name === expandedName) {
-          start = str.length;
-          length = substr.length;
-          str += substr;
-        } else if (substr.length < 10 && str.length + substr.length < 40) {
-          str += substr;
-        } else {
-          str += "...";
-        }
-      }
-      str += ">";
     } else {
       str = "{";
       const object: {

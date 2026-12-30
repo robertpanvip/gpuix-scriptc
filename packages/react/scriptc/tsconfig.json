@@ -4,17 +4,58 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@gpuix/react",
+    "jsxImportSource": "@pan/react",
     "strict": true,
     "strictNullChecks": true,
     "noImplicitAny": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
-    "lib": ["ES2022", "DOM"],
-    "types": ["node"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
     "paths": {
-      "@gpuix/native": ["../../native/js/ffi.ts"]
+      "@pan/native": [
+        "../../native/js/ffi.ts"
+      ],
+      "@pan/native/runtime": [
+        "../../native/js/scriptc-runtime.ts"
+      ],
+      "@pan/native/automation": [
+        "../../native/js/scriptc-automation.ts"
+      ],
+      "react": [
+        "./vendor/react-ts/react/index.ts"
+      ],
+      "react/jsx-runtime": [
+        "./vendor/react-ts/react/jsx-runtime.ts"
+      ],
+      "react-reconciler": [
+        "./vendor/react-ts/react-reconciler/src/ReactFiberReconciler.ts"
+      ],
+      "react-reconciler/constants.js": [
+        "./vendor/react-ts/react-reconciler/src/ReactReconcilerConstants.ts"
+      ],
+      "shared/*": [
+        "./vendor/react-ts/shared/*"
+      ],
+      "react/*": [
+        "./vendor/react-ts/react/*"
+      ],
+      "react-reconciler/*": [
+        "./vendor/react-ts/react-reconciler/*"
+      ],
+      "scheduler/*": [
+        "./vendor/react-ts/scheduler/*"
+      ],
+      "scheduler": [
+        "./vendor/react-ts/scheduler/src/forks/Scheduler.ts"
+      ]
     }
   },
   "include": [
@@ -22,7 +63,14 @@
     "../src/**/*.ts",
     "../src/**/*.tsx",
     "../../native/js/ffi.ts",
-    "../../native-ffi/index.d.ts"
+    "../../native/js/renderer-state.ts",
+    "../../native/js/scriptc-runtime.ts",
+    "../../native/js/scriptc-automation.ts",
+    "../../native-ffi/index.d.ts",
+    "./probe.ts",
+    "./vendor/react-ts/globals.d.ts"
   ],
-  "exclude": ["../src/__tests__"]
+  "exclude": [
+    "../src/__tests__"
+  ]
 }

@@ -24,8 +24,5 @@ if (enableTaint) {
   ReactSharedInternals.TaintRegistryByteLengths = TaintRegistryByteLengths;
   ReactSharedInternals.TaintRegistryPendingRequests = TaintRegistryPendingRequests;
 }
-if (__DEV__) {
-  ReactSharedInternals.getCurrentStack = null as null | (() => string);
-  ReactSharedInternals.recentlyCreatedOwnerStacks = 0;
-}
+
 export default ReactSharedInternals;

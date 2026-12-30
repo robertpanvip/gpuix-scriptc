@@ -6,7 +6,7 @@
 
 import { createContext } from "react"
 import { DefaultEventPriority } from "react-reconciler/constants.js"
-import type { HostEventHandler } from "@gpuix/native/host"
+import type { HostEventHandler } from "@pan/native/host"
 import {
   BUILT_IN_TYPES,
   handlerEventType,
@@ -15,7 +15,7 @@ import {
   RESERVED_PROPS,
   sameMutationValue,
   serializeCustomProp,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 
 const NoEventPriority = 0
 import type {
@@ -41,6 +41,13 @@ type HostNode = Instance | TextInstance
 
 interface HostNodeState {
   container: Container
+  /**
+   * Full JSX props for this element. `Instance.props` is narrowed to
+   * `HostProps` to break a recursive type, and scriptc's static conversion
+   * drops non-HostProps fields there (e.g. `<anchored>`'s side/align/deferred).
+   * Keeping the original `Props` here preserves them for the initial commit.
+   */
+  props: Props
   initialChildren?: HostNode[]
   mounted: boolean
   /**
@@ -51,23 +58,23 @@ interface HostNodeState {
   hidden: boolean
 }
 
-const hostNodeStates = new WeakMap<HostNode, HostNodeState>()
+const hostNodeStates: Array<HostNodeState | null> = []
 
 function attachHostMethods(instance: Instance): void {
   if (instance.scrollIntoView) return
-  const container = hostNodeStates.get(instance)?.container
+  const container = hostNodeStates[instance.id]?.container
   if (!container) return
   instance.scrollIntoView = () => {
     container.nativeRenderer.scrollIntoView?.(instance.id)
   }
   if (instance.type !== "img") return
-  const img = instance as ImgInstance
-  img.setImage = (bytes) => {
-    container.nativeRenderer.setImage?.(img.id, bytes as Buffer)
+  const id = instance.id
+  instance.setImage = (bytes) => {
+    container.nativeRenderer.setImage?.(id, bytes as Buffer)
   }
-  img.setImagePixels = (width, height, pixels, options) => {
+  instance.setImagePixels = (width, height, pixels, options) => {
     container.nativeRenderer.setImagePixels?.(
-      img.id,
+      id,
       width,
       height,
       pixels as Buffer,
@@ -77,9 +84,9 @@ function attachHostMethods(instance: Instance): void {
 }
 
 function stateFor(node: HostNode): HostNodeState {
-  const state = hostNodeStates.get(node)
+  const state = hostNodeStates[node.id]
   if (!state) {
-    throw new Error(`GPUIX host node ${node.id} does not belong to a root`)
+    throw new Error(`PAN host node ${node.id} does not belong to a root`)
   }
   return state
 }
@@ -93,7 +100,8 @@ function rendererFor(node: HostNode): MutationRenderer {
 }
 
 function nextId(container: Container): number {
-  return ++container.ids.nextElementId
+  container.ids.nextElementId += 1
+  return container.ids.nextElementId
 }
 
 // ── Event wiring helpers ─────────────────────────────────────────────
@@ -116,7 +124,7 @@ function syncEventListeners(container: Container, id: number, props: Props): voi
 }
 
 /**
- * Walks the props an element has, not every event GPUIX knows: this runs for
+ * Walks the props an element has, not every event PAN knows: this runs for
  * each re-rendered host element, and most have a few props and no handlers.
  */
 function diffEventListeners(
@@ -185,7 +193,9 @@ function hiddenStyle(style: Props["style"]) {
   // Hover and active go, because a hidden element must stay hidden. A hover
   // style that sets `visibility` would otherwise paint an element React
   // asked to hide.
-  const { hover: _hover, active: _active, ...base } = style ?? {}
+  const base: Record<string, unknown> = { ...(style ?? {}) }
+  delete base.hover
+  delete base.active
   return { ...base, visibility: "hidden" }
 }
 
@@ -203,7 +213,7 @@ function syncCustomProps(
   for (const [key, value] of Object.entries(props)) {
     if (isReservedProp(key, value)) continue
     if (builtIn && !isUniversalProp(key)) continue
-    renderer.setCustomProp(id, key, serializeCustomProp(value))
+    renderer.setCustomProp(id, key, serializeCustomProp(value as Parameters<typeof serializeCustomProp>[0]))
   }
 }
 
@@ -268,11 +278,12 @@ function materialize(node: HostNode): HostNodeState {
 
   const renderer = state.container.renderer
   if ("type" in node) {
+    const props = state.props
     renderer.createElement(node.id, node.type)
-    if (state.hidden) renderer.setStyle(node.id, hiddenStyle(node.props.style))
-    else sendStyle(renderer, node.id, node.props)
-    syncEventListeners(state.container, node.id, node.props)
-    syncCustomProps(renderer, node.id, node.type, node.props)
+    if (state.hidden) renderer.setStyle(node.id, hiddenStyle(props.style))
+    else sendStyle(renderer, node.id, props)
+    syncEventListeners(state.container, node.id, props)
+    syncCustomProps(renderer, node.id, node.type, props)
   } else {
     renderer.createElement(node.id, "text")
     renderer.setText(node.id, node.text)
@@ -301,9 +312,11 @@ const portalContainers = new WeakMap<Instance, Container>()
 export function portalContainerFor(target: Instance): Container {
   let container = portalContainers.get(target)
   if (!container) {
-    container = Object.assign(Object.create(stateFor(target).container) as Container, {
-      portalTarget: target,
-    })
+    // Object.assign has no scriptc lowering; assign the single own property
+    // directly on the prototype-linked container.
+    const base = Object.create(stateFor(target).container) as Container
+    base.portalTarget = target
+    container = base
     portalContainers.set(target, container)
   }
   return container
@@ -330,11 +343,12 @@ export const hostConfig = {
       type,
       props,
     }
-    hostNodeStates.set(instance, {
+    hostNodeStates[instance.id] = {
       container: rootContainerInstance,
+      props,
       mounted: false,
       hidden: false,
-    })
+    }
     return instance
   },
 
@@ -405,7 +419,7 @@ export const hostConfig = {
   getChildHostContext(
     parentHostContext: HostContext,
     type: ElementType,
-    _rootContainerInstance: Container
+    _rootContainerInstance?: Container
   ): HostContext {
     const isInsideText = type === "text"
     return { ...parentHostContext, isInsideText }
@@ -425,11 +439,12 @@ export const hostConfig = {
       text,
       parentId: null,
     }
-    hostNodeStates.set(instance, {
+    hostNodeStates[instance.id] = {
       container: rootContainerInstance,
+      props: {},
       mounted: false,
       hidden: false,
-    })
+    }
     return instance
   },
 
@@ -445,7 +460,6 @@ export const hostConfig = {
     _instance: Instance,
     _type: ElementType,
     _props: Props,
-    _rootContainerInstance: Container,
     _hostContext: HostContext
   ): boolean {
     return false
@@ -479,6 +493,7 @@ export const hostConfig = {
     diffEventListeners(container, instance.id, oldProps, newProps)
     // Custom prop diff (for non-div/text elements)
     diffCustomProps(container.renderer, instance.id, instance.type, oldProps, newProps)
+    state.props = newProps
     instance.props = newProps
   },
 

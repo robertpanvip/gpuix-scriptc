@@ -1,6 +1,6 @@
 ---
-"@gpuix/native": minor
-"@gpuix/react": minor
+"@pan/native": minor
+"@pan/react": minor
 ---
 
 Add `locator.scrollIntoView()` to the automation client. It scrolls the

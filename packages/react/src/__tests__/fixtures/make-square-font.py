@@ -1,11 +1,11 @@
-# Regenerates gpuix-test-square.ttf and gpuix-test-nameless.ttf (needs `pip install fonttools`).
+# Regenerates pan-test-square.ttf and pan-test-nameless.ttf (needs `pip install fonttools`).
 #
 # "A" and "m" are one em wide, "B" is two. Each is a filled square, so text
 # measured with this font has widths no system font produces.
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-NAME = "GpuixTestSquare"
+NAME = "PanTestSquare"
 UPM = 1000
 
 
@@ -36,7 +36,7 @@ def build(path, names):
 
 
 build(
-    "gpuix-test-square.ttf",
+    "pan-test-square.ttf",
     {
         "familyName": NAME,
         "styleName": "Regular",
@@ -49,4 +49,4 @@ build(
 
 # Valid, but without the full and PostScript names. GPUI aborts the process
 # when it loads such a font, so registerFont has to refuse it.
-build("gpuix-test-nameless.ttf", {"familyName": "GpuixTestNameless", "styleName": "Regular"})
+build("pan-test-nameless.ttf", {"familyName": "PanTestNameless", "styleName": "Regular"})

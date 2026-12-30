@@ -1,10 +1,10 @@
-import type { EventPayload } from "@gpuix/native"
+import type { EventPayload } from "@pan/native"
 import {
   createRendererState,
   registerEventHandler,
   unregisterEventHandler,
   unregisterEventHandlers,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import type {
   Container,
   ElementIdAllocator,
@@ -39,7 +39,7 @@ export function detachRoot(_renderer: NativeRenderer, container: Container): boo
   return binding.detach()
 }
 
-export function handleGpuixEvent(
+export function handlePanEvent(
   payload: EventPayload,
   renderer: NativeRenderer
 ): boolean {

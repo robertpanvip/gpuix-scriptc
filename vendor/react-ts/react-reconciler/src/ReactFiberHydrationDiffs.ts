@@ -385,9 +385,7 @@ function describeNode(node: HydrationDiffNode, indent: number): string {
         selfContent = describeExpandedElement(type, clientProps, added(indent));
         indent++;
       } else if (typeof node.serverProps === "string") {
-        if (__DEV__) {
-          console.error("Should not have matched a non HostText fiber to a Text node. This is a bug in React.");
-        }
+        
       } else {
         selfContent = describeElementDiff(type, clientProps, node.serverProps, indent);
         indent++;

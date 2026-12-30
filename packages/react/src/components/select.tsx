@@ -1,6 +1,6 @@
-/** Headless shadcn-shaped Select components rendered with GPUIX host elements. */
+/** Headless shadcn-shaped Select components rendered with PAN host elements. */
 
-import React, {
+import {
   createContext,
   forwardRef,
   useCallback,
@@ -10,13 +10,15 @@ import React, {
   useRef,
   useState,
 } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { EventPayload } from "@gpuix/native"
-import type { KeyEvent, Props, PublicInstance } from "../types/host.js"
-import { useGpuix } from "../hooks/use-gpuix.js"
+import type { MutableRefObject, ReactElement } from "react"
+import type { EventPayload } from "@pan/native"
+import type { ElementNode, KeyEvent, Props, PublicInstance } from "../types/host.js"
+import { usePan } from "../hooks/use-pan.js"
+import { createProviderElement } from "./provider.js"
 import {
   FloatingLayer,
   floatingRootStyle,
+  hostProps,
   renderSlot,
   resolveStyle,
   setRefs,
@@ -27,7 +29,7 @@ import type { FloatingContentProps, StateStyle } from "./floating.js"
 
 export interface SelectItemData {
   value: string
-  label?: ReactNode
+  label?: ElementNode
   textValue?: string
 }
 
@@ -40,11 +42,11 @@ interface SelectContextValue {
   open: boolean
   value: string | undefined
   disabled: boolean
-  labels: Map<string, ReactNode>
+  labels: Map<string, ElementNode | string>
   activeValue: string | null
-  triggerPressedWhileOpen: React.MutableRefObject<boolean>
-  dismissedByOutsidePress: React.MutableRefObject<boolean>
-  triggerRef: React.MutableRefObject<PublicInstance | null>
+  triggerPressedWhileOpen: MutableRefObject<boolean>
+  dismissedByOutsidePress: MutableRefObject<boolean>
+  triggerRef: MutableRefObject<PublicInstance | null>
   /** `restoreFocus: false` when the user pressed elsewhere, so the press keeps
    *  the focus it just gave. */
   setOpen: (open: boolean, restoreFocus?: boolean) => void
@@ -62,8 +64,8 @@ function useSelectContext(name: string): SelectContextValue {
   return context
 }
 
-export interface SelectProps extends Omit<Props, "children" | "onChange"> {
-  children?: ReactNode
+export interface SelectProps extends Props {
+  children?: ElementNode
   items?: readonly SelectItemData[]
   value?: string
   defaultValue?: string
@@ -74,20 +76,20 @@ export interface SelectProps extends Omit<Props, "children" | "onChange"> {
   disabled?: boolean
 }
 
-export function Select({
-  children,
-  items: itemsProp,
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  disabled = false,
-  style,
-  ...props
-}: SelectProps): ReactElement {
-  const { renderer } = useGpuix()
+export function Select(allProps: SelectProps): ReactElement {
+  const {
+    children,
+    items: itemsProp,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    disabled = false,
+    style,
+  } = allProps
+  const { renderer } = usePan()
   const [value, setValue] = useControllableState<string | undefined>({
     value: valueProp,
     defaultValue,
@@ -107,7 +109,7 @@ export function Select({
   const triggerRef = useRef<PublicInstance | null>(null)
   const registeredItems = useRef<SelectItemRecord[]>([])
   const labels = useMemo(() => {
-    const next = new Map<string, ReactNode>()
+    const next = new Map<string, ElementNode | string>()
     for (const item of itemsProp ?? []) {
       next.set(item.value, item.label ?? item.textValue ?? item.value)
     }
@@ -188,10 +190,13 @@ export function Select({
     [open, value, disabled, labels, activeValue, registerItem]
   )
 
-  return (
-    <SelectContext.Provider value={context}>
-      <div {...props} style={floatingRootStyle(style)}>{children}</div>
-    </SelectContext.Provider>
+  return createProviderElement(
+    SelectContext,
+    context,
+    renderSlot({
+      children,
+      props: hostProps(allProps, style),
+    })
   )
 }
 
@@ -264,7 +269,7 @@ export const SelectTrigger = forwardRef<PublicInstance, SelectTriggerProps>(
 )
 
 export interface SelectValueProps extends Props {
-  placeholder?: ReactNode
+  placeholder?: ElementNode
 }
 
 export const SelectValue = forwardRef<PublicInstance, SelectValueProps>(
@@ -343,7 +348,7 @@ export interface SelectItemProps extends Omit<Props, "children" | "style"> {
   value: string
   disabled?: boolean
   asChild?: boolean
-  children?: ReactNode | ((state: SelectItemState) => ReactNode)
+  children?: ElementNode | ((state: SelectItemState) => ElementNode)
   style?: StateStyle<SelectItemState>
 }
 

@@ -1,4 +1,4 @@
-/// GPUIX JSX dev-runtime types — mirrors jsx-runtime.d.ts for development builds.
+/// PAN JSX dev-runtime types — mirrors jsx-runtime.d.ts for development builds.
 ///
 /// React 19's `react/jsx-dev-runtime` exports only `jsxDEV`, so the aliases here
 /// must match jsx-dev-runtime.js instead of re-exporting `jsx` and `jsxs`.

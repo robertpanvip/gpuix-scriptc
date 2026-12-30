@@ -1,4 +1,4 @@
-/// Test utilities shared across GPUIX test files.
+/// Test utilities shared across PAN test files.
 
 import fs from "fs"
 import zlib from "zlib"

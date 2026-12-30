@@ -30,29 +30,17 @@ export function describeDebugInfoFrame(name: string, env: string | null | undefi
 }
 let reentry = false;
 let componentFrameCache;
-if (__DEV__) {
-  const PossiblyWeakMap = typeof WeakMap === "function" ? WeakMap : Map;
-  componentFrameCache = new PossiblyWeakMap();
-}
+
 export function describeNativeComponentFrame(fn: Function, construct: boolean): string {
   if (!fn || reentry) {
     return "";
   }
-  if (__DEV__) {
-    const frame = componentFrameCache.get(fn);
-    if (frame !== undefined) {
-      return frame;
-    }
-  }
+  
   reentry = true;
   const previousPrepareStackTrace = Error.prepareStackTrace;
   Error.prepareStackTrace = DefaultPrepareStackTrace;
   let previousDispatcher: any = null;
-  if (__DEV__) {
-    previousDispatcher = ReactSharedInternals.H;
-    ReactSharedInternals.H = null;
-    disableLogs();
-  }
+  
   try {
     const RunInRootFrame = {
       DetermineComponentFrameRoot(): [string | null | undefined, string | null | undefined] {
@@ -150,11 +138,7 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
                 if (fn.displayName && frame.includes("<anonymous>")) {
                   frame = frame.replace("<anonymous>", fn.displayName);
                 }
-                if (__DEV__) {
-                  if (typeof fn === "function") {
-                    componentFrameCache.set(fn, frame);
-                  }
-                }
+                
                 return frame;
               }
             } while (s >= 1 && c >= 0);
@@ -165,19 +149,12 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
     }
   } finally {
     reentry = false;
-    if (__DEV__) {
-      ReactSharedInternals.H = previousDispatcher;
-      reenableLogs();
-    }
+    
     Error.prepareStackTrace = previousPrepareStackTrace;
   }
   const name = fn ? fn.displayName || fn.name : "";
   const syntheticFrame = name ? describeBuiltInComponentFrame(name) : "";
-  if (__DEV__) {
-    if (typeof fn === "function") {
-      componentFrameCache.set(fn, syntheticFrame);
-    }
-  }
+  
   return syntheticFrame;
 }
 export function describeClassComponentFrame(ctor: Function): string {

@@ -1,11 +1,11 @@
-# GPUIX on hermes-node
+# PAN on hermes-node
 
-Proof that a GPUIX React app can run on [hermes-node](https://github.com/tmikov/hermes-node) instead of Node or Bun.
+Proof that a PAN React app can run on [hermes-node](https://github.com/tmikov/hermes-node) instead of Node or Bun.
 
-The window is real GPUI. React reconciles in Hermes. The native addon is the same `@gpuix/native` `.node` file.
+The window is real GPUI. React reconciles in Hermes. The native addon is the same `@pan/native` `.node` file.
 
 ```
-React CJS bundle  ►  hermes-node  ►  process.dlopen  ►  @gpuix/native  ►  GPUI
+React CJS bundle  ►  hermes-node  ►  process.dlopen  ►  @pan/native  ►  GPUI
 ```
 
 ## Run
@@ -14,16 +14,16 @@ Needs a **locally rebuilt** `hermes-node`. The v0.0.2 macOS release cannot load 
 
 ```bash
 node hermes/build.ts
-GPUIX_BACKGROUND=1 hermes-node --no-compile-cache hermes/app.cjs
+PAN_BACKGROUND=1 hermes-node --no-compile-cache hermes/app.cjs
 ```
 
-`GPUIX_SCREENSHOT=/tmp/out.png` paints one frame, writes a PNG, and exits.
+`PAN_SCREENSHOT=/tmp/out.png` paints one frame, writes a PNG, and exits.
 
 ## Single executable
 
 ```bash
 hermes-node --build-bundle=hermes/dist/app.bundle hermes/app.cjs
-hermes-node --build-exe=hermes/dist/gpuix-hermes \
+hermes-node --build-exe=hermes/dist/pan-hermes \
   --kit=<hermes-node-build>/kit \
   hermes/dist/app.bundle
 ```
@@ -35,18 +35,18 @@ Measured on this machine, Release arm64:
 | Artifact | Size |
 |---|---|
 | `hermes-node` runtime | 11 MB |
-| `app.cjs` (React + GPUIX, production) | 453 KB |
+| `app.cjs` (React + PAN, production) | 453 KB |
 | `app.bundle` (Hermes bytecode) | 266 KB |
-| `gpuix-hermes` executable | 12 MB |
-| `gpuix-native.darwin-arm64.node` sidecar | 22 MB |
+| `pan-hermes` executable | 12 MB |
+| `pan-native.darwin-arm64.node` sidecar | 22 MB |
 | **exe + native** | **33 MB** |
 
-The 22 MB sidecar is the GPUIX native addon. Hermes itself is the 12 MB exe.
+The 22 MB sidecar is the PAN native addon. Hermes itself is the 12 MB exe.
 
 ## What works
 
 - `process.dlopen` of a napi-rs addon
-- `GpuixRenderer` construct, `init`, `applyBatch`, `tick`
+- `PanRenderer` construct, `init`, `applyBatch`, `tick`
 - React 19 + `react-reconciler` after a CJS bundle
 - Clickable counter (`useState`)
 - `--build-bundle` and `--build-exe`
@@ -64,13 +64,13 @@ Hermes has no ESM. The app is bundled to CJS. The automation client's `import()`
 Result with the official binary:
 
 ```
-dlopen(...gpuix-native.darwin-arm64.node):
+dlopen(...pan-native.darwin-arm64.node):
   symbol not found in flat namespace '_napi_create_function'
 ```
 
 `nm -gU` on that binary: **0** `_napi_*` exports. A rebuilt binary without `-dead_strip`: **145** `_napi_*` exports, and the same `.node` loads.
 
-A tiny C addon (`hello.node`) fails the same way on the release binary. This is not a GPUIX or napi-rs bug.
+A tiny C addon (`hello.node`) fails the same way on the release binary. This is not a PAN or napi-rs bug.
 
 **2. Hardened Runtime vs ad-hoc `.node`.**
 
@@ -84,7 +84,7 @@ Resign without the hardened runtime (`codesign --force --sign -`) or build local
 
 **3. napi-rs `dyn-symbols`.**
 
-napi-rs 3 defaults to `dyn-symbols`: it `dlsym`s NAPI from the host process at load time. If the host exports the C ABI, that works. If it does not, every call prints `Node-API symbol X has not been loaded` and returns a stub. Rebuilding hermes-node with exports is the fix. No GPUIX change needed.
+napi-rs 3 defaults to `dyn-symbols`: it `dlsym`s NAPI from the host process at load time. If the host exports the C ABI, that works. If it does not, every call prints `Node-API symbol X has not been loaded` and returns a stub. Rebuilding hermes-node with exports is the fix. No PAN change needed.
 
 **4. Hermes engine gaps that did not block this app.**
 

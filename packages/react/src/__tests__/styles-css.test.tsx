@@ -16,7 +16,7 @@ function rect(renderer: TestRenderer, testId: string) {
 }
 
 function screenshot(renderer: TestRenderer, name: string): string {
-  const path = `${SHOTS_DIR}/gpuix-css-${name}.png`
+  const path = `${SHOTS_DIR}/pan-css-${name}.png`
   if (fs.existsSync(path)) fs.unlinkSync(path)
   renderer.captureScreenshot(path)
   return path

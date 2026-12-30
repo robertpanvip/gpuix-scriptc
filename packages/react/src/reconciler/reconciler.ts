@@ -1,10 +1,10 @@
-import React from "react"
+import { createElement } from "react"
 import type { ReactNode } from "react"
 import ReactReconciler from "react-reconciler"
 import type { OpaqueRoot } from "react-reconciler"
 import { ConcurrentRoot } from "react-reconciler/constants.js"
-import { createMutationQueue } from "@gpuix/native/host"
-import { GpuixContext, type GpuixContextValue } from "../hooks/use-gpuix.js"
+import { createMutationQueue } from "@pan/native/host"
+import { PanContext, type PanContextValue } from "../hooks/use-pan.js"
 import type {
   Container,
   NativeRenderer,
@@ -42,9 +42,11 @@ export const reconciler = ReactReconciler(hostConfig as any)
  * and `react-refresh` installs no `checkDCE`, so a working injection still
  * reports `false`. `fast-refresh.test.tsx` asserts the observable behaviour.
  */
+const devToolsReconciler = reconciler as unknown as {
+  injectIntoDevTools?: () => unknown
+}
 try {
-  // @ts-expect-error the types for `react-reconciler` are not up to date with the library
-  reconciler.injectIntoDevTools()
+  devToolsReconciler.injectIntoDevTools?.()
 } catch {
   // No DevTools hook in this process.
 }
@@ -65,13 +67,13 @@ export function createRoot(
 ): Root {
   let container: OpaqueRoot | null = null
   const ids = idAllocatorFor(renderer)
-  let gpuixContainer!: Container
+  let panContainer!: Container
   const batchedRenderer = createMutationQueue(renderer, (destroyedIds) => {
     for (const id of destroyedIds) {
-      unregisterEventHandlers(gpuixContainer.eventHandlers, id)
+      unregisterEventHandlers(panContainer.eventHandlers, id)
     }
   })
-  gpuixContainer = {
+  panContainer = {
     nativeRenderer: renderer,
     renderer: batchedRenderer,
     ids,
@@ -81,10 +83,10 @@ export function createRoot(
     windowSelectionEventId: 0,
     onEvent: rootEventHandlers.onEvent,
   }
-  attachRoot(renderer, gpuixContainer)
+  attachRoot(renderer, panContainer)
   // Sent on every root, so a remount without the option restores the default.
   batchedRenderer.setKeyboardFocusDim(rootEventHandlers.keyboardFocusDim !== false)
-  const { windowKeyEventId, windowSelectionEventId } = gpuixContainer
+  const { windowKeyEventId, windowSelectionEventId } = panContainer
   try {
     renderer.setWindowKeyEvents?.(
       // Always on: the Tab and Escape defaults run on the window event.
@@ -97,7 +99,7 @@ export function createRoot(
       windowSelectionEventId
     )
   } catch (error) {
-    detachRoot(renderer, gpuixContainer)
+    detachRoot(renderer, panContainer)
     throw error
   }
 
@@ -109,7 +111,7 @@ export function createRoot(
       })
       container = null
     }
-    if (detachRoot(renderer, gpuixContainer)) {
+    if (detachRoot(renderer, panContainer)) {
       renderer.setWindowKeyEvents?.(false, false, windowKeyEventId)
       renderer.setWindowSelectionChange?.(false, windowSelectionEventId)
     }
@@ -123,7 +125,7 @@ export function createRoot(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   container = (reconciler.createContainer as any)(
-    gpuixContainer,
+    panContainer,
     ConcurrentRoot,
     null,
     false,
@@ -132,23 +134,24 @@ export function createRoot(
     onUncaughtError,
     console.error,
     console.error,
+    () => {},
     null
   )
 
   // One object for the life of the root. A fresh `{ renderer }` per `render()`
-  // call is a context change, which re-renders every `useGpuix()` consumer, and
+  // call is a context change, which re-renders every `usePan()` consumer, and
   // through them busts `memo` below it, on every re-render of the root.
-  const contextValue: GpuixContextValue = { renderer }
+  const contextValue: PanContextValue = { renderer }
 
   return {
     render: (node): void => {
       const activeContainer = container
       if (!activeContainer) {
-        throw new Error("Cannot render an unmounted GPUIX root")
+        throw new Error("Cannot render an unmounted PAN root")
       }
       reconciler.updateContainer(
-        React.createElement(
-          GpuixContext.Provider,
+        createElement(
+          PanContext.Provider,
           { value: contextValue },
           node
         ),

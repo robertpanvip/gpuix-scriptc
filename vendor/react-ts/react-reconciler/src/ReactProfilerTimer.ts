@@ -12,7 +12,12 @@ import * as Scheduler from "../../scheduler/src/forks/Scheduler";
 const {
   unstable_now: now
 } = Scheduler;
-const createTask: ((name: string) => any) | null = null;
+// Original: `const createTask = __DEV__ ? console.createTask : null`.
+// console.createTask is not available in scriptc's static environment; a no-op
+// task keeps the dev-only debugTask path working without a console hook.
+const createTask: ((name: string) => any) | null = (_name: string): any => ({
+  run: <T>(fn: T): T => fn,
+});
 export const REGULAR_UPDATE: UpdateType = 0;
 export const SPAWNED_UPDATE: UpdateType = 1;
 export const PINGED_UPDATE: UpdateType = 2;
@@ -81,9 +86,7 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
       gestureUpdateTime = now();
       gestureUpdateTask = createTask(method);
       gestureUpdateMethodName = method;
-      if (__DEV__ && fiber != null) {
-        gestureUpdateComponentName = getComponentNameFromFiber(fiber);
-      }
+      
       const newEventTime = resolveEventTimeStamp();
       const newEventType = resolveEventType();
       if (newEventTime !== gestureEventRepeatTime || newEventType !== gestureEventType) {
@@ -97,9 +100,7 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
       blockingUpdateTime = now();
       blockingUpdateTask = createTask(method);
       blockingUpdateMethodName = method;
-      if (__DEV__ && fiber != null) {
-        blockingUpdateComponentName = getComponentNameFromFiber(fiber);
-      }
+      
       if (isAlreadyRendering()) {
         componentEffectSpawnedUpdate = true;
         blockingUpdateType = SPAWNED_UPDATE;
@@ -119,9 +120,7 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
       transitionUpdateTime = now();
       transitionUpdateTask = createTask(method);
       transitionUpdateMethodName = method;
-      if (__DEV__ && fiber != null) {
-        transitionUpdateComponentName = getComponentNameFromFiber(fiber);
-      }
+      
       if (transitionStartTime < 0) {
         const newEventTime = resolveEventTimeStamp();
         const newEventType = resolveEventType();
@@ -140,7 +139,7 @@ export function startHostActionTimer(fiber: Fiber): void {
   }
   if (blockingUpdateTime < 0) {
     blockingUpdateTime = now();
-    blockingUpdateTask = __DEV__ && fiber._debugTask != null ? fiber._debugTask : null;
+    blockingUpdateTask = (null);
     if (isAlreadyRendering()) {
       blockingUpdateType = SPAWNED_UPDATE;
     }
@@ -156,7 +155,7 @@ export function startHostActionTimer(fiber: Fiber): void {
   }
   if (transitionUpdateTime < 0) {
     transitionUpdateTime = now();
-    transitionUpdateTask = __DEV__ && fiber._debugTask != null ? fiber._debugTask : null;
+    transitionUpdateTask = (null);
     if (transitionStartTime < 0) {
       const newEventTime = resolveEventTimeStamp();
       const newEventType = resolveEventType();

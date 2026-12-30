@@ -1,7 +1,7 @@
 # disktree
 
 **See what fills your disk.** A GPU-rendered treemap of any folder, built with
-[GPUIX](https://github.com/remorses/gpuix). A light, frosted port of
+[PAN](https://github.com/remorses/gpuix). A light, frosted port of
 [tobi/disktree](https://github.com/tobi/disktree).
 
 ![disktree scanning a website project](https://raw.githubusercontent.com/remorses/gpuix/main/disktree/screenshot.png)
@@ -17,11 +17,11 @@ Runs on Node 20+ or Bun (`npx disktree`). No Electron, no web view: GPUI paints 
 ## Run in a terminal
 
 ```bash
-GPUIX_TERMINAL=1 npx disktree ~/src
+PAN_TERMINAL=1 npx disktree ~/src
 ```
 
 Renders **inside the terminal** instead of opening a window. Needs kitty or Ghostty,
-on macOS or Linux. Works over `ssh -t`. Works for every GPUIX app, see
+on macOS or Linux. Works over `ssh -t`. Works for every PAN app, see
 [Run in a terminal](https://github.com/remorses/gpuix#run-in-a-terminal).
 
 ## What it shows

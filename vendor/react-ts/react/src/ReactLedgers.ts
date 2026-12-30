@@ -10,11 +10,7 @@ function createLedger<E>(kind: LedgerKind): Ledger<E> {
   const type = {
     kind
   };
-  if (__DEV__) {
-    if (Object.freeze) {
-      Object.freeze(type);
-    }
-  }
+  
   return type;
 }
 export function createBitLedger(): Ledger<void> {

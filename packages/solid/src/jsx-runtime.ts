@@ -11,7 +11,7 @@ import type {
   SvgProps,
   TextareaProps,
   VirtualListProps,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import { createComponent, createElement, spread } from "./universal.js"
 import type { HostElement } from "./host.js"
 

@@ -1,8 +1,8 @@
-// GPUIX component definitions and native motion wrappers.
+// PAN component definitions and native motion wrappers.
 
 import { createElement, forwardRef, useContext, useEffect, useMemo } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { MotionProps, Props, PublicInstance, StyleDesc } from "../types/host.js"
+import type { ReactElement } from "react"
+import type { ElementNode, MotionProps, Props, PublicInstance, StyleDesc } from "../types/host.js"
 import { PresenceContext, usePresence } from "./animate-presence.js"
 
 let nextMotionGeneration = 0
@@ -29,7 +29,7 @@ export {
 } from "./animate-presence.js"
 export type { AnimatePresenceProps } from "./animate-presence.js"
 
-export const gpuixComponents = {
+export const panComponents = {
   div: "div",
   text: "text",
   img: "img",
@@ -41,10 +41,10 @@ export const gpuixComponents = {
   "virtual-list": "virtual-list",
 } as const
 
-export type GpuixComponentType = keyof typeof gpuixComponents
+export type PanComponentType = keyof typeof panComponents
 
-export interface MotionDivProps extends MotionProps {
-  children?: ReactNode
+export interface MotionDivProps extends Props, MotionProps {
+  children?: ElementNode
   style?: StyleDesc
   onClick?: Props["onClick"]
   onMouseDown?: Props["onMouseDown"]

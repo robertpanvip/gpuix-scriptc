@@ -13,7 +13,8 @@ import {
   useRef,
   useState,
 } from "react"
-import type { ReactElement, ReactNode } from "react"
+import type { ReactElement } from "react"
+import type { ElementNode } from "../types/host.js"
 export type ComponentKey = string | number
 
 export interface PresenceContextValue {
@@ -28,7 +29,7 @@ export const PresenceContext = createContext<PresenceContextValue | null>(null)
 
 export type SafeToRemove = () => void
 
-export function usePresence(): [true] | [true, null] | [false, SafeToRemove] {
+export function usePresence(): [boolean, SafeToRemove | null] {
   const context = useContext(PresenceContext)
   const id = useId()
   const register = context?.register
@@ -43,7 +44,7 @@ export function usePresence(): [true] | [true, null] | [false, SafeToRemove] {
   }, [id, onExitComplete])
 
   if (context === null) return [true, null]
-  return !context.isPresent ? [false, safeToRemove] : [true]
+  return !context.isPresent ? [false, safeToRemove] : [true, null]
 }
 
 export function useIsPresent(): boolean {
@@ -52,7 +53,7 @@ export function useIsPresent(): boolean {
 }
 
 export interface AnimatePresenceProps {
-  children?: ReactNode
+  children?: ElementNode
   /** Skip enter animations for children present on the first render. */
   initial?: boolean
   /** Fires when every exiting child has finished. */
@@ -63,7 +64,7 @@ function getChildKey(child: ReactElement): ComponentKey {
   return child.key ?? ""
 }
 
-function onlyElements(children: ReactNode): ReactElement[] {
+function onlyElements(children: ElementNode | undefined): ReactElement[] {
   const filtered: ReactElement[] = []
   Children.forEach(children, (child) => {
     if (isValidElement(child)) filtered.push(child)
@@ -87,7 +88,7 @@ function PresenceChild({
   ).current
   const id = useId()
   const isPresentRef = useRef(isPresent)
-  const onExitCompleteRef = useRef(onExitComplete)
+  const onExitCompleteRef = useRef<(() => void) | undefined>(onExitComplete)
 
   useLayoutEffect(() => {
     isPresentRef.current = isPresent
@@ -143,6 +144,10 @@ export function AnimatePresence({
 }: AnimatePresenceProps): ReactElement {
   const presentChildren = useMemo(() => onlyElements(children), [children])
   const presentKeys = new Set(presentChildren.map(getChildKey))
+  // scriptc copies records across layouts, so element identity and array
+  // references are not stable across renders. Compare key sequences (strings)
+  // instead to keep the layout effects convergent.
+  const presentKeysSequence = presentChildren.map(getChildKey).join("\u0000")
   const isInitialRender = useRef(true)
   const exitComplete = useRef(new Map<ComponentKey, boolean>()).current
   const [renderedChildren, setRenderedChildren] = useState(presentChildren)
@@ -157,7 +162,7 @@ export function AnimatePresence({
         exitComplete.delete(key)
       }
     }
-  }, [exitComplete, presentChildren, renderedChildren])
+  }, [exitComplete, presentKeysSequence])
 
   const nextChildren = [...presentChildren]
   for (let i = 0; i < renderedChildren.length; i++) {
@@ -165,15 +170,14 @@ export function AnimatePresence({
     const key = getChildKey(child)
     if (!presentKeys.has(key)) nextChildren.splice(i, 0, child)
   }
+  const nextKeysSequence = nextChildren.map(getChildKey).join("\u0000")
+  const renderedKeysSequence = renderedChildren.map(getChildKey).join("\u0000")
 
   useLayoutEffect(() => {
-    if (
-      nextChildren.length !== renderedChildren.length ||
-      nextChildren.some((child, index) => child !== renderedChildren[index])
-    ) {
+    if (nextKeysSequence !== renderedKeysSequence) {
       setRenderedChildren(nextChildren)
     }
-  }, [nextChildren, renderedChildren])
+  }, [nextKeysSequence, renderedKeysSequence])
 
   return createElement(
     Fragment,

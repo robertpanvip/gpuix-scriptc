@@ -6,15 +6,9 @@ import { ClassComponent, HostRoot } from "./ReactWorkTags";
 import getComponentNameFromFiber from "react-reconciler/src/getComponentNameFromFiber";
 import { createCursor, push, pop } from "./ReactFiberStack";
 let warnedAboutMissingGetChildContext;
-if (__DEV__) {
-  warnedAboutMissingGetChildContext = {} as {
-    [key: string]: boolean;
-  };
-}
+
 export const emptyContextObject: {} = {};
-if (__DEV__) {
-  Object.freeze(emptyContextObject);
-}
+
 const contextStackCursor: StackCursor<Object> = createCursor(emptyContextObject);
 const didPerformWorkStackCursor: StackCursor<boolean> = createCursor(false);
 let previousContext: Object = emptyContextObject;
@@ -111,13 +105,7 @@ function processChildContext(fiber: Fiber, type: any, parentContext: Object): Ob
     const instance = fiber.stateNode;
     const childContextTypes = type.childContextTypes;
     if (typeof instance.getChildContext !== "function") {
-      if (__DEV__) {
-        const componentName = getComponentNameFromFiber(fiber) || "Unknown";
-        if (!warnedAboutMissingGetChildContext[componentName]) {
-          warnedAboutMissingGetChildContext[componentName] = true;
-          console.error("%s.childContextTypes is specified but there is no getChildContext() method " + "on the instance. You can either define getChildContext() on %s or remove " + "childContextTypes from it.", componentName, componentName);
-        }
-      }
+      
       return parentContext;
     }
     const childContext = instance.getChildContext();

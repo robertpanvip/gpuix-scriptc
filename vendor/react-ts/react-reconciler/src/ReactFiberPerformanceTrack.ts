@@ -7,7 +7,7 @@ import getComponentNameFromFiber from "./getComponentNameFromFiber";
 import { getGroupNameOfHighestPriorityLane, includesOnlyHydrationLanes, includesOnlyOffscreenLanes, includesOnlyHydrationOrOffscreenLanes, includesSomeLane } from "./ReactFiberLane";
 import { addValueToProperties, addObjectToProperties, addObjectDiffToProperties } from "shared/ReactPerformanceTrackProperties";
 import { enableProfilerTimer, enableGestureTransition, enablePerformanceIssueReporting } from "shared/ReactFeatureFlags";
-const supportsUserTiming = enableProfilerTimer && typeof console !== "undefined" && typeof console.timeStamp === "function" && (!__DEV__ || typeof performance !== "undefined" && typeof performance.measure === "function");
+const supportsUserTiming = enableProfilerTimer && typeof console !== "undefined" && typeof console.timeStamp === "function" && (true);
 const COMPONENTS_TRACK = "Components ⚛";
 const LANES_TRACK_GROUP = "Scheduler ⚛";
 let currentTrack: string = "Blocking";
@@ -33,9 +33,7 @@ function logComponentTrigger(fiber: Fiber, startTime: number, endTime: number, t
     reusableComponentDevToolDetails.tooltipText = trigger;
     reusableComponentDevToolDetails.properties = null;
     const debugTask = fiber._debugTask;
-    if (__DEV__ && debugTask) {
-      debugTask.run(performance.measure.bind(performance, trigger, reusableComponentOptions));
-    } else {
+    {
       performance.measure(trigger, reusableComponentOptions);
     }
     performance.clearMeasures(trigger);
@@ -55,15 +53,11 @@ export function logComponentDisappeared(fiber: Fiber, startTime: number, endTime
 }
 let alreadyWarnedForDeepEquality = false;
 export function pushDeepEquality(): boolean {
-  if (__DEV__) {
-    return alreadyWarnedForDeepEquality;
-  }
+  
   return false;
 }
 export function popDeepEquality(prev: boolean): void {
-  if (__DEV__) {
-    alreadyWarnedForDeepEquality = prev;
-  }
+  
 }
 const reusableComponentDevToolDetails = {
   color: "primary",
@@ -101,48 +95,8 @@ export function logComponentRender(fiber: Fiber, startTime: number, endTime: num
       }
     }
     const color = selfTime < 0.5 ? wasHydrated ? "tertiary-light" : "primary-light" : selfTime < 10 ? wasHydrated ? "tertiary" : "primary" : selfTime < 100 ? wasHydrated ? "tertiary-dark" : "primary-dark" : "error";
-    if (!__DEV__) {
+    {
       console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color);
-    } else {
-      const props = fiber.memoizedProps;
-      const debugTask = fiber._debugTask;
-      if (props !== null && alternate !== null && alternate.memoizedProps !== props) {
-        const properties: Array<[string, string]> = [reusableChangedPropsEntry];
-        const isDeeplyEqual = addObjectDiffToProperties(alternate.memoizedProps, props, properties, 0);
-        if (properties.length > 1) {
-          if (isDeeplyEqual && !alreadyWarnedForDeepEquality && !includesSomeLane(alternate.lanes, committedLanes) && fiber.actualDuration as any > 100) {
-            alreadyWarnedForDeepEquality = true;
-            properties[0] = reusableDeeplyEqualPropsEntry;
-            reusableComponentDevToolDetails.color = "warning";
-            reusableComponentDevToolDetails.tooltipText = DEEP_EQUALITY_WARNING;
-          } else {
-            reusableComponentDevToolDetails.color = color;
-            reusableComponentDevToolDetails.tooltipText = name;
-          }
-          reusableComponentDevToolDetails.properties = properties;
-          reusableComponentOptions.start = startTime;
-          reusableComponentOptions.end = endTime;
-          const measureName = "​" + name;
-          if (debugTask != null) {
-            debugTask.run(performance.measure.bind(performance, measureName, reusableComponentOptions));
-          } else {
-            performance.measure(measureName, reusableComponentOptions);
-          }
-          performance.clearMeasures(measureName);
-        } else {
-          if (debugTask != null) {
-            debugTask.run(() => console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color));
-          } else {
-            console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color);
-          }
-        }
-      } else {
-        if (debugTask != null) {
-          debugTask.run(() => console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color));
-        } else {
-          console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color);
-        }
-      }
     }
   }
 }
@@ -152,47 +106,7 @@ export function logComponentErrored(fiber: Fiber, startTime: number, endTime: nu
     if (name === null) {
       return;
     }
-    if (__DEV__) {
-      let debugTask: ConsoleTask | null | undefined = null;
-      const properties: Array<[string, string]> = [];
-      for (let i = 0; i < errors.length; i++) {
-        const capturedValue = errors[i];
-        if (debugTask == null && capturedValue.source !== null) {
-          debugTask = capturedValue.source._debugTask;
-        }
-        const error = capturedValue.value;
-        const message = typeof error === "object" && error !== null && typeof error.message === "string" ? String(error.message) : String(error);
-        properties.push(["Error", message]);
-      }
-      if (fiber.key !== null) {
-        addValueToProperties("key", fiber.key, properties, 0, "");
-      }
-      if (fiber.memoizedProps !== null) {
-        addObjectToProperties(fiber.memoizedProps, properties, 0, "");
-      }
-      if (debugTask == null) {
-        debugTask = fiber._debugTask;
-      }
-      const options: PerformanceMeasureOptions = {
-        start: startTime,
-        end: endTime,
-        detail: {
-          devtools: {
-            color: "error",
-            track: COMPONENTS_TRACK,
-            tooltipText: fiber.tag === SuspenseComponent ? "Hydration failed" : "Error boundary caught an error",
-            properties
-          }
-        }
-      };
-      const measureName = "​" + name;
-      if (__DEV__ && debugTask) {
-        debugTask.run(performance.measure.bind(performance, measureName, options));
-      } else {
-        performance.measure(measureName, options);
-      }
-      performance.clearMeasures(measureName);
-    } else {
+    {
       console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, "error");
     }
   }
@@ -203,41 +117,7 @@ function logComponentEffectErrored(fiber: Fiber, startTime: number, endTime: num
     if (name === null) {
       return;
     }
-    if (__DEV__) {
-      const properties: Array<[string, string]> = [];
-      for (let i = 0; i < errors.length; i++) {
-        const capturedValue = errors[i];
-        const error = capturedValue.value;
-        const message = typeof error === "object" && error !== null && typeof error.message === "string" ? String(error.message) : String(error);
-        properties.push(["Error", message]);
-      }
-      if (fiber.key !== null) {
-        addValueToProperties("key", fiber.key, properties, 0, "");
-      }
-      if (fiber.memoizedProps !== null) {
-        addObjectToProperties(fiber.memoizedProps, properties, 0, "");
-      }
-      const options = {
-        start: startTime,
-        end: endTime,
-        detail: {
-          devtools: {
-            color: "error",
-            track: COMPONENTS_TRACK,
-            tooltipText: "A lifecycle or effect errored",
-            properties
-          }
-        }
-      };
-      const debugTask = fiber._debugTask;
-      const measureName = "​" + name;
-      if (debugTask) {
-        debugTask.run(performance.measure.bind(performance, measureName, options));
-      } else {
-        performance.measure(measureName, options);
-      }
-      performance.clearMeasures(measureName);
-    } else {
+    {
       console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, "error");
     }
   }
@@ -254,9 +134,7 @@ export function logComponentEffect(fiber: Fiber, startTime: number, endTime: num
   if (supportsUserTiming) {
     const color = selfTime < 1 ? "secondary-light" : selfTime < 100 ? "secondary" : selfTime < 500 ? "secondary-dark" : "error";
     const debugTask = fiber._debugTask;
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color));
-    } else {
+    {
       console.timeStamp(name, startTime, endTime, COMPONENTS_TRACK, undefined, color);
     }
   }
@@ -274,9 +152,7 @@ export function logYieldTime(startTime: number, endTime: number): void {
 export function logSuspendedYieldTime(startTime: number, endTime: number, suspendedFiber: Fiber): void {
   if (supportsUserTiming) {
     const debugTask = suspendedFiber._debugTask;
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Suspended", startTime, endTime, COMPONENTS_TRACK, undefined, "primary-light"));
-    } else {
+    {
       console.timeStamp("Suspended", startTime, endTime, COMPONENTS_TRACK, undefined, "primary-light");
     }
   }
@@ -284,9 +160,7 @@ export function logSuspendedYieldTime(startTime: number, endTime: number, suspen
 export function logActionYieldTime(startTime: number, endTime: number, suspendedFiber: Fiber): void {
   if (supportsUserTiming) {
     const debugTask = suspendedFiber._debugTask;
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Action", startTime, endTime, COMPONENTS_TRACK, undefined, "primary-light"));
-    } else {
+    {
       console.timeStamp("Action", startTime, endTime, COMPONENTS_TRACK, undefined, "primary-light");
     }
   }
@@ -310,45 +184,14 @@ export function logBlockingStart(updateTime: number, eventTime: number, eventTyp
     }
     if (eventType !== null && updateTime > eventTime) {
       const color = eventIsRepeat ? "secondary-light" : "warning";
-      if (__DEV__ && debugTask) {
-        debugTask.run(() => console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, updateTime, currentTrack, LANES_TRACK_GROUP, color));
-      } else {
+      {
         console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, updateTime, currentTrack, LANES_TRACK_GROUP, color);
       }
     }
     if (renderStartTime > updateTime) {
       const color = isSpawnedUpdate ? "error" : includesOnlyHydrationOrOffscreenLanes(lanes) ? "tertiary-light" : "primary-light";
       const label = isPingedUpdate ? "Promise Resolved" : isSpawnedUpdate ? "Cascading Update" : renderStartTime - updateTime > 5 ? "Update Blocked" : "Update";
-      if (__DEV__) {
-        const properties = [];
-        if (updateComponentName != null) {
-          properties.push(["Component name", updateComponentName]);
-        }
-        if (updateMethodName != null) {
-          properties.push(["Method name", updateMethodName]);
-        }
-        const measureOptions = {
-          start: updateTime,
-          end: renderStartTime,
-          detail: {
-            devtools: {
-              properties,
-              track: currentTrack,
-              trackGroup: LANES_TRACK_GROUP,
-              color
-            }
-          }
-        };
-        if (enablePerformanceIssueReporting && isSpawnedUpdate) {
-          measureOptions.detail.devtools.performanceIssue = reusableCascadingUpdateIssue;
-        }
-        if (debugTask) {
-          debugTask.run(performance.measure.bind(performance, label, measureOptions));
-        } else {
-          performance.measure(label, measureOptions);
-        }
-        performance.clearMeasures(label);
-      } else {
+      {
         console.timeStamp(label, updateTime, renderStartTime, currentTrack, LANES_TRACK_GROUP, color);
       }
     }
@@ -373,41 +216,13 @@ export function logGestureStart(updateTime: number, eventTime: number, eventType
     }
     if (updateTime > eventTime && eventType !== null) {
       const color = eventIsRepeat ? "secondary-light" : "warning";
-      if (__DEV__ && debugTask) {
-        debugTask.run(() => console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, updateTime, currentTrack, LANES_TRACK_GROUP, color));
-      } else {
+      {
         console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, updateTime, currentTrack, LANES_TRACK_GROUP, color);
       }
     }
     if (renderStartTime > updateTime) {
       const label = isPingedUpdate ? "Promise Resolved" : renderStartTime - updateTime > 5 ? "Gesture Blocked" : "Gesture";
-      if (__DEV__) {
-        const properties = [];
-        if (updateComponentName != null) {
-          properties.push(["Component name", updateComponentName]);
-        }
-        if (updateMethodName != null) {
-          properties.push(["Method name", updateMethodName]);
-        }
-        const measureOptions = {
-          start: updateTime,
-          end: renderStartTime,
-          detail: {
-            devtools: {
-              properties,
-              track: currentTrack,
-              trackGroup: LANES_TRACK_GROUP,
-              color: "primary-light"
-            }
-          }
-        };
-        if (debugTask) {
-          debugTask.run(performance.measure.bind(performance, label, measureOptions));
-        } else {
-          performance.measure(label, measureOptions);
-        }
-        performance.clearMeasures(label);
-      } else {
+      {
         console.timeStamp(label, updateTime, renderStartTime, currentTrack, LANES_TRACK_GROUP, "primary-light");
       }
     }
@@ -439,48 +254,18 @@ export function logTransitionStart(startTime: number, updateTime: number, eventT
     }
     if (startTime > eventTime && eventType !== null) {
       const color = eventIsRepeat ? "secondary-light" : "warning";
-      if (__DEV__ && debugTask) {
-        debugTask.run(() => console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, startTime, currentTrack, LANES_TRACK_GROUP, color));
-      } else {
+      {
         console.timeStamp(eventIsRepeat ? "Consecutive" : "Event: " + eventType, eventTime, startTime, currentTrack, LANES_TRACK_GROUP, color);
       }
     }
     if (updateTime > startTime) {
-      if (__DEV__ && debugTask) {
-        debugTask.run(() => console.timeStamp("Action", startTime, updateTime, currentTrack, LANES_TRACK_GROUP, "primary-dark"));
-      } else {
+      {
         console.timeStamp("Action", startTime, updateTime, currentTrack, LANES_TRACK_GROUP, "primary-dark");
       }
     }
     if (renderStartTime > updateTime) {
       const label = isPingedUpdate ? "Promise Resolved" : renderStartTime - updateTime > 5 ? "Update Blocked" : "Update";
-      if (__DEV__) {
-        const properties = [];
-        if (updateComponentName != null) {
-          properties.push(["Component name", updateComponentName]);
-        }
-        if (updateMethodName != null) {
-          properties.push(["Method name", updateMethodName]);
-        }
-        const measureOptions = {
-          start: updateTime,
-          end: renderStartTime,
-          detail: {
-            devtools: {
-              properties,
-              track: currentTrack,
-              trackGroup: LANES_TRACK_GROUP,
-              color: "primary-light"
-            }
-          }
-        };
-        if (debugTask) {
-          debugTask.run(performance.measure.bind(performance, label, measureOptions));
-        } else {
-          performance.measure(label, measureOptions);
-        }
-        performance.clearMeasures(label);
-      } else {
+      {
         console.timeStamp(label, updateTime, renderStartTime, currentTrack, LANES_TRACK_GROUP, "primary-light");
       }
     }
@@ -493,9 +278,7 @@ export function logRenderPhase(startTime: number, endTime: number, lanes: Lanes,
     }
     const color = includesOnlyHydrationOrOffscreenLanes(lanes) ? "tertiary-dark" : "primary-dark";
     const label = includesOnlyOffscreenLanes(lanes) ? "Prepared" : includesOnlyHydrationLanes(lanes) ? "Hydrated" : "Render";
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(label, startTime, endTime, currentTrack, LANES_TRACK_GROUP, color));
-    } else {
+    {
       console.timeStamp(label, startTime, endTime, currentTrack, LANES_TRACK_GROUP, color);
     }
   }
@@ -507,9 +290,7 @@ export function logInterruptedRenderPhase(startTime: number, endTime: number, la
     }
     const color = includesOnlyHydrationOrOffscreenLanes(lanes) ? "tertiary-dark" : "primary-dark";
     const label = includesOnlyOffscreenLanes(lanes) ? "Prewarm" : includesOnlyHydrationLanes(lanes) ? "Interrupted Hydration" : "Interrupted Render";
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(label, startTime, endTime, currentTrack, LANES_TRACK_GROUP, color));
-    } else {
+    {
       console.timeStamp(label, startTime, endTime, currentTrack, LANES_TRACK_GROUP, color);
     }
   }
@@ -520,9 +301,7 @@ export function logSuspendedRenderPhase(startTime: number, endTime: number, lane
       return;
     }
     const color = includesOnlyHydrationOrOffscreenLanes(lanes) ? "tertiary-dark" : "primary-dark";
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Prewarm", startTime, endTime, currentTrack, LANES_TRACK_GROUP, color));
-    } else {
+    {
       console.timeStamp("Prewarm", startTime, endTime, currentTrack, LANES_TRACK_GROUP, color);
     }
   }
@@ -533,9 +312,7 @@ export function logSuspendedWithDelayPhase(startTime: number, endTime: number, l
       return;
     }
     const color = includesOnlyHydrationOrOffscreenLanes(lanes) ? "tertiary-dark" : "primary-dark";
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Suspended", startTime, endTime, currentTrack, LANES_TRACK_GROUP, color));
-    } else {
+    {
       console.timeStamp("Suspended", startTime, endTime, currentTrack, LANES_TRACK_GROUP, color);
     }
   }
@@ -545,34 +322,7 @@ export function logRecoveredRenderPhase(startTime: number, endTime: number, lane
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__) {
-      const properties: Array<[string, string]> = [];
-      for (let i = 0; i < recoverableErrors.length; i++) {
-        const capturedValue = recoverableErrors[i];
-        const error = capturedValue.value;
-        const message = typeof error === "object" && error !== null && typeof error.message === "string" ? String(error.message) : String(error);
-        properties.push(["Recoverable Error", message]);
-      }
-      const options: PerformanceMeasureOptions = {
-        start: startTime,
-        end: endTime,
-        detail: {
-          devtools: {
-            color: "primary-dark",
-            track: currentTrack,
-            trackGroup: LANES_TRACK_GROUP,
-            tooltipText: hydrationFailed ? "Hydration Failed" : "Recovered after Error",
-            properties
-          }
-        }
-      };
-      if (debugTask) {
-        debugTask.run(performance.measure.bind(performance, "Recovered", options));
-      } else {
-        performance.measure("Recovered", options);
-      }
-      performance.clearMeasures("Recovered");
-    } else {
+    {
       console.timeStamp("Recovered", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error");
     }
   }
@@ -582,9 +332,7 @@ export function logErroredRenderPhase(startTime: number, endTime: number, lanes:
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Errored", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error"));
-    } else {
+    {
       console.timeStamp("Errored", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error");
     }
   }
@@ -594,9 +342,7 @@ export function logInconsistentRender(startTime: number, endTime: number, debugT
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Teared Render", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error"));
-    } else {
+    {
       console.timeStamp("Teared Render", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error");
     }
   }
@@ -606,9 +352,7 @@ export function logSuspendedCommitPhase(startTime: number, endTime: number, reas
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(reason, startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light"));
-    } else {
+    {
       console.timeStamp(reason, startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light");
     }
   }
@@ -618,9 +362,7 @@ export function logSuspendedViewTransitionPhase(startTime: number, endTime: numb
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(reason, startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light"));
-    } else {
+    {
       console.timeStamp(reason, startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light");
     }
   }
@@ -630,34 +372,7 @@ export function logCommitErrored(startTime: number, endTime: number, errors: Arr
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__) {
-      const properties: Array<[string, string]> = [];
-      for (let i = 0; i < errors.length; i++) {
-        const capturedValue = errors[i];
-        const error = capturedValue.value;
-        const message = typeof error === "object" && error !== null && typeof error.message === "string" ? String(error.message) : String(error);
-        properties.push(["Error", message]);
-      }
-      const options: PerformanceMeasureOptions = {
-        start: startTime,
-        end: endTime,
-        detail: {
-          devtools: {
-            color: "error",
-            track: currentTrack,
-            trackGroup: LANES_TRACK_GROUP,
-            tooltipText: passive ? "Remaining Effects Errored" : "Commit Errored",
-            properties
-          }
-        }
-      };
-      if (debugTask) {
-        debugTask.run(performance.measure.bind(performance, "Errored", options));
-      } else {
-        performance.measure("Errored", options);
-      }
-      performance.clearMeasures("Errored");
-    } else {
+    {
       console.timeStamp("Errored", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "error");
     }
   }
@@ -671,9 +386,7 @@ export function logCommitPhase(startTime: number, endTime: number, errors: null 
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(abortedViewTransition ? "Commit Interrupted View Transition" : "Commit", startTime, endTime, currentTrack, LANES_TRACK_GROUP, abortedViewTransition ? "error" : "secondary-dark"));
-    } else {
+    {
       console.timeStamp(abortedViewTransition ? "Commit Interrupted View Transition" : "Commit", startTime, endTime, currentTrack, LANES_TRACK_GROUP, abortedViewTransition ? "error" : "secondary-dark");
     }
   }
@@ -683,9 +396,7 @@ export function logPaintYieldPhase(startTime: number, endTime: number, delayedUn
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(delayedUntilPaint ? "Waiting for Paint" : "Waiting", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light"));
-    } else {
+    {
       console.timeStamp(delayedUntilPaint ? "Waiting for Paint" : "Waiting", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-light");
     }
   }
@@ -695,9 +406,7 @@ export function logApplyGesturePhase(startTime: number, endTime: number, debugTa
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Create Ghost Tree", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark"));
-    } else {
+    {
       console.timeStamp("Create Ghost Tree", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark");
     }
   }
@@ -707,9 +416,7 @@ export function logStartViewTransitionYieldPhase(startTime: number, endTime: num
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp(abortedViewTransition ? "Interrupted View Transition" : "Starting Animation", startTime, endTime, currentTrack, LANES_TRACK_GROUP, abortedViewTransition ? "error" : "secondary-light"));
-    } else {
+    {
       console.timeStamp(abortedViewTransition ? "Interrupted View Transition" : "Starting Animation", startTime, endTime, currentTrack, LANES_TRACK_GROUP, abortedViewTransition ? " error" : "secondary-light");
     }
   }
@@ -719,9 +426,7 @@ export function logAnimatingPhase(startTime: number, endTime: number, debugTask:
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Animating", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark"));
-    } else {
+    {
       console.timeStamp("Animating", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark");
     }
   }
@@ -735,9 +440,7 @@ export function logPassiveCommitPhase(startTime: number, endTime: number, errors
     if (endTime <= startTime) {
       return;
     }
-    if (__DEV__ && debugTask) {
-      debugTask.run(() => console.timeStamp("Remaining Effects", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark"));
-    } else {
+    {
       console.timeStamp("Remaining Effects", startTime, endTime, currentTrack, LANES_TRACK_GROUP, "secondary-dark");
     }
   }

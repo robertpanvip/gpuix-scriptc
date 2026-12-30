@@ -51,11 +51,7 @@ export default function getComponentNameFromType(type: unknown): string | null {
       }
   }
   if (typeof type === "object") {
-    if (__DEV__) {
-      if (typeof (type as any).tag === "number") {
-        console.error("Received an unexpected object in getComponentNameFromType(). " + "This is likely a bug in React. Please file an issue.");
-      }
-    }
+    
     switch (type.$$typeof) {
       case REACT_PORTAL_TYPE:
         return "Portal";

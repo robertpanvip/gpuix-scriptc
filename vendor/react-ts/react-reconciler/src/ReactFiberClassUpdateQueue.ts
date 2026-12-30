@@ -38,30 +38,27 @@ let hasForceUpdate = false;
 let didWarnUpdateInsideUpdate;
 let currentlyProcessingQueue: SharedQueue<$FlowFixMe> | null | undefined;
 export let resetCurrentlyProcessingQueue: () => void;
-if (__DEV__) {
-  didWarnUpdateInsideUpdate = false;
-  currentlyProcessingQueue = null;
-  resetCurrentlyProcessingQueue = () => {
-    currentlyProcessingQueue = null;
+
+export function initializeUpdateQueue(fiber: Fiber): void {
+  const shared: SharedQueue<unknown> = {
+    pending: null,
+    lanes: NoLanes,
+    hiddenCallbacks: null
   };
-}
-export function initializeUpdateQueue<State>(fiber: Fiber): void {
-  const queue: UpdateQueue<State> = {
+  const queue: UpdateQueue<unknown> = {
     baseState: fiber.memoizedState,
     firstBaseUpdate: null,
     lastBaseUpdate: null,
-    shared: {
-      pending: null,
-      lanes: NoLanes,
-      hiddenCallbacks: null
-    },
+    shared,
     callbacks: null
   };
   fiber.updateQueue = queue;
+  fiber.updateQueueState = queue;
+  fiber.updateQueueShared = shared;
 }
 export function cloneUpdateQueue<State>(current: Fiber, workInProgress: Fiber): void {
-  const queue: UpdateQueue<State> = workInProgress.updateQueue as any;
-  const currentQueue: UpdateQueue<State> = current.updateQueue as any;
+  const queue: UpdateQueue<State> = workInProgress.updateQueueState;
+  const currentQueue: UpdateQueue<State> = current.updateQueueState;
   if (queue === currentQueue) {
     const clone: UpdateQueue<State> = {
       baseState: currentQueue.baseState,
@@ -71,6 +68,8 @@ export function cloneUpdateQueue<State>(current: Fiber, workInProgress: Fiber): 
       callbacks: null
     };
     workInProgress.updateQueue = clone;
+    workInProgress.updateQueueState = clone;
+    workInProgress.updateQueueShared = clone.shared;
   }
 }
 export function createUpdate(lane: Lane): Update<unknown> {
@@ -83,19 +82,12 @@ export function createUpdate(lane: Lane): Update<unknown> {
   };
   return update;
 }
-export function enqueueUpdate<State>(fiber: Fiber, update: Update<State>, lane: Lane): FiberRoot | null {
-  const updateQueue = fiber.updateQueue;
-  if (updateQueue === null) {
+export function enqueueUpdate(fiber: Fiber, update: Update<unknown>, lane: Lane): FiberRoot | null {
+  const sharedQueue = fiber.updateQueueShared;
+  if (sharedQueue === null) {
     return null;
   }
-  const sharedQueue: SharedQueue<State> = (updateQueue as any).shared;
-  if (__DEV__) {
-    if (currentlyProcessingQueue === sharedQueue && !didWarnUpdateInsideUpdate) {
-      const componentName = getComponentNameFromFiber(fiber);
-      console.error("An update (setState, replaceState, or forceUpdate) was scheduled " + "from inside an update function. Update functions should be pure, " + "with zero side-effects. Consider using componentDidUpdate or a " + "callback.\n\nPlease update the following component: %s", componentName);
-      didWarnUpdateInsideUpdate = true;
-    }
-  }
+  
   if (isUnsafeClassRenderPhaseUpdate(fiber)) {
     const pending = sharedQueue.pending;
     if (pending === null) {
@@ -107,15 +99,16 @@ export function enqueueUpdate<State>(fiber: Fiber, update: Update<State>, lane: 
     sharedQueue.pending = update;
     return unsafe_markUpdateLaneFromFiberToRoot(fiber, lane);
   } else {
-    return enqueueConcurrentClassUpdate(fiber, sharedQueue, update, lane);
+    const res = enqueueConcurrentClassUpdate(fiber, sharedQueue, update, lane);
+    return res;
   }
 }
 export function entangleTransitions(root: FiberRoot, fiber: Fiber, lane: Lane) {
-  const updateQueue = fiber.updateQueue;
+  const updateQueue = fiber.updateQueueState;
   if (updateQueue === null) {
     return;
   }
-  const sharedQueue: SharedQueue<unknown> = (updateQueue as any).shared;
+  const sharedQueue = updateQueue.shared;
   if (isTransitionLane(lane)) {
     let queueLanes = sharedQueue.lanes;
     queueLanes = intersectLanes(queueLanes, root.pendingLanes);
@@ -125,10 +118,10 @@ export function entangleTransitions(root: FiberRoot, fiber: Fiber, lane: Lane) {
   }
 }
 export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpdate: Update<State>) {
-  let queue: UpdateQueue<State> = workInProgress.updateQueue as any;
+  let queue: UpdateQueue<State> = workInProgress.updateQueueState;
   const current = workInProgress.alternate;
   if (current !== null) {
-    const currentQueue: UpdateQueue<State> = current.updateQueue as any;
+    const currentQueue: UpdateQueue<State> = current.updateQueueState;
     if (queue === currentQueue) {
       let newFirst: any = null;
       let newLast: any = null;
@@ -168,6 +161,7 @@ export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpda
         callbacks: currentQueue.callbacks
       };
       workInProgress.updateQueue = queue;
+      workInProgress.updateQueueState = queue;
       return;
     }
   }
@@ -185,21 +179,9 @@ function getStateFromUpdate<State>(workInProgress: Fiber, queue: UpdateQueue<Sta
       {
         const payload = update.payload;
         if (typeof payload === "function") {
-          if (__DEV__) {
-            enterDisallowedContextReadInDEV();
-          }
+          
           const nextState = payload.call(instance, prevState, nextProps);
-          if (__DEV__) {
-            if (workInProgress.mode & StrictLegacyMode) {
-              setIsStrictModeForDevtools(true);
-              try {
-                payload.call(instance, prevState, nextProps);
-              } finally {
-                setIsStrictModeForDevtools(false);
-              }
-            }
-            exitDisallowedContextReadInDEV();
-          }
+          
           return nextState;
         }
         return payload;
@@ -213,21 +195,9 @@ function getStateFromUpdate<State>(workInProgress: Fiber, queue: UpdateQueue<Sta
         const payload = update.payload;
         let partialState;
         if (typeof payload === "function") {
-          if (__DEV__) {
-            enterDisallowedContextReadInDEV();
-          }
+          
           partialState = payload.call(instance, prevState, nextProps);
-          if (__DEV__) {
-            if (workInProgress.mode & StrictLegacyMode) {
-              setIsStrictModeForDevtools(true);
-              try {
-                payload.call(instance, prevState, nextProps);
-              } finally {
-                setIsStrictModeForDevtools(false);
-              }
-            }
-            exitDisallowedContextReadInDEV();
-          }
+          
         } else {
           partialState = payload;
         }
@@ -255,11 +225,9 @@ export function suspendIfUpdateReadFromEntangledAsyncAction() {
 }
 export function processUpdateQueue<State>(workInProgress: Fiber, props: any, instance: any, renderLanes: Lanes): void {
   didReadFromEntangledAsyncAction = false;
-  const queue: UpdateQueue<State> = workInProgress.updateQueue as any;
+  const queue: UpdateQueue<State> = workInProgress.updateQueueState;
   hasForceUpdate = false;
-  if (__DEV__) {
-    currentlyProcessingQueue = queue.shared;
-  }
+  
   let firstBaseUpdate = queue.firstBaseUpdate;
   let lastBaseUpdate = queue.lastBaseUpdate;
   let pendingQueue = queue.shared.pending;
@@ -276,7 +244,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
     lastBaseUpdate = lastPendingUpdate;
     const current = workInProgress.alternate;
     if (current !== null) {
-      const currentQueue: UpdateQueue<State> = current.updateQueue as any;
+      const currentQueue: UpdateQueue<State> = current.updateQueueState;
       const currentLastBaseUpdate = currentQueue.lastBaseUpdate;
       if (currentLastBaseUpdate !== lastBaseUpdate) {
         if (currentLastBaseUpdate === null) {
@@ -294,8 +262,9 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
     let newBaseState: any = null;
     let newFirstBaseUpdate: any = null;
     let newLastBaseUpdate: null | Update<State> = null;
-    let update: Update<State> = firstBaseUpdate;
+    let update: Update<State> | null = firstBaseUpdate;
     do {
+      if (update === null) break;
       const updateLane = removeLanes(update.lane, OffscreenLane);
       const isHiddenUpdate = updateLane !== update.lane;
       const shouldSkipUpdate = isHiddenUpdate ? !isHiddenUpdateInRender(updateLane) : !isSubsetOfLanes(renderLanes, updateLane);
@@ -371,9 +340,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
     workInProgress.lanes = newLanes;
     workInProgress.memoizedState = newState;
   }
-  if (__DEV__) {
-    currentlyProcessingQueue = null;
-  }
+  
 }
 function callCallback(callback: (() => unknown) | null, context: any) {
   if (typeof callback !== "function") {

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import type { ReactNodeList, ReactFormState } from "shared/ReactTypes";
-import type { FiberRoot, SuspenseHydrationCallbacks, TransitionTracingCallbacks } from "./ReactInternalTypes";
+import type { FiberRoot, Fiber, SuspenseHydrationCallbacks, TransitionTracingCallbacks } from "./ReactInternalTypes";
 import type { Container } from "./ReactFiberConfig";
 import { noTimeout } from "./ReactFiberConfig";
 import { createHostRootFiber } from "./ReactFiber";
@@ -75,14 +75,13 @@ function FiberRootNode(this: $FlowFixMe, containerInfo: any, hydrate: any, ident
   }
   if (enableUpdaterTracking) {
     this.memoizedUpdaters = new Set();
-    const pendingUpdatersLaneMap = this.pendingUpdatersLaneMap = [];
+    const pendingUpdatersLaneMap: Array<Set<Fiber>> = [];
+    this.pendingUpdatersLaneMap = pendingUpdatersLaneMap;
     for (let i = 0; i < TotalLanes; i++) {
       pendingUpdatersLaneMap.push(new Set());
     }
   }
-  if (__DEV__) {
-    this._debugRootType = hydrate ? "hydrateRoot()" : "createRoot()";
-  }
+  
 }
 export function createFiberRoot(containerInfo: Container, hydrate: boolean, initialChildren: ReactNodeList, hydrationCallbacks: null | SuspenseHydrationCallbacks, isStrictMode: boolean, identifierPrefix: string, formState: ReactFormState<any, any> | null, onUncaughtError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
@@ -112,9 +111,7 @@ export function createFiberRoot(containerInfo: Container, hydrate: boolean, init
 }
 export function setRootSuspenseThrottle(root: FiberRoot, suspenseThrottle: unknown): void {
   if (enableSuspenseThrottleConfig) {
-    if (__DEV__) {
-      validateSuspenseThrottle(suspenseThrottle, "The `unstable_suspenseThrottle` root option");
-    }
+    
     const throttle = getValidSuspenseThrottle(suspenseThrottle);
     root.suspenseThrottle = throttle !== null ? throttle : DEFAULT_SUSPENSE_THROTTLE_MS;
   }

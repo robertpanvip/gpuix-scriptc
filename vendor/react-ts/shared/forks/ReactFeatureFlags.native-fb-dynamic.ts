@@ -1,4 +1,4 @@
-export const alwaysThrottleRetries = __VARIANT__;
-export const enableObjectFiber = __VARIANT__;
-export const passChildrenWhenCloningPersistedNodes = __VARIANT__;
-export const enableConditionalUseWarning = __VARIANT__;
+export const alwaysThrottleRetries = false;
+export const enableObjectFiber = false;
+export const passChildrenWhenCloningPersistedNodes = false;
+export const enableConditionalUseWarning = false;

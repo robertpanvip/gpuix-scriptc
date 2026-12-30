@@ -1,4 +1,4 @@
-// Entry point for the gpuix docs website.
+// Entry point for the pan docs website.
 // Mounts holocron docs, the browser chat example, and a /gh redirect.
 
 import { Spiceflow } from 'spiceflow'

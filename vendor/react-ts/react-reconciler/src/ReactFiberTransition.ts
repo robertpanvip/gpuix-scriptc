@@ -81,7 +81,7 @@ if (enableGestureTransition) {
 export function requestCurrentTransition(): Transition | null {
   return ReactSharedInternals.T;
 }
-const transitionStack: StackCursor<Array<Transition> | null> = createCursor(null);
+const transitionStack: StackCursor<Array<Transition> | null> = createCursor<Array<Transition> | null>(null);
 export function pushRootTransition(workInProgress: Fiber, root: FiberRoot, renderLanes: Lanes) {
   if (enableTransitionTracing) {
     const rootTransitions = getWorkInProgressTransitions();

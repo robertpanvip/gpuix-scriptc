@@ -1,4 +1,7 @@
 // @ts-nocheck
+import type { SharedQueue, UpdateQueue } from "./ReactFiberClassUpdateQueue";
+import type { OffscreenQueue } from "./ReactFiberOffscreenComponent";
+import type { RetryQueue } from "./ReactFiberSuspenseComponent";
 import type { RefObject, ReactContext, StartTransitionOptions, Wakeable, Usable, ReactFormState, Awaited, ReactComponentInfo, ReactDebugInfo, ReactKey } from "shared/ReactTypes";
 import type { TransitionTypes } from "react/src/ReactTransitionType";
 import type { Ledger } from "react-server/src/ReactFlightLedgers";
@@ -11,6 +14,7 @@ import type { Container, Instance, TimeoutHandle, NoTimeout, ActivityInstance, S
 import type { Transition } from "react/src/ReactStartTransition";
 import type { TracingMarkerInstance } from "./ReactFiberTracingMarkerComponent";
 import type { ConcurrentUpdate } from "./ReactFiberConcurrentUpdates";
+import type { FunctionComponentUpdateQueue } from "./ReactFiberHooks";
 import type { ComponentStackNode } from "react-server/src/ReactFizzComponentStack";
 import type { ThenableState } from "./ReactFiberThenable";
 import type { ScheduledGesture } from "./ReactFiberGestureScheduler";
@@ -45,7 +49,10 @@ export type Fiber = {
   refCleanup: any;
   pendingProps: any;
   memoizedProps: any;
-  updateQueue: any;
+  updateQueue: UpdateQueue<unknown> | OffscreenQueue | RetryQueue | null;
+  updateQueueState: UpdateQueue<unknown> | null;
+  updateQueueShared: SharedQueue<unknown> | null;
+  functionComponentUpdateQueue: FunctionComponentUpdateQueue | null;
   memoizedState: any;
   dependencies: Dependencies | null;
   mode: TypeOfMode;

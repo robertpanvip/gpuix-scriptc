@@ -1,7 +1,7 @@
 {
   "$schema": "https://holocron.so/docs.json",
-  "name": "GPUIX",
-  "description": "GPUI and React for native apps. GPUIX paints a React tree with GPUI, Zed's GPU UI framework.",
+  "name": "PAN",
+  "description": "GPUI and React for native apps. PAN paints a React tree with GPUI, Zed's GPU UI framework.",
   "colors": {
     "primary": "#234e9d"
   },
@@ -54,7 +54,7 @@
       {
         "tab": "npm",
         "icon": "lucide:package",
-        "href": "https://www.npmjs.com/package/@gpuix/react"
+        "href": "https://www.npmjs.com/package/@pan/react"
       }
     ]
   },

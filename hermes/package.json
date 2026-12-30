@@ -1,12 +1,12 @@
 {
-  "name": "gpuix-hermes",
+  "name": "pan-hermes",
   "private": true,
-  "description": "Run a GPUIX React app on hermes-node instead of Node or Bun.",
+  "description": "Run a PAN React app on hermes-node instead of Node or Bun.",
   "scripts": {
     "build": "npx esbuild.ts",
     "start": "hermes-node --no-compile-cache app.cjs",
     "bundle": "hermes-node --build-bundle=dist/app.bundle app.cjs",
-    "exe": "hermes-node --build-exe=dist/gpuix-hermes --kit=\"$HERMES_NODE_KIT\" dist/app.bundle"
+    "exe": "hermes-node --build-exe=dist/pan-hermes --kit=\"$HERMES_NODE_KIT\" dist/app.bundle"
   },
   "devDependencies": {
     "@types/node": "^25.3.3"

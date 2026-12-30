@@ -3,10 +3,10 @@ import {
   TestRenderer,
   hasNativeTestRenderer,
   type TestRendererOptions,
-} from "@gpuix/native/testing"
+} from "@pan/native/testing"
 import { createRoot, type Root } from "./root.js"
 
-export * from "@gpuix/native/testing"
+export * from "@pan/native/testing"
 
 export interface TestRoot {
   root: Root

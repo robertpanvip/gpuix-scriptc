@@ -2,12 +2,12 @@
  * Desktop chat example for hermes-node. Always mounts; no Bun entry check.
  */
 import React from 'react'
-import { applyMacCpuThrottleFromEnv, render } from '@gpuix/react'
+import { applyMacCpuThrottleFromEnv, render } from '@pan/react'
 import { ChatApp } from '../examples/chat.tsx'
 
 applyMacCpuThrottleFromEnv()
 render(<ChatApp turnCount={40} />, {
-  title: 'GPUIX Chat · Hermes',
+  title: 'PAN Chat · Hermes',
   width: 1180,
   height: 820,
   titlebarTransparent: true,
@@ -15,13 +15,13 @@ render(<ChatApp turnCount={40} />, {
   trafficLightX: 16,
   trafficLightY: 17,
   debugFrameOverlay: 'full',
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })
 
-const screenshotPath = process.env.GPUIX_SCREENSHOT
+const screenshotPath = process.env.PAN_SCREENSHOT
 if (screenshotPath) {
   setTimeout(() => {
-    const slot = globalThis.__gpuixRenderHost as
+    const slot = globalThis.__panRenderHost as
       | { renderer?: { captureScreenshot?: (path: string) => void; getPaintedText?: () => string[] } }
       | undefined
     const renderer = slot?.renderer

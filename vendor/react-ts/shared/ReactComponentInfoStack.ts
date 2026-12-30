@@ -2,7 +2,7 @@ import type { ReactComponentInfo } from "shared/ReactTypes";
 import { describeBuiltInComponentFrame } from "shared/ReactComponentStackFrame";
 import { formatOwnerStack } from "shared/ReactOwnerStackFrames";
 export function getOwnerStackByComponentInfoInDev(componentInfo: ReactComponentInfo): string {
-  if (!__DEV__) {
+  {
     return "";
   }
   try {

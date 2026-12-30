@@ -1,5 +1,5 @@
 /**
- * GPUIX native text components.
+ * PAN native text components.
  *
  * Shows `<markdown>`, `<code>` and `<diff>` — three elements that render text
  * with Tree-sitter syntax highlighting inside Rust, and stay selectable and
@@ -13,9 +13,9 @@
  */
 
 import React, { useState } from 'react'
-import { render } from '@gpuix/react'
+import { render } from '@pan/react'
 
-const README = `# GPUIX
+const README = `# PAN
 
 Build **native** desktop apps with *React*, rendered on the \`GPU\`.
 
@@ -188,9 +188,9 @@ function App() {
 }
 
 render(<App />, {
-  title: 'GPUIX Native Text',
+  title: 'PAN Native Text',
   width: 900,
   height: 700,
   // Agent checks need real GPU paint, not control of the user's keyboard.
-  focus: process.env.GPUIX_BACKGROUND !== '1',
+  focus: process.env.PAN_BACKGROUND !== '1',
 })

@@ -5,18 +5,24 @@
 //! the scriptc thread submits commands through a lock-protected queue which a
 //! foreground GPUI task drains every 8 ms.
 
-use std::collections::VecDeque;
+use std::cell::RefCell;
+use std::collections::{HashMap, VecDeque};
 use std::ffi::c_void;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, Bounds, Context, Div, MouseButton, MouseDownEvent, Render, SharedString, Window,
-    WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+    AnyElement, App, Bounds, DispatchPhase, Element, ExternalPaths, FocusHandle,
+    GlobalElementId, InspectorElementId, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, Render, ScrollEvent, ScrollHandle, SharedString, Window, WindowBounds,
+    WindowOptions, div, prelude::*, px, size,
 };
 use serde_json::Value;
 
+use crate::anchored;
+use crate::motion::{MotionState, MotionStyle};
 use crate::retained::{NodeSnapshot, RetainedTree, TreeSnapshot};
+use crate::style::{self, StyleDesc};
 
 pub type EventCallback = extern "C" fn(*const u8, usize, *mut c_void);
 pub type FrameWakeCallback = extern "C" fn(*mut c_void);
@@ -89,7 +95,7 @@ impl Shared {
             state: Mutex::new(RuntimeState {
                 width: 800.0,
                 height: 600.0,
-                title: "GPUIX".to_string(),
+                title: "PAN".to_string(),
                 ..Default::default()
             }),
         })
@@ -108,6 +114,83 @@ impl Shared {
         };
         cb.emit_event(&json);
     }
+}
+
+// Per-frame state that only the GPUI thread touches. `ScrollHandle` and
+// `FocusHandle` are `Rc`-backed and not `Send`, so they live in thread-locals
+// like Bun's `thread_local SCROLL_HANDLES`; motion states join them so all
+// render-side state shares one lifetime.
+thread_local! {
+    static MOTION_STATES: RefCell<HashMap<u64, MotionState>> = RefCell::new(HashMap::new());
+    static SCROLL_HANDLES: RefCell<HashMap<u64, ScrollHandle>> = RefCell::new(HashMap::new());
+    static FOCUS_HANDLES: RefCell<HashMap<u64, FocusHandle>> = RefCell::new(HashMap::new());
+    static FOCUS_SUBSCRIPTIONS: RefCell<HashMap<(u64, &'static str), gpui::Subscription>> =
+        RefCell::new(HashMap::new());
+}
+
+fn sync_motion_state(id: u64, source: &Value, now: Instant) {
+    MOTION_STATES.with(|states| {
+        let mut states = states.borrow_mut();
+        match states.entry(id) {
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                let state = MotionState::new(source, now)
+                    .unwrap_or_else(|_| MotionState::invalid(source, now));
+                entry.insert(state);
+            }
+            std::collections::hash_map::Entry::Occupied(mut entry) => {
+                let _ = entry.get_mut().sync(source, now);
+            }
+        }
+    });
+}
+
+fn motion_visible_style(id: u64, now: Instant) -> Option<MotionStyle> {
+    MOTION_STATES.with(|states| {
+        states
+            .borrow()
+            .get(&id)
+            .and_then(|state| state.visible_style(now))
+    })
+}
+
+fn any_motion_active(now: Instant) -> bool {
+    MOTION_STATES.with(|states| {
+        states
+            .borrow()
+            .values()
+            .any(|state| state.is_active(now))
+    })
+}
+
+fn retain_frame_state(snapshot: &TreeSnapshot) {
+    MOTION_STATES.with(|states| {
+        states
+            .borrow_mut()
+            .retain(|id, _| snapshot.get(*id).is_some());
+    });
+    SCROLL_HANDLES.with(|handles| {
+        handles
+            .borrow_mut()
+            .retain(|id, _| snapshot.get(*id).is_some());
+    });
+}
+
+fn scroll_handle_for(id: u64) -> ScrollHandle {
+    SCROLL_HANDLES.with(|handles| {
+        handles
+            .borrow_mut()
+            .entry(id)
+            .or_insert_with(ScrollHandle::new)
+            .clone()
+    })
+}
+
+fn is_focusable(node: &NodeSnapshot) -> bool {
+    node.events
+        .iter()
+        .any(|event| matches!(event.as_str(), "focus" | "blur" | "keyDown" | "keyUp"))
+        || node.custom_props.contains_key("tabIndex")
+        || matches!(node.element_type.as_str(), "input" | "textarea")
 }
 
 pub struct WindowInit {
@@ -132,7 +215,7 @@ pub fn spawn_gpui(shared: Arc<Shared>, init: WindowInit) -> Result<(), String> {
 
     let shared_for_thread = shared.clone();
     std::thread::Builder::new()
-        .name("gpuix-gpui".to_string())
+        .name("pan-gpui".to_string())
         .spawn(move || {
             gpui_platform::application().run(move |cx: &mut App| {
                 let bounds = Bounds::centered(
@@ -295,12 +378,12 @@ fn drain_commands(shared: &Arc<Shared>, cx: &gpui::AsyncApp) {
                     let tag = v
                         .get("tag")
                         .and_then(Value::as_str)
-                        .unwrap_or("gpuix")
+                        .unwrap_or("pan")
                         .to_string();
                     let title = v
                         .get("title")
                         .and_then(Value::as_str)
-                        .unwrap_or("GPUIX")
+                        .unwrap_or("PAN")
                         .to_string();
                     let body = v
                         .get("body")
@@ -332,7 +415,7 @@ pub struct GpuiRootView {
 }
 
 impl Render for GpuiRootView {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         if let Ok(mut state) = self.shared.state.lock() {
             if !state.window_ready {
                 state.window_ready = true;
@@ -361,145 +444,672 @@ impl Render for GpuiRootView {
                 nodes: Vec::new(),
                 revision: 0,
             });
+        retain_frame_state(&snapshot);
+        sync_focus_handles(&snapshot, &self.shared, window, _cx);
         let mut element = div().size_full();
         if let Some(root) = snapshot.root {
-            element = element.child(build_node(root, &snapshot, &self.shared, 0));
+            element = element.child(build_node(root, &snapshot, &self.shared, window, _cx, 0));
         }
-        element
+        // Keep scheduling frames while any motion track is interpolating; the
+        // per-element emitters only report settled completions.
+        if any_motion_active(Instant::now()) {
+            window.request_animation_frame();
+        }
+        KeyboardBridge {
+            child: element.into_any_element(),
+            shared: self.shared.clone(),
+        }
     }
 }
 
-fn build_node(id: u64, tree: &TreeSnapshot, shared: &Arc<Shared>, depth: usize) -> Div {
-    let mut el = div();
-    let Some(node) = tree.get(id) else {
+/// Mirror of Bun's `PanView::sync_focus_handles`: create one persistent
+/// `FocusHandle` per focusable element, focus it once on creation when the
+/// element requests autofocus, and attach `focus` / `blur` subscriptions the
+/// first time the corresponding listener appears.
+fn sync_focus_handles(
+    snapshot: &TreeSnapshot,
+    shared: &Arc<Shared>,
+    window: &mut Window,
+    cx: &mut Context<GpuiRootView>,
+) {
+    FOCUS_HANDLES.with(|handles| {
+        let mut handles = handles.borrow_mut();
+        for node in &snapshot.nodes {
+            if !is_focusable(node) || handles.contains_key(&node.id) {
+                continue;
+            }
+            let handle = match node
+                .custom_props
+                .get("tabIndex")
+                .and_then(Value::as_i64)
+                .and_then(|index| isize::try_from(index).ok())
+            {
+                Some(index) => cx
+                    .focus_handle()
+                    .tab_index(index)
+                    .tab_stop(index >= 0),
+                None => cx.focus_handle(),
+            };
+            if node.auto_focus {
+                handle.focus(window, cx);
+            }
+            handles.insert(node.id, handle);
+        }
+        handles.retain(|id, _| {
+            snapshot
+                .get(*id)
+                .is_some_and(is_focusable)
+        });
+    });
+
+    FOCUS_SUBSCRIPTIONS.with(|subscriptions| {
+        let mut subscriptions = subscriptions.borrow_mut();
+        subscriptions.retain(|(id, event), _| {
+            snapshot
+                .get(*id)
+                .is_some_and(|node| node.events.iter().any(|e| e == event))
+        });
+        for node in &snapshot.nodes {
+            for event in ["focus", "blur"] {
+                if !node.events.iter().any(|e| e == event) {
+                    continue;
+                }
+                let key = (node.id, event);
+                if subscriptions.contains_key(&key) {
+                    continue;
+                }
+                let Some(handle) =
+                    FOCUS_HANDLES.with(|handles| handles.borrow().get(&node.id).cloned())
+                else {
+                    continue;
+                };
+                let shared = shared.clone();
+                let id = node.id;
+                let subscription = if event == "focus" {
+                    cx.on_focus(&handle, window, move |_this, _window, _cx| {
+                        emit(&shared, id, "focus", serde_json::json!({}));
+                    })
+                } else {
+                    cx.on_blur(&handle, window, move |_this, _window, _cx| {
+                        emit(&shared, id, "blur", serde_json::json!({}));
+                    })
+                };
+                subscriptions.insert(key, subscription);
+            }
+        }
+    });
+}
+
+/// Window-level key bridge matching Bun's `window.on_root_key_event`:
+/// `windowKeyDown` / `windowKeyUp` drive Escape dismissal and Tab navigation
+/// in `@pan/native/renderer-state`. The FFI backend is a single-window
+/// singleton, so `elementId = 1` matches the JS renderer's first `generation`.
+struct KeyboardBridge {
+    child: AnyElement,
+    shared: Arc<Shared>,
+}
+
+impl Element for KeyboardBridge {
+    type RequestLayoutState = LayoutId;
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<gpui::ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        let (layout_id, _) =
+            Element::request_layout(&mut self.child, id, inspector_id, window, cx);
+        (layout_id, layout_id)
+    }
+
+    fn prepaint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<gpui::Pixels>,
+        _request_layout: &mut Self::RequestLayoutState,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self::PrepaintState {
+        Element::prepaint(&mut self.child, id, inspector_id, bounds, &mut (), window, cx)
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<gpui::Pixels>,
+        _request_layout: &mut Self::RequestLayoutState,
+        _prepaint: &mut Self::PrepaintState,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let shared = self.shared.clone();
+        window.on_key_event(move |event: &gpui::KeyDownEvent, phase, _, _| {
+            if phase != DispatchPhase::Bubble {
+                return;
+            }
+            emit(&shared, 1, "windowKeyDown", key_event_payload(&event.keystroke, Some(event.is_held)));
+        });
+        let shared = self.shared.clone();
+        window.on_key_event(move |event: &gpui::KeyUpEvent, phase, _, _| {
+            if phase != DispatchPhase::Bubble {
+                return;
+            }
+            emit(&shared, 1, "windowKeyUp", key_event_payload(&event.keystroke, None));
+        });
+        Element::paint(
+            &mut self.child,
+            id,
+            inspector_id,
+            bounds,
+            &mut (),
+            &mut (),
+            window,
+            cx,
+        )
+    }
+}
+
+fn parse_style(node: &NodeSnapshot) -> Option<StyleDesc> {
+    let style = node.style.as_ref()?;
+    serde_json::from_value::<StyleDesc>(style.clone()).ok()
+}
+
+pub(crate) fn apply_interactive_style(
+    el: gpui::Stateful<gpui::Div>,
+    node: &NodeSnapshot,
+) -> gpui::Stateful<gpui::Div> {
+    let Some(style) = parse_style(node) else {
         return el;
     };
-    el = apply_style(el, node);
+    style::apply_interactive_styles(el, &style)
+}
+
+pub(crate) fn attach_content<E: gpui::ParentElement>(
+    mut el: E,
+    node: &NodeSnapshot,
+    tree: &TreeSnapshot,
+    shared: &Arc<Shared>,
+    window: &mut Window,
+    cx: &mut App,
+    depth: usize,
+) -> E {
     if let Some(content) = &node.content {
         el = el.child(SharedString::from(content.clone()));
     }
-    if node.events.iter().any(|e| e == "mouseDown" || e == "click") {
-        let shared = shared.clone();
-        let event_type = if node.events.iter().any(|e| e == "click") {
-            "click"
-        } else {
-            "mouseDown"
+    // `<input>` and `<textarea>` are plain GPUI containers in the static FFI
+    // backend, so an empty editor needs its placeholder painted explicitly.
+    // Bun's `custom_elements/input.rs::layout_text` draws the placeholder in
+    // `0x8f8f8fff` whenever the editor value is empty; match that colour and
+    // condition so placeholder text is visible instead of blank.
+    if matches!(node.element_type.as_str(), "input" | "textarea") {
+        let value_empty = node
+            .custom_props
+            .get("value")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .is_empty()
+            && node.content.as_deref().unwrap_or("").is_empty();
+        if value_empty {
+            if let Some(placeholder) = node.custom_props.get("placeholder").and_then(Value::as_str) {
+                if !placeholder.is_empty() {
+                    el = el.child(
+                        div()
+                            .text_color(gpui::rgba(0x8f8f8fff))
+                            .child(SharedString::from(placeholder.to_string())),
+                    );
+                }
+            }
         }
-        .to_string();
-        el = el.on_mouse_down(MouseButton::Left, move |event: &MouseDownEvent, _window, _cx| {
-            let payload = serde_json::json!({
-                "elementId": id,
-                "eventType": event_type,
-                "x": event.position.x / px(1.0),
-                "y": event.position.y / px(1.0),
-                "button": 0,
-                "clickCount": event.click_count,
-            });
-            shared.emit_event(payload.to_string().into_bytes());
-        });
     }
     if depth < 256 {
         for &child in &node.children {
-            el = el.child(build_node(child, tree, shared, depth + 1));
+            el = el.child(build_node(child, tree, shared, window, cx, depth + 1));
         }
     }
     el
 }
 
-fn num(style: &Value, key: &str) -> Option<f32> {
-    style.get(key).and_then(Value::as_f64).map(|v| v as f32)
-}
-
-fn color(style: &Value, key: &str) -> Option<gpui::Hsla> {
-    let s = style.get(key)?.as_str()?;
-    let hex = s.trim_start_matches('#');
-    let hex = if hex.len() == 3 {
-        format!(
-            "{}{}{}{}{}{}",
-            &hex[0..1], &hex[0..1], &hex[1..2], &hex[1..2], &hex[2..3], &hex[2..3]
-        )
-    } else if hex.len() == 6 {
-        hex.to_string()
-    } else {
-        return None;
+fn build_node(
+    id: u64,
+    tree: &TreeSnapshot,
+    shared: &Arc<Shared>,
+    window: &mut Window,
+    cx: &mut App,
+    depth: usize,
+) -> AnyElement {
+    let Some(node) = tree.get(id) else {
+        return div().into_any_element();
     };
-    u32::from_str_radix(&hex, 16)
-        .ok()
-        .map(|v| gpui::Hsla::from(rgb(v)))
-}
 
-fn apply_style(mut el: Div, node: &NodeSnapshot) -> Div {
-    let Some(style) = &node.style else {
-        return el;
-    };
-    if let Some(w) = num(style, "width") {
-        el = el.w(px(w));
+    if node.element_type == "anchored" {
+        return anchored::build(node, tree, shared, window, cx, depth);
     }
-    if let Some(h) = num(style, "height") {
-        el = el.h(px(h));
-    }
-    if let Some(c) = color(style, "backgroundColor") {
-        el = el.bg(c);
-    }
-    if let Some(c) = color(style, "color") {
-        el = el.text_color(c);
-    }
-    if let Some(p) = num(style, "padding") {
-        el = el.p(px(p));
-    }
-    if let Some(p) = num(style, "paddingTop") {
-        el = el.pt(px(p));
-    }
-    if let Some(p) = num(style, "paddingRight") {
-        el = el.pr(px(p));
-    }
-    if let Some(p) = num(style, "paddingBottom") {
-        el = el.pb(px(p));
-    }
-    if let Some(p) = num(style, "paddingLeft") {
-        el = el.pl(px(p));
-    }
-    if let Some(g) = num(style, "gap") {
-        el = el.gap(px(g));
-    }
-    if style.get("display").and_then(Value::as_str) == Some("flex") || style.get("flexDirection").is_some() {
-        el = el.flex();
-    }
-    match style.get("flexDirection").and_then(Value::as_str) {
-        Some("column") => el = el.flex_col(),
-        Some("row") => el = el.flex_row(),
-        _ => {}
-    }
-    match style.get("alignItems").and_then(Value::as_str) {
-        Some("center") => el = el.items_center(),
-        _ => {}
-    }
-    match style.get("justifyContent").and_then(Value::as_str) {
-        Some("center") => el = el.justify_center(),
-        _ => {}
-    }
-    if let Some(fs) = num(style, "fontSize") {
-        el = el.text_size(px(fs));
-    }
-    if let Some(r) = num(style, "borderRadius") {
-        el = el.rounded(px(r));
-    }
-    if let Some(b) = num(style, "borderWidth") {
-        if b > 0.0 {
-            el = el.border_1();
+
+    // Motion: sync the retained track with this frame's description, then let
+    // the interpolated values override the declared style (Bun applies the
+    // animated frame to a resolved copy the same way).
+    let now = Instant::now();
+    let mut style = parse_style(node);
+    if let Some(source) = node.custom_props.get("motion") {
+        sync_motion_state(id, source, now);
+        if let Some(animated) = motion_visible_style(id, now) {
+            let mut resolved = style.unwrap_or_default();
+            animated.apply_to(&mut resolved);
+            style = Some(resolved);
         }
     }
-    if let Some(c) = color(style, "borderColor") {
-        el = el.border_color(c);
+
+    let mut el = div().id(gpui::ElementId::Integer(id));
+    if let Some(style) = &style {
+        el = style::apply_interactive_styles(el, style);
+        if style::should_occlude(style) {
+            // Match Bun's host container hitbox: `pointerEvents: "auto"` and
+            // overlays steal the wheel; other painted surfaces let an ancestor
+            // scroller keep it.
+            el = if style.pointer_events.as_deref() == Some("auto") {
+                el.occlude()
+            } else {
+                el.block_mouse_except_scroll()
+            };
+        }
+        // Axis-specific overflow props override the shorthand, as in Bun's
+        // build_host_container. Handles persist across renders so GPUI keeps
+        // the scroll offset state.
+        let resolved_x = style.overflow_x.as_deref().or(style.overflow.as_deref());
+        let resolved_y = style.overflow_y.as_deref().or(style.overflow.as_deref());
+        match (resolved_x == Some("scroll"), resolved_y == Some("scroll")) {
+            (true, true) => {
+                el = el.overflow_scroll().track_scroll(&scroll_handle_for(id));
+            }
+            (true, false) => {
+                el = el
+                    .flex()
+                    .min_w_0()
+                    .overflow_x_scroll()
+                    .restrict_scroll_to_axis()
+                    .track_scroll(&scroll_handle_for(id));
+            }
+            (false, true) => {
+                el = el
+                    .overflow_y_scroll()
+                    .track_scroll(&scroll_handle_for(id));
+            }
+            (false, false) => {}
+        }
     }
-    if style.get("position").and_then(Value::as_str) == Some("absolute") {
-        el = el.absolute();
-        if let Some(l) = num(style, "left") {
-            el = el.left(px(l));
+    if let Some(tab_index) = node
+        .custom_props
+        .get("tabIndex")
+        .and_then(Value::as_i64)
+        .and_then(|index| isize::try_from(index).ok())
+    {
+        el = el.tab_index(tab_index).tab_stop(tab_index >= 0);
+    }
+    if is_focusable(node) {
+        if let Some(handle) = FOCUS_HANDLES.with(|handles| handles.borrow().get(&id).cloned()) {
+            el = el.track_focus(&handle);
         }
-        if let Some(t) = num(style, "top") {
-            el = el.top(px(t));
+    }
+    el = apply_accessibility(el, node);
+    el = attach_content(el, node, tree, shared, window, cx, depth);
+    let el = wire_events(el, node, shared).into_any_element();
+    if node.custom_props.contains_key("motion") {
+        return MotionEmitter {
+            child: el,
+            id,
+            has_listener: node
+                .events
+                .iter()
+                .any(|event| event == "motionComplete"),
+            shared: shared.clone(),
         }
+        .into_any_element();
     }
     el
+}
+
+/// Wraps elements that declare a native motion track. Each paint advances the
+/// track once (`MotionState::frame`); while it is interpolating the render loop
+/// schedules the next frame (see `GpuiRootView::render`), and on the frame the
+/// animation settles it emits `motionComplete` so `AnimatePresence` can
+/// converge and remove exited children instead of leaving them mounted forever.
+struct MotionEmitter {
+    child: AnyElement,
+    id: u64,
+    has_listener: bool,
+    shared: Arc<Shared>,
+}
+
+impl Element for MotionEmitter {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<gpui::ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        Element::request_layout(&mut self.child, id, inspector_id, window, cx)
+    }
+
+    fn prepaint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<gpui::Pixels>,
+        _request_layout: &mut Self::RequestLayoutState,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self::PrepaintState {
+        Element::prepaint(&mut self.child, id, inspector_id, bounds, &mut (), window, cx)
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<gpui::Pixels>,
+        _request_layout: &mut Self::RequestLayoutState,
+        _prepaint: &mut Self::PrepaintState,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        // One `frame` call per painted frame: reports whether the track is
+        // still interpolating and whether it settled exactly on this frame.
+        let now = Instant::now();
+        let frame = MOTION_STATES.with(|states| {
+            states
+                .borrow_mut()
+                .get_mut(&self.id)
+                .map(|state| state.frame(now))
+        });
+        if let Some(frame) = frame {
+            if frame.just_settled && self.has_listener {
+                emit(
+                    &self.shared,
+                    self.id,
+                    "motionComplete",
+                    serde_json::json!({ "motionGeneration": frame.generation }),
+                );
+            }
+        }
+        Element::paint(&mut self.child, id, inspector_id, bounds, &mut (), &mut (), window, cx)
+    }
+}
+
+fn emit(shared: &Arc<Shared>, element_id: u64, event_type: &str, extra: Value) {
+    let mut payload = serde_json::Map::new();
+    payload.insert("elementId".to_string(), Value::from(element_id));
+    payload.insert("eventType".to_string(), Value::from(event_type.to_string()));
+    if let Value::Object(fields) = extra {
+        for (key, value) in fields {
+            payload.insert(key, value);
+        }
+    }
+    shared.emit_event(Value::Object(payload).to_string().into_bytes());
+}
+
+fn key_event_payload(keystroke: &gpui::Keystroke, is_held: Option<bool>) -> Value {
+    let mut payload = serde_json::Map::new();
+    payload.insert("key".to_string(), Value::from(keystroke.key.clone()));
+    if let Some(key_char) = &keystroke.key_char {
+        payload.insert("keyChar".to_string(), Value::from(key_char.clone()));
+    }
+    if let Some(is_held) = is_held {
+        payload.insert("isHeld".to_string(), Value::from(is_held));
+    }
+    Value::Object(payload)
+}
+
+fn mouse_button_index(button: MouseButton) -> u32 {
+    match button {
+        MouseButton::Left => 0,
+        MouseButton::Middle => 1,
+        MouseButton::Right => 2,
+        _ => 0,
+    }
+}
+
+/// Wire the same event semantics as Bun's `renderer.rs` / `wire_standard_events`.
+/// In particular `click` fires on primary mouse-up rather than mouse-down.
+pub(crate) fn wire_events(
+    mut el: gpui::Stateful<gpui::Div>,
+    node: &NodeSnapshot,
+    shared: &Arc<Shared>,
+) -> gpui::Stateful<gpui::Div> {
+    let id = node.id;
+    let has = |name: &str| node.events.iter().any(|event| event == name);
+    let buttons = [
+        MouseButton::Left,
+        MouseButton::Middle,
+        MouseButton::Right,
+    ];
+
+    if has("click") {
+        let shared = shared.clone();
+        el = el.on_mouse_up(MouseButton::Left, move |event: &MouseUpEvent, _, _| {
+            emit(
+                &shared,
+                id,
+                "click",
+                serde_json::json!({
+                    "x": f64::from(f32::from(event.position.x)),
+                    "y": f64::from(f32::from(event.position.y)),
+                    "button": 0,
+                    "clickCount": event.click_count,
+                    "isRightClick": false,
+                }),
+            );
+        });
+    }
+    if has("auxClick") {
+        let shared = shared.clone();
+        el = el.on_aux_click(move |event: &gpui::ClickEvent, _, _| {
+            emit(
+                &shared,
+                id,
+                "auxClick",
+                serde_json::json!({
+                    "x": f64::from(f32::from(event.position().x)),
+                    "y": f64::from(f32::from(event.position().y)),
+                    "button": if event.is_right_click() { 2 } else { 0 },
+                    "clickCount": event.click_count(),
+                    "isRightClick": event.is_right_click(),
+                }),
+            );
+        });
+    }
+    if has("mouseDown") {
+        for &button in &buttons {
+            let shared = shared.clone();
+            el = el.on_mouse_down(button, move |event: &MouseDownEvent, _, _| {
+                emit(
+                    &shared,
+                    id,
+                    "mouseDown",
+                    serde_json::json!({
+                        "x": f64::from(f32::from(event.position.x)),
+                        "y": f64::from(f32::from(event.position.y)),
+                        "button": mouse_button_index(event.button),
+                        "clickCount": event.click_count,
+                    }),
+                );
+            });
+        }
+    }
+    if has("mouseUp") {
+        for &button in &buttons {
+            let shared = shared.clone();
+            el = el.on_mouse_up(button, move |event: &MouseUpEvent, _, _| {
+                emit(
+                    &shared,
+                    id,
+                    "mouseUp",
+                    serde_json::json!({
+                        "x": f64::from(f32::from(event.position.x)),
+                        "y": f64::from(f32::from(event.position.y)),
+                        "button": mouse_button_index(event.button),
+                        "clickCount": event.click_count,
+                    }),
+                );
+            });
+        }
+    }
+    if has("mouseMove") {
+        let shared = shared.clone();
+        el = el.on_mouse_move(move |event: &MouseMoveEvent, _, _| {
+            let mut payload = serde_json::Map::new();
+            payload.insert("x".to_string(), Value::from(f64::from(f32::from(event.position.x))));
+            payload.insert("y".to_string(), Value::from(f64::from(f32::from(event.position.y))));
+            if let Some(button) = event.pressed_button {
+                payload.insert("pressedButton".to_string(), Value::from(mouse_button_index(button)));
+            }
+            emit(&shared, id, "mouseMove", Value::Object(payload));
+        });
+    }
+    if has("mouseEnter") || has("mouseLeave") {
+        let shared_enter = shared.clone();
+        let shared_leave = shared.clone();
+        let enter = has("mouseEnter");
+        let leave = has("mouseLeave");
+        el = el.on_hover(move |&hovered, _, _| {
+            if hovered && enter {
+                emit(&shared_enter, id, "mouseEnter", serde_json::json!({"hovered": true}));
+            } else if !hovered && leave {
+                emit(&shared_leave, id, "mouseLeave", serde_json::json!({"hovered": false}));
+            }
+        });
+    }
+    if has("mouseDownOutside") {
+        let shared = shared.clone();
+        el = el.on_mouse_down_out(move |event: &MouseDownEvent, _, _| {
+            emit(
+                &shared,
+                id,
+                "mouseDownOutside",
+                serde_json::json!({
+                    "x": f64::from(f32::from(event.position.x)),
+                    "y": f64::from(f32::from(event.position.y)),
+                    "button": mouse_button_index(event.button),
+                }),
+            );
+        });
+    }
+    if has("fileDrop") {
+        let shared = shared.clone();
+        el = el.on_drop(move |dropped: &ExternalPaths, window, _cx| {
+            // `to_string_lossy` would invent a path that does not exist on
+            // disk, so only keep valid UTF-8 paths, like Bun's file_drop_paths.
+            let paths: Vec<String> = dropped
+                .paths()
+                .iter()
+                .filter_map(|path| path.to_str().map(String::from))
+                .collect();
+            if paths.is_empty() {
+                return;
+            }
+            let position = window.mouse_position();
+            emit(
+                &shared,
+                id,
+                "fileDrop",
+                serde_json::json!({
+                    "x": f64::from(f32::from(position.x)),
+                    "y": f64::from(f32::from(position.y)),
+                    "paths": paths,
+                }),
+            );
+        });
+    }
+    if has("scroll") {
+        let shared = shared.clone();
+        el = el.on_scroll(move |event: &ScrollEvent, _, _| {
+            let line_height = px(20.0);
+            let pixel_delta = event.delta.pixel_delta(line_height);
+            let touch_phase = match event.touch_phase {
+                gpui::TouchPhase::Started => "started",
+                gpui::TouchPhase::Moved => "moved",
+                gpui::TouchPhase::Ended => "ended",
+                gpui::TouchPhase::Cancelled => "cancelled",
+            };
+            emit(
+                &shared,
+                id,
+                "scroll",
+                serde_json::json!({
+                    "x": f64::from(f32::from(event.position.x)),
+                    "y": f64::from(f32::from(event.position.y)),
+                    "deltaX": f64::from(f32::from(pixel_delta.x)),
+                    "deltaY": f64::from(f32::from(pixel_delta.y)),
+                    "precise": event.delta.precise(),
+                    "touchPhase": touch_phase,
+                }),
+            );
+        });
+    }
+    if has("keyDown") {
+        let shared = shared.clone();
+        el = el.on_key_down(move |event: &gpui::KeyDownEvent, _, _| {
+            emit(&shared, id, "keyDown", key_event_payload(&event.keystroke, Some(event.is_held)));
+        });
+    }
+    if has("keyUp") {
+        let shared = shared.clone();
+        el = el.on_key_up(move |event: &gpui::KeyUpEvent, _, _| {
+            emit(&shared, id, "keyUp", key_event_payload(&event.keystroke, None));
+        });
+    }
+    el
+}
+
+pub(crate) fn apply_accessibility(
+    mut el: gpui::Stateful<gpui::Div>,
+    node: &NodeSnapshot,
+) -> gpui::Stateful<gpui::Div> {
+    if let Some(label) = node.custom_props.get("aria-label").and_then(Value::as_str) {
+        el = el.aria_label(SharedString::from(label.to_string()));
+    }
+    if let Some(role) = node.custom_props.get("role").and_then(Value::as_str) {
+        el = el.role(aria_role(role));
+    }
+    el
+}
+
+fn aria_role(name: &str) -> gpui::Role {
+    match name {
+        "button" => gpui::Role::Button,
+        "checkbox" => gpui::Role::CheckBox,
+        "combobox" => gpui::Role::ComboBox,
+        "dialog" => gpui::Role::Dialog,
+        "listbox" => gpui::Role::List,
+        "menu" => gpui::Role::Menu,
+        "menuitem" => gpui::Role::MenuItem,
+        "option" => gpui::Role::ListItem,
+        "textbox" => gpui::Role::GenericContainer,
+        "tooltip" => gpui::Role::Tooltip,
+        _ => gpui::Role::GenericContainer,
+    }
 }

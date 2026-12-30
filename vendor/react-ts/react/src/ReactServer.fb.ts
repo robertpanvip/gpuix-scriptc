@@ -18,7 +18,5 @@ const Children = {
   only
 };
 let captureOwnerStack: (() => null | string) | null | undefined;
-if (__DEV__) {
-  captureOwnerStack = captureOwnerStackImpl;
-}
+
 export { Children, REACT_ACTIVITY_TYPE as Activity, REACT_FRAGMENT_TYPE as Fragment, REACT_PROFILER_TYPE as Profiler, REACT_STRICT_MODE_TYPE as StrictMode, REACT_SUSPENSE_TYPE as Suspense, REACT_VIEW_TRANSITION_TYPE as ViewTransition, REACT_VIEW_TRANSITION_TYPE as unstable_ViewTransition, cloneElement, createElement, createRef, use, forwardRef, isValidElement, lazy, memo, cache, cacheSignal, useId, useCallback, useDebugValue, useMemo, version, captureOwnerStack, REACT_SUSPENSE_LIST_TYPE as unstable_SuspenseList };

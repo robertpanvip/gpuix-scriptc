@@ -1,25 +1,24 @@
-import React, { type ReactNode } from "react"
-import { GpuixRenderer } from "@gpuix/native"
-import type { EventPayload, WindowOptions } from "@gpuix/native"
-import { App as AutomationApp } from "@gpuix/native/automation"
+import { createElement, type ReactNode } from "react"
+import { PanRenderer } from "@pan/native"
+import type { EventPayload, WindowOptions } from "@pan/native"
+import { App as AutomationApp } from "@pan/native/automation"
 import {
   createNativeRenderer,
   enableAutomation as enableNativeAutomation,
   installBrowserAutomation as installNativeBrowserAutomation,
   startFrameLoop as startNativeFrameLoop,
-} from "@gpuix/native/runtime"
+} from "@pan/native/runtime"
 import { createRoot, flushSync, type Root } from "./reconciler.js"
 import type {
   DebugFrameOverlayMode,
   NativeRenderer,
   WindowKeyEventHandlers,
 } from "../types/host.js"
-import type { LiveAutomationRenderer } from "@gpuix/native/automation"
+import type { LiveAutomationRenderer } from "@pan/native/automation"
 
 export { createRoot, flushSync, reconciler } from "./reconciler.js"
 export type { Root } from "./reconciler.js"
 
-const RUNTIME_ERROR_HANDLERS_KEY = "__gpuixRuntimeErrorHandlers"
 
 type RuntimeErrorHandlers = {
   uncaughtException: (error: Error) => void
@@ -27,9 +26,7 @@ type RuntimeErrorHandlers = {
 }
 
 function runtimeErrorHandlers(): RuntimeErrorHandlers | undefined {
-  return Reflect.get(globalThis, RUNTIME_ERROR_HANDLERS_KEY) as
-    | RuntimeErrorHandlers
-    | undefined
+  return globalThis.__panRuntimeErrorHandlers
 }
 
 /** Keep bun alive after an uncaught throw. A dead process stops AppKit pumps. */
@@ -43,7 +40,7 @@ export function installRuntimeErrorHandlers(): void {
   }
   process.on("uncaughtException", handlers.uncaughtException)
   process.on("unhandledRejection", handlers.unhandledRejection)
-  Reflect.set(globalThis, RUNTIME_ERROR_HANDLERS_KEY, handlers)
+  globalThis.__panRuntimeErrorHandlers = handlers
 }
 
 function uninstallRuntimeErrorHandlers(): void {
@@ -52,12 +49,12 @@ function uninstallRuntimeErrorHandlers(): void {
   if (!handlers) return
   process.off("uncaughtException", handlers.uncaughtException)
   process.off("unhandledRejection", handlers.unhandledRejection)
-  Reflect.deleteProperty(globalThis, RUNTIME_ERROR_HANDLERS_KEY)
+  globalThis.__panRuntimeErrorHandlers = undefined
 }
 
 export function createRenderer(
-  onEvent?: (event: import("@gpuix/native").EventPayload) => void
-): GpuixRenderer {
+  onEvent?: (event: import("@pan/native").EventPayload) => void
+): PanRenderer {
   return createNativeRenderer({
     onEvent,
     onError: (error) => {
@@ -92,21 +89,20 @@ export function startFrameLoop(
   })
 }
 
-const RENDER_HOST_KEY = "__gpuixRenderHost"
-const BROWSER_AUTOMATION_KEY = "gpuix"
-
 declare global {
-  var gpuix: AutomationApp | undefined
+  var pan: AutomationApp | undefined
+  var __panRuntimeErrorHandlers: RuntimeErrorHandlers | undefined
+  var __panRenderHost: RenderSlot | undefined
 }
 
 export function installBrowserAutomation(
   renderer: LiveAutomationRenderer
 ): AutomationApp {
-  const existing = Reflect.get(globalThis, BROWSER_AUTOMATION_KEY)
+  const existing = globalThis.pan
   if (existing instanceof AutomationApp) return existing
 
   const automation = installNativeBrowserAutomation(renderer)
-  Reflect.set(globalThis, BROWSER_AUTOMATION_KEY, automation)
+  globalThis.pan = automation
   return automation
 }
 
@@ -169,7 +165,7 @@ function runtimeErrorOverlay(
   onReload: () => void,
 ): ReactNode {
   const lines = overlayStackLines(error)
-  return React.createElement(
+  return createElement(
     "div",
     {
       testId: "runtime-error-overlay",
@@ -185,7 +181,7 @@ function runtimeErrorOverlay(
         pointerEvents: "auto",
       },
     },
-    React.createElement(
+    createElement(
       "text",
       {
         style: {
@@ -197,7 +193,7 @@ function runtimeErrorOverlay(
       },
       "Uncaught runtime errors:",
     ),
-    React.createElement(
+    createElement(
       "div",
       {
         testId: "runtime-error-stack",
@@ -215,7 +211,7 @@ function runtimeErrorOverlay(
           gap: 4,
         },
       },
-      React.createElement(
+      createElement(
         "text",
         {
           style: {
@@ -229,7 +225,7 @@ function runtimeErrorOverlay(
         error.message,
       ),
       ...lines.map((line) =>
-        React.createElement(
+        createElement(
           "text",
           {
             style: {
@@ -244,7 +240,7 @@ function runtimeErrorOverlay(
         ),
       ),
     ),
-    React.createElement(
+    createElement(
       "div",
       {
         testId: "runtime-error-reload",
@@ -259,7 +255,7 @@ function runtimeErrorOverlay(
           hover: { backgroundColor: "#c92a34" },
         },
       },
-      React.createElement(
+      createElement(
         "text",
         { style: { fontSize: 14, fontWeight: 700, color: "#ffffff" } },
         "Reload",
@@ -277,7 +273,7 @@ function mountRoot(args: {
   const { onEvent, onKeyDown, onKeyUp, onSelectionChange, tabNavigation, keyboardFocusDim } =
     options
   const host = slot.renderer
-  if (!host) throw new Error("GPUIX renderer is not initialized")
+  if (!host) throw new Error("PAN renderer is not initialized")
   if (slot.root) slot.root.unmount()
   const root = createRoot(host, {
     onEvent,
@@ -305,8 +301,8 @@ function reloadApp(slot: RenderSlot): void {
 
 function showRuntimeError(error: Error | string, componentStack?: string): void {
   const formatted = formatRuntimeError(error, componentStack)
-  console.error("[gpuix] runtime error:", formatted.stack)
-  const slot = Reflect.get(globalThis, RENDER_HOST_KEY) as RenderSlot | undefined
+  console.error("[pan] runtime error:", formatted.stack)
+  const slot = globalThis.__panRenderHost
   if (!slot?.root || slot.overlayShown) return
   slot.overlayShown = true
   try {
@@ -318,28 +314,28 @@ function showRuntimeError(error: Error | string, componentStack?: string): void 
     slot.overlayShown = true
   } catch (overlayError) {
     slot.overlayShown = false
-    console.error("[gpuix] failed to show runtime error overlay:", overlayError)
+    console.error("[pan] failed to show runtime error overlay:", overlayError)
   }
 }
 
 function scheduleRuntimeError(error: Error | string, componentStack?: string): void {
-  const slot = Reflect.get(globalThis, RENDER_HOST_KEY) as RenderSlot | undefined
+  const slot = globalThis.__panRenderHost
   if (!slot?.root) return
   const failedRoot = slot.root
   queueMicrotask(() => {
-    const current = Reflect.get(globalThis, RENDER_HOST_KEY) as RenderSlot | undefined
+    const current = globalThis.__panRenderHost
     if (!current?.root || current.root !== failedRoot) return
     showRuntimeError(thrownToError(error), componentStack)
   })
 }
 
 function renderSlot(): RenderSlot {
-  const existing = Reflect.get(globalThis, RENDER_HOST_KEY)
+  const existing = globalThis.__panRenderHost
   if (existing) {
     return existing
   }
   const created: RenderSlot = {}
-  Reflect.set(globalThis, RENDER_HOST_KEY, created)
+  globalThis.__panRenderHost = created
   return created
 }
 
@@ -351,13 +347,13 @@ export interface RenderOptions extends WindowOptions, WindowKeyEventHandlers {
 }
 
 export function resetRender(): void {
-  const slot = Reflect.get(globalThis, RENDER_HOST_KEY) as RenderSlot | undefined
+  const slot = globalThis.__panRenderHost
   slot?.loop?.stop()
   slot?.root?.unmount()
-  const automation = Reflect.get(globalThis, BROWSER_AUTOMATION_KEY)
+  const automation = globalThis.pan
   void automation?.close()
-  Reflect.deleteProperty(globalThis, BROWSER_AUTOMATION_KEY)
-  Reflect.deleteProperty(globalThis, RENDER_HOST_KEY)
+  globalThis.pan = undefined
+  globalThis.__panRenderHost = undefined
   uninstallRuntimeErrorHandlers()
 }
 
@@ -383,15 +379,15 @@ export function render(node: ReactNode, options: RenderOptions = {}): Root {
       const renderer = createRenderer()
       renderer.init(windowOptions)
       slot.renderer = renderer
-      console.log("[gpuix] created native window")
+      console.log("[pan] created native window")
     }
   }
   const host = slot.renderer
   if (!host) {
-    throw new Error("GPUIX renderer is not initialized")
+    throw new Error("PAN renderer is not initialized")
   }
   installRuntimeErrorHandlers()
-  if (!injected && host instanceof GpuixRenderer && !slot.loop) {
+  if (!injected && host instanceof PanRenderer && !slot.loop) {
     slot.loop = startFrameLoop(host, {
       onTerminated: () => {
         if (typeof process !== "undefined") process.exit(0)
@@ -400,16 +396,17 @@ export function render(node: ReactNode, options: RenderOptions = {}): Root {
   }
   if (
     typeof window !== "undefined" &&
-    host instanceof GpuixRenderer &&
-    !Reflect.has(globalThis, BROWSER_AUTOMATION_KEY)
+    host instanceof PanRenderer &&
+    globalThis.pan === undefined
   ) {
-    installBrowserAutomation(host)
+    installBrowserAutomation(host as unknown as LiveAutomationRenderer)
   }
   if (debugFrameOverlay) {
-    host.setDebugFrameOverlay?.(debugFrameOverlay)
+    ;(host as { setDebugFrameOverlay?: (mode: DebugFrameOverlayMode) => void })
+      .setDebugFrameOverlay?.(debugFrameOverlay)
   }
   if (slot.root) {
-    console.log("[gpuix] remount: unmount previous tree")
+    console.log("[pan] remount: unmount previous tree")
   }
   slot.lastNode = node
   slot.lastOptions = {
@@ -421,6 +418,6 @@ export function render(node: ReactNode, options: RenderOptions = {}): Root {
     keyboardFocusDim,
   }
   const root = mountRoot({ slot, node, options: slot.lastOptions })
-  console.log(remount ? "[gpuix] remount complete" : "[gpuix] mount complete")
+  console.log(remount ? "[pan] remount complete" : "[pan] mount complete")
   return root
 }

@@ -1,5 +1,5 @@
-import type { Key, ReactNode, Ref } from "react"
-import type { EventPayload } from "@gpuix/native"
+import type { Key, ReactElement, Ref } from "react"
+import type { EventPayload } from "@pan/native"
 import type {
   ElementIdAllocator,
   ElementType,
@@ -18,67 +18,104 @@ import type {
   NativeRenderer,
   RootEventHandlers,
   WindowKeyEventHandlers,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 
-export * from "@gpuix/native/host"
+export * from "@pan/native/host"
 
-export interface Props extends HostProps {
+// Component-kit children are concrete elements or element arrays. React's
+// public ReactNode now uses a locally declared ReactIterable (no SC9001), but
+// its recursive iterator method still lowers to a checked-dynamic `unknown`
+// slot inside component props; this concrete union keeps props statically
+// laid out.
+export type ElementChild = ReactElement | string | number | boolean | null | undefined
+export type ElementNode = ElementChild | Array<ElementChild>
+
+/**
+ * Native `<anchored>` layout attributes. They are declared on the shared
+ * `Props` record so scriptc keeps them in the static host-props layout when
+ * JSX props cross into the reconciler; otherwise a conversion to `Props`
+ * drops them and the native layer falls back to ordinary flow layout.
+ */
+export interface AnchoredLayoutProps {
+  position?: { x: number; y: number }
+  side?: "top" | "right" | "bottom" | "left"
+  align?: "start" | "center" | "end"
+  gap?: number
+  anchor?:
+    | "topLeft"
+    | "topCenter"
+    | "topRight"
+    | "rightCenter"
+    | "bottomRight"
+    | "bottomCenter"
+    | "bottomLeft"
+    | "leftCenter"
+  offset?: { x: number; y: number }
+  fit?: "switch" | "snap"
+  snapMargin?: number
+  deferred?: boolean
+  priority?: number
+  occlude?: boolean
+  fill?: "window"
+}
+
+export interface Props extends HostProps, AnchoredLayoutProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface InputProps extends NativeInputProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface TextareaProps extends NativeTextareaProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface ImgProps extends NativeImgProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<ImgInstance>
 }
 
 export interface SvgProps extends NativeSvgProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface CodeProps extends NativeCodeProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface DiffProps extends NativeDiffProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface MarkdownProps extends NativeMarkdownProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
 export interface AnchoredProps extends NativeAnchoredProps {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
-export type VirtualListProps = import("@gpuix/native/host").VirtualListProps & {
+export type VirtualListProps = import("@pan/native/host").VirtualListProps & {
   key?: Key | null
-  children?: ReactNode
+  children?: ElementNode
   ref?: Ref<PublicInstance>
 }
 
@@ -103,8 +140,17 @@ export interface Container {
 export interface Instance {
   id: number
   type: ElementType
-  props: Props
+  // HostProps (not Props) breaks the Props -> Ref<PublicInstance> -> Instance
+  // -> Props recursion that scriptc cannot lower statically.
+  props: HostProps
   scrollIntoView?(): void
+  setImage?(bytes: Buffer | Uint8Array): void
+  setImagePixels?(
+    width: number,
+    height: number,
+    pixels: Buffer | Uint8Array,
+    options?: ImagePixelsOptions,
+  ): void
 }
 
 export interface ImgInstance extends Instance {

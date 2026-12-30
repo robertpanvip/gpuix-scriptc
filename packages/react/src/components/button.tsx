@@ -1,9 +1,9 @@
 /** Headless Base UI-shaped Button: a focusable `div` that acts like `<button>`. */
 
 import { forwardRef } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { EventPayload } from "@gpuix/native"
-import type { KeyEvent, Props, PublicInstance, StyleDesc } from "../types/host.js"
+import type { ReactElement } from "react"
+import type { EventPayload } from "@pan/native"
+import type { ElementNode, KeyEvent, Props, PublicInstance, StyleDesc } from "../types/host.js"
 import { renderSlot, resolveStyle, type StateStyle } from "./floating.js"
 
 export interface ButtonState {
@@ -55,7 +55,7 @@ export function buttonProps({
 }
 
 export interface ButtonProps extends Omit<Props, "style" | "onClick" | "onKeyDown" | "onKeyUp">, ButtonBehavior {
-  children?: ReactNode
+  children?: ElementNode
   asChild?: boolean
   style?: StateStyle<ButtonState>
 }
@@ -82,7 +82,7 @@ export const Button = forwardRef<PublicInstance, ButtonProps>(function Button(
     props: {
       ...props,
       ...buttonProps({ disabled, focusableWhenDisabled, onClick, onKeyDown, onKeyUp, tabIndex }),
-      style: resolveStyle(style, state) as StyleDesc | undefined,
+      style: resolveStyle<ButtonState>(style, state),
     },
     ref,
     defaultTabIndex: 0,

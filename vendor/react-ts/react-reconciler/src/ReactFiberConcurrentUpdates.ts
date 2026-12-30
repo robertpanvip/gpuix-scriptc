@@ -9,105 +9,106 @@ import { NoFlags, Placement, Hydrating } from "./ReactFiberFlags";
 import { HostRoot, OffscreenComponent } from "./ReactWorkTags";
 import { OffscreenVisible } from "./ReactFiberOffscreenComponent";
 export type ConcurrentUpdate = {
-  next: ConcurrentUpdate;
+  next: ConcurrentUpdate | null;
   lane: Lane;
 };
 type ConcurrentQueue = {
   pending: ConcurrentUpdate | null;
 };
-const concurrentQueues: Array<any> = [];
+type ConcurrentQueueEntry = {
+  fiber: Fiber;
+  lane: Lane;
+  root: FiberRoot | null;
+};
+const concurrentQueues: Array<ConcurrentQueueEntry> = [];
 let concurrentQueuesIndex = 0;
 export function finishQueueingConcurrentUpdates(root: FiberRoot): void {
   const endIndex = concurrentQueuesIndex;
   concurrentQueuesIndex = 0;
   let i = 0;
   while (i < endIndex) {
-    const fiber: Fiber = concurrentQueues[i];
-    concurrentQueues[i++] = null;
-    const queue: ConcurrentQueue = concurrentQueues[i];
-    concurrentQueues[i++] = null;
-    const update: ConcurrentUpdate = concurrentQueues[i];
-    concurrentQueues[i++] = null;
-    const lane: Lane = concurrentQueues[i];
-    concurrentQueues[i++] = null;
-    const updatedRoot: FiberRoot | null = concurrentQueues[i];
-    concurrentQueues[i++] = null;
+    const entry = concurrentQueues[i];
+    i++;
+    const fiber: Fiber = entry.fiber;
+    const lane: Lane = entry.lane;
+    const updatedRoot: FiberRoot | null = entry.root;
     if (updatedRoot !== null && updatedRoot !== root) {
-      concurrentQueues[concurrentQueuesIndex++] = fiber;
-      concurrentQueues[concurrentQueuesIndex++] = queue;
-      concurrentQueues[concurrentQueuesIndex++] = update;
-      concurrentQueues[concurrentQueuesIndex++] = lane;
-      concurrentQueues[concurrentQueuesIndex++] = updatedRoot;
+      concurrentQueues[concurrentQueuesIndex++] = entry;
       continue;
     }
-    if (queue !== null && update !== null) {
-      const pending = queue.pending;
-      if (pending === null) {
-        update.next = update;
-      } else {
-        update.next = pending.next;
-        pending.next = update;
-      }
-      queue.pending = update;
-    }
     if (lane !== NoLane) {
-      markUpdateLaneFromFiberToRoot(fiber, update, lane);
+      markUpdateLaneFromFiberToRoot(fiber, null, lane);
     }
   }
 }
 export function getConcurrentlyUpdatedLanesForRoot(root: FiberRoot): Lanes {
   let lanes = NoLanes;
-  for (let i = 0; i < concurrentQueuesIndex; i += 5) {
-    const updatedRoot: FiberRoot | null = concurrentQueues[i + 4];
-    if (updatedRoot === null || updatedRoot === root) {
-      lanes = mergeLanes(lanes, concurrentQueues[i + 3]);
+  for (let i = 0; i < concurrentQueuesIndex; i++) {
+    const entry = concurrentQueues[i];
+    if (entry.root === null || entry.root === root) {
+      lanes = mergeLanes(lanes, entry.lane);
     }
   }
   return lanes;
 }
-function enqueueUpdate(fiber: Fiber, queue: any, update: any, lane: Lane) {
-  concurrentQueues[concurrentQueuesIndex++] = fiber;
-  concurrentQueues[concurrentQueuesIndex++] = queue;
-  concurrentQueues[concurrentQueuesIndex++] = update;
-  concurrentQueues[concurrentQueuesIndex++] = lane;
-  concurrentQueues[concurrentQueuesIndex++] = null;
+// scriptc copies an argument object when the parameter type is a wider structural
+// subset of the caller's type (SharedQueue -> ConcurrentQueue), so each exported
+// entry point writes `queue.pending` using its own exact parameter type.
+function recordUpdateLane(fiber: Fiber, lane: Lane): void {
+  concurrentQueues[concurrentQueuesIndex++] = { fiber, lane, root: null };
   fiber.lanes = mergeLanes(fiber.lanes, lane);
   const alternate = fiber.alternate;
   if (alternate !== null) {
     alternate.lanes = mergeLanes(alternate.lanes, lane);
   }
 }
-function enqueueUpdateAndGetRoot(fiber: Fiber, queue: any, update: any, lane: Lane): FiberRoot | null {
-  enqueueUpdate(fiber, queue, update, lane);
-  const root = getRootForUpdatedFiber(fiber);
-  concurrentQueues[concurrentQueuesIndex - 1] = root;
+function recordRoot(sourceFiber: Fiber): FiberRoot | null {
+  const root = getRootForUpdatedFiber(sourceFiber);
+  concurrentQueues[concurrentQueuesIndex - 1].root = root;
   return root;
 }
 export function enqueueConcurrentHookUpdate<S, A>(fiber: Fiber, queue: HookQueue<S, A>, update: HookUpdate<S, A>, lane: Lane): FiberRoot | null {
-  return enqueueUpdateAndGetRoot(fiber, queue, update, lane);
+  const pending = queue.pending;
+  if (pending === null) {
+    update.next = update;
+  } else {
+    update.next = pending.next;
+    pending.next = update;
+  }
+  queue.pending = update;
+  recordUpdateLane(fiber, lane);
+  return recordRoot(fiber);
 }
 export function enqueueConcurrentHookUpdateAndEagerlyBailout<S, A>(fiber: Fiber, queue: HookQueue<S, A>, update: HookUpdate<S, A>): void {
-  const concurrentQueue: Record<string, any> = queue as any;
-  const concurrentUpdate: Record<string, any> = update as any;
   const isConcurrentlyRendering = getWorkInProgressRoot() !== null;
   if (isConcurrentlyRendering) {
-    enqueueUpdate(fiber, queue, update, NoLane);
+    recordUpdateLane(fiber, NoLane);
   } else {
-    const pending = concurrentQueue.pending;
+    const pending = queue.pending;
     if (pending === null) {
-      concurrentUpdate.next = concurrentUpdate;
+      update.next = update;
     } else {
-      concurrentUpdate.next = pending.next;
-      pending.next = concurrentUpdate;
+      update.next = pending.next;
+      pending.next = update;
     }
-    concurrentQueue.pending = concurrentUpdate;
+    queue.pending = update;
   }
 }
 export function enqueueConcurrentClassUpdate<State>(fiber: Fiber, queue: ClassQueue<State>, update: ClassUpdate<State>, lane: Lane): FiberRoot | null {
-  return enqueueUpdateAndGetRoot(fiber, queue, update, lane);
+  const pending = queue.pending;
+  if (pending === null) {
+    update.next = update;
+  } else {
+    update.next = pending.next;
+    pending.next = update;
+  }
+  queue.pending = update;
+  recordUpdateLane(fiber, lane);
+  return recordRoot(fiber);
 }
 export function enqueueConcurrentRenderForLane(fiber: Fiber, lane: Lane): FiberRoot | null {
-  return enqueueUpdateAndGetRoot(fiber, null, null, lane);
+  recordUpdateLane(fiber, lane);
+  return recordRoot(fiber);
 }
 export function unsafe_markUpdateLaneFromFiberToRoot(sourceFiber: Fiber, lane: Lane): FiberRoot | null {
   const root = getRootForUpdatedFiber(sourceFiber);
@@ -160,10 +161,5 @@ function getRootForUpdatedFiber(sourceFiber: Fiber): FiberRoot | null {
   return node.tag === HostRoot ? node.stateNode as FiberRoot : null;
 }
 function detectUpdateOnUnmountedFiber(sourceFiber: Fiber, parent: Fiber) {
-  if (__DEV__) {
-    const alternate = parent.alternate;
-    if (alternate === null && (parent.flags & (Placement | Hydrating)) !== NoFlags) {
-      warnAboutUpdateOnNotYetMountedFiberInDEV(sourceFiber);
-    }
-  }
+  
 }

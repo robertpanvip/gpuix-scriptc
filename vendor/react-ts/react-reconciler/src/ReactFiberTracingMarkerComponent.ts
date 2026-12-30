@@ -139,7 +139,7 @@ export function processTransitionCallbacks(pendingTransitions: PendingTransition
     }
   }
 }
-const markerInstanceStack: StackCursor<Array<TracingMarkerInstance> | null> = createCursor(null);
+const markerInstanceStack: StackCursor<Array<TracingMarkerInstance> | null> = createCursor<Array<TracingMarkerInstance> | null>(null);
 export function pushRootMarkerInstance(workInProgress: Fiber): void {
   if (enableTransitionTracing) {
     const transitions = getWorkInProgressTransitions();

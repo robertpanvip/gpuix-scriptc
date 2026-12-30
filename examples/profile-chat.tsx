@@ -18,9 +18,9 @@
  */
 
 import React from 'react'
-import { flushSync } from '@gpuix/react'
-import { createTestRoot } from '@gpuix/react/testing'
-import { connectTest } from '@gpuix/react/automation'
+import { flushSync } from '@pan/react'
+import { createTestRoot } from '@pan/react/testing'
+import { connectTest } from '@pan/react/automation'
 import { ChatApp } from './chat'
 
 const mode = process.env.MODE ?? 'highlight'

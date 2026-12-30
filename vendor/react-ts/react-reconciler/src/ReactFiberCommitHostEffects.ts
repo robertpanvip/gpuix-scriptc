@@ -13,9 +13,7 @@ export function commitHostMount(finishedWork: Fiber) {
   const props = finishedWork.memoizedProps;
   const instance: Instance = finishedWork.stateNode;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitMount, instance, type, props, finishedWork);
-    } else {
+    {
       commitMount(instance, type, props, finishedWork);
     }
   } catch (error) {
@@ -27,9 +25,7 @@ export function commitHostHydratedInstance(finishedWork: Fiber) {
   const props = finishedWork.memoizedProps;
   const instance: Instance = finishedWork.stateNode;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitHydratedInstance, instance, type, props, finishedWork);
-    } else {
+    {
       commitHydratedInstance(instance, type, props, finishedWork);
     }
   } catch (error) {
@@ -38,9 +34,7 @@ export function commitHostHydratedInstance(finishedWork: Fiber) {
 }
 export function commitHostUpdate(finishedWork: Fiber, newProps: any, oldProps: any): void {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitUpdate, finishedWork.stateNode, finishedWork.type, oldProps, newProps, finishedWork);
-    } else {
+    {
       commitUpdate(finishedWork.stateNode, finishedWork.type, oldProps, newProps, finishedWork);
     }
   } catch (error) {
@@ -50,9 +44,7 @@ export function commitHostUpdate(finishedWork: Fiber, newProps: any, oldProps: a
 export function commitHostTextUpdate(finishedWork: Fiber, newText: string, oldText: string) {
   const textInstance: TextInstance = finishedWork.stateNode;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitTextUpdate, textInstance, oldText, newText);
-    } else {
+    {
       commitTextUpdate(textInstance, oldText, newText);
     }
     trackHostMutation();
@@ -63,9 +55,7 @@ export function commitHostTextUpdate(finishedWork: Fiber, newText: string, oldTe
 export function commitHostResetTextContent(finishedWork: Fiber) {
   const instance: Instance = finishedWork.stateNode;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, resetTextContent, instance);
-    } else {
+    {
       resetTextContent(instance);
     }
     trackHostMutation();
@@ -77,15 +67,11 @@ export function commitShowHideSuspenseBoundary(node: Fiber, isHidden: boolean) {
   try {
     const instance = node.stateNode;
     if (isHidden) {
-      if (__DEV__) {
-        runWithFiberInDEV(node, hideDehydratedBoundary, instance);
-      } else {
+      {
         hideDehydratedBoundary(instance);
       }
     } else {
-      if (__DEV__) {
-        runWithFiberInDEV(node, unhideDehydratedBoundary, node.stateNode);
-      } else {
+      {
         unhideDehydratedBoundary(node.stateNode);
       }
     }
@@ -98,15 +84,11 @@ export function commitShowHideHostInstance(node: Fiber, isHidden: boolean) {
   try {
     const instance = node.stateNode;
     if (isHidden) {
-      if (__DEV__) {
-        runWithFiberInDEV(node, hideInstance, instance);
-      } else {
+      {
         hideInstance(instance);
       }
     } else {
-      if (__DEV__) {
-        runWithFiberInDEV(node, unhideInstance, node.stateNode, node.memoizedProps);
-      } else {
+      {
         unhideInstance(node.stateNode, node.memoizedProps);
       }
     }
@@ -119,15 +101,11 @@ export function commitShowHideHostTextInstance(node: Fiber, isHidden: boolean) {
   try {
     const instance = node.stateNode;
     if (isHidden) {
-      if (__DEV__) {
-        runWithFiberInDEV(node, hideTextInstance, instance);
-      } else {
+      {
         hideTextInstance(instance);
       }
     } else {
-      if (__DEV__) {
-        runWithFiberInDEV(node, unhideTextInstance, instance, node.memoizedProps);
-      } else {
+      {
         unhideTextInstance(instance, node.memoizedProps);
       }
     }
@@ -311,9 +289,7 @@ function commitImmutablePlacementNodeToFragmentInstances(finishedWork: Fiber, pa
 }
 export function commitHostPlacement(finishedWork: Fiber) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitPlacement, finishedWork);
-    } else {
+    {
       commitPlacement(finishedWork);
     }
   } catch (error) {
@@ -322,9 +298,7 @@ export function commitHostPlacement(finishedWork: Fiber) {
 }
 export function commitHostRemoveChildFromContainer(deletedFiber: Fiber, nearestMountedAncestor: Fiber, parentContainer: Container, hostInstance: Instance | TextInstance) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(deletedFiber, removeChildFromContainer, parentContainer, hostInstance);
-    } else {
+    {
       removeChildFromContainer(parentContainer, hostInstance);
     }
     trackHostMutation();
@@ -334,9 +308,7 @@ export function commitHostRemoveChildFromContainer(deletedFiber: Fiber, nearestM
 }
 export function commitHostRemoveChild(deletedFiber: Fiber, nearestMountedAncestor: Fiber, parentInstance: Instance, hostInstance: Instance | TextInstance) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(deletedFiber, removeChild, parentInstance, hostInstance);
-    } else {
+    {
       removeChild(parentInstance, hostInstance);
     }
     trackHostMutation();
@@ -348,9 +320,7 @@ export function commitHostRootContainerChildren(root: FiberRoot, finishedWork: F
   const containerInfo = root.containerInfo;
   const pendingChildren = root.pendingChildren;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, replaceContainerChildren, containerInfo, pendingChildren);
-    } else {
+    {
       replaceContainerChildren(containerInfo, pendingChildren);
     }
     trackHostMutation();
@@ -364,9 +334,7 @@ export function commitHostPortalContainerChildren(portal: {
 }, finishedWork: Fiber, pendingChildren: ChildSet) {
   const containerInfo = portal.containerInfo;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, replaceContainerChildren, containerInfo, pendingChildren);
-    } else {
+    {
       replaceContainerChildren(containerInfo, pendingChildren);
     }
   } catch (error) {
@@ -375,9 +343,7 @@ export function commitHostPortalContainerChildren(portal: {
 }
 export function commitHostHydratedContainer(root: FiberRoot, finishedWork: Fiber) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitHydratedContainer, root.containerInfo);
-    } else {
+    {
       commitHydratedContainer(root.containerInfo);
     }
   } catch (error) {
@@ -386,9 +352,7 @@ export function commitHostHydratedContainer(root: FiberRoot, finishedWork: Fiber
 }
 export function commitHostHydratedActivity(activityInstance: ActivityInstance, finishedWork: Fiber) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitHydratedActivityInstance, activityInstance);
-    } else {
+    {
       commitHydratedActivityInstance(activityInstance);
     }
   } catch (error) {
@@ -397,9 +361,7 @@ export function commitHostHydratedActivity(activityInstance: ActivityInstance, f
 }
 export function commitHostHydratedSuspense(suspenseInstance: SuspenseInstance, finishedWork: Fiber) {
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, commitHydratedSuspenseInstance, suspenseInstance);
-    } else {
+    {
       commitHydratedSuspenseInstance(suspenseInstance);
     }
   } catch (error) {
@@ -410,9 +372,7 @@ export function commitHostSingletonAcquisition(finishedWork: Fiber) {
   const singleton = finishedWork.stateNode;
   const props = finishedWork.memoizedProps;
   try {
-    if (__DEV__) {
-      runWithFiberInDEV(finishedWork, acquireSingletonInstance, finishedWork.type, props, singleton, finishedWork);
-    } else {
+    {
       acquireSingletonInstance(finishedWork.type, props, singleton, finishedWork);
     }
   } catch (error) {
@@ -420,9 +380,7 @@ export function commitHostSingletonAcquisition(finishedWork: Fiber) {
   }
 }
 export function commitHostSingletonRelease(releasingWork: Fiber) {
-  if (__DEV__) {
-    runWithFiberInDEV(releasingWork, releaseSingletonInstance, releasingWork.stateNode, releasingWork.type, releasingWork.memoizedProps);
-  } else {
+  {
     releaseSingletonInstance(releasingWork.stateNode, releasingWork.type, releasingWork.memoizedProps);
   }
 }

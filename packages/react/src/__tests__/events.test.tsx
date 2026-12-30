@@ -1,14 +1,14 @@
-/// Tests for GPUIX event handling — verifies that React components receive
+/// Tests for PAN event handling — verifies that React components receive
 /// events correctly through the full native GPUI pipeline (end-to-end).
 ///
-/// Every test goes through: React render → Rust RetainedTree → GpuixView::render()
+/// Every test goes through: React render → Rust RetainedTree → PanView::render()
 /// → build_element() → GPUI layout → native simulate → GPUI hit test/dispatch →
-/// event handler → emit_event_full → drainEvents → handleGpuixEvent → React handler.
+/// event handler → emit_event_full → drainEvents → handlePanEvent → React handler.
 ///
 /// All components use explicit sizes so GPUI can lay them out and hit-test
 /// against known coordinates.
 ///
-/// JSX types now resolve to GPUIX's Props via jsxImportSource in tsconfig.
+/// JSX types now resolve to PAN's Props via jsxImportSource in tsconfig.
 
 import fs from "fs"
 import { spawnSync } from "node:child_process"
@@ -18,7 +18,7 @@ import React, { useState, useRef } from "react"
 import { createTestRoot, hasNativeTestRenderer } from "../testing"
 import { startFrameLoop } from "../reconciler/renderer.js"
 import { motion } from "../index"
-import type { EventPayload } from "@gpuix/native"
+import type { EventPayload } from "@pan/native"
 import { expectScreenshotsDiffer, expectScreenshotsEqual, SHOTS_DIR } from "./test-utils"
 
 // All tests require the native GPUI test renderer (cargo build with test-support).
@@ -30,9 +30,9 @@ describe("frame loop", () => {
     () => {
       const script = [
         'import { readFile } from "node:fs/promises"',
-        'import { GpuixRenderer } from "@gpuix/native"',
-        'import { startFrameLoop } from "@gpuix/native/runtime"',
-        "const renderer = new GpuixRenderer(() => {})",
+        'import { PanRenderer } from "@pan/native"',
+        'import { startFrameLoop } from "@pan/native/runtime"',
+        "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false })",
         "let wakes = 0",
         "let finish",
@@ -67,9 +67,9 @@ describe("frame loop", () => {
     "uses the occluded-window fallback and keeps replacement loops registered",
     () => {
       const script = [
-        'import { GpuixRenderer } from "@gpuix/native"',
-        'import { startFrameLoop } from "@gpuix/native/runtime"',
-        "const renderer = new GpuixRenderer(() => {})",
+        'import { PanRenderer } from "@pan/native"',
+        'import { startFrameLoop } from "@pan/native/runtime"',
+        "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false, show: false })",
         "let clears = 0",
         "let ticks = 0",
@@ -114,8 +114,8 @@ describe("frame loop", () => {
     "returns control to JavaScript while AppKit is idle",
     () => {
       const script = [
-        'import { GpuixRenderer } from "@gpuix/native"',
-        "const renderer = new GpuixRenderer(() => {})",
+        'import { PanRenderer } from "@pan/native"',
+        "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false })",
         "renderer.tick()",
         "const startedAt = performance.now()",
@@ -768,8 +768,8 @@ describeNative("events", () => {
 
       testRoot.render(<DialogScreenshotProbe />)
 
-      const path0 = `${SHOTS_DIR}/gpuix-dialog-0.png`
-      const path1 = `${SHOTS_DIR}/gpuix-dialog-1.png`
+      const path0 = `${SHOTS_DIR}/pan-dialog-0.png`
+      const path1 = `${SHOTS_DIR}/pan-dialog-1.png`
 
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
       if (fs.existsSync(path1)) fs.unlinkSync(path1)
@@ -1033,12 +1033,12 @@ describeNative("events", () => {
       )
 
       testRoot.renderer.nativeSimulateFileDrop(100, 100, [
-        "/tmp/gpuix-drop-a.txt",
+        "/tmp/pan-drop-a.txt",
       ])
 
       expect(received).toHaveLength(1)
       expect(received[0]!.eventType).toBe("fileDrop")
-      expect(received[0]!.paths).toEqual(["/tmp/gpuix-drop-a.txt"])
+      expect(received[0]!.paths).toEqual(["/tmp/pan-drop-a.txt"])
       expect(received[0]!.x).toBe(100)
       expect(received[0]!.y).toBe(100)
     })
@@ -1056,12 +1056,12 @@ describeNative("events", () => {
       )
 
       testRoot.renderer.nativeSimulateFileDrop(40, 40, [
-        "/tmp/gpuix-drop-a.txt",
-        "/tmp/gpuix-drop-b.png",
+        "/tmp/pan-drop-a.txt",
+        "/tmp/pan-drop-b.png",
       ])
 
       expect(received).toEqual([
-        ["/tmp/gpuix-drop-a.txt", "/tmp/gpuix-drop-b.png"],
+        ["/tmp/pan-drop-a.txt", "/tmp/pan-drop-b.png"],
       ])
     })
 
@@ -1086,12 +1086,12 @@ describeNative("events", () => {
       )
 
       testRoot.renderer.nativeSimulateFileDrop(50, 50, [
-        "/tmp/gpuix-drop-inner.txt",
+        "/tmp/pan-drop-inner.txt",
       ])
       expect(received).toEqual(["inner"])
 
       testRoot.renderer.nativeSimulateFileDrop(200, 200, [
-        "/tmp/gpuix-drop-outer.txt",
+        "/tmp/pan-drop-outer.txt",
       ])
       expect(received).toEqual(["inner", "outer"])
     })
@@ -1128,7 +1128,7 @@ describeNative("events", () => {
       )
 
       testRoot.renderer.nativeSimulateFileDrop(40, 40, [
-        "/tmp/gpuix-drop-child.txt",
+        "/tmp/pan-drop-child.txt",
       ])
       expect(received).toEqual(["outer"])
     })
@@ -1150,10 +1150,10 @@ describeNative("events", () => {
       )
 
       testRoot.renderer.nativeSimulateFileDrop(80, 40, [
-        "/tmp/gpuix-drop-img.txt",
+        "/tmp/pan-drop-img.txt",
       ])
 
-      expect(received).toEqual([["/tmp/gpuix-drop-img.txt"]])
+      expect(received).toEqual([["/tmp/pan-drop-img.txt"]])
     })
   })
 
@@ -1731,8 +1731,8 @@ describeNative("events", () => {
       testRoot.render(<ScreenshotProbe />)
 
       // Capture initial state
-      const path0 = `${SHOTS_DIR}/gpuix-counter-0.png`
-      const path1 = `${SHOTS_DIR}/gpuix-counter-1.png`
+      const path0 = `${SHOTS_DIR}/pan-counter-0.png`
+      const path1 = `${SHOTS_DIR}/pan-counter-1.png`
 
       // Clean up from previous runs
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
@@ -1791,8 +1791,8 @@ describeNative("events", () => {
         .findByType("div")
         .find((d) => d.events.has("keyDown"))!
 
-      const path0 = `${SHOTS_DIR}/gpuix-keydown-0.png`
-      const path1 = `${SHOTS_DIR}/gpuix-keydown-1.png`
+      const path0 = `${SHOTS_DIR}/pan-keydown-0.png`
+      const path1 = `${SHOTS_DIR}/pan-keydown-1.png`
 
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
       if (fs.existsSync(path1)) fs.unlinkSync(path1)
@@ -1846,8 +1846,8 @@ describeNative("events", () => {
 
       testRoot.render(<HoverScreenshotProbe />)
 
-      const path0 = `${SHOTS_DIR}/gpuix-hover-0.png`
-      const path1 = `${SHOTS_DIR}/gpuix-hover-1.png`
+      const path0 = `${SHOTS_DIR}/pan-hover-0.png`
+      const path1 = `${SHOTS_DIR}/pan-hover-1.png`
 
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
       if (fs.existsSync(path1)) fs.unlinkSync(path1)
@@ -2319,8 +2319,8 @@ describeNative("events", () => {
 
       testRoot.render(<ScreenshotScroller />)
 
-      const path0 = `${SHOTS_DIR}/gpuix-scroll-before.png`
-      const path1 = `${SHOTS_DIR}/gpuix-scroll-after.png`
+      const path0 = `${SHOTS_DIR}/pan-scroll-before.png`
+      const path1 = `${SHOTS_DIR}/pan-scroll-after.png`
 
       if (fs.existsSync(path0)) fs.unlinkSync(path0)
       if (fs.existsSync(path1)) fs.unlinkSync(path1)

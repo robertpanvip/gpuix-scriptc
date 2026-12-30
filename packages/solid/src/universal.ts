@@ -20,7 +20,7 @@ const runtime = createRenderer<HostNode | HostParent>({
   createElement: createHostElement,
   createTextNode: createHostText,
   replaceText(node, value) {
-    if (!isHostText(node)) throw new TypeError("Expected a GPUIX text node")
+    if (!isHostText(node)) throw new TypeError("Expected a PAN text node")
     replaceHostText(node, value)
   },
   setProperty(node, name, value, previous) {
@@ -34,14 +34,14 @@ const runtime = createRenderer<HostNode | HostParent>({
   },
   insertNode(parent, node, anchor) {
     if (parent.kind === "text" || node.kind === "root" || anchor?.kind === "root") {
-      throw new TypeError("Expected GPUIX host nodes")
+      throw new TypeError("Expected PAN host nodes")
     }
     insertHostNode(parent, node, anchor)
   },
   isTextNode: isHostText,
   removeNode(parent, node) {
     if (parent.kind === "text" || node.kind === "root") {
-      throw new TypeError("Expected GPUIX host nodes")
+      throw new TypeError("Expected PAN host nodes")
     }
     removeHostNode(parent, node)
   },

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { render } from '@gpuix/react'
-import type { ImgInstance, PublicInstance } from '@gpuix/react'
+import { render } from '@pan/react'
+import type { ImgInstance, PublicInstance } from '@pan/react'
 
 const WIDTH = 720
 const HEIGHT = 96
@@ -136,9 +136,9 @@ function App() {
 
 if (import.meta.main) {
   render(<App />, {
-    title: 'GPUIX Waveform',
+    title: 'PAN Waveform',
     width: 800,
     height: 420,
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
   })
 }

@@ -6,11 +6,15 @@
 //! open-source `gpui` / `gpui_platform` crates on crates.io.
 //!
 //! Build:
-//!   cargo build --release -p gpuix-native-ffi
-//!   cp ../../target/release/libgpuix_native_ffi.a ./libgpuix_ffi.a
+//!   cargo build --release -p pan-native-ffi
+//!   cp ../../target/release/libpan_native_ffi.a ./libgpuix_ffi.a
 
+mod anchored;
 mod gpui_view;
+mod motion;
+
 mod retained;
+mod style;
 
 use std::ffi::c_void;
 use std::io::IsTerminal;
@@ -148,7 +152,7 @@ pub extern "C" fn gpuix_ffi_init(
     let title = opts
         .get("title")
         .and_then(Value::as_str)
-        .unwrap_or("GPUIX")
+        .unwrap_or("PAN")
         .to_string();
     let width = opts
         .get("width")

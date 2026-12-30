@@ -14,7 +14,7 @@ import {
   render,
   resetRender,
 } from "../reconciler/renderer.js"
-import { handleGpuixEvent } from "../reconciler/event-registry.js"
+import { handlePanEvent } from "../reconciler/event-registry.js"
 import { SHOTS_DIR } from "./test-utils.js"
 
 const srcDir = fileURLToPath(new URL("..", import.meta.url))
@@ -105,34 +105,34 @@ describe("browser bundle safety", () => {
   })
 })
 
-describe("TestGpuixRenderer availability", () => {
+describe("TestPanRenderer availability", () => {
   it("exports a constructor, and a flag that is true only when construction works", () => {
-    const native = createRequire(import.meta.url)("@gpuix/native") as {
-      TestGpuixRenderer?: new (width?: number, height?: number) => unknown
-      hasTestGpuixRenderer?: () => boolean
+    const native = createRequire(import.meta.url)("@pan/native") as {
+      TestPanRenderer?: new (width?: number, height?: number) => unknown
+      hasTestPanRenderer?: () => boolean
     }
-    expect(typeof native.TestGpuixRenderer).toBe("function")
-    expect(native.hasTestGpuixRenderer?.()).toBe(hasNativeTestRenderer)
+    expect(typeof native.TestPanRenderer).toBe("function")
+    expect(native.hasTestPanRenderer?.()).toBe(hasNativeTestRenderer)
     if (hasNativeTestRenderer) {
-      const renderer = new native.TestGpuixRenderer!(1, 1)
+      const renderer = new native.TestPanRenderer!(1, 1)
       expect(renderer).toBeTruthy()
     } else {
-      expect(() => new native.TestGpuixRenderer!()).toThrow(
-        /macOS and Windows only.*wgpu cannot read a rendered image back yet.*GpuixRenderer still works/s
+      expect(() => new native.TestPanRenderer!()).toThrow(
+        /macOS and Windows only.*wgpu cannot read a rendered image back yet.*PanRenderer still works/s
       )
     }
   })
 
   it("rejects invalid options through the production promise bridge", async () => {
-    const native = createRequire(import.meta.url)("@gpuix/native") as {
-      GpuixRenderer: new () => {
+    const native = createRequire(import.meta.url)("@pan/native") as {
+      PanRenderer: new () => {
         promptForPaths(options: {
           files: boolean
           directories: boolean
         }): Promise<string[] | null>
       }
     }
-    const renderer = new native.GpuixRenderer()
+    const renderer = new native.PanRenderer()
 
     await expect(
       renderer.promptForPaths({ files: false, directories: false })
@@ -140,8 +140,8 @@ describe("TestGpuixRenderer availability", () => {
   })
 
   it("exports desktop window controls through the production renderer", () => {
-    const native = createRequire(import.meta.url)("@gpuix/native") as {
-      GpuixRenderer: new () => {
+    const native = createRequire(import.meta.url)("@pan/native") as {
+      PanRenderer: new () => {
         minimizeWindow(): void
         zoomWindow(): void
         toggleFullscreen(): void
@@ -149,7 +149,7 @@ describe("TestGpuixRenderer availability", () => {
         isFullscreen(): boolean
       }
     }
-    const renderer = new native.GpuixRenderer()
+    const renderer = new native.PanRenderer()
 
     for (const control of [
       () => renderer.minimizeWindow(),
@@ -254,10 +254,10 @@ describeNative("render()", () => {
       const err = new Error("Cannot read properties of undefined (reading 'map')")
       err.stack = [
         "Error: Cannot read properties of undefined (reading 'map')",
-        "    at MailMarkdown (/Users/morse/Documents/GitHub/gpuixlocal/mail/markdown.tsx:216:32)",
-        "    at MessageBlock (/Users/morse/Documents/GitHub/gpuixlocal/mail/app.tsx:288:5)",
-        "    at Pane (/Users/morse/Documents/GitHub/gpuixlocal/mail/app.tsx:313:5)",
-        "    at MailApp (/Users/morse/Documents/GitHub/gpuixlocal/mail/app.tsx:329:27)",
+        "    at MailMarkdown (/Users/morse/Documents/GitHub/panlocal/mail/markdown.tsx:216:32)",
+        "    at MessageBlock (/Users/morse/Documents/GitHub/panlocal/mail/app.tsx:288:5)",
+        "    at Pane (/Users/morse/Documents/GitHub/panlocal/mail/app.tsx:313:5)",
+        "    at MailApp (/Users/morse/Documents/GitHub/panlocal/mail/app.tsx:329:27)",
         "    at renderWithHooks (react-reconciler.development.js:3914:22)",
         "    at updateFunctionComponent (react-reconciler.development.js:6059:19)",
         "    at performUnitOfWork (react-reconciler.development.js:12649:22)",
@@ -349,11 +349,11 @@ describeNative("render()", () => {
       onEvent: () => observed.push("second"),
     })
 
-    handleGpuixEvent(
+    handlePanEvent(
       { elementId: 1, eventType: "windowKeyDown", key: "tab" },
       renderer
     )
-    handleGpuixEvent(
+    handlePanEvent(
       { elementId: 2, eventType: "windowKeyDown", key: "tab" },
       renderer
     )
@@ -517,7 +517,7 @@ describeNative("render()", () => {
       render(<text>automated</text>, { renderer })
       renderer.flush()
 
-      const automation = Reflect.get(globalThis, "gpuix")
+      const automation = Reflect.get(globalThis, "pan")
       expect(automation).toBeDefined()
       expect(await automation.getByText("automated").textContent()).toBe("automated")
     } finally {
@@ -525,7 +525,7 @@ describeNative("render()", () => {
       Reflect.deleteProperty(globalThis, "window")
     }
 
-    expect(Reflect.get(globalThis, "gpuix")).toBeUndefined()
+    expect(Reflect.get(globalThis, "pan")).toBeUndefined()
   })
 
   it("remounts under bun --hot without creating a new root", async () => {

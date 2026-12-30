@@ -1,7 +1,7 @@
-//! Retained element tree driven by the GPUIX mutation-batch protocol.
+//! Retained element tree driven by the PAN mutation-batch protocol.
 //!
 //! Matches `packages/native/src/renderer.rs::apply_batch_to_tree` opcodes so the
-//! static FFI backend consumes the exact batches emitted by `@gpuix/react`
+//! static FFI backend consumes the exact batches emitted by `@pan/react`
 //! (`ReactFiberConfig.ts` -> `MutationRenderer`). Styles are kept as raw JSON
 //! values and interpreted by the GPUI view when building a frame.
 
@@ -242,6 +242,9 @@ impl RetainedTree {
                     style: elem.style.clone(),
                     content: elem.content.clone(),
                     events: elem.events.clone(),
+                    custom_props: elem.custom_props.clone(),
+                    auto_focus: elem.auto_focus,
+                    parent: elem.parent,
                     children,
                 });
                 for child in elem.children.iter().copied() {
@@ -265,6 +268,11 @@ pub struct NodeSnapshot {
     pub style: Option<Value>,
     pub content: Option<String>,
     pub events: Vec<String>,
+    pub custom_props: HashMap<String, Value>,
+    /// Autofocus request carried over from `Element` (input/textarea).
+    pub auto_focus: bool,
+    #[allow(dead_code)]
+    pub parent: Option<u64>,
     pub children: Vec<u64>,
 }
 
@@ -272,6 +280,7 @@ pub struct NodeSnapshot {
 pub struct TreeSnapshot {
     pub root: Option<u64>,
     pub nodes: Vec<NodeSnapshot>,
+    #[allow(dead_code)]
     pub revision: u64,
 }
 

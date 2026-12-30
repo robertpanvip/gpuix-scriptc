@@ -81,7 +81,7 @@ the macOS temporary directory. No `NAPI_RS_NATIVE_LIBRARY_PATH` or external pack
 cd examples
 
 # Explicit entry and original name are needed for this generated loader in plain --compile.
-node-45631 build --compile chat.tsx ../packages/native/gpuix-native.darwin-arm64.node \
+node-45631 build --compile chat.tsx ../packages/native/pan-native.darwin-arm64.node \
   --asset-naming='[name].[ext]' --outfile ../tmp/node-aot/chat-compile
 
 # AOT finds and embeds the addon through the generated loader without that extra entry.
@@ -91,7 +91,7 @@ node-45631 build --compile --aot --trim chat.tsx --outfile ../tmp/node-aot/chat-
 ```
 
 **Plain `--compile chat.tsx` alone did not load the addon.** It built successfully, but
-startup reported missing `./gpuix-native.darwin-arm64.node`. Minification alone did not
+startup reported missing `./pan-native.darwin-arm64.node`. Minification alone did not
 fix it. The explicit asset entry above produced the working standalone JIT comparison.
 
 **Build cost is higher with AOT.** Initial timed builds took 0.15 s / 331.4 MiB peak RSS
@@ -216,7 +216,7 @@ turns. It changes only the entry's count, title, and asset import paths. It uses
 **Hardware:** macOS 26.7.1, ARM64, 18 logical CPUs, 48 GiB RAM. Initial load average was
 3.14 / 2.98 / 3.14. This was a shared, unpinned machine, not a dedicated benchmark host.
 
-**Launch:** `launch()` runs `/usr/bin/time -lp -o <file> <variant>`. `GPUIX_BACKGROUND=1`
+**Launch:** `launch()` runs `/usr/bin/time -lp -o <file> <variant>`. `PAN_BACKGROUND=1`
 sets `focus: false`; no app was activated. All runs set `NODE_ENV=production`. The same
 pre-existing release `.node` was used, with no native rebuild.
 

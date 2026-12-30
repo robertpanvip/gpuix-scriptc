@@ -91,7 +91,7 @@ interface KeystrokeFlags {
   stopped: boolean
 }
 
-const STATE_KEY = Symbol.for("@gpuix/native/renderer-states")
+const STATE_KEY = Symbol.for("@pan/native/renderer-states")
 
 /** Register an open overlay on this renderer's layer stack. */
 export function pushDismissLayer(
@@ -157,7 +157,7 @@ export function createRendererState(renderer: NativeRenderer): RendererState {
     attach(handlers = {}) {
       if (active) {
         throw new Error(
-          "This renderer already drives a mounted GPUIX root. One renderer owns one window, one native root id, and one event map, so a second root would silently take both over. Unmount the first root first."
+          "This renderer already drives a mounted PAN root. One renderer owns one window, one native root id, and one event map, so a second root would silently take both over. Unmount the first root first."
         )
       }
       generation += 1

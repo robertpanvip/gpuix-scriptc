@@ -1,6 +1,6 @@
 /**
  * Node + scriptc replacements for the Bun-specific APIs previously used by
- * GPUIX build/dev scripts.
+ * PAN build/dev scripts.
  *
  * - `buildBrowserBundle` uses esbuild (Node-native bundler) instead of Bun.build.
  * - `serveHttp` uses node:http instead of Bun.serve.

@@ -1,6 +1,6 @@
-/** Headless shadcn-shaped Tooltip components over GPUIX anchored layers. */
+/** Headless shadcn-shaped Tooltip components over PAN anchored layers. */
 
-import React, {
+import {
   createContext,
   forwardRef,
   useContext,
@@ -8,22 +8,24 @@ import React, {
   useMemo,
   useRef,
 } from "react"
-import type { ReactElement, ReactNode } from "react"
-import type { Props, PublicInstance } from "../types/host.js"
+import type { MutableRefObject, ReactElement } from "react"
+import type { ElementNode, Props, PublicInstance } from "../types/host.js"
 import {
   FloatingLayer,
   floatingRootStyle,
+  hostProps,
   renderSlot,
   useControllableState,
   DismissableLayer,
 } from "./floating.js"
 import type { FloatingContentProps } from "./floating.js"
+import { createProviderElement } from "./provider.js"
 
 interface TooltipProviderContextValue {
   delayDuration: number
   skipDelayDuration: number
   disableHoverableContent: boolean
-  lastClosedAt: React.MutableRefObject<number>
+  lastClosedAt: MutableRefObject<number>
 }
 
 const defaultProvider: TooltipProviderContextValue = {
@@ -36,7 +38,7 @@ const defaultProvider: TooltipProviderContextValue = {
 const TooltipProviderContext = createContext(defaultProvider)
 
 export interface TooltipProviderProps {
-  children: ReactNode
+  children: ElementNode
   delayDuration?: number
   skipDelayDuration?: number
   disableHoverableContent?: boolean
@@ -53,7 +55,7 @@ export function TooltipProvider({
     () => ({ delayDuration, skipDelayDuration, disableHoverableContent, lastClosedAt }),
     [delayDuration, skipDelayDuration, disableHoverableContent]
   )
-  return <TooltipProviderContext.Provider value={value}>{children}</TooltipProviderContext.Provider>
+  return createProviderElement(TooltipProviderContext, value, children)
 }
 
 interface TooltipContextValue {
@@ -74,8 +76,8 @@ function useTooltipContext(name: string): TooltipContextValue {
   return context
 }
 
-export interface TooltipProps extends Omit<Props, "children"> {
-  children?: ReactNode
+export interface TooltipProps extends Props {
+  children?: ElementNode
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -83,16 +85,16 @@ export interface TooltipProps extends Omit<Props, "children"> {
   disableHoverableContent?: boolean
 }
 
-export function Tooltip({
-  children,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  delayDuration,
-  disableHoverableContent,
-  style,
-  ...props
-}: TooltipProps): ReactElement {
+export function Tooltip(allProps: TooltipProps): ReactElement {
+  const {
+    children,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    delayDuration,
+    disableHoverableContent,
+    style,
+  } = allProps
   const provider = useContext(TooltipProviderContext)
   const [open, setOpenState] = useControllableState({
     value: openProp,
@@ -155,10 +157,13 @@ export function Tooltip({
     close,
   }
 
-  return (
-    <TooltipContext.Provider value={context}>
-      <div {...props} style={floatingRootStyle(style)}>{children}</div>
-    </TooltipContext.Provider>
+  return createProviderElement(
+    TooltipContext,
+    context,
+    renderSlot({
+      children,
+      props: hostProps(allProps, style),
+    })
   )
 }
 

@@ -1,5 +1,5 @@
 /**
- * A todo app rendered directly on the GPU by GPUIX.
+ * A todo app rendered directly on the GPU by PAN.
  *
  * Desktop:  bun run dev
  * Browser:  bun run web:build && bun run web:dev
@@ -10,7 +10,7 @@
  */
 
 import { useMemo, useRef, useState } from 'react'
-import { Button, motion, render } from '@gpuix/react'
+import { Button, motion, render } from '@pan/react'
 
 import iconCheck from './assets/icons/check.svg' with { type: 'text' }
 import iconCircleCheck from './assets/icons/circle-check.svg' with { type: 'text' }
@@ -95,7 +95,7 @@ const VIEWS: { id: ViewId; label: string; icon: IconName }[] = [
 ]
 
 const INITIAL: Todo[] = [
-  { id: 't1', title: 'Read the GPUIX quickstart', done: true, starred: false, today: true },
+  { id: 't1', title: 'Read the PAN quickstart', done: true, starred: false, today: true },
   { id: 't2', title: 'Draw the first window', done: true, starred: false, today: true },
   { id: 't3', title: 'Wire a native <input> to React state', done: false, starred: true, today: true },
   { id: 't4', title: 'Put a long list behind <virtual-list>', done: false, starred: false, today: true },
@@ -565,6 +565,6 @@ if (isEntryPoint) {
     trafficLightX: 16,
     trafficLightY: 17,
     // Agent checks need real GPU paint, not control of the user's keyboard.
-    focus: typeof process === 'undefined' || process.env.GPUIX_BACKGROUND !== '1',
+    focus: typeof process === 'undefined' || process.env.PAN_BACKGROUND !== '1',
   })
 }

@@ -1,5 +1,5 @@
 ---
-"@gpuix/native": minor
+"@pan/native": minor
 ---
 
 Post and dismiss OS notifications from the renderer with `notify`,

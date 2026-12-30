@@ -1,25 +1,25 @@
 /**
- * GPUIX Diff Viewer Example
+ * PAN Diff Viewer Example
  *
  * Ported from: https://github.com/remorses/critique/blob/87fba2b/src/diff.tsx
  *
- * Port of critique's diff.tsx from opentui to GPUIX.
+ * Port of critique's diff.tsx from opentui to PAN.
  * Renders unified or split diff views with syntax highlighting (shiki)
  * and word-level diff highlights inside a scrollable container.
  *
  * Key differences from opentui version:
- *   opentui <box>        → GPUIX <div>
- *   opentui <span fg>    → GPUIX <text style={{ color }}>  (inside flex-row div)
- *   opentui <span bg>    → GPUIX <text style={{ backgroundColor }}>
+ *   opentui <box>        → PAN <div>
+ *   opentui <span fg>    → PAN <text style={{ color }}>  (inside flex-row div)
+ *   opentui <span bg>    → PAN <text style={{ backgroundColor }}>
  *   opentui RGBA.fromInts → hex string "#RRGGBBAA"
- *   opentui onMouse       → GPUIX onClick
+ *   opentui onMouse       → PAN onClick
  *
  * Run with:  cd examples && bun run diff
  * Test with: cd examples && bun run test
  */
 
 import React, { useState } from "react"
-import { render } from "@gpuix/react"
+import { render } from "@pan/react"
 import { diffWords } from "diff"
 import {
   createHighlighter,
@@ -30,7 +30,7 @@ import {
 import type { StructuredPatchHunk as Hunk } from "diff"
 
 // ── Color constants ──────────────────────────────────────────────────
-// All colors as hex strings (GPUIX parses #RRGGBB, #RRGGBBAA, and rgba())
+// All colors as hex strings (PAN parses #RRGGBB, #RRGGBBAA, and rgba())
 
 const UNCHANGED_CODE_BG = "rgba(15, 15, 15, 1)"
 const ADDED_BG = "rgba(100, 250, 120, 0.047)"
@@ -175,7 +175,7 @@ function calculateSimilarity(str1: string, str2: string): number {
 }
 
 // ── Token rendering ──────────────────────────────────────────────────
-// In GPUIX, each token is a <text> with its own color inside a flex-row <div>.
+// In PAN, each token is a <text> with its own color inside a flex-row <div>.
 // This replaces opentui's <text><span fg={color}>...</span></text> pattern.
 
 function HighlightedTokens({ tokens }: { tokens: ThemedToken[] }) {
@@ -894,10 +894,10 @@ const isEntryPoint =
 
 if (isEntryPoint) {
   render(<App />, {
-    title: "GPUIX Diff Viewer",
+    title: "PAN Diff Viewer",
     width: 900,
     height: 600,
     // Agent checks need real GPU paint, not control of the user's keyboard.
-    focus: process.env.GPUIX_BACKGROUND !== "1",
+    focus: process.env.PAN_BACKGROUND !== "1",
   })
 }

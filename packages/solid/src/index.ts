@@ -11,7 +11,7 @@ export {
   spread,
   use,
 } from "./universal.js"
-export { createRoot, GpuixContext, useGpuix, useGpuixRequired } from "./root.js"
+export { createRoot, PanContext, usePan, usePanRequired } from "./root.js"
 export type { HostElement } from "./host.js"
 export { createRenderer, render, resetRender } from "./renderer.js"
 export {
@@ -87,9 +87,9 @@ export {
   resolveStyle,
   DismissableLayer,
 } from "./components/floating.js"
-export * from "@gpuix/native/host"
-export { GpuixRenderer, isTerminal } from "@gpuix/native"
-export type { EventModifiers, EventPayload, WindowOptions } from "@gpuix/native"
+export * from "@pan/native/host"
+export { PanRenderer, isTerminal } from "@pan/native"
+export type { EventModifiers, EventPayload, WindowOptions } from "@pan/native"
 export type { JSX, SolidHostProps } from "./jsx-runtime.js"
 export type { MotionDivProps } from "./components/motion.js"
 export type {

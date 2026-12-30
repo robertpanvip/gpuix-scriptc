@@ -2,7 +2,7 @@
 
 ## 0.11.0
 
-1. **Run an app inside the terminal.** `terminal: true` renders into the current terminal instead of a native window, on macOS and Linux. `GPUIX_TERMINAL=1` turns it on without a code change.
+1. **Run an app inside the terminal.** `terminal: true` renders into the current terminal instead of a native window, on macOS and Linux. `PAN_TERMINAL=1` turns it on without a code change.
 
    ```tsx
    render(<App />, { terminal: true })
@@ -10,12 +10,12 @@
 
    Frames render offscreen and are shown with the kitty graphics protocol, in kitty and Ghostty. On the same machine they go through shared memory. Over SSH each frame is sent inline, zlib compressed, with at most two frames in flight so input stays responsive. Mouse, hover, scroll, keyboard with key-up, paste, focus and resize all reach the app. ctrl-c quits, also from a focused text field. The terminal is restored on quit, SIGTERM, SIGINT, a native panic and `process.exit()`.
 
-   `isTerminal()`, exported by `@gpuix/react` and `@gpuix/solid`, tells an app it runs in a terminal, so it can drop the space reserved for the macOS traffic lights. See [Run in a terminal](./README.md#run-in-a-terminal).
+   `isTerminal()`, exported by `@pan/react` and `@pan/solid`, tells an app it runs in a terminal, so it can drop the space reserved for the macOS traffic lights. See [Run in a terminal](./README.md#run-in-a-terminal).
 
 2. **Add a headless `Dialog`, and make Escape close only the top overlay.** Same parts as Base UI:
 
    ```tsx
-   import * as Dialog from '@gpuix/react/dialog' // or '@gpuix/solid/dialog'
+   import * as Dialog from '@pan/react/dialog' // or '@pan/solid/dialog'
 
    <Dialog.Root>
      <Dialog.Trigger>Settings</Dialog.Trigger>
@@ -62,7 +62,7 @@
 4. **Visible keyboard focus, and a headless `Button`.**
 
    ```tsx
-   import { Button } from '@gpuix/react/button' // or '@gpuix/solid/button'
+   import { Button } from '@pan/react/button' // or '@pan/solid/button'
 
    <Button onClick={save} disabled={saving}>Save</Button>
    <div tabIndex={0} style={{ focusVisible: { outlineWidth: 2, outlineColor: '#89b4fa', outlineOffset: 2 } }} />
@@ -74,7 +74,7 @@
    - small pointer jitter (under 8px) no longer ends keyboard focus styles
    - `Button` is a tab stop with `role="button"` that fires `onClick` on press, Enter key down and Space key up. `disabled` removes it from the Tab order, `focusableWhenDisabled` keeps it. `buttonProps()` gives the same behavior to your own parts
 
-5. **Add `createPortal(children, target)` to `@gpuix/react`.** It mounts children into an element that is already mounted. Take `target` from a `ref`. Use it for a toast layer, a drag preview or an overlay root. See "Portals" in the README.
+5. **Add `createPortal(children, target)` to `@pan/react`.** It mounts children into an element that is already mounted. Take `target` from a `ref`. Use it for a toast layer, a drag preview or an overlay root. See "Portals" in the README.
 
 6. **Add `onLayout` and `onScrollChange` events.**
 
@@ -106,13 +106,13 @@
 
 11. **Add `getElementsAt(x, y)`**, like the DOM's `elementsFromPoint`. It returns the elements under a window point, topmost first, and respects clipping, `pointerEvents: "none"` and deferred `<anchored>` layers. The test renderer has it too.
 
-12. **Add `collectGarbageWhenIdle()`** to `@gpuix/react`. It runs one full garbage collection after the app stops committing for a while, so a long session's heap comes back down after a burst of work. It returns a function that stops it.
+12. **Add `collectGarbageWhenIdle()`** to `@pan/react`. It runs one full garbage collection after the app stops committing for a while, so a long session's heap comes back down after a burst of work. It returns a function that stops it.
 
 13. **macOS frames follow the display link** instead of an 8 ms timer. The pump stays non-blocking, so Bun and Node.js I/O run between frames. A 100 ms fallback handles hidden windows. `startFrameLoop(renderer, { frameMs })` keeps timer polling, and `renderer.setFrameWakeCallback(callback | null)` exposes the native wake for manual pumps.
 
-14. **Windows ARM64 builds.** `@gpuix/native-win32-arm64-msvc` ships alongside x64, and the release includes `example-chat-aarch64-pc-windows-msvc.exe`. Use an ARM64 Node.js or Bun to load it. The chat example now keeps the native Windows title bar.
+14. **Windows ARM64 builds.** `@pan/native-win32-arm64-msvc` ships alongside x64, and the release includes `example-chat-aarch64-pc-windows-msvc.exe`. Use an ARM64 Node.js or Bun to load it. The chat example now keeps the native Windows title bar.
 
-15. **`@gpuix/react` uses `react-reconciler@^0.33.0` and peers on `react@^19.2.0`.** Apps on React 19.2 no longer need an override.
+15. **`@pan/react` uses `react-reconciler@^0.33.0` and peers on `react@^19.2.0`.** Apps on React 19.2 no longer need an override.
 
 16. **Fixed Linux apps opening no window under X11.** GPUI's Wayland and X11 compositor selection is now enabled in release builds.
 
@@ -136,13 +136,13 @@
 22. **Faster and leaner**
 
     - a re-render no longer resends styles and custom props that did not change, and `applyBatch` repaints only when a batch changes something drawn
-    - `root.render()` no longer re-renders every `useGpuix()` consumer. A find bar keystroke in the chat example dropped from about 9 ms to 0.2 ms
+    - `root.render()` no longer re-renders every `usePan()` consumer. A find bar keystroke in the chat example dropped from about 9 ms to 0.2 ms
     - `<div>` and `<text>` no longer carry a hidden child to record bounds, so a frame is about 15% cheaper
     - idle frames no longer walk the whole tree to find focusable elements, about a third less CPU on large trees
     - find-in-page compiles the query once per keystroke
     - a 75,000-element chat uses 33.6 MB of native tree heap instead of 44.5 MB, and React releases temporary child lists after mount
 
-    `@gpuix/native/host` exports `sameMutationValue(left, right)` and `EVENT_TYPE_BY_PROP` for adapters.
+    `@pan/native/host` exports `sameMutationValue(left, right)` and `EVENT_TYPE_BY_PROP` for adapters.
 
 Fixes https://github.com/remorses/gpuix/issues/73
 Fixes https://github.com/remorses/gpuix/issues/77
@@ -158,28 +158,28 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 0.10.0
 
-1. **Add the official Solid 1 renderer** as `@gpuix/solid`. Solid applications run through normal Bun commands with a preload. The framework-neutral JavaScript runtime now lives in `@gpuix/native`.
+1. **Add the official Solid 1 renderer** as `@pan/solid`. Solid applications run through normal Bun commands with a preload. The framework-neutral JavaScript runtime now lives in `@pan/native`.
 
    ```bash
-   node add --exact @gpuix/solid @gpuix/native solid-js
+   node add --exact @pan/solid @pan/native solid-js
    ```
 
    ```json
    {
      "compilerOptions": {
        "jsx": "preserve",
-       "jsxImportSource": "@gpuix/solid"
+       "jsxImportSource": "@pan/solid"
      }
    }
    ```
 
    ```toml
-   preload = ["@gpuix/solid/preload"]
+   preload = ["@pan/solid/preload"]
    ```
 
    ```tsx
    import { createSignal } from 'solid-js'
-   import { render } from '@gpuix/solid'
+   import { render } from '@pan/solid'
 
    const [count, setCount] = createSignal(0)
 
@@ -190,16 +190,16 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ))
    ```
 
-   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@gpuix/solid/preload`, and `@gpuix/solid/node-plugin` for production `Bun.build` calls. Pin `@gpuix/solid` and `@gpuix/native` to the same exact version.
+   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@pan/solid/preload`, and `@pan/solid/node-plugin` for production `Bun.build` calls. Pin `@pan/solid` and `@pan/native` to the same exact version.
 
-   Framework-neutral APIs are now available from `@gpuix/native/host`, `@gpuix/native/testing`, and `@gpuix/native/automation`. React keeps its current public imports as adapters and re-exports. The native package now exposes an ESM loader by default; its explicit CommonJS condition remains for the documented Hermes runtime.
+   Framework-neutral APIs are now available from `@pan/native/host`, `@pan/native/testing`, and `@pan/native/automation`. React keeps its current public imports as adapters and re-exports. The native package now exposes an ESM loader by default; its explicit CommonJS condition remains for the documented Hermes runtime.
 
    Empty text nodes take zero layout space instead of a full line. Solid's universal renderer creates an empty placeholder for every dynamic hole (`<Show>`, `<For>`, `{cond && <x/>}`). Those placeholders no longer stretch flex columns. React never emits empty text nodes, so this is a no-op for React apps.
 
 2. **Add exit animations for `motion.div`** through an `AnimatePresence` API shaped like Motion for React.
 
    ```tsx
-   import { AnimatePresence, motion } from '@gpuix/react'
+   import { AnimatePresence, motion } from '@pan/react'
 
    function Toast({ show }: { show: boolean }) {
      return (
@@ -222,7 +222,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    React keeps the leaving node mounted. Native motion tweens to `exit`, then `motionComplete` lets `AnimatePresence` unmount it. Without `AnimatePresence`, unmount is still immediate. Give each leaving child a unique `key`.
 
-   Completion stays tied to the target that started it, including no-op targets, and offscreen virtual-list rows finish without being painted. A partial exit target also keeps animated properties it does not replace. `@gpuix/solid` exports the same `AnimatePresence` and `motion` APIs.
+   Completion stays tied to the target that started it, including no-op targets, and offscreen virtual-list rows finish without being painted. A partial exit target also keeps animated properties it does not replace. `@pan/solid` exports the same `AnimatePresence` and `motion` APIs.
 
 3. **Add live image uploads and `scrollIntoView` on host refs.** `<img>` refs can push image bytes without a data URL or JSON mutation:
 
@@ -246,7 +246,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Add native desktop window controls** to the renderer.
 
    ```tsx
-   const renderer = useGpuixRequired()
+   const renderer = usePanRequired()
 
    renderer.minimizeWindow?.()
    renderer.zoomWindow?.()
@@ -299,16 +299,16 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    The event fires once per real change, including a clear. An unchanged frame does not fire.
 
-2. **Fix a live-window panic on ordinary mouse clicks and text-selection drags.** A physical left click aborted the app with `cannot update GpuixView while it is already being updated`. AppKit dispatches the event with the root view already leased, and GPUIX then nested-updated that same view from the text-selection mouse-up listener.
+2. **Fix a live-window panic on ordinary mouse clicks and text-selection drags.** A physical left click aborted the app with `cannot update PanView while it is already being updated`. AppKit dispatches the event with the root view already leased, and PAN then nested-updated that same view from the text-selection mouse-up listener.
 
    A tap now skips drag-end cleanup when no drag was active. Real selection-drag move and end work run after the current GPUI effect cycle, so the root lease is released first.
 
    Fixes https://github.com/remorses/gpuix/issues/38
 
-3. **Pin `@gpuix/react` and `@gpuix/native` to the same exact version.** GPUIX is still pre-1.0. A new release can break either package. `@gpuix/react` depends on `@gpuix/native` with a version range, so that range can install a newer native binary under an older React package. Add both as direct dependencies and upgrade them together.
+3. **Pin `@pan/react` and `@pan/native` to the same exact version.** PAN is still pre-1.0. A new release can break either package. `@pan/react` depends on `@pan/native` with a version range, so that range can install a newer native binary under an older React package. Add both as direct dependencies and upgrade them together.
 
    ```bash
-   node add --exact @gpuix/react @gpuix/native react
+   node add --exact @pan/react @pan/native react
    ```
 
 ## 0.8.0
@@ -362,7 +362,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    The child must forward its ref and host props. Native hover, event ids, disabled state, selection, and popup close stay on one hit target.
 
-   `@gpuix/react` now exports `Props`, `GpuixTheme`, `GpuixMetrics`, `InputProps`, `AnchoredProps`, and the other host prop types. Import `FloatingLayer` and `renderSlot` from `@gpuix/react/floating`. `getElementBounds(id)` is on the live renderer and returns `{ x, y, width, height }`, or `null`. `getFocusedElementId()`, `focusNextWithin(id)`, and `focusPreviousWithin(id)` walk GPUI's painted tab map. `visibility: "hidden"` maps to GPUI `invisible()`, so a hidden tab stop is skipped.
+   `@pan/react` now exports `Props`, `PanTheme`, `PanMetrics`, `InputProps`, `AnchoredProps`, and the other host prop types. Import `FloatingLayer` and `renderSlot` from `@pan/react/floating`. `getElementBounds(id)` is on the live renderer and returns `{ x, y, width, height }`, or `null`. `getFocusedElementId()`, `focusNextWithin(id)`, and `focusPreviousWithin(id)` walk GPUI's painted tab map. `visibility: "hidden"` maps to GPUI `invisible()`, so a hidden tab stop is skipped.
 
    Fixes https://github.com/remorses/gpuix/issues/59
 
@@ -379,10 +379,10 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    `event.paths` is `string[]`: absolute Unicode filesystem paths. `event.x` and `event.y` are the drop point in window pixels. An empty drop, or a drop that contains a non-Unicode path, does not fire. Works on `div`, `text`, `img`, `svg`, `input`, `textarea`, `code`, `markdown`, `diff`, and `anchored`. `<virtual-list>` does not take this event; wrap it in a `div`. Desktop only.
 
-4. **Add `checkUpdate()` on `@gpuix/native` so a packaged app can update itself from GitHub Releases.** HTTP uses the same `reqwest_client` as `<img>`. There is no second native addon and no feed JSON.
+4. **Add `checkUpdate()` on `@pan/native` so a packaged app can update itself from GitHub Releases.** HTTP uses the same `reqwest_client` as `<img>`. There is no second native addon and no feed JSON.
 
    ```tsx
-   import { checkUpdate } from '@gpuix/native'
+   import { checkUpdate } from '@pan/native'
 
    const update = await checkUpdate('0.1.0', {
      endpoints: ['https://github.com/OWNER/REPO/releases/latest'],
@@ -478,7 +478,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     Fixes https://github.com/remorses/gpuix/issues/41
 
-13. **Keep Bun responsive while GPUIX pumps embedded AppKit events on macOS.** `GpuixRenderer.tick()` now drains only native work that is ready. It no longer waits for a display-link wake, so continuously producing PTYs, timers, promises, and sockets can make progress between frames.
+13. **Keep Bun responsive while PAN pumps embedded AppKit events on macOS.** `PanRenderer.tick()` now drains only native work that is ready. It no longer waits for a display-link wake, so continuously producing PTYs, timers, promises, and sockets can make progress between frames.
 
     Fixes https://github.com/remorses/gpuix/issues/39
 
@@ -488,9 +488,9 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 15. **Keep an element's style when React hides it.** `hideInstance` used to send `{ visibility: "hidden" }` and drop every other declaration. Suspense retries and hidden Activity trees then lost their layout box. The hide now keeps the existing style and only adds `visibility: "hidden"`. Hover and active still drop. `unhideInstance` restores the style React passed in.
 
-16. **Stop the browser chat example from dying before the WebGPU window opens.** The error overlay no longer reads `process.platform` at module load. Window-key listeners and `focusElement()` calls made while the asynchronous WebGPU window opens are queued until the window exists. Applications can focus an input from a mount effect without a `GPUIX web window is not ready` startup error.
+16. **Stop the browser chat example from dying before the WebGPU window opens.** The error overlay no longer reads `process.platform` at module load. Window-key listeners and `focusElement()` calls made while the asynchronous WebGPU window opens are queued until the window exists. Applications can focus an input from a mount effect without a `PAN web window is not ready` startup error.
 
-17. **Document how to ship a GPUIX React app on [hermes-node](https://github.com/tmikov/hermes-node).** The guide is at `website/src/guides/hermes.mdx` and is linked from the README. It covers the macOS rebuild, `node build --format=cjs`, wrapping the two files in a `.app` with [cargo-packager](https://github.com/crabnebula-dev/cargo-packager), shrinking the `.node`, and the measured ship set.
+17. **Document how to ship a PAN React app on [hermes-node](https://github.com/tmikov/hermes-node).** The guide is at `website/src/guides/hermes.mdx` and is linked from the README. It covers the macOS rebuild, `node build --format=cjs`, wrapping the two files in a `.app` with [cargo-packager](https://github.com/crabnebula-dev/cargo-packager), shrinking the `.node`, and the measured ship set.
 
 ## 0.7.0
 
@@ -527,7 +527,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Fixes https://github.com/remorses/gpuix/issues/35
 
-3. **Applications now own Tab key behavior.** GPUIX no longer binds Tab or Shift+Tab to focus traversal. Both keys reach normal element keyboard handlers and the renderer-level `onKeyDown` callback, so terminals and editors can process them directly.
+3. **Applications now own Tab key behavior.** PAN no longer binds Tab or Shift+Tab to focus traversal. Both keys reach normal element keyboard handlers and the renderer-level `onKeyDown` callback, so terminals and editors can process them directly.
 
    Applications that want focus traversal can call the direct GPUI wrappers from the renderer callback:
 
@@ -545,25 +545,25 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Fixes https://github.com/remorses/gpuix/issues/36
 
-4. **Export `TestGpuixRenderer` consistently on every platform.** macOS and Windows builds with test support construct the GPU renderer. Linux and other builds without test support now throw a clear availability error instead of `TypeError: TestGpuixRenderer is not a constructor`.
+4. **Export `TestPanRenderer` consistently on every platform.** macOS and Windows builds with test support construct the GPU renderer. Linux and other builds without test support now throw a clear availability error instead of `TypeError: TestPanRenderer is not a constructor`.
 
    ```ts
-   import { TestGpuixRenderer, hasTestGpuixRenderer } from '@gpuix/native'
+   import { TestPanRenderer, hasTestPanRenderer } from '@pan/native'
 
-   if (hasTestGpuixRenderer()) {
-     const renderer = new TestGpuixRenderer()
+   if (hasTestPanRenderer()) {
+     const renderer = new TestPanRenderer()
    }
    ```
 
-   `@gpuix/react/testing` exposes the matching `hasNativeTestRenderer` guard. `GpuixRenderer` is unchanged and continues to work on Linux.
+   `@pan/react/testing` exposes the matching `hasNativeTestRenderer` guard. `PanRenderer` is unchanged and continues to work on Linux.
 
    Fixes https://github.com/remorses/gpuix/issues/30
 
-5. **Fix blurry Windows text above 100% display scaling.** The native UI thread requests Per-Monitor V2 DPI awareness before GPUI creates a window, so Windows no longer bitmap-stretches GPUIX apps hosted by Node or Bun. Processes that already have Per-Monitor V2 awareness keep their existing configuration.
+5. **Fix blurry Windows text above 100% display scaling.** The native UI thread requests Per-Monitor V2 DPI awareness before GPUI creates a window, so Windows no longer bitmap-stretches PAN apps hosted by Node or Bun. Processes that already have Per-Monitor V2 awareness keep their existing configuration.
 
    Fixes https://github.com/remorses/gpuix/issues/31
 
-6. **Quit after the last window closes on Windows and Linux.** Closing the final GPUIX window now ends the Node or Bun process, matching macOS. `tick()` reports when the native UI thread has ended, and `render()` exits on that signal.
+6. **Quit after the last window closes on Windows and Linux.** Closing the final PAN window now ends the Node or Bun process, matching macOS. `tick()` reports when the native UI thread has ended, and `render()` exits on that signal.
 
    Fixes https://github.com/remorses/gpuix/issues/32
 
@@ -602,7 +602,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ```tsx
    render(<App />, {
      title: 'Notes',
-     focus: process.env.GPUIX_BACKGROUND !== '1',
+     focus: process.env.PAN_BACKGROUND !== '1',
    })
    ```
 
@@ -612,10 +612,10 @@ Fixes https://github.com/remorses/gpuix/issues/99
    const app = await launch({
      command: 'node',
      args: ['app.tsx'],
-     env: { GPUIX_BACKGROUND: '1' },
+     env: { PAN_BACKGROUND: '1' },
    })
 
-   await app.getByTestId('composer').fill('hello gpuix')
+   await app.getByTestId('composer').fill('hello pan')
    await app.getByTestId('composer').press('enter')
    ```
 
@@ -660,7 +660,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Style and custom-prop payloads are JSON values inside that batch, not nested JSON strings.
 
-5. **The WebGPU examples are available online.** https://gpuix.dev/chat-example/ runs the GPUIX chat example in the browser and shows a lightweight loading state while the Wasm renderer starts. The example now uses GPUIX branding and describes the React-to-GPUI architecture accurately. The bidirectional history example is also available from the browser development server at `/infinite`.
+5. **The WebGPU examples are available online.** https://pan.dev/chat-example/ runs the PAN chat example in the browser and shows a lightweight loading state while the Wasm renderer starts. The example now uses PAN branding and describes the React-to-GPUI architecture accurately. The bidirectional history example is also available from the browser development server at `/infinite`.
 
 6. **Native releases now ship one prebuilt target per OS.** The package supports the architecture most commonly used on each platform:
 
@@ -687,18 +687,18 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 0.5.1
 
-1. **Fixed `@gpuix/react/testing` reporting no native renderer when installed from npm.** `hasNativeTestRenderer` was always `false`, so every suite that guards on it skipped silently:
+1. **Fixed `@pan/react/testing` reporting no native renderer when installed from npm.** `hasNativeTestRenderer` was always `false`, so every suite that guards on it skipped silently:
 
    ```
    Test Files  1 skipped (1)
         Tests  6 skipped (6)
    ```
 
-   `testing.js` ships as ESM and loaded the addon with a bare `require("@gpuix/native")`. Node has no `require` in ESM. Inside this repository vitest inlines the workspace package and provides one, so the suite here always passed; installed from npm the package is externalized and run by Node, the call threw, and the `catch` reported native as missing. It now uses `createRequire(import.meta.url)`.
+   `testing.js` ships as ESM and loaded the addon with a bare `require("@pan/native")`. Node has no `require` in ESM. Inside this repository vitest inlines the workspace package and provides one, so the suite here always passed; installed from npm the package is externalized and run by Node, the call threw, and the `catch` reported native as missing. It now uses `createRequire(import.meta.url)`.
 
 ## 0.5.0
 
-1. **GPUIX apps now run in the browser.** The same React tree renders through GPUI's browser platform on WebGPU, with a WebGL2 fallback. `RetainedTree`, `GpuixView`, styles, and text painting are shared with desktop, so events, selects, comboboxes, inputs, motion, and GPUI scroll gestures all work through a Wasm-to-JavaScript callback bridge. napi-rs stays the desktop bridge; wasm-bindgen starts `gpui_web` in the page.
+1. **PAN apps now run in the browser.** The same React tree renders through GPUI's browser platform on WebGPU, with a WebGL2 fallback. `RetainedTree`, `PanView`, styles, and text painting are shared with desktop, so events, selects, comboboxes, inputs, motion, and GPUI scroll gestures all work through a Wasm-to-JavaScript callback bridge. napi-rs stays the desktop bridge; wasm-bindgen starts `gpui_web` in the page.
 
    ```sh
    npm run web       # build the Wasm if it is missing, then serve with HMR
@@ -710,12 +710,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
    Browser apps always expose the automation API on `globalThis`, so Playwright or Playwriter can drive them by evaluating in the page:
 
    ```ts
-   await globalThis.gpuix.getByTestId('send').click()
-   await globalThis.gpuix.getByTestId('composer').fill('hello')
-   await globalThis.gpuix.clock.fastForward(200)
+   await globalThis.pan.getByTestId('send').click()
+   await globalThis.pan.getByTestId('composer').fill('hello')
+   await globalThis.pan.clock.fastForward(200)
    ```
 
-   Two rules for a browser entry, both learned the hard way: never call `import.meta.hot.accept("./your-app", ...)` in the entry file, because Bun runs the dependency-accept callback even when the module already self-accepted for Fast Refresh and the remount wipes every hook; and keep the `@gpuix/native` import out of any Refresh boundary, because the Wasm half is a singleton and `WebGpuixRenderer::init` fails with `GPUIX web is already running`.
+   Two rules for a browser entry, both learned the hard way: never call `import.meta.hot.accept("./your-app", ...)` in the entry file, because Bun runs the dependency-accept callback even when the module already self-accepted for Fast Refresh and the remount wipes every hook; and keep the `@pan/native` import out of any Refresh boundary, because the Wasm half is a singleton and `WebPanRenderer::init` fails with `PAN web is already running`.
 
    Browser-specific fixes that landed with it: the debug frame overlay works on Wasm (`render(<App />, { debugFrameOverlay: 'full' })`), macOS browsers get Option+Left / Option+Right word navigation in inputs, diagonal resize cursors point the right way, and GPUI Web's IME bridge is fully hidden so host `input` CSS can no longer unhide a stray text field at the top of the page.
 
@@ -729,12 +729,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
    </div>
    ```
 
-   It reaches `<text>`, `<code>`, `<markdown>` and `<diff>` with no extra props, because every string GPUIX paints goes through the same funnel.
+   It reaches `<text>`, `<code>`, `<markdown>` and `<diff>` with no extra props, because every string PAN paints goes through the same funnel.
 
    `useTextSearch` owns the cursor and the count, so a find bar needs no effects:
 
    ```tsx
-   import { useTextSearch } from '@gpuix/react'
+   import { useTextSearch } from '@pan/react'
 
    const search = useTextSearch({ query })
 
@@ -763,7 +763,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    A `<virtual-list>` never builds off-screen rows, so the app supplies both numbers with the new `findRanges` export, which runs the same algorithm as the native matcher on a string you give it:
 
    ```tsx
-   import { findRanges, useTextSearch } from '@gpuix/react'
+   import { findRanges, useTextSearch } from '@pan/react'
 
    const perRow = useMemo(
      () => rows.map((row) => findRanges({ text: row.text, query }).length),
@@ -853,14 +853,14 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    ```ts
    await app.getByTestId('composer').click()
-   await app.getByTestId('composer').fill('hello gpuix')
+   await app.getByTestId('composer').fill('hello pan')
    ```
 
    `bounds()` and `click()` threw `Element has no painted bounds`, because a custom element paints itself and the editor never attached the automation bounds tracker; the only workaround was a hard-coded pixel coordinate. In the browser, `fill()` and `press()` threw `GPUI browser input is unavailable`: the client looked for `input[data-gpui-input]`, and [zed-industries/zed#63201](https://github.com/zed-industries/zed/pull/63201) replaced that element with a `<textarea>`. It now matches the attribute alone, exported as `IME_MIRROR_SELECTOR`.
 
    `<img>`, `<svg>`, `<anchored>`, `<diff>` and `<markdown>` do register painted bounds now too, so a `testId` on `<markdown>` no longer returns null, and `TestRenderer.findByTestId()` resolves it from the retained tree.
 
-7. **macOS apps have a menu bar**, so `⌘Q`, `⌘H`, `⌥⌘H`, `⌘M` and `⌘W` work. GPUI never calls `NSApplication.setMainMenu:`, so `NSApp.mainMenu` stayed nil, macOS painted nothing next to the Apple menu, and there was no way to quit a GPUIX app from the keyboard.
+7. **macOS apps have a menu bar**, so `⌘Q`, `⌘H`, `⌥⌘H`, `⌘M` and `⌘W` work. GPUI never calls `NSApplication.setMainMenu:`, so `NSApp.mainMenu` stayed nil, macOS painted nothing next to the Apple menu, and there was no way to quit a PAN app from the keyboard.
 
    ```
    Apple    <executable>             Window
@@ -958,13 +958,13 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     A 5,000-row chat also stops rebuilding virtual-list focus maps on every GPUI frame, so sidebar motion and caret blink no longer pay that cost per tick, and custom-element props are only re-parsed when a retained value actually changes. `getAutomationTree()` stops serializing style, events, and custom props, which took a 5k-row tree from about 110ms to about 22ms, so `getByTestId().click()` is no longer dominated by encoding unused style maps.
 
-13. **The install is about 8x smaller.** `@gpuix/native` packed every platform binary into the main tarball through a `*.node` glob, on top of the six per-platform packages that `optionalDependencies` already resolves. A hello-world install paid for all of it:
+13. **The install is about 8x smaller.** `@pan/native` packed every platform binary into the main tarball through a `*.node` glob, on top of the six per-platform packages that `optionalDependencies` already resolves. A hello-world install paid for all of it:
 
     ```
     node_modules                       254M
-    ├── @gpuix/native                  185M  ◄── all six binaries, unused
-    ├── @gpuix/native-darwin-arm64      23M  ◄── the one that loads
-    └── @gpuix/react                   544K
+    ├── @pan/native                  185M  ◄── all six binaries, unused
+    ├── @pan/native-darwin-arm64      23M  ◄── the one that loads
+    └── @pan/react                   544K
     ```
 
     Only the loader, the types, the browser entry, and the Wasm build ship in the main package now. Nothing changes at runtime.
@@ -972,7 +972,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 14. **Fixed Windows x64 native binding failing to load with `ERR_DLOPEN_FAILED`.** The published `.node` statically imported `TaskDialogIndirect` from comctl32 v6 and `u_strlen` from `icuuc.dll`. Node and Bun do not activate comctl32 v6, so Windows resolved the old comctl32 and `LoadLibrary` failed before any JS ran.
 
     ```bash
-    node -e "require('@gpuix/native'); console.log('OK')"
+    node -e "require('@pan/native'); console.log('OK')"
     ```
 
 15. **Every CSS `cursor` keyword GPUI can paint is supported**, not just `pointer` and `default`. Resize and drag cursors are what tell a user that an edge can be trimmed or a clip can be grabbed; until now `col-resize` was silently dropped.
@@ -1061,23 +1061,23 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     Copying across interpolated text is fixed too. `<text>Hello {name}!</text>` is three painted runs of one line, and selecting across them used to copy them joined with newlines. Runs now carry the parent host element they belong to, so the same selection yields `Hello Tommy!`, while `<code>`, `<diff>` and `<markdown>` keep one line per line.
 
-22. **Fixed `key` on every GPUIX element.** A list built with `.map()` failed to typecheck, so any real app broke on the first `tsc` run:
+22. **Fixed `key` on every PAN element.** A list built with `.map()` failed to typecheck, so any real app broke on the first `tsc` run:
 
     ```
     error TS2322: Type '{ key: string; ... }' is not assignable to type 'Props'.
       Property 'key' does not exist on type 'Props'.
     ```
 
-    `key` lives on `Props` now, next to `ref`. It cannot live on `JSX.IntrinsicAttributes`, because TypeScript 5 ignores that member for intrinsic elements. Every element prop type extends `Props`, so `<div>`, `<text>`, `<img>`, `<svg>`, `<canvas>`, `<input>`, `<textarea>`, `<anchored>`, `<code>`, `<diff>`, `<markdown>` and `<virtual-list>` accept `key` again, and so do `motion.div`, Select, Combobox and Tooltip. `@gpuix/react/jsx-dev-runtime` types also match the runtime file now: they re-exported `jsx` and `jsxs` from `react/jsx-dev-runtime`, which exports only `jsxDEV`.
+    `key` lives on `Props` now, next to `ref`. It cannot live on `JSX.IntrinsicAttributes`, because TypeScript 5 ignores that member for intrinsic elements. Every element prop type extends `Props`, so `<div>`, `<text>`, `<img>`, `<svg>`, `<canvas>`, `<input>`, `<textarea>`, `<anchored>`, `<code>`, `<diff>`, `<markdown>` and `<virtual-list>` accept `key` again, and so do `motion.div`, Select, Combobox and Tooltip. `@pan/react/jsx-dev-runtime` types also match the runtime file now: they re-exported `jsx` and `jsxs` from `react/jsx-dev-runtime`, which exports only `jsxDEV`.
 
-23. **Abandoned concurrent renders stay out of the native mutation queue.** React may throw away a Suspense render. GPUIX waits until commit before it creates native elements, so fallback text paints and abandoned text does not. Unchanged click handlers also stay registered across rerenders, because the whole handler map is no longer cleared before every update.
+23. **Abandoned concurrent renders stay out of the native mutation queue.** React may throw away a Suspense render. PAN waits until commit before it creates native elements, so fallback text paints and abandoned text does not. Unchanged click handlers also stay registered across rerenders, because the whole handler map is no longer cleared before every update.
 
 24. **Each React root owns its event handler map.** Two `createTestRoot()` trees can both start at id `1` without overwriting each other's handlers, and a remount on the same native renderer keeps allocating new ids, so a late event from the old tree cannot hit a new handler that reused id `1`.
 
-    **Migration:** `resetIdCounter()` is gone, and `handleGpuixEvent` needs the renderer that produced the event:
+    **Migration:** `resetIdCounter()` is gone, and `handlePanEvent` needs the renderer that produced the event:
 
     ```ts
-    handleGpuixEvent(event, renderer)
+    handlePanEvent(event, renderer)
     ```
 
 25. **Native `<markdown>` wraps in flex columns.** A markdown node in a flex row kept its max-content width, so a long paragraph or list item blew past the parent. The root and each text block shrink with `min-width: 0` now, and a fenced block inside `<markdown>` matches `<code>`: long lines scroll on X and leave the vertical wheel on the parent.
@@ -1092,7 +1092,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
     </div>
     ```
 
-26. **The test renderer runs on Windows** through GPUI's DirectX renderer: `TestGpuixRenderer`, `createTestRoot()`, native input simulation, and PNG screenshot capture. A live window can call `captureScreenshot()` there too. Linux stays unavailable until GPUI ships its pending wgpu headless renderer.
+26. **The test renderer runs on Windows** through GPUI's DirectX renderer: `TestPanRenderer`, `createTestRoot()`, native input simulation, and PNG screenshot capture. A live window can call `captureScreenshot()` there too. Linux stays unavailable until GPUI ships its pending wgpu headless renderer.
 
     The test app also releases its custom elements before the GPUI app goes away. `<input>` keeps a GPUI entity handle, and GPUI's leak detector panics if one outlives the app, which killed the whole vitest worker on Windows after every test in the file had already passed. `createTestRoot({ width, height })` does not size the window on Windows yet: it opens at the display size. Tracked in [#21](https://github.com/remorses/gpuix/issues/21).
 
@@ -1125,12 +1125,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
 28. **A Quickstart and a todo starter app.** The README described the architecture and the mutation protocol before it ever said how to install the packages, and never mentioned `jsxImportSource`, which is required: without it TypeScript falls back to DOM types and `<virtual-list>`, `<markdown>`, `<code>` and `style.hover` all fail.
 
     ```bash
-    node add @gpuix/react react
+    node add @pan/react react
     node add -d @types/react typescript
     ```
 
     ```json
-    { "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@gpuix/react" } }
+    { "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@pan/react" } }
     ```
 
     `example-app/` is a complete todo app in one file, with scripts already wired:
@@ -1144,9 +1144,9 @@ Fixes https://github.com/remorses/gpuix/issues/99
     | `npm run test` | Vitest against the GPU test renderer |
     | `npm run typecheck` | `tsc --noEmit` |
 
-    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@gpuix/react` from `workspace:^` to a version range, and run `npm install`.
+    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@pan/react` from `workspace:^` to a version range, and run `npm install`.
 
-29. **A video-editor timeline example**, to answer whether GPUIX can carry a real editing surface. It drags clips between tracks, trims both edges with snapping, scrubs a playhead, marquee-selects, zooms under the pointer, and pans on both axes with a frozen ruler and a frozen track column.
+29. **A video-editor timeline example**, to answer whether PAN can carry a real editing surface. It drags clips between tracks, trims both edges with snapping, scrubs a playhead, marquee-selects, zooms under the pointer, and pans on both axes with a frozen ruler and a frozen track column.
 
     ```bash
     cd examples && scriptc run timeline.tsx
@@ -1165,7 +1165,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     macOS may block the unsigned binary the first time: right-click the file, choose Open, and confirm. On Windows, download `example-chat-x86_64-pc-windows-msvc.exe` and double-click it.
 
-31. **`@gpuix/native` and `@gpuix/react` are published as Apache-2.0.** Both packages declare `license: Apache-2.0` and ship the license text in the npm tarball. GPUI itself is Apache-2.0, so this matches the native dependency.
+31. **`@pan/native` and `@pan/react` are published as Apache-2.0.** Both packages declare `license: Apache-2.0` and ship the license text in the npm tarball. GPUI itself is Apache-2.0, so this matches the native dependency.
 
 32. Smaller fixes: `destroyElement` no longer leaves a dangling child id on the parent or skips invalidating the parent chain, so a cache keyed on the subtree revision cannot serve text that left the tree; automation calls after `close()` are rejected and shutdown is idempotent across the in-process and SSE backends.
 
@@ -1174,7 +1174,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 1. **Native `motion.div` animations** — animate from an initial style to a target style. React sends the targets once. Rust interpolates the presentation style and requests GPUI frames. The React tree is not reconciled on each frame.
 
    ```tsx
-   import { motion } from '@gpuix/react'
+   import { motion } from '@pan/react'
 
    <motion.div
      initial={{ width: 0, opacity: 0 }}
@@ -1194,12 +1194,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
 2. **Playwright-like automation API** — mark elements with `testId`, then drive them from tests or from another process. Ordinary log lines are ignored.
 
    ```ts
-   import { connectTest } from '@gpuix/react/automation'
+   import { connectTest } from '@pan/react/automation'
 
    const app = await connectTest(renderer)
    await app.getByTestId('inc').click()
    await app.getByText('Count: 1').waitFor()
-   await app.getByTestId('composer').fill('hello gpuix')
+   await app.getByTestId('composer').fill('hello pan')
    await app.getByTestId('composer').press('enter')
    await app.captureFrames('review/sidebar', [0, 150, 300])
    ```
@@ -1211,7 +1211,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    A live app listens on stdin when stdin is a pipe, not a TTY. A terminal run is unchanged. `launch({ command, args })` pipes stdin and speaks SSE `data:` lines:
 
    ```ts
-   import { launch } from '@gpuix/react/automation'
+   import { launch } from '@pan/react/automation'
 
    const app = await launch({ command: 'node', args: ['examples/chat.tsx'] })
    await app.getByTestId('composer').fill('hello')
@@ -1242,7 +1242,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 2. **Window chrome at open time** — `render()` now honors a transparent titlebar, traffic-light position, and a blurred or transparent window background. Traffic lights can sit in a sidebar. The native titlebar does not take a strip above the app.
 
    ```tsx
-   import { render } from '@gpuix/react'
+   import { render } from '@pan/react'
 
    render(<App />, {
      title: 'Waku',
@@ -1277,7 +1277,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Debug frame overlay** — see draw time on a live window. The overlay paints after layout. It is not a React element.
 
    ```tsx
-   import { render } from '@gpuix/react'
+   import { render } from '@pan/react'
 
    render(<App />, { title: 'My App', debugFrameOverlay: 'full' })
    ```
@@ -1325,7 +1325,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 0.2.0
 
-1. **Selectable text everywhere, plus `<code>`, `<diff>` and `<markdown>`** — every string GPUIX paints can be selected with a drag and copied with Cmd+C. A drag can start in a plain `<text>` and end inside a code block; the selection spans both.
+1. **Selectable text everywhere, plus `<code>`, `<diff>` and `<markdown>`** — every string PAN paints can be selected with a drag and copied with Cmd+C. A drag can start in a plain `<text>` and end inside a code block; the selection spans both.
 
    ```tsx
    <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -1425,7 +1425,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 3. **`render()` remounts React on the same native window** — a `scriptc run` save remounts the tree without creating a second window.
 
    ```tsx
-   import { render } from '@gpuix/react'
+   import { render } from '@pan/react'
 
    function App() {
      return <div style={{ padding: 16 }}>hello</div>
@@ -1447,7 +1447,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Headless Select, Combobox, and Tooltip** — unstyled primitives with the same compound composition used by shadcn. Import a namespace, wrap it in a local `components/ui/*.tsx`, and use those styled components in the app.
 
    ```tsx
-   import * as SelectPrimitive from '@gpuix/react/select'
+   import * as SelectPrimitive from '@pan/react/select'
 
    <SelectPrimitive.Root value={model} onValueChange={setModel}>
      <SelectPrimitive.Trigger>
@@ -1463,13 +1463,13 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    | Import | Main parts |
    |---|---|
-   | `@gpuix/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
-   | `@gpuix/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
-   | `@gpuix/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
+   | `@pan/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
+   | `@pan/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
+   | `@pan/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
 
-   The barrel `@gpuix/react` still exports the prefixed names (`Select`, `SelectTrigger`, and the rest).
+   The barrel `@pan/react` still exports the prefixed names (`Select`, `SelectTrigger`, and the rest).
 
-   Each part accepts GPUIX styles, including state-based item style functions. Menus support native focus, keyboard navigation, outside-click dismissal, window-edge snapping, and click occlusion. Comboboxes use the native text input and rank prefix matches before substring matches.
+   Each part accepts PAN styles, including state-based item style functions. Menus support native focus, keyboard navigation, outside-click dismissal, window-edge snapping, and click occlusion. Comboboxes use the native text input and rank prefix matches before substring matches.
 
 5. **`<virtual-list>`** — long, variable-height React collections. GPUI builds and lays out only rows near the viewport while React and the native retained tree keep the complete collection.
 
@@ -1486,7 +1486,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    </virtual-list>
    ```
 
-   Rows can contain any GPUIX host or custom element. Appended rows preserve list measurements, changed rows are remeasured, and existing `scrollTo`, `scrollToItem`, and `getScrollOffset` methods work with virtual lists.
+   Rows can contain any PAN host or custom element. Appended rows preserve list measurements, changed rows are remeasured, and existing `scrollTo`, `scrollToItem`, and `getScrollOffset` methods work with virtual lists.
 
 6. **Tintable local SVG icons** — `<svg>` uses GPUI's monochrome SVG renderer.
 
@@ -1502,7 +1502,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 7. **`startFrameLoop()`** — stop burning CPU on idle apps. The old `setImmediate` loop spun at roughly 27,000 ticks per second and measured **73.5% CPU** on an idle counter. `startFrameLoop` paces at ~125fps (~1% CPU).
 
    ```tsx
-   import { startFrameLoop } from '@gpuix/react'
+   import { startFrameLoop } from '@pan/react'
 
    startFrameLoop(renderer)
    ```
@@ -1516,9 +1516,9 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 8. **Native GPUI platform** — Node applications use GPUI's native platform, window, renderer, and event pipeline on macOS, Windows, and Linux.
 
-   On macOS, Node drives an embedded AppKit event pump from the pinned GPUIX fork on the process main thread. On Windows and Linux, GPUI runs its normal blocking event loop on a dedicated Rust UI thread while Node sends in-process render and window commands. Windows runtime validation is still pending.
+   On macOS, Node drives an embedded AppKit event pump from the pinned PAN fork on the process main thread. On Windows and Linux, GPUI runs its normal blocking event loop on a dedicated Rust UI thread while Node sends in-process render and window commands. Windows runtime validation is still pending.
 
-9. **GPUI upgrade to zed `d5dc01f2`** — picks up several months of GPUI work, including `Application::run_embedded()`. GPUIX now holds the returned `ApplicationHandle` for the lifetime of the process.
+9. **GPUI upgrade to zed `d5dc01f2`** — picks up several months of GPUI work, including `Application::run_embedded()`. PAN now holds the returned `ApplicationHandle` for the lifetime of the process.
 
    Scroll events can now report a cancelled phase. Previously a cancelled scroll gesture was reported to JS as `"ended"`.
 
@@ -1572,7 +1572,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 13. **Clipboard and natural scroll** — `Cmd+C` writes to the system clipboard via `arboard`. Wheel deltas keep the sign the OS already applied, so natural scrolling matches System Settings.
 
-14. **React 19 JSX components** — the GPUIX JSX runtime accepts any valid `ReactNode` return type, so libraries such as `safe-mdx` can render parsed content into GPUIX host elements.
+14. **React 19 JSX components** — the PAN JSX runtime accepts any valid `ReactNode` return type, so libraries such as `safe-mdx` can render parsed content into PAN host elements.
 
 ## 2026-03-02 23:30 UTC
 
@@ -1587,12 +1587,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 - **Add GitHub Actions CI/CD pipeline** (`.github/workflows/ci.yml`) — builds native binaries for 4 targets (macOS arm64/x64, Linux x64/arm64), runs tests on macOS, and publishes to npm.
 - Publish is version-gated: skips if the package.json version is already on npm. Bump version + push to main to release.
-- Two packages published: `@gpuix/native` (per-platform binaries via napi pre-publish) and `@gpuix/react` (pure TypeScript).
+- Two packages published: `@pan/native` (per-platform binaries via napi pre-publish) and `@pan/react` (pure TypeScript).
 - Generate `packages/native/npm/` per-platform package scaffolding (darwin-arm64, darwin-x64, linux-x64-gnu, linux-arm64-gnu).
 - Add `build:release` script for Linux CI builds without test-support (gpui_macos is macOS-only).
-- macOS builds include test-support by default so published binaries ship `TestGpuixRenderer` for user testing.
-- Update `@gpuix/react` dependency on `@gpuix/native` from `workspace:*` to `workspace:^` for publishing.
-- Add `publishConfig` to `@gpuix/react` package.json.
+- macOS builds include test-support by default so published binaries ship `TestPanRenderer` for user testing.
+- Update `@pan/react` dependency on `@pan/native` from `workspace:*` to `workspace:^` for publishing.
+- Add `publishConfig` to `@pan/react` package.json.
 - Document Cargo feature gate in Cargo.toml comments.
 
 ## 2026-03-02 16:32 UTC
@@ -1603,7 +1603,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
   - Switch napi config from v2 `triples` format (`name` + `triples.additional`) to v3 `targets` format (`binaryName` + `targets` array). Add `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` targets.
   - Change `prepublishOnly` script from `napi prepublish` to `napi pre-publish` (v3 hyphenated command).
   - Add `publishConfig` with `registry` and `access: "public"`.
-  - Wrap `ThreadsafeFunction` in `Arc` in `GpuixRenderer` — napi v3 `ThreadsafeFunction` is `!Clone`, so `Arc` allows sharing it into the `GpuixView` closure from `&self` methods.
+  - Wrap `ThreadsafeFunction` in `Arc` in `PanRenderer` — napi v3 `ThreadsafeFunction` is `!Clone`, so `Arc` allows sharing it into the `PanView` closure from `&self` methods.
   - Generated `index.js` now uses v3's `requireNative()` function pattern (replaces v2's switch/case loader).
   - Generated `index.d.ts` now includes JSDoc comments from Rust `///` doc comments.
 - All 105 tests pass.
@@ -1645,9 +1645,9 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 - Add scrollable container support — `overflow: "scroll"`, `overflowX: "scroll"`, `overflowY: "scroll"` now create native GPUI scrollable divs
 - GPUI handles scroll physics automatically: scroll wheel events update a persistent `ScrollHandle` offset, content is clipped and translated, offset is clamped to valid bounds
-- `ScrollHandle` persists across frames in `GpuixView::scroll_handles` (keyed by element ID), same lifecycle pattern as `focus_handles`
+- `ScrollHandle` persists across frames in `PanView::scroll_handles` (keyed by element ID), same lifecycle pattern as `focus_handles`
 - Add per-axis overflow hidden support: `overflowX: "hidden"` and `overflowY: "hidden"` now map to `overflow_x_hidden()` / `overflow_y_hidden()`
-- Add programmatic scroll API via napi: `scrollTo(elementId, x, y)`, `scrollToItem(elementId, index)`, `getScrollOffset(elementId)` on both `GpuixRenderer` and `TestGpuixRenderer`
+- Add programmatic scroll API via napi: `scrollTo(elementId, x, y)`, `scrollToItem(elementId, index)`, `getScrollOffset(elementId)` on both `PanRenderer` and `TestPanRenderer`
 - Production renderer syncs scroll handles to a thread_local (`SCROLL_HANDLES`) after each render so napi methods can access them without an App context
 - TestRenderer exposes `scrollTo()`, `scrollToItem()`, `getScrollOffset()` wrapper methods
 - NativeRenderer interface updated with optional scroll methods
@@ -1657,8 +1657,8 @@ Fixes https://github.com/remorses/gpuix/issues/99
 ## 2026-03-01 20:45 UTC
 
 - Remove JS shadow tree from TestRenderer — all element state now lives exclusively in Rust's RetainedTree, queried via napi
-- TestRenderer inspection methods (findByType, getAllText, toJSON, getRoot, getElement, findByText) now query the native TestGpuixRenderer instead of maintaining a parallel JS element map
-- Add `getRootId()` napi method to TestGpuixRenderer for root element queries
+- TestRenderer inspection methods (findByType, getAllText, toJSON, getRoot, getElement, findByText) now query the native TestPanRenderer instead of maintaining a parallel JS element map
+- Add `getRootId()` napi method to TestPanRenderer for root element queries
 - Add `customProps` to `getTreeJson()` output so test inspection can see custom element props (used by img/input tests)
 - TestRenderer constructor now requires native renderer (throws if not available); tests already skip via `hasNativeTestRenderer`
 - Net ~220 lines of redundant JS state management code removed
@@ -1667,7 +1667,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 ## 2026-03-01 20:30 UTC
 
 - Add FFI mutation batching — all React reconciler mutations per commit are now buffered JS-side and sent to Rust in a single `applyBatch()` napi call instead of N individual FFI calls
-- Add `apply_batch(json)` to both `GpuixRenderer` and `TestGpuixRenderer` (Rust) — parses a JSON array of string-named mutation tuples `["methodName", ...args]` and applies them under a single mutex lock
+- Add `apply_batch(json)` to both `PanRenderer` and `TestPanRenderer` (Rust) — parses a JSON array of string-named mutation tuples `["methodName", ...args]` and applies them under a single mutex lock
 - Atomic two-phase Rust processing: `parse_batch_ops()` validates all ops into typed `BatchOp` enum before any tree mutation; malformed batch → error with tree unchanged
 - Add Proxy-based `wrapWithBatching()` (`batch-renderer.ts`) — auto-captures any NativeRenderer method call as `[name, ...args]`; adding new methods requires zero changes to the batching layer
 - TestRenderer uses `_skipNative` flag + dynamic dispatch for `applyBatch()` replay — also zero changes needed when adding new methods
@@ -1702,7 +1702,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 - Add polymorphic custom element trait infrastructure (`CustomElement`, `CustomElementFactory`, `CustomElementRegistry`)
 - Implement `<input>` as first custom element with value/placeholder/readOnly props and keyboard event handling
 - Add `custom_props` field to `RetainedElement` for storing non-style/non-event props on custom elements
-- Add `setCustomProp`/`getCustomProp` napi methods on both `GpuixRenderer` and `TestGpuixRenderer`
+- Add `setCustomProp`/`getCustomProp` napi methods on both `PanRenderer` and `TestPanRenderer`
 - Add custom prop forwarding in React reconciler (`host-config.ts`) — automatically syncs non-reserved props for non-div/text elements
 - Add `InputProps` type and `input` to JSX IntrinsicElements
 - Add 6 end-to-end tests: input rendering, keyboard typing (controlled component), backspace, screenshot before/after, tree structure
@@ -1726,9 +1726,9 @@ Fixes https://github.com/remorses/gpuix/issues/99
 - Add Mutation API section documenting the full NativeRenderer interface
 - Add Event Flow section with pipeline diagram (GPUI → Rust closure → ThreadsafeFunction → JS event registry → React handler)
 - Add detailed events table with payload fields for each event type
-- Add Testing section covering TestGpuixRenderer (GPU-backed Metal tests, screenshot capture, native event simulation)
+- Add Testing section covering TestPanRenderer (GPU-backed Metal tests, screenshot capture, native event simulation)
 - Update status checklist: mark keyboard events, focus/blur, scroll, click-outside, and test renderer as completed
-- Update usage example to use createRenderer() instead of raw GpuixRenderer constructor
+- Update usage example to use createRenderer() instead of raw PanRenderer constructor
 
 ## 2026-03-01 16:48 UTC
 
@@ -1750,7 +1750,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 2026-03-01 15:40 UTC
 
-- Switch TestGpuixRenderer from `TestAppContext` (no GPU) to `VisualTestAppContext` (real Metal rendering on macOS)
+- Switch TestPanRenderer from `TestAppContext` (no GPU) to `VisualTestAppContext` (real Metal rendering on macOS)
 - Add `gpui_macos` dependency for `MacPlatform` — provides real Metal GPU rendering in test windows
 - Replace raw `VisualTestContext` pointer with `VisualTestAppContext` + `AnyWindowHandle` in thread_local storage
 - Add `capture_screenshot(path)` napi method — renders via Metal, reads back pixels, saves as PNG
@@ -1777,7 +1777,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 2026-03-01 12:00 UTC
 
-- Add `simulate_key_down(keystroke, is_held?)` and `simulate_key_up(keystroke)` to Rust TestGpuixRenderer for fine-grained key event testing
+- Add `simulate_key_down(keystroke, is_held?)` and `simulate_key_up(keystroke)` to Rust TestPanRenderer for fine-grained key event testing
 - Extend `simulate_mouse_move(x, y, pressed_button?)` to accept optional pressed button for drag simulation
 - Add `nativeSimulateKeyDown`, `nativeSimulateKeyUp` JS wrappers to TestRenderer
 - Update `nativeSimulateMouseMove` to pass pressed button through to native
@@ -1788,7 +1788,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 ## 2026-03-01 11:45 UTC
 
 - Migrate all event tests from JS-only simulation to native GPUI end-to-end simulation
-- Add `simulate_mouse_down(x, y, button)` and `simulate_mouse_up(x, y, button)` to Rust TestGpuixRenderer
+- Add `simulate_mouse_down(x, y, button)` and `simulate_mouse_up(x, y, button)` to Rust TestPanRenderer
 - Add `nativeSimulateMouseDown` and `nativeSimulateMouseUp` JS wrappers to TestRenderer
 - Remove all 10 JS-only simulation methods from TestRenderer (`simulateEvent`, `simulateClick`, `simulateKeyDown`, `simulateKeyUp`, `simulateMouseEnter`, `simulateMouseLeave`, `simulateMouseDown`, `simulateMouseUp`, `simulateMouseMove`, `simulateScroll`)
 - Rewrite all tests to use coordinate-based native GPUI simulation with explicit element sizes

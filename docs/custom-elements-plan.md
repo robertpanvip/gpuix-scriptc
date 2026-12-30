@@ -1,13 +1,13 @@
 ---
 title: Custom Elements via Polymorphic Trait Interface
-description: Plan for exposing Zed components (Editor, DiffView) as GPUIX React custom elements using a trait-based plugin architecture.
+description: Plan for exposing Zed components (Editor, DiffView) as PAN React custom elements using a trait-based plugin architecture.
 ---
 
 # Custom Elements via Polymorphic Trait Interface
 
 ## Goal
 
-Expose complex native components from Zed (Editor, DiffView, etc.) as GPUIX React custom elements — used like built-in elements with props and callbacks:
+Expose complex native components from Zed (Editor, DiffView, etc.) as PAN React custom elements — used like built-in elements with props and callbacks:
 
 ```tsx
 <editor
@@ -28,7 +28,7 @@ These elements render via GPUI's native GPU pipeline (not div trees), support Re
 
 ## Why a Trait Interface
 
-GPUIX currently has two hardcoded element types — `div` and `text` — dispatched in `build_element()` via string matching. Adding complex components like the Zed Editor directly into `renderer.rs` would:
+PAN currently has two hardcoded element types — `div` and `text` — dispatched in `build_element()` via string matching. Adding complex components like the Zed Editor directly into `renderer.rs` would:
 
 1. Make `renderer.rs` massive (the Editor alone is 29K lines of logic)
 2. Couple the core renderer to Zed-specific dependencies
@@ -51,20 +51,20 @@ custom_elements/
 
 ## Binary Strategy
 
-**Phase 1 (now):** Everything in a single binary. Custom elements are separate files but compiled into the same `@gpuix/native` crate. This keeps the build simple while we validate the architecture.
+**Phase 1 (now):** Everything in a single binary. Custom elements are separate files but compiled into the same `@pan/native` crate. This keeps the build simple while we validate the architecture.
 
 **Phase 2 (later):** Split into separate crates and `.node` binaries to reduce default binary size. The trait boundary makes this split mechanical — no architecture changes needed, just move files to a new crate and compile GPUI as a shared `dylib` so both addons share thread-local state.
 
 ```
 Phase 1: Single binary
-  gpuix_native.node
+  pan_native.node
     ├── core renderer (div, text)
     └── custom elements (editor, diff)
 
 Phase 2: Split binaries
-  gpuix_native.node        (~5MB, lean)
+  pan_native.node        (~5MB, lean)
     └── core renderer (div, text)
-  gpuix_editor.node        (~150MB, Zed deps)
+  pan_editor.node        (~150MB, Zed deps)
     └── custom elements (editor, diff)
   libgpui_shared.dylib     (shared GPUI, single set of thread-locals)
 ```
@@ -91,7 +91,7 @@ pub trait CustomElement: 'static {
     fn render(
         &mut self,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> gpui::AnyElement;
 
     /// Set a named prop from JS. Values are JSON-encoded.
@@ -133,7 +133,7 @@ pub trait CustomElementFactory: 'static {
         &self,
         id: u64,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> Box<dyn CustomElement>;
 }
 ```
@@ -141,7 +141,7 @@ pub trait CustomElementFactory: 'static {
 ### Registration
 
 ```rust
-/// Registry stored on GpuixView (or a shared struct).
+/// Registry stored on PanView (or a shared struct).
 pub struct CustomElementRegistry {
     factories: HashMap<String, Box<dyn CustomElementFactory>>,
     instances: HashMap<u64, Box<dyn CustomElement>>,
@@ -158,7 +158,7 @@ impl CustomElementRegistry {
         id: u64,
         element_type: &str,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> Option<&mut Box<dyn CustomElement>> {
         if !self.instances.contains_key(&id) {
             let factory = self.factories.get(element_type)?;
@@ -190,7 +190,7 @@ pub(crate) fn build_element(
     focus_handles: &HashMap<u64, gpui::FocusHandle>,
     custom_registry: &mut CustomElementRegistry,  // new param
     window: &mut gpui::Window,
-    cx: &mut gpui::Context<GpuixView>,
+    cx: &mut gpui::Context<PanView>,
 ) -> gpui::AnyElement {
     let Some(element) = tree.elements.get(&id) else {
         return gpui::Empty.into_any_element();
@@ -216,10 +216,10 @@ pub(crate) fn build_element(
 }
 ```
 
-### `GpuixView` changes
+### `PanView` changes
 
 ```rust
-pub(crate) struct GpuixView {
+pub(crate) struct PanView {
     pub(crate) tree: Arc<Mutex<RetainedTree>>,
     pub(crate) event_callback: Option<EventCallback>,
     pub(crate) window_title: String,
@@ -232,7 +232,7 @@ pub(crate) struct GpuixView {
 ### Napi methods for custom props
 
 ```rust
-// New napi methods on GpuixRenderer
+// New napi methods on PanRenderer
 
 /// Set a custom prop on an element (for non-div/text elements).
 /// Key is the prop name, value is JSON-encoded.
@@ -351,7 +351,7 @@ impl CustomElementFactory for EditorFactory {
     fn create(
         &self, id: u64,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> Box<dyn CustomElement> {
         // Create a standalone Editor with project: None
         // (no LSP, no git, no workspace — pure text editing)
@@ -374,7 +374,7 @@ impl CustomElement for EditorElement {
     fn render(
         &mut self,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> gpui::AnyElement {
         // The Zed Editor's Render impl returns EditorElement
         // which handles all the GPU painting internally.
@@ -423,7 +423,7 @@ impl CustomElementFactory for DiffFactory {
     fn create(
         &self, id: u64,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> Box<dyn CustomElement> {
         // Create an Editor configured in diff mode:
         //   - expand_all_diff_hunks
@@ -450,7 +450,7 @@ impl CustomElement for DiffElement {
     fn render(
         &mut self,
         window: &mut gpui::Window,
-        cx: &mut gpui::Context<GpuixView>,
+        cx: &mut gpui::Context<PanView>,
     ) -> gpui::AnyElement {
         self.editor.update(cx, |editor, cx| {
             editor.render(window, cx).into_any_element()
@@ -494,7 +494,7 @@ Custom elements subscribe to GPUI entity events (like `cx.subscribe(&editor, ...
 ## Initialization & Registration
 
 ```rust
-// In GpuixRenderer::init() or GpuixView construction:
+// In PanRenderer::init() or PanView construction:
 let mut registry = CustomElementRegistry::new();
 registry.register(Box::new(EditorFactory));
 registry.register(Box::new(DiffFactory));
@@ -519,7 +519,7 @@ The Editor (even with `project: None`) needs these Zed crates initialized:
 | `multi_buffer` | Buffer abstraction | Used by Editor |
 | `ui` | Icons, small components | Used by gutter |
 
-A `init_zed_subsystems(cx)` function should be called during `GpuixRenderer::init()` to set up these globals. This is a one-time cost. When we split binaries later, this init moves to the editor plugin.
+A `init_zed_subsystems(cx)` function should be called during `PanRenderer::init()` to set up these globals. This is a one-time cost. When we split binaries later, this init moves to the editor plugin.
 
 ## File Structure (Phase 1)
 
@@ -539,7 +539,7 @@ packages/native/src/
 
 ## Open Questions
 
-- **Theme bridging:** How to let React apps configure the Zed theme. Options: pass a theme JSON from JS, or define a minimal "GPUIX theme" that maps to Zed's ThemeColors.
+- **Theme bridging:** How to let React apps configure the Zed theme. Options: pass a theme JSON from JS, or define a minimal "PAN theme" that maps to Zed's ThemeColors.
 - **Keyboard input:** The Editor uses GPUI's `EntityInputHandler` through the native macOS text input protocol.
 - **Focus integration:** When a custom element is focused, the React reconciler's focus system and the GPUI focus system need to agree. The Editor manages its own `FocusHandle` internally.
 - **Sizing:** Editor in `Full` mode wants to fill available space. Need to make sure the parent div's layout gives it proper bounds via flexbox.

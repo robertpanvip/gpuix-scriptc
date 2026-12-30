@@ -1,1 +1,1 @@
-export const enableRequestPaint = __VARIANT__;
+export const enableRequestPaint = false;

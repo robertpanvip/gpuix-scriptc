@@ -7,7 +7,7 @@
 
 import path from "path"
 import { fileURLToPath } from "url"
-import { launch } from "@gpuix/solid/automation"
+import { launch } from "@pan/solid/automation"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const shots = path.resolve(here, "..", "screenshots")
@@ -26,7 +26,7 @@ const app = await launch({
   command: "scriptc",
   args: ["run", "chat.tsx"],
   cwd: here,
-  env: { GPUIX_BACKGROUND: "1" },
+  env: { PAN_BACKGROUND: "1" },
 })
 
 let failures = 0

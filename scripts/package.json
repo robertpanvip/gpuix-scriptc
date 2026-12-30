@@ -1,5 +1,5 @@
 {
-  "name": "@gpuix/scripts",
+  "name": "@pan/scripts",
   "private": true,
   "type": "module",
   "devDependencies": {

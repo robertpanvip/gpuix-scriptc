@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useState, type ReactNode } from 'react'
-import { applyMacCpuThrottleFromEnv, isTerminal, render } from '@gpuix/react'
+import { applyMacCpuThrottleFromEnv, isTerminal, render } from '@pan/react'
 
 import iconSidebar from './assets/icons/panel-left.svg' with { type: 'text' }
 import iconArrowLeft from './assets/icons/arrow-left.svg' with { type: 'text' }
@@ -1241,6 +1241,6 @@ if (isEntryPoint) {
     windowBackground: C.sidebar,
     trafficLightX: 16,
     trafficLightY: 17,
-    focus: process.env.GPUIX_BACKGROUND !== '1',
+    focus: process.env.PAN_BACKGROUND !== '1',
   })
 }

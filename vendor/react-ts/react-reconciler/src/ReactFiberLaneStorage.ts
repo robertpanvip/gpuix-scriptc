@@ -29,7 +29,7 @@ export function endLaneStorageEvent(): void {
   releaseLanes(lanesHeldByCurrentEvent);
   lanesHeldByCurrentEvent = NoLanes;
 }
-const heldStorageCursor: StackCursor<HeldLaneStorage | null> = createCursor(null);
+const heldStorageCursor: StackCursor<HeldLaneStorage | null> = createCursor<HeldLaneStorage | null>(null);
 function joinHeldLaneStorage(held: HeldLaneStorage | null, outer: HeldLaneStorage | null): HeldLaneStorage | null {
   if (outer === null) {
     return held;

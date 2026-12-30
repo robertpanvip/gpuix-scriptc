@@ -1,8 +1,8 @@
-/** @jsxImportSource @gpuix/react */
+/** @jsxImportSource @pan/react */
 /**
  * disktree: a treemap of what fills a folder, on a frosted macOS window.
  *
- * A GPUIX port of https://github.com/tobi/disktree, in light mode.
+ * A PAN port of https://github.com/tobi/disktree, in light mode.
  *
  * The window and argv handling live in cli.tsx; this module only exports
  * the store and the view, so tests can mount it on the test renderer.
@@ -19,7 +19,7 @@
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { memo, useMemo, useState, useSyncExternalStore } from 'react'
-import { isTerminal, useWindowSize, type EventPayload } from '@gpuix/react'
+import { isTerminal, useWindowSize, type EventPayload } from '@pan/react'
 
 import {
   AGE_BUCKETS,

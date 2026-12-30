@@ -1,7 +1,7 @@
 /// Regressions for selection in layouts Comet never had to handle.
 ///
 /// Comet's transcript is a single column, so its hit test compares Y only.
-/// GPUIX lays out arbitrary React trees, where two texts routinely share a
+/// PAN lays out arbitrary React trees, where two texts routinely share a
 /// vertical band. Every test here failed with a Y-only hit test.
 
 import React from "react"

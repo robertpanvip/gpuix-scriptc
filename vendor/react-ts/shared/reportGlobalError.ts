@@ -12,10 +12,10 @@ const reportGlobalError: (error: unknown) => void = typeof reportError === "func
     if (!shouldLog) {
       return;
     }
-  } else if (typeof process === "object" && typeof process.emit === "function") {
-    process.emit("uncaughtException", error);
-    return;
   }
+  // Note: the official build falls back to `process.emit("uncaughtException")`
+  // in Node, but scriptc cannot lower process.emit in a program with Node
+  // islands, so the static build logs via console instead.
   console["error"](error);
 };
 export default reportGlobalError;

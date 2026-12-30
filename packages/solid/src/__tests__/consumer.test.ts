@@ -11,7 +11,7 @@ import { hasNativeTestRenderer } from "../testing.js"
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = join(here, "../../fixtures/consumer")
 const workspace = resolve(here, "../../../..")
-const temp = mkdtempSync(join(tmpdir(), "gpuix-solid-consumer-"))
+const temp = mkdtempSync(join(tmpdir(), "pan-solid-consumer-"))
 
 afterAll(() => rmSync(temp, { recursive: true, force: true }))
 
@@ -29,7 +29,7 @@ function nativeBindingPath(): string {
     : process.platform === "win32"
       ? `win32-${process.arch}-msvc`
       : `linux-${process.arch}-gnu`
-  return join(workspace, `packages/native/gpuix-native.${suffix}.node`)
+  return join(workspace, `packages/native/pan-native.${suffix}.node`)
 }
 
 describe("Solid package consumer", () => {
@@ -53,8 +53,8 @@ describe("Solid package consumer", () => {
   })
 
   it.skipIf(!hasNativeTestRenderer)("runs the build plugin from installed tarballs", () => {
-    const nativeTarball = "gpuix-native.tgz"
-    const solidTarball = "gpuix-solid.tgz"
+    const nativeTarball = "pan-native.tgz"
+    const solidTarball = "pan-solid.tgz"
     for (const [packageDirectory, filename] of [
       [join(workspace, "packages/native"), nativeTarball],
       [join(workspace, "packages/solid"), solidTarball],
@@ -71,12 +71,12 @@ describe("Solid package consumer", () => {
       private: true,
       type: "module",
       dependencies: {
-        "@gpuix/native": `file:./${nativeTarball}`,
-        "@gpuix/solid": `file:./${solidTarball}`,
+        "@pan/native": `file:./${nativeTarball}`,
+        "@pan/solid": `file:./${solidTarball}`,
         "solid-js": "1.9.15",
       },
       overrides: {
-        "@gpuix/native": `file:./${nativeTarball}`,
+        "@pan/native": `file:./${nativeTarball}`,
       },
     }))
     for (const filename of [

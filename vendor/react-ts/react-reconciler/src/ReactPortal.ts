@@ -8,9 +8,7 @@ export function createPortal(children: ReactNodeList, containerInfo: any, implem
   } else if (key === REACT_OPTIMISTIC_KEY) {
     resolvedKey = REACT_OPTIMISTIC_KEY;
   } else {
-    if (__DEV__) {
-      checkKeyStringCoercion(key);
-    }
+    
     resolvedKey = "" + key;
   }
   return {

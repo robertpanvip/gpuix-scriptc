@@ -2,7 +2,7 @@
 
 ## Goal
 
-Replace the current `TestGpuixRenderer` (which uses `TestPlatform` — no GPU, no rendering) with a single GPU-backed test renderer that uses real rendering. This enables `captureScreenshot(path)` to save the rendered UI as a PNG image during tests.
+Replace the current `TestPanRenderer` (which uses `TestPlatform` — no GPU, no rendering) with a single GPU-backed test renderer that uses real rendering. This enables `captureScreenshot(path)` to save the rendered UI as a PNG image during tests.
 
 ## Oracle review findings
 
@@ -24,7 +24,7 @@ This means:
 ## Current state
 
 ```
-TestGpuixRenderer (Rust)
+TestPanRenderer (Rust)
   └── TestAppContext::single()
         └── TestPlatform
               ├── draw() → no-op (does nothing)
@@ -37,7 +37,7 @@ The test platform doesn't render anything. It runs GPUI's layout and hit-testing
 ## Target state
 
 ```
-TestGpuixRenderer (Rust)
+TestPanRenderer (Rust)
   └── VisualTestAppContext (GPUI's visual test infrastructure)
         ├── VisualTestPlatform wrapping real MacPlatform
         ├── Metal/Blade rendering (real GPU, offscreen window at -10000,-10000)
@@ -62,10 +62,10 @@ One test renderer, always GPU-backed on macOS. Every test gets real rendering.
 └──────────────────────┬───────────────────────────────────────┘
                        │ napi
 ┌──────────────────────▼───────────────────────────────────────┐
-│  TestGpuixRenderer (Rust)                                    │
+│  TestPanRenderer (Rust)                                    │
 │                                                              │
 │  ┌─────────────────────────────────────────────────────┐    │
-│  │  GpuixView (same as production)                      │    │
+│  │  PanView (same as production)                      │    │
 │  │  build_element() → GPUI elements                     │    │
 │  │  apply_styles() → GPUI styles                        │    │
 │  │  emit_event_full() → event callbacks                 │    │
@@ -112,25 +112,25 @@ GPUI already provides `VisualTestAppContext` which does exactly this:
 
 ## Implementation steps
 
-### Step 1: Update `TestGpuixRenderer` to use `VisualTestAppContext`
+### Step 1: Update `TestPanRenderer` to use `VisualTestAppContext`
 
 **File:** `packages/native/src/test_renderer.rs`
 
-Replace the `TestAppContext` setup with `VisualTestAppContext`. The key change is in `TestGpuixRenderer::new()`:
+Replace the `TestAppContext` setup with `VisualTestAppContext`. The key change is in `TestPanRenderer::new()`:
 
 ```rust
 // Before:
 let mut cx = gpui::TestAppContext::single();
-let (view, vcx) = cx.add_window_view(|_window, _cx| GpuixView { ... });
+let (view, vcx) = cx.add_window_view(|_window, _cx| PanView { ... });
 
 // After:
 // Get the real macOS platform
 let mac_platform = gpui::MacPlatform::new();
 let mut cx = gpui::VisualTestAppContext::new(Rc::new(mac_platform));
 
-// Open an offscreen window with GpuixView as the root
+// Open an offscreen window with PanView as the root
 let window = cx.open_offscreen_window_default(|window, app| {
-    app.new(|cx| GpuixView { ... })
+    app.new(|cx| PanView { ... })
 })?;
 
 let view = window.root(&cx)?;
@@ -148,7 +148,7 @@ thread_local! {
     // After: VisualTestAppContext (owns the app) + AnyWindowHandle
     static TEST_CX: RefCell<Option<gpui::VisualTestAppContext>> = RefCell::new(None);
     static TEST_WINDOW: RefCell<Option<gpui::AnyWindowHandle>> = RefCell::new(None);
-    static TEST_VIEW: RefCell<Option<gpui::Entity<GpuixView>>> = RefCell::new(None);
+    static TEST_VIEW: RefCell<Option<gpui::Entity<PanView>>> = RefCell::new(None);
 }
 ```
 
@@ -252,17 +252,17 @@ it("should capture screenshot after interaction", () => {
   testRoot.render(<Counter />)
 
   // Capture initial state
-  testRoot.renderer.captureScreenshot("/tmp/gpuix-counter-0.png")
+  testRoot.renderer.captureScreenshot("/tmp/pan-counter-0.png")
 
   // Click and capture again
   testRoot.renderer.nativeSimulateClick(10, 10)
-  testRoot.renderer.captureScreenshot("/tmp/gpuix-counter-1.png")
+  testRoot.renderer.captureScreenshot("/tmp/pan-counter-1.png")
 
   // Verify files exist and have non-zero size
-  expect(fs.existsSync("/tmp/gpuix-counter-0.png")).toBe(true)
-  expect(fs.existsSync("/tmp/gpuix-counter-1.png")).toBe(true)
-  expect(fs.statSync("/tmp/gpuix-counter-0.png").size).toBeGreaterThan(0)
-  expect(fs.statSync("/tmp/gpuix-counter-1.png").size).toBeGreaterThan(0)
+  expect(fs.existsSync("/tmp/pan-counter-0.png")).toBe(true)
+  expect(fs.existsSync("/tmp/pan-counter-1.png")).toBe(true)
+  expect(fs.statSync("/tmp/pan-counter-0.png").size).toBeGreaterThan(0)
+  expect(fs.statSync("/tmp/pan-counter-1.png").size).toBeGreaterThan(0)
 })
 ```
 

@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 /*
- * GPUIX native FFI C ABI.
+ * PAN native FFI C ABI.
  *
  * This is the static replacement for the napi-rs `.node` addon. scriptc
  * links the archive containing these symbols directly into the executable

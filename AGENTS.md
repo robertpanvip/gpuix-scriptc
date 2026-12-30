@@ -1,6 +1,6 @@
-# AGENTS.md - GPUIX Codebase Guide
+# AGENTS.md - PAN Codebase Guide
 
-**Read [README.md](./README.md) first** to understand what GPUIX is, the architecture, mutation API, event flow, supported elements/events/styles, and the test renderer.
+**Read [README.md](./README.md) first** to understand what PAN is, the architecture, mutation API, event flow, supported elements/events/styles, and the test renderer.
 
 Unless you are **remorses** or **monotykamary**, do not open a pull request. Open an issue. See [External contributors](#external-contributors).
 
@@ -10,24 +10,24 @@ Document every user-facing feature, element, prop, event, renderer option,
 public method, and behavior change in `README.md` in the same change. A
 changeset does not replace API documentation.
 
-## GPUIX is a thin layer on GPUI
+## PAN is a thin layer on GPUI
 
 **Read the GPUI docs and the GPUI source before you write native code.** `zed/crates/gpui`
 is checked out in this repository. `gpui::ListState`, `gpui::div`, `gpui::Window` and the
-rest are the real API; GPUIX only translates a React tree into calls on them.
+rest are the real API; PAN only translates a React tree into calls on them.
 
-Do not invent behaviour on top of GPUI. If a GPUIX element needs something GPUI does not
+Do not invent behaviour on top of GPUI. If a PAN element needs something GPUI does not
 do, the order is:
 
 1. Find the GPUI API that already does it. Search `zed/crates/gpui` for the symbol
 2. Search `zed-industries/zed` issues and PRs. Someone may have shipped it already
 3. Fix it in the `remorses/zed` fork as a normal GPUI change, and bump the submodule
-4. Only then, add GPUIX code
+4. Only then, add PAN code
 
 **Never paper over GPUI in `packages/native`.** A workaround that re-applies state after
 GPUI computed it, patches a value GPUI owns, or reaches around a GPUI invariant will break
 on the next submodule bump and is very hard to debug. When such a change is unavoidable,
-it must state in a comment what GPUI does, why that is not what GPUIX needs, and which
+it must state in a comment what GPUI does, why that is not what PAN needs, and which
 GPUI call makes it safe.
 
 Prefer the smallest translation. Fewer moving parts is more important than matching any
@@ -35,7 +35,7 @@ other framework's behaviour.
 
 ## No hooks unless the value is reactive
 
-Do not add a hook to `@gpuix/react` or a primitive to `@gpuix/solid` unless the
+Do not add a hook to `@pan/react` or a primitive to `@pan/solid` unless the
 value changes over time and the component must re-render when it does
 (`useWindowSize`, `useWindowInsets`). A value that is fixed once the window
 opens is a plain exported function, like `isTerminal()`. Apps and examples
@@ -56,7 +56,7 @@ Other crates compile against the public custom element API: `CustomElement`,
 
 ## Built-in components follow Base UI
 
-Headless controls in `@gpuix/react` and `@gpuix/solid` (`select`, `combobox`,
+Headless controls in `@pan/react` and `@pan/solid` (`select`, `combobox`,
 `tooltip`, and any new primitive) should match [Base UI](https://base-ui.com/react/components/select)
 first: same split between Root data and children.
 
@@ -67,20 +67,20 @@ for the menu to work.
 
 ## React and Solid stay in sync
 
-`@gpuix/react` and `@gpuix/solid` must expose the **same features**. When you
+`@pan/react` and `@pan/solid` must expose the **same features**. When you
 add or change a feature in one adapter, do the same in the other in the same
 change: elements, props, events, components (`Select`, `Combobox`, `Tooltip`),
 reactive values (`useWindowSize` ↔ its Solid primitive), renderer options,
 testing and automation helpers.
 
-Put shared logic in `@gpuix/native` (see [Shared JavaScript runtime](#shared-javascript-runtime))
+Put shared logic in `@pan/native` (see [Shared JavaScript runtime](#shared-javascript-runtime))
 so each adapter only adds its framework glue. Add tests and README docs for
 both adapters. If a feature cannot exist in one framework, say why in the
 README and the changeset.
 
 ## Project Goal
 
-GPUIX enables building **native GPU-accelerated desktop applications** using
+PAN enables building **native GPU-accelerated desktop applications** using
 **React or Solid and TypeScript**, powered by
 [GPUI](https://github.com/zed-industries/gpui) (Zed's
 rendering framework).
@@ -89,7 +89,7 @@ Instead of Electron/web rendering, your React components render directly to the 
 
 ## Mouse capture is armed by the press
 
-A `div` with `onMouseDown`, `onMouseMove`, and `onMouseUp` keeps move and up after the pointer leaves the hitbox. GPUIX arms that automatically when the same node listens for down and move, using GPUI's window-level mouse listeners.
+A `div` with `onMouseDown`, `onMouseMove`, and `onMouseUp` keeps move and up after the pointer leaves the hitbox. PAN arms that automatically when the same node listens for down and move, using GPUI's window-level mouse listeners.
 
 Put all three on the element the user grabs. Capture is armed by the **press**, so an overlay mounted during that press never arms it, and a release past the window edge is lost. `examples/timeline.tsx` drags clips, trims edges, scrubs, and marquee-selects with no overlay at all.
 
@@ -118,7 +118,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  └─────────────────────────────────────────────────────────┘   │
 │                              ↓                                  │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @gpuix/react (packages/react)                           │   │
+│  │  @pan/react (packages/react)                           │   │
 │  │                                                          │   │
 │  │  - React Reconciler (react-reconciler)                   │   │
 │  │  - Builds element tree from React components             │   │
@@ -126,7 +126,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  │  - Manages event handler registry                        │   │
 │  └─────────────────────────────────────────────────────────┘   │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @gpuix/solid (packages/solid)                           │   │
+│  │  @pan/solid (packages/solid)                           │   │
 │  │  - Solid 1 universal renderer and reactive components   │   │
 │  │  - Bun preload and production build plugin              │   │
 │  └─────────────────────────────────────────────────────────┘   │
@@ -137,9 +137,9 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  Rust / Native                                                  │
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @gpuix/native (packages/native)                         │   │
+│  │  @pan/native (packages/native)                         │   │
 │  │                                                          │   │
-│  │  - GpuixRenderer: receives JSON, triggers re-render      │   │
+│  │  - PanRenderer: receives JSON, triggers re-render      │   │
 │  │  - build_element(): ElementDesc → GPUI elements          │   │
 │  │  - apply_styles(): StyleDesc → GPUI style methods        │   │
 │  │  - Event handlers → ThreadsafeFunction callbacks to JS   │   │
@@ -160,7 +160,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 
 GPUI is **immediate-mode** - it rebuilds the entire UI tree every frame. This actually aligns perfectly with React's model:
 
-| Traditional DOM Renderer | GPUIX |
+| Traditional DOM Renderer | PAN |
 |--------------------------|-------|
 | `appendChild(node)` | Rebuild tree each render |
 | `node.style.color = x` | Send full tree description |
@@ -170,10 +170,10 @@ We don't fight GPUI's architecture - we embrace it by sending a complete element
 
 ## Shared JavaScript runtime
 
-Framework-neutral TypeScript belongs in `@gpuix/native`, not in an adapter.
-`@gpuix/native/host` owns host contracts, mutation batching, renderer-local
+Framework-neutral TypeScript belongs in `@pan/native`, not in an adapter.
+`@pan/native/host` owns host contracts, mutation batching, renderer-local
 IDs, root ownership, event routing, observers, and text search.
-`@gpuix/native/testing` and `@gpuix/native/automation` own the shared native
+`@pan/native/testing` and `@pan/native/automation` own the shared native
 test wrapper and automation client. These subpaths must not load the `.node`
 addon at import time, except `testing`, which constructs the native test class.
 
@@ -181,7 +181,7 @@ React and Solid keep only framework scheduling, context, JSX integration, and
 components. React preserves its public testing and automation subpaths as thin
 adapters or re-exports. Do not copy shared runtime code back into an adapter.
 
-`@gpuix/native/runtime` owns the desktop pump. On macOS it wakes on GPUI's
+`@pan/native/runtime` owns the desktop pump. On macOS it wakes on GPUI's
 display link, with a 100 ms fallback when no wake arrives. `tick()` must stay
 non-blocking so Node.js and Bun I/O can run. Explicit `frameMs` uses timer polling.
 
@@ -189,16 +189,16 @@ The native package is ESM-first. Generate `index.js` with
 `napi build --platform --esm --js index.js`. `index.cjs` exists only for the
 documented Hermes CJS runtime. Keep both loaders beside the `.node` file.
 
-Solid applications use `jsx: "preserve"`, `jsxImportSource: "@gpuix/solid"`,
-and `@gpuix/solid/preload` in `bunfig.toml`. The preload runs the Solid
+Solid applications use `jsx: "preserve"`, `jsxImportSource: "@pan/solid"`,
+and `@pan/solid/preload` in `bunfig.toml`. The preload runs the Solid
 universal compiler and selects Solid's client runtime. Do not add Vite or a
 wrapper CLI.
 
 ## Package Structure
 
 ```
-gpuix/
-├── cli/                         # `gpuix new` project scaffolder
+pan/
+├── cli/                         # `pan new` project scaffolder
 │   ├── src/cli.ts               # Goke CLI and example-app extraction
 │   └── package.json
 │
@@ -207,7 +207,7 @@ gpuix/
 │   │   ├── js/                 # Shared host runtime, testing, automation
 │   │   ├── src/
 │   │   │   ├── lib.rs          # Module exports
-│   │   │   ├── renderer.rs     # GpuixRenderer, GpuixView, build_element()
+│   │   │   ├── renderer.rs     # PanRenderer, PanView, build_element()
 │   │   │   ├── element_tree.rs # ElementDesc, EventPayload types
 │   │   │   ├── style.rs        # StyleDesc, color parsing
 │   │   │   ├── theme.rs        # Comet palette, oklch helpers, JS overrides
@@ -232,7 +232,7 @@ gpuix/
 │       │   │   ├── reconciler.ts   # ReactReconciler instance
 │       │   │   └── renderer.ts     # createRoot(), event bridge
 │       │   ├── hooks/
-│       │   │   ├── use-gpuix.ts    # Context access
+│       │   │   ├── use-pan.ts    # Context access
 │       │   │   └── use-window-size.ts
 │       │   └── types/
 │       │       └── host.ts     # TypeScript types
@@ -254,7 +254,7 @@ gpuix/
 
 ## Text rendering: one funnel, no exceptions
 
-Every string GPUIX paints goes through `crate::text`:
+Every string PAN paints goes through `crate::text`:
 
 - `selectable_text(..)` for content — registers into the per-frame selection
   registry and installs the window mouse and key listeners
@@ -362,7 +362,7 @@ fields on `crate::theme::Metrics`, reachable from JS as `theme.metrics`.
 
 **Do not add a new `const` for anything that decides layout.** Put it on
 `Metrics`, give it a default, add it to `MetricsOverride`, `hash_into`, and the
-`GpuixMetrics` TypeScript interface. The whole point is that a design tweak is a
+`PanMetrics` TypeScript interface. The whole point is that a design tweak is a
 React re-render, not a native rebuild.
 
 Two things stay constant, because they are paint geometry and cannot move a
@@ -395,7 +395,7 @@ or judging frame time.
 ## Two Bun modes, only one of them refreshes React
 
 `scriptc run chat.tsx` is the **runtime**. It re-evaluates the module graph in the
-same process, so `render()` finds its window on `globalThis.__gpuixRenderHost`
+same process, so `render()` finds its window on `globalThis.__panRenderHost`
 and remounts. There is no bundler, so there is no Fast Refresh transform and no
 `import.meta.hot`. Every save loses `useState`. Tracked upstream as
 [oven-sh/node#40179](https://github.com/oven-sh/node/issues/40179).
@@ -442,13 +442,13 @@ frame zero: `ImgState` holds the frame index.
 `<div>` and `<text>` use `gpui::ElementId::Integer(host_id)`. Host ids are
 already unique per renderer, and a formatted name cost a `SharedString`
 allocation on every node on every frame. Custom elements use
-`ElementId::Name("__gpuix_<kind>_<host id>")`; that is a different enum variant,
+`ElementId::Name("__pan_<kind>_<host id>")`; that is a different enum variant,
 so the two namespaces cannot collide.
 
 **Never call `.id(<index>)` in this crate.** `impl From<usize> for ElementId`
 makes the idiomatic gpui row id an `Integer`, which is the same namespace as a
 host id. Every per-row id here is a formatted name for that reason:
-`__gpuix_diff_line_{ix}`, `__gpuix_md_table_{id}_{sub}`, and the rest.
+`__pan_diff_line_{ix}`, `__pan_md_table_{id}_{sub}`, and the rest.
 
 **Never call `apply_styles` on a stateful root. Call `apply_interactive_styles`.**
 `StyleDesc` carries `hover` and `active` for every element type, so a builder
@@ -458,8 +458,8 @@ it. `custom_surface` in `custom_elements/mod.rs` does this for you.
 ## Bounds: a container uses a tracker, a leaf uses `on_painted`
 
 `BOUNDS` is thread-local to the painting thread. On Windows and Linux that is
-the UI thread, not JS, so `GpuixView` also publishes each finished frame (bounds
-and viewport) into a `SharedPaintedFrame` that `GpuixRenderer` reads from the
+the UI thread, not JS, so `PanView` also publishes each finished frame (bounds
+and viewport) into a `SharedPaintedFrame` that `PanRenderer` reads from the
 JS thread. A read must never become a `UiCommand`: it would force a frame, and
 it would time out while a Windows file dialog blocks the UI thread. The
 publisher is a `deferred` canvas with `usize::MAX` priority so it paints after
@@ -508,7 +508,7 @@ those handlers moved into GPUI actions first.
 `gpui::App::set_menus` reads each shortcut out of the keymap, so bind the keys
 **before** you call it. Window-level items (`MinimizeWindow`, `ZoomWindow`,
 `CloseWindow`) go through `with_window_menu_actions` on the root element in
-`GpuixView::render`, because a `Window` exists nowhere else; app-level ones
+`PanView::render`, because a `Window` exists nowhere else; app-level ones
 (`Quit`, `Hide`, `HideOthers`, `ShowAll`) are `cx.on_action` globals.
 
 Two things real AppKit decides for you. The **title of the application menu is
@@ -518,7 +518,7 @@ the executable name**, not the `Menu` name you pass, so `node app.tsx` shows
 included. Do not add that item yourself.
 
 Verify with the accessibility tree, not a screenshot. The system menu bar is
-outside the window, so GPUIX automation cannot see it.
+outside the window, so PAN automation cannot see it.
 
 ```bash
 osascript -e 'tell application "System Events" to tell (first process whose unix id is PID) \
@@ -542,20 +542,20 @@ browser keystroke failed. A tag-qualified selector will do it again.
 
 ## Terminal mode swaps the platform, not the renderer
 
-`terminal: true` (or `GPUIX_TERMINAL=1`) runs the same `GpuixView` on
+`terminal: true` (or `PAN_TERMINAL=1`) runs the same `PanView` on
 `gpui_terminal` (`packages/gpui-terminal`), a GPUI platform crate that paints
-with the kitty graphics protocol. It lives in GPUIX, not in the Zed fork. Only
+with the kitty graphics protocol. It lives in PAN, not in the Zed fork. Only
 the offscreen Metal and wgpu readback it calls are fork changes. On macOS it
 replaces `MacPlatform` inside the embedded path (`EmbeddedPlatform` in
 `renderer.rs`), so `tick()` and the frame wake hook work
 unchanged. On Linux it replaces `gpui_platform::application()` on the
-`gpuix-ui` thread. Do not add terminal branches to individual napi methods.
+`pan-ui` thread. Do not add terminal branches to individual napi methods.
 Details and traps: [docs/terminal-renderer.md](./docs/terminal-renderer.md).
 
 ## Virtualized React children re-enter through `cx.processor`
 
-`<virtual-list>` does not build its retained children during `GpuixView::render`.
-Its `gpui::list()` callback uses `cx.processor` to re-enter the `GpuixView`
+`<virtual-list>` does not build its retained children during `PanView::render`.
+Its `gpui::list()` callback uses `cx.processor` to re-enter the `PanView`
 entity after the root render has returned, creates a fresh `BuildCtx`, and builds
 only the rows GPUI requests. Never capture the root render's tree guard or
 `BuildCtx` in that callback.
@@ -594,7 +594,7 @@ that anchor by the number of rows inserted before it. So a prepend keeps the
 rows already on screen and pushes the new one above the viewport. That is
 correct for a history pane, and wrong for a feed.
 
-A browser anchors the same way and suppresses it at `scrollTop: 0`. GPUIX copies
+A browser anchors the same way and suppresses it at `scrollTop: 0`. PAN copies
 that: `VirtualListEntry::sync` remembers a top-aligned, non-`followTail` list
 whose `logical_scroll_top()` is `{0, 0}` and calls `scroll_to(default)` after the
 splice. Do not "simplify" that away.
@@ -655,12 +655,12 @@ pan. Then a wheel costs a handful of style mutations instead of one per row.
 
 ## Scroll cost
 
-A wheel event calls `cx.notify` on the one `GpuixView`. That rebuilds the
+A wheel event calls `cx.notify` on the one `PanView`. That rebuilds the
 tree. `gpui::list()` then re-renders every **visible** item. Cached heights
 only skip overdraw items that are off screen.
 
 ```
-wheel  ►  notify GpuixView  ►  render()  ►  Taffy on visible rows  ►  paint
+wheel  ►  notify PanView  ►  render()  ►  Taffy on visible rows  ►  paint
 ```
 
 If scroll is smooth on empty padding and slow or stuck on text, a filled
@@ -710,7 +710,7 @@ first mount
     ►  first paint (list builds visible rows only)
 
 scroll
-  wheel  ►  notify GpuixView  ►  render()  ►  Taffy on visible rows  ►  paint
+  wheel  ►  notify PanView  ►  render()  ►  Taffy on visible rows  ►  paint
 
 chrome setState
   sidebar click / composer key
@@ -726,7 +726,7 @@ that, not the live window. The tick loop will drown the mount.
 
 ```ts
 import React from 'react'
-import { createTestRoot } from '@gpuix/react'
+import { createTestRoot } from '@pan/react'
 import { ChatApp } from './chat'
 
 const root = createTestRoot()
@@ -765,7 +765,7 @@ queue.push(['setStyle', id, styleObject])
 queue.push(['setCustomProp', id, 'side', 'top'])
 ```
 
-After a JS reconciler change, **build `@gpuix/react`**. `examples/` and
+After a JS reconciler change, **build `@pan/react`**. `examples/` and
 `scriptc run chat.tsx` load `packages/react/dist`, not `src`. packages/react
 vitest uses `src`. You will think the fix works in one suite and fail in the
 app.
@@ -911,14 +911,14 @@ Load the `changesets` skill for format and rules. If the change fixes a GitHub i
 Exception: `disktree` ships `tsc` output and no binary, so publish it
 locally with `node publish` in `disktree/` from a clean checkout of `main`.
 `prepublishOnly` wipes `dist/` and rebuilds; run `npm run test` first. Before you publish, check that
-the `@gpuix/native` and `@gpuix/react` versions in the repo are already on npm,
+the `@pan/native` and `@pan/react` versions in the repo are already on npm,
 because `workspace:^` becomes a range on those versions.
 
-`.github/workflows/ci.yml` builds `@gpuix/native` for **four native targets**,
+`.github/workflows/ci.yml` builds `@pan/native` for **four native targets**,
 uploads the `.node` artifacts, then the `publish` job downloads them, runs
-`napi create-npm-dirs` + `napi artifacts`, and publishes `@gpuix/native`,
-`@gpuix/react`, and `@gpuix/solid`. The independent `publish-cli` job tests and
-publishes `@gpuix/cli` without waiting for native platform tests.
+`napi create-npm-dirs` + `napi artifacts`, and publishes `@pan/native`,
+`@pan/react`, and `@pan/solid`. The independent `publish-cli` job tests and
+publishes `@pan/cli` without waiting for native platform tests.
 
 | OS | Target | Renderer | Features |
 |---|---|---|---|
@@ -940,19 +940,19 @@ that target's `.node`. A release asset is served as raw bytes, so a download los
 the executable bit and, on macOS and Linux, arrives with no extension. The job packs
 those two into `example-chat-<target>.tar.gz`, which keeps the mode and names itself.
 Windows ships the `.exe` as it is. On `main`, the publish job attaches them to the
-`@gpuix/react@x.y.z` GitHub release.
+`@pan/react@x.y.z` GitHub release.
 
-Publish order is required. Both adapters depend on `@gpuix/native`
+Publish order is required. Both adapters depend on `@pan/native`
 (`workspace:^`). If an adapter publishes first, an install in that window
 cannot resolve native.
 
 1. `napi pre-publish` publishes the per-platform packages (`darwin-arm64`, `linux-x64-gnu`, …)
-2. `npm publish` publishes `@gpuix/native`
-3. `npm publish` publishes `@gpuix/react`
-4. `npm publish` publishes `@gpuix/solid`
+2. `npm publish` publishes `@pan/native`
+3. `npm publish` publishes `@pan/react`
+4. `npm publish` publishes `@pan/solid`
 
-`@gpuix/cli` publishes independently. It resolves the latest published React
-version when `gpuix new` runs, so it has no package dependency on this sequence.
+`@pan/cli` publishes independently. It resolves the latest published React
+version when `pan new` runs, so it has no package dependency on this sequence.
 
 A local `npm publish` / `node publish` would ship only the host binary and break every other platform. `prepublishOnly` exits if `CI` is unset.
 
@@ -982,11 +982,11 @@ Release order:
 3. Tag and create the releases **now**, while the native builds run:
 
 ```bash
-git tag '@gpuix/native@0.5.0' && git tag '@gpuix/react@0.5.0' && git tag '@gpuix/solid@0.5.0'
-git push origin '@gpuix/native@0.5.0' '@gpuix/react@0.5.0' '@gpuix/solid@0.5.0'
-gh release create '@gpuix/react@0.5.0' --title '@gpuix/react@0.5.0' \
+git tag '@pan/native@0.5.0' && git tag '@pan/react@0.5.0' && git tag '@pan/solid@0.5.0'
+git push origin '@pan/native@0.5.0' '@pan/react@0.5.0' '@pan/solid@0.5.0'
+gh release create '@pan/react@0.5.0' --title '@pan/react@0.5.0' \
   --notes-file /tmp/react-notes.md --latest
-gh release create '@gpuix/solid@0.5.0' --title '@gpuix/solid@0.5.0' \
+gh release create '@pan/solid@0.5.0' --title '@pan/solid@0.5.0' \
   --notes-file /tmp/solid-notes.md --latest=false
 ```
 
@@ -1128,14 +1128,14 @@ pub struct EventPayload {
 
 ### Standalone Build
 
-The `zed/` submodule tracks the `gpuix` branch of `remorses/zed`. Cargo uses path
+The `zed/` submodule tracks the `pan` branch of `remorses/zed`. Cargo uses path
 dependencies from that submodule so the native addon and native platforms always
 compile from the same source:
 
-**Always keep `zed/` checked out on the local `gpuix` branch. Never
+**Always keep `zed/` checked out on the local `pan` branch. Never
 leave the submodule in detached HEAD state**, including after `git submodule update`
 or a pointer update. If Git detaches it, immediately switch back to
-`gpuix` before doing any other work.
+`pan` before doing any other work.
 
 - macOS uses `MacPlatform::new_embedded()` and pumps AppKit on Node's main thread
 - Windows and Linux run `gpui_platform::application().run()` on a dedicated UI thread
@@ -1161,15 +1161,15 @@ xcodebuild -downloadComponent MetalToolchain
 
 ### Bumping the gpui revision
 
-1. Merge upstream Zed into the `gpuix` branch in `remorses/zed`.
+1. Merge upstream Zed into the `pan` branch in `remorses/zed`.
 2. Resolve any embedded `gpui_macos` conflicts in a new commit; do not rewrite history.
-3. Fast-forward the `zed/` submodule to the updated `gpuix` branch.
+3. Fast-forward the `zed/` submodule to the updated `pan` branch.
 4. Match `rust-toolchain.toml` to `zed/rust-toolchain.toml`.
 5. Run `cargo check --all-targets`, `npm run build`, and the test suites.
 
 ### Search Zed before you touch GPUI
 
-Before you debug a GPUI behaviour, add a GPUIX feature that needs a new GPUI API,
+Before you debug a GPUI behaviour, add a PAN feature that needs a new GPUI API,
 or patch the fork, **search `zed-industries/zed` first**. Zed is a large project
 with an active roadmap. The answer is often one of:
 
@@ -1213,54 +1213,54 @@ Search the real symbol names, not concepts. `TransformationMatrix`,
 Record the outcome in the changeset or PR body, with issue and PR URLs, so the
 next session does not repeat the search.
 
-### Fixing GPUI for GPUIX
+### Fixing GPUI for PAN
 
-The `remorses/zed` fork is part of GPUIX's implementation boundary. Fix GPUI in
-the fork when a reusable GPUI API or platform correction keeps GPUIX simpler
+The `remorses/zed` fork is part of PAN's implementation boundary. Fix GPUI in
+the fork when a reusable GPUI API or platform correction keeps PAN simpler
 and avoids browser, embedded-platform, or event-routing workarounds. Do not keep
 a hack in `packages/native` only because the required API is missing upstream.
 
-Fork-only fixes must be normal commits on the `gpuix` branch and
-must be pushed to `remorses/zed` before the GPUIX submodule points at them. Never
-pin GPUIX to a detached commit that is not reachable from that remote branch.
+Fork-only fixes must be normal commits on the `pan` branch and
+must be pushed to `remorses/zed` before the PAN submodule points at them. Never
+pin PAN to a detached commit that is not reachable from that remote branch.
 Use a separate Zed worktree for the change; do not develop or commit inside the
 `zed/` build checkout.
 
 ```bash
-# from gpuixlocal/zed
-git fetch origin gpuix
-git worktree add /Users/morse/Documents/GitHub/zed-gpuix-<change> \
-  -b gpuix-<change> origin/gpuix
+# from panlocal/zed
+git fetch origin pan
+git worktree add /Users/morse/Documents/GitHub/zed-pan-<change> \
+  -b pan-<change> origin/pan
 
 # from the Zed worktree, after review
-git push origin HEAD:gpuix
+git push origin HEAD:pan
 
 # then update this repository to that reachable commit
-git fetch origin gpuix
-git switch gpuix
-git merge --ff-only origin/gpuix
+git fetch origin pan
+git switch pan
+git merge --ff-only origin/pan
 ```
 
-Commit the resulting `zed` submodule pointer in GPUIX with the code that uses
-the new API. The `.gitmodules` branch remains `gpuix`.
+Commit the resulting `zed` submodule pointer in PAN with the code that uses
+the new API. The `.gitmodules` branch remains `pan`.
 
 ### PRs to Zed
 
 A "PR to Zed" means **upstream** [`zed-industries/zed`](https://github.com/zed-industries/zed)
-`main`. This is different from a GPUIX fork fix above. Never open an upstream
+`main`. This is different from a PAN fork fix above. Never open an upstream
 PR from this checkout. Never point that PR at `remorses/zed`.
 
 `gpui-macos-embedded` is the head branch for the focused upstream macOS embedding
-PR. Keep it limited to that PR. Never put general GPUIX fork changes there and
+PR. Keep it limited to that PR. Never put general PAN fork changes there and
 never point this repository's submodule at it.
 
 Do **not** switch `zed/` to another branch, detach HEAD, commit review markers,
-or reset it inside this checkout. That submodule is what GPUIX builds against.
+or reset it inside this checkout. That submodule is what PAN builds against.
 A dirty or incorrectly switched `zed/` breaks the native addon and the test
 renderer.
 
 ```bash
-# from gpuixlocal/zed. leaves this submodule on its current commit
+# from panlocal/zed. leaves this submodule on its current commit
 git remote add upstream https://github.com/zed-industries/zed.git  # once
 git fetch upstream
 git worktree add /Users/morse/Documents/GitHub/zed-<branch-name> -b <branch-name> upstream/main
@@ -1268,10 +1268,10 @@ git worktree add /Users/morse/Documents/GitHub/zed-<branch-name> -b <branch-name
 
 Commit only in that worktree. Do not add comments to Zed source. Push the branch
 to `remorses/zed`, then open the PR with `--repo zed-industries/zed --base main`.
-After merge, cherry-pick onto `gpuix` and fast-forward the submodule
+After merge, cherry-pick onto `pan` and fast-forward the submodule
 here. Never run `git reset` in `zed/` to "undo" PR work.
 
-### PRs to GPUIX
+### PRs to PAN
 
 When you open a PR with `gh pr create` against **this repo** (`remorses/gpuix`),
 the body must name the **harness**, **agent**, and **model** that wrote the
@@ -1423,7 +1423,7 @@ can be inspected after a run.
 ### Integration Test
 
 ```bash
-cd examples && GPUIX_BACKGROUND=1 scriptc run chat.tsx
+cd examples && PAN_BACKGROUND=1 scriptc run chat.tsx
 ```
 
 Use tuistory for the long-running process. Do not use `tsx` or raw `tmux`.
@@ -1439,7 +1439,7 @@ React on the same window. Do not relaunch without `--hot`. Do not kill the
 session after a screenshot. `scriptc run` still drops `useState` on save; that
 is the desktop remount path, not Fast Refresh.
 
-**Do not use `usecomputer`, `screencapture`, or desktop clicks.** GPUIX has a
+**Do not use `usecomputer`, `screencapture`, or desktop clicks.** PAN has a
 Playwright-like automation API. Full docs are in the README **Automation**
 section.
 
@@ -1457,20 +1457,20 @@ comes from the environment, then set it in `launch({ env })`, so a human run
 still behaves normally.
 
 ```tsx
-render(<App />, { focus: process.env.GPUIX_BACKGROUND !== '1' })
+render(<App />, { focus: process.env.PAN_BACKGROUND !== '1' })
 ```
 
 `fill()` and `press()` use the live GPUI window input pipeline and do not need
 the desktop window to become active.
 
 ```ts
-import { launch } from '@gpuix/react/automation'
+import { launch } from '@pan/react/automation'
 
 const app = await launch({
   command: 'node',
   args: ['chat.tsx'],
   cwd: 'examples',
-  env: { GPUIX_BACKGROUND: '1' },
+  env: { PAN_BACKGROUND: '1' },
 })
 await app.getByTestId('sidebar-collapse').waitFor({ timeoutMs: 30_000 })
 await app.screenshot({ path: 'tmp/chat.png' })
@@ -1505,7 +1505,7 @@ If remorses says OK, follow the rest of this file and these rules.
 
 **How to work**
 
-1. For Rust changes, work in `zed/crates/gpuix` (easier to build)
+1. For Rust changes, work in `zed/crates/pan` (easier to build)
 2. Copy changes to `packages/native/src/` when ready
 3. TypeScript changes can be made directly in `packages/react/`
 
@@ -1521,12 +1521,12 @@ If remorses says OK, follow the rest of this file and these rules.
 **Must**
 
 - Add a `.changeset/*.md` file for every user-facing fix or feature. Put `Fixes #N` on its own line when the work closes an issue
-- Run the package test scripts: `packages/react` then build `@gpuix/react`, then `examples`
+- Run the package test scripts: `packages/react` then build `@pan/react`, then `examples`
 - Keep one scroll parent. Nested scrolling is not supported
 - Send every painted string through `crate::text`. Never `div().child(some_string)`
 - Put layout numbers on `Theme::metrics`, not new Rust constants
 
-If an agent writes the change, the PR body must include **harness**, **agent**, **model**, and every user prompt. See **PRs to GPUIX**.
+If an agent writes the change, the PR body must include **harness**, **agent**, **model**, and every user prompt. See **PRs to PAN**.
 
 
 ## Examples using same tech as ours. To unblock on issues and compare to our code

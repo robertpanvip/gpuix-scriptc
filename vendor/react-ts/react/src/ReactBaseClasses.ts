@@ -1,9 +1,7 @@
 import ReactNoopUpdateQueue from "./ReactNoopUpdateQueue";
 
 const emptyObject = {};
-if (__DEV__) {
-  Object.freeze(emptyObject);
-}
+
 
 export class Component {
   props: any;

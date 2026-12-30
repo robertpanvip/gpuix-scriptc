@@ -1,5 +1,5 @@
 /**
- * The GPUIX chat example, ported to Solid.
+ * The PAN chat example, ported to Solid.
  *
  * Same layout and interactions as the React `examples/chat.tsx`: a transparent
  * titlebar, traffic lights in the sidebar, graphite surfaces, composer chips,
@@ -33,11 +33,11 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-  useGpuix,
+  usePan,
   type DialogPopupProps,
   type HostElement,
   type StyleDesc,
-} from "@gpuix/solid"
+} from "@pan/solid"
 import iconCompose from "../assets/icons/compose.svg" with { type: "text" }
 import iconSearch from "../assets/icons/search.svg" with { type: "text" }
 import iconSidebar from "../assets/icons/panel-left.svg" with { type: "text" }
@@ -208,7 +208,7 @@ const ACCESS = [
 ]
 
 const PROJECTS = [
-  { id: "gpuix", label: "gpuix" },
+  { id: "pan", label: "pan" },
   { id: "example-app", label: "example-app" },
   { id: "none", label: "No project" },
 ]
@@ -224,7 +224,7 @@ const BRANCHES = [
   { id: "chat-example", label: "chat-example" },
 ]
 
-const OVERVIEW = `**GPUIX** is a Solid renderer for GPUI, Zed's GPU-accelerated UI framework. It renders native desktop interfaces through Metal, DirectX, or Vulkan. No Electron or web view.`
+const OVERVIEW = `**PAN** is a Solid renderer for GPUI, Zed's GPU-accelerated UI framework. It renders native desktop interfaces through Metal, DirectX, or Vulkan. No Electron or web view.`
 const ARCHITECTURE = `Solid sends host mutations through napi-rs. Rust keeps the retained tree and translates it into GPUI elements for each frame.`
 const SELECTION = `Selection is rebuilt from the paint pass. Each string registers in document order, so a drag can cross elements.`
 const SELECTION_CODE = `pub fn resolve_spans(
@@ -261,8 +261,8 @@ const GUTTER_DIFF = [
 const HOT_RELOAD = `**No.** A \`.node\` cannot unload. The loop rebuilds and restarts.`
 const SKILLS = `Skills are \`SKILL.md\` files. A mail-style list on the left, the body on the right.`
 const WIRE_MODELS = `Default is DeepSeek V4 Flash. Keep Opus for long diffs. Hide GPT-5.4 behind the picker.`
-const SDK_VS_GPUI = `GPUI is the renderer. A native SDK would still talk to it. GPUIX is the Solid layer on that same GPUI tree, so you keep JSX and skip a second UI stack.`
-const SCRIPT_C = `scriptc is a Vercel Labs experiment. This demo has no live runtime for it. The chat still shows how a coding agent would walk that kind of patch in GPUIX.`
+const SDK_VS_GPUI = `GPUI is the renderer. A native SDK would still talk to it. PAN is the Solid layer on that same GPUI tree, so you keep JSX and skip a second UI stack.`
+const SCRIPT_C = `scriptc is a Vercel Labs experiment. This demo has no live runtime for it. The chat still shows how a coding agent would walk that kind of patch in PAN.`
 const MEMORY = `The chat example keeps one retained Solid child per turn. Pass \`itemCount\` and a window when the list grows. Native paint stays on visible rows only.`
 
 const TURNS: Turn[] = [
@@ -292,7 +292,7 @@ const TURNS: Turn[] = [
 ]
 
 const CONVERSATIONS: Conversation[] = [
-  { id: "c1", title: "give me a quick overview", group: "Yesterday", project: "gpuix", time: "16m", turns: TURNS },
+  { id: "c1", title: "give me a quick overview", group: "Yesterday", project: "pan", time: "16m", turns: TURNS },
   {
     id: "c2",
     title: "Native SDK vs GPUI comparison",
@@ -321,7 +321,7 @@ const CONVERSATIONS: Conversation[] = [
     id: "c4",
     title: "check if any memory optimizatio...",
     group: "This Month",
-    project: "gpuix",
+    project: "pan",
     time: "2d",
     turns: [
       { kind: "user", text: "check if any memory optimizations are left" },
@@ -759,7 +759,7 @@ function demoReply(args: { text: string; modelLabel: string; mode: "build" | "pl
     { kind: "fold", duration: "Worked for 2 seconds" },
     {
       kind: "markdown",
-      source: `This is the GPUIX chat demo. No model ran. You wrote "${quoted}". ${args.modelLabel} would answer here. ${modeLine}`,
+      source: `This is the PAN chat demo. No model ran. You wrote "${quoted}". ${args.modelLabel} would answer here. ${modeLine}`,
     },
   ]
 }
@@ -822,7 +822,7 @@ function Inspector(props: {
   )
 }
 
-// @gpuix/solid does not export its element class; take it from a ref signature.
+// @pan/solid does not export its element class; take it from a ref signature.
 
 /** A modal card. Dialog owns Escape, the backdrop press, the Tab trap, and
  *  moving focus in on open and back out on close. */
@@ -1322,7 +1322,7 @@ function Composer(props: {
   focusTick: number
 }) {
   let composerEl: { id: number } | undefined
-  const context = useGpuix()
+  const context = usePan()
   createEffect(() => {
     props.focusTick
     const id = composerEl?.id
@@ -1588,7 +1588,7 @@ export function ChatApp(propsIn: { turnCount?: number } = {}) {
   const [reasoning, setReasoning] = createSignal("high")
   const [access, setAccess] = createSignal("full")
   const [mode, setMode] = createSignal<"build" | "plan">("build")
-  const [project, setProject] = createSignal("gpuix")
+  const [project, setProject] = createSignal("pan")
   const [workspace, setWorkspace] = createSignal("local")
   const [branch, setBranch] = createSignal("main")
   const [tailTick, setTailTick] = createSignal(0)
@@ -1596,7 +1596,7 @@ export function ChatApp(propsIn: { turnCount?: number } = {}) {
 
   let listEl: { id: number } | undefined
   let nextTask = 1
-  const context = useGpuix()
+  const context = usePan()
   const insets = createWindowInsets()
 
   const active = createMemo(() => conversations().find((conversation) => conversation.id === activeId()))
@@ -1855,7 +1855,7 @@ export function ChatApp(propsIn: { turnCount?: number } = {}) {
       </OverlayCard>
       <OverlayCard title="Settings" open={overlay() === "settings"} onClose={() => setOverlay(null)}>
         <text style={{ fontSize: 13, lineHeight: 18, color: C.secondary }}>
-          This is the GPUIX chat demo. Threads, drafts, and replies stay in this window.
+          This is the PAN chat demo. Threads, drafts, and replies stay in this window.
         </text>
         <Button
           testId="cycle-overlay"
@@ -1883,7 +1883,7 @@ const isEntryPoint =
 
 if (isEntryPoint) {
   render(() => <ChatApp turnCount={1_000} />, {
-    title: "GPUIX Chat · Solid · 1,000 messages",
+    title: "PAN Chat · Solid · 1,000 messages",
     width: 1180,
     height: 820,
     titlebarTransparent: true,
@@ -1891,6 +1891,6 @@ if (isEntryPoint) {
     trafficLightX: 16,
     trafficLightY: 17,
     debugFrameOverlay: "full",
-    focus: process.env.GPUIX_BACKGROUND !== "1",
+    focus: process.env.PAN_BACKGROUND !== "1",
   })
 }

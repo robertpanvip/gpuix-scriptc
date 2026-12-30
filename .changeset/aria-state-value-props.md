@@ -1,6 +1,6 @@
 ---
-"@gpuix/native": minor
-"@gpuix/react": minor
+"@pan/native": minor
+"@pan/react": minor
 ---
 
 Map the remaining ARIA state, value, and relation props onto AccessKit:

@@ -6,8 +6,8 @@
  * `examples/chat.tsx` keeps `useState`, so the GPUI canvas, the wasm module,
  * and the scroll position all survive the update.
  *
- * The wasm half must never re-evaluate. `WebGpuixRenderer::init` fails with
- * "GPUIX web is already running" once `WEB_APP` is set, and `gpui_web` appends
+ * The wasm half must never re-evaluate. `WebPanRenderer::init` fails with
+ * "PAN web is already running" once `WEB_APP` is set, and `gpui_web` appends
  * its own canvas to `<body>`. What protects it is not that it lives in
  * `node_modules` — Bun bundles it into the same client registry as the app.
  * It is that Bun re-runs only the changed module and then walks *upward*
@@ -32,7 +32,7 @@ import { buildBrowserBundle, serveHttp } from "./node-compat.ts"
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const NATIVE = path.join(ROOT, "packages", "native")
 const PACKAGE_OUTPUT = path.join(NATIVE, "wasm")
-const WASM = path.join(NATIVE, "target", "wasm32-unknown-unknown", "release", "gpuix_native.wasm")
+const WASM = path.join(NATIVE, "target", "wasm32-unknown-unknown", "release", "pan_native.wasm")
 const PRODUCTION_OUTPUT = path.join(ROOT, "website", "public", "chat-example")
 
 /**
@@ -69,7 +69,7 @@ function run({ command, args, cwd }: { command: string; args: string[]; cwd: str
 }
 
 async function buildWasm(): Promise<void> {
-  console.log("web: building gpuix-native for wasm32-unknown-unknown")
+  console.log("web: building pan-native for wasm32-unknown-unknown")
   await run({
     command: "cargo",
     args: ["+nightly", "build", "--target", "wasm32-unknown-unknown", "--no-default-features", "--release", "--lib"],
@@ -77,10 +77,10 @@ async function buildWasm(): Promise<void> {
   })
 
   fs.mkdirSync(PACKAGE_OUTPUT, { recursive: true })
-  console.log("web: generating the @gpuix/native browser loader")
+  console.log("web: generating the @pan/native browser loader")
   await run({
     command: "wasm-bindgen",
-    args: [WASM, "--target", "web", "--out-dir", PACKAGE_OUTPUT, "--out-name", "gpuix-web"],
+    args: [WASM, "--target", "web", "--out-dir", PACKAGE_OUTPUT, "--out-name", "pan-web"],
     cwd: NATIVE,
   })
 }
@@ -106,7 +106,7 @@ async function main() {
   const production = process.argv.includes("--production")
   // `browser.mjs` needs both halves of the wasm-bindgen output. Checking only
   // the `.wasm` lets a half-finished run skip the build and then fail at import.
-  const missing = ["gpuix-web.js", "gpuix-web_bg.wasm"].some(
+  const missing = ["pan-web.js", "pan-web_bg.wasm"].some(
     (file) => !fs.existsSync(path.join(PACKAGE_OUTPUT, file)),
   )
   if (buildOnly || missing || process.argv.includes("--rebuild")) {
@@ -117,10 +117,10 @@ async function main() {
     return
   }
 
-  // `examples/` imports `@gpuix/react` through its `main`, so `dist` has to
+  // `examples/` imports `@pan/react` through its `main`, so `dist` has to
   // exist. Run `bun run dev` in `packages/react` to keep it fresh while editing
   // the library itself.
-  console.log("web: building @gpuix/react")
+  console.log("web: building @pan/react")
   await run({ command: "npm", args: ["run", "build"], cwd: path.join(ROOT, "packages", "react") })
 
   if (production) {

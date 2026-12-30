@@ -1,5 +1,5 @@
 ---
-"@gpuix/native": minor
+"@pan/native": minor
 ---
 
 Terminal mode honours `windowBackground: 'transparent'` and `'blurred'`. Frames

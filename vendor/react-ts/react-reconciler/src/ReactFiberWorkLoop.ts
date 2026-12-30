@@ -264,8 +264,8 @@ const PENDING_PASSIVE_PHASE = 5;
 const PENDING_GESTURE_MUTATION_PHASE = 6;
 const PENDING_GESTURE_ANIMATION_PHASE = 7;
 let pendingEffectsStatus: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 0;
-let pendingEffectsRoot: FiberRoot = null as any;
-let pendingFinishedWork: Fiber = null as any;
+let pendingEffectsRoot: FiberRoot | null = null;
+let pendingFinishedWork: Fiber | null = null;
 let pendingEffectsLanes: Lanes = NoLanes;
 let pendingEffectsRenderEndTime: number = -0;
 let pendingPassiveTransitions: Array<Transition> | null = null;
@@ -335,21 +335,11 @@ export function requestUpdateLane(fiber: Fiber): Lane {
         throw new Error("Cannot setState on regular state inside a startGestureTransition. " + "Gestures can only update the useOptimistic() hook. There should be no " + "side-effects associated with starting a Gesture until its Action is " + "invoked. Move side-effects to the Action instead.");
       }
     }
-    if (__DEV__) {
-      if (!transition._updatedFibers) {
-        transition._updatedFibers = new Set();
-      }
-      transition._updatedFibers.add(fiber);
-      if (hasPotentialUseWarnings() && resolveUpdatePriority() === DiscreteEventPriority) {
-        clearUseWarnings();
-      }
-    }
+    
     return requestTransitionLane(transition);
   }
   const priority = resolveUpdatePriority();
-  if (__DEV__ && priority === DiscreteEventPriority) {
-    clearUseWarnings();
-  }
+  
   return eventPriorityToLane(priority);
 }
 export function peekLaneOutsideRender(): Lane {
@@ -419,16 +409,8 @@ export function peekDeferredLane(): Lane {
   return workInProgressDeferredLane;
 }
 export function scheduleUpdateOnFiber(root: FiberRoot, fiber: Fiber, lane: Lane) {
-  if (__DEV__) {
-    if (isRunningInsertionEffect) {
-      console.error("useInsertionEffect must not schedule updates.");
-    }
-  }
-  if (__DEV__) {
-    if (isFlushingPassiveEffects) {
-      didScheduleUpdateDuringPassiveEffects = true;
-    }
-  }
+  
+  
   if (root === workInProgressRoot && (workInProgressSuspendedReason === SuspendedOnData || workInProgressSuspendedReason === SuspendedOnAction) || root.cancelPendingCommit !== null) {
     prepareFreshStack(root, NoLanes);
     const didAttemptEntireTree = false;
@@ -1022,10 +1004,7 @@ function prepareFreshStack(root: FiberRoot, lanes: Lanes): Fiber {
   workInProgressRootDidIncludeRecursiveRenderUpdate = false;
   entangledRenderLanes = workInProgressRootEntangledRenderLanes = getEntangledLanes(root, lanes);
   finishQueueingConcurrentUpdates(root);
-  if (__DEV__) {
-    resetOwnerStackLimit();
-    ReactStrictModeWarnings.discardPendingWarnings();
-  }
+  
   return rootWorkInProgress;
 }
 function resetSuspendedWorkLoopOnUnwind(fiber: Fiber) {
@@ -1035,9 +1014,7 @@ function resetSuspendedWorkLoopOnUnwind(fiber: Fiber) {
 }
 function handleThrow(root: FiberRoot, thrownValue: any): void {
   resetHooksAfterThrow();
-  if (__DEV__) {
-    resetCurrentFiber();
-  }
+  
   if (thrownValue === SuspenseException || thrownValue === SuspenseActionException) {
     thrownValue = getSuspendedThenable();
     workInProgressSuspendedReason = SuspendedOnImmediate;
@@ -1131,11 +1108,7 @@ function popAsyncDispatcher(prevAsyncDispatcher: any) {
 }
 export function markRenderDerivedCause(fiber: Fiber): void {
   if (enableProfilerTimer && enableComponentPerformanceTrack) {
-    if (__DEV__) {
-      if (workInProgressUpdateTask === null) {
-        workInProgressUpdateTask = fiber._debugTask == null ? null : fiber._debugTask;
-      }
-    }
+    
   }
 }
 export function markTransitionStarted() {
@@ -1386,9 +1359,7 @@ function renderRootConcurrent(root: FiberRoot, lanes: Lanes): RootExitStatus {
                   }
                 default:
                   {
-                    if (__DEV__) {
-                      console.error("Unexpected type of fiber triggered a suspensey commit. " + "This is a bug in React.");
-                    }
+                    
                     break;
                   }
               }
@@ -1416,13 +1387,11 @@ function renderRootConcurrent(root: FiberRoot, lanes: Lanes): RootExitStatus {
             }
         }
       }
-      if (__DEV__ && ReactSharedInternals.actQueue !== null) {
-        workLoopSync();
-      } else if (enableThrottledScheduling) {
+      { if (enableThrottledScheduling) {
         workLoopConcurrent(includesNonIdleWork(lanes));
       } else {
         workLoopConcurrentByScheduler();
-      }
+      } }
       break;
     } catch (thrownValue) {
       handleThrow(root, thrownValue);
@@ -1464,16 +1433,12 @@ function performUnitOfWork(unitOfWork: Fiber): void {
   let next;
   if (enableProfilerTimer && (unitOfWork.mode & ProfileMode) !== NoMode) {
     startProfilerTimer(unitOfWork);
-    if (__DEV__) {
-      next = runWithFiberInDEV(unitOfWork, beginWork, current, unitOfWork, entangledRenderLanes);
-    } else {
+    {
       next = beginWork(current, unitOfWork, entangledRenderLanes);
     }
     stopProfilerTimerIfRunningAndRecordDuration(unitOfWork);
   } else {
-    if (__DEV__) {
-      next = runWithFiberInDEV(unitOfWork, beginWork, current, unitOfWork, entangledRenderLanes);
-    } else {
+    {
       next = beginWork(current, unitOfWork, entangledRenderLanes);
     }
   }
@@ -1486,9 +1451,7 @@ function performUnitOfWork(unitOfWork: Fiber): void {
 }
 function replaySuspendedUnitOfWork(unitOfWork: Fiber): void {
   let next;
-  if (__DEV__) {
-    next = runWithFiberInDEV(unitOfWork, replayBeginWork, unitOfWork);
-  } else {
+  {
     next = replayBeginWork(unitOfWork);
   }
   unitOfWork.memoizedProps = unitOfWork.pendingProps;
@@ -1602,9 +1565,7 @@ function completeUnitOfWork(unitOfWork: Fiber): void {
     const returnFiber = completedWork.return;
     let next;
     startProfilerTimer(completedWork);
-    if (__DEV__) {
-      next = runWithFiberInDEV(completedWork, completeWork, current, completedWork, entangledRenderLanes);
-    } else {
+    {
       next = completeWork(current, completedWork, entangledRenderLanes);
     }
     if (enableProfilerTimer && (completedWork.mode & ProfileMode) !== NoMode) {
@@ -1619,9 +1580,13 @@ function completeUnitOfWork(unitOfWork: Fiber): void {
       workInProgress = siblingFiber;
       return;
     }
+    if (returnFiber === null) {
+      workInProgress = null;
+      break;
+    }
     completedWork = returnFiber;
     workInProgress = completedWork;
-  } while (completedWork !== null);
+  } while (true);
   if (workInProgressRootExitStatus === RootInProgress) {
     workInProgressRootExitStatus = RootCompleted;
   }
@@ -1707,11 +1672,7 @@ function completeRoot(root: FiberRoot, finishedWork: null | Fiber, lanes: Lanes,
     }
     return;
   } else {
-    if (__DEV__) {
-      if (lanes === NoLanes) {
-        console.error("finishedLanes should not be empty during a commit. This is a " + "bug in React.");
-      }
-    }
+    
   }
   if (finishedWork === root.current) {
     throw new Error("Cannot commit the same tree as before. This error is likely caused by " + "a bug in React. Please file an issue.");
@@ -1745,8 +1706,8 @@ function completeRoot(root: FiberRoot, finishedWork: null | Fiber, lanes: Lanes,
         if (enableProfilerTimer && enableComponentPerformanceTrack) {
           finalizeRender(lanes, completedRenderEndTime);
         }
-        pendingEffectsRoot = null as any;
-        pendingFinishedWork = null as any;
+        pendingEffectsRoot = null;
+        pendingFinishedWork = null;
         pendingEffectsLanes = NoLanes;
       }
       root.suspendedCommitLanes = NoLanes;
@@ -2039,22 +2000,15 @@ function flushSpawnedWork(): void {
     pendingEffectsStatus = PENDING_PASSIVE_PHASE;
   } else {
     pendingEffectsStatus = NO_PENDING_EFFECTS;
-    pendingEffectsRoot = null as any;
-    pendingFinishedWork = null as any;
-    if (__DEV__) {
-      nestedPassiveUpdateCount = 0;
-      rootWithPassiveNestedUpdates = null;
-    }
+    pendingEffectsRoot = null;
+    pendingFinishedWork = null;
+    
   }
   let remainingLanes = root.pendingLanes;
   if (remainingLanes === NoLanes) {
     legacyErrorBoundariesThatAlreadyFailed = null;
   }
-  if (__DEV__) {
-    if (!rootDidHavePassiveEffects) {
-      commitDoubleInvokeEffectsInDEV(root);
-    }
-  }
+  
   const renderPriority = lanesToEventPriority(lanes);
   onCommitRootDevTools(finishedWork.stateNode, renderPriority);
   if (enableUpdaterTracking) {
@@ -2062,9 +2016,7 @@ function flushSpawnedWork(): void {
       root.memoizedUpdaters.clear();
     }
   }
-  if (__DEV__) {
-    onCommitRootTestSelector();
-  }
+  
   if (recoverableErrors !== null) {
     const prevTransition = ReactSharedInternals.T;
     const previousUpdateLanePriority = getCurrentUpdatePriority();
@@ -2075,9 +2027,7 @@ function flushSpawnedWork(): void {
       for (let i = 0; i < recoverableErrors.length; i++) {
         const recoverableError = recoverableErrors[i];
         const errorInfo = makeErrorInfo(recoverableError.stack);
-        if (__DEV__) {
-          runWithFiberInDEV(recoverableError.source, onRecoverableError, recoverableError.value, errorInfo);
-        } else {
+        {
           onRecoverableError(recoverableError.value, errorInfo);
         }
       }
@@ -2243,8 +2193,8 @@ function flushGestureAnimations(): void {
   pendingEffectsStatus = NO_PENDING_EFFECTS;
   const root = pendingEffectsRoot;
   const finishedWork = pendingFinishedWork;
-  pendingEffectsRoot = null as any;
-  pendingFinishedWork = null as any;
+  pendingEffectsRoot = null;
+  pendingFinishedWork = null;
   pendingEffectsLanes = NoLanes;
   pendingViewTransition = null;
   const prevTransition = ReactSharedInternals.T;
@@ -2306,12 +2256,7 @@ export function flushPendingEffectsDelayed(): boolean {
 export function flushPendingEffects(): boolean {
   if (enableViewTransition && pendingViewTransition !== null) {
     stopViewTransition(pendingViewTransition);
-    if (__DEV__) {
-      if (!didWarnAboutInterruptedViewTransitions) {
-        didWarnAboutInterruptedViewTransitions = true;
-        console.warn("A flushSync update cancelled a View Transition because it was called " + "while the View Transition was still preparing. To preserve the synchronous " + "semantics, React had to skip the View Transition. If you can, try to avoid " + "flushSync() in a scenario that's likely to interfere.");
-      }
-    }
+    
     pendingViewTransition = null;
     pendingDelayedCommitReason = ABORTED_VIEW_TRANSITION_COMMIT;
   }
@@ -2345,8 +2290,8 @@ function flushPassiveEffectsImpl() {
   const root = pendingEffectsRoot;
   const lanes = pendingEffectsLanes;
   pendingEffectsStatus = NO_PENDING_EFFECTS;
-  pendingEffectsRoot = null as any;
-  pendingFinishedWork = null as any;
+  pendingEffectsRoot = null;
+  pendingFinishedWork = null;
   pendingEffectsLanes = NoLanes;
   if (enableYieldingBeforePassive) {
     root.callbackNode = null;
@@ -2358,10 +2303,7 @@ function flushPassiveEffectsImpl() {
   if (enableProfilerTimer && enableComponentPerformanceTrack) {
     setCurrentTrackFromLanes(lanes);
   }
-  if (__DEV__) {
-    isFlushingPassiveEffects = true;
-    didScheduleUpdateDuringPassiveEffects = false;
-  }
+  
   let passiveEffectStartTime = 0;
   if (enableProfilerTimer && enableComponentPerformanceTrack) {
     resetCommitErrors();
@@ -2382,9 +2324,7 @@ function flushPassiveEffectsImpl() {
   if (enableSchedulingProfiler) {
     markPassiveEffectsStopped();
   }
-  if (__DEV__) {
-    commitDoubleInvokeEffectsInDEV(root);
-  }
+  
   executionContext = prevExecutionContext;
   if (enableProfilerTimer && enableComponentPerformanceTrack) {
     const passiveEffectsEndTime = now();
@@ -2404,20 +2344,7 @@ function flushPassiveEffectsImpl() {
       });
     }
   }
-  if (__DEV__) {
-    if (didScheduleUpdateDuringPassiveEffects) {
-      if (root === rootWithPassiveNestedUpdates) {
-        nestedPassiveUpdateCount++;
-      } else {
-        nestedPassiveUpdateCount = 0;
-        rootWithPassiveNestedUpdates = root;
-      }
-    } else {
-      nestedPassiveUpdateCount = 0;
-    }
-    isFlushingPassiveEffects = false;
-    didScheduleUpdateDuringPassiveEffects = false;
-  }
+  
   if (enableYieldingBeforePassive) {
     ensureRootIsScheduled(root);
   }
@@ -2452,9 +2379,7 @@ function captureCommitPhaseErrorOnRoot(rootFiber: Fiber, sourceFiber: Fiber, err
   }
 }
 export function captureCommitPhaseError(sourceFiber: Fiber, nearestMountedAncestor: Fiber | null, error: unknown) {
-  if (__DEV__) {
-    setIsRunningInsertionEffect(false);
-  }
+  
   if (sourceFiber.tag === HostRoot) {
     captureCommitPhaseErrorOnRoot(sourceFiber, sourceFiber, error);
     return;
@@ -2484,9 +2409,7 @@ export function captureCommitPhaseError(sourceFiber: Fiber, nearestMountedAncest
     }
     fiber = fiber.return;
   }
-  if (__DEV__) {
-    console.error("Internal React error: Attempted to capture a commit phase error " + "inside a detached tree. This indicates a bug in React. Potential " + "causes include deleting the same fiber more than once, committing an " + "already-finished tree, or an inconsistent return pointer.\n\n" + "Error message:\n\n%s", error);
-  }
+  
 }
 export function attachPingListener(root: FiberRoot, wakeable: Wakeable, lanes: Lanes) {
   let pingCache = root.pingCache;
@@ -2515,7 +2438,7 @@ export function attachPingListener(root: FiberRoot, wakeable: Wakeable, lanes: L
   }
 }
 export function attachContextPreservingListener(wakeable: Wakeable, listener: () => void): void {
-  if (typeof Promise !== "function" || __DEV__ && (ReactSharedInternals.actQueue !== null || isConcurrentActEnvironment())) {
+  if (typeof Promise !== "function" || false) {
     wakeable.then(listener, listener);
     return;
   }
@@ -2647,36 +2570,23 @@ export function throwIfInfiniteUpdateLoopDetected(isFromInfiniteRenderLoopDetect
         if (isFromInfiniteRenderLoopDetectionInstrumentation || (executionContext & RenderContext) !== NoContext) {
           if (enableInfiniteRenderLoopDetectionForceThrow) {
             throwForcedInfiniteRenderLoopError(workInProgressRoot, workInProgressRootRenderLanes);
-          } else if (__DEV__) {
-            console.error("Maximum update depth exceeded. This could be an infinite loop. This can happen when a component " + "repeatedly calls setState during render phase or inside useLayoutEffect, " + "causing infinite render loop. React limits the number of nested updates to " + "prevent infinite loops.");
-          }
+          } else {}
         } else {
           throw new Error("Maximum update depth exceeded. This can happen when a component " + "repeatedly calls setState inside componentWillUpdate or " + "componentDidUpdate. React limits the number of nested updates to " + "prevent infinite loops.");
         }
       } else if (updateKind === NESTED_UPDATE_PHASE_SPAWN) {
         if (enableInfiniteRenderLoopDetectionForceThrow) {
           throwForcedInfiniteRenderLoopError(workInProgressRoot, workInProgressRootRenderLanes);
-        } else if (__DEV__) {
-          console.error("Maximum update depth exceeded. This could be an infinite loop. This can happen when a component " + "repeatedly calls setState during render phase or inside useLayoutEffect, " + "causing infinite render loop. React limits the number of nested updates to " + "prevent infinite loops.");
-        }
+        } else {}
       }
     } else {
       throw new Error("Maximum update depth exceeded. This can happen when a component " + "repeatedly calls setState inside componentWillUpdate or " + "componentDidUpdate. React limits the number of nested updates to " + "prevent infinite loops.");
     }
   }
-  if (__DEV__) {
-    if (nestedPassiveUpdateCount > NESTED_PASSIVE_UPDATE_LIMIT) {
-      nestedPassiveUpdateCount = 0;
-      rootWithPassiveNestedUpdates = null;
-      console.error("Maximum update depth exceeded. This can happen when a component " + "calls setState inside useEffect, but useEffect either doesn't " + "have a dependency array, or one of the dependencies changes on " + "every render.");
-    }
-  }
+  
 }
 function flushRenderPhaseStrictModeWarningsInDEV() {
-  if (__DEV__) {
-    ReactStrictModeWarnings.flushLegacyContextWarning();
-    ReactStrictModeWarnings.flushPendingUnsafeLifecycleWarnings();
-  }
+  
 }
 function recursivelyTraverseAndDoubleInvokeEffectsInDEV(root: FiberRoot, parentFiber: Fiber, isInStrictMode: boolean) {
   if ((parentFiber.subtreeFlags & (PlacementDEV | Visibility)) === NoFlags) {
@@ -2721,68 +2631,17 @@ function doubleInvokeEffectsInDEVIfNecessary(root: FiberRoot, fiber: Fiber, pare
   }
 }
 function commitDoubleInvokeEffectsInDEV(root: FiberRoot) {
-  if (__DEV__) {
-    const doubleInvokeEffects = (root.current.mode & (StrictLegacyMode | StrictEffectsMode)) !== NoMode;
-    recursivelyTraverseAndDoubleInvokeEffectsInDEV(root, root.current, doubleInvokeEffects);
-  }
+  
 }
 let didWarnStateUpdateForNotYetMountedComponent: Set<string> | null = null;
 export function warnAboutUpdateOnNotYetMountedFiberInDEV(fiber: Fiber) {
-  if (__DEV__) {
-    if ((executionContext & RenderContext) !== NoContext) {
-      return;
-    }
-    const tag = fiber.tag;
-    if (tag !== HostRoot && tag !== ClassComponent && tag !== FunctionComponent && tag !== ForwardRef && tag !== MemoComponent && tag !== SimpleMemoComponent) {
-      return;
-    }
-    const componentName = getComponentNameFromFiber(fiber) || "ReactComponent";
-    if (didWarnStateUpdateForNotYetMountedComponent !== null) {
-      if (didWarnStateUpdateForNotYetMountedComponent.has(componentName)) {
-        return;
-      }
-      didWarnStateUpdateForNotYetMountedComponent.add(componentName);
-    } else {
-      didWarnStateUpdateForNotYetMountedComponent = new Set([componentName]);
-    }
-    runWithFiberInDEV(fiber, () => {
-      console.error("Can't perform a React state update on a component that hasn't mounted yet. " + "This indicates that you have a side-effect in your render function that " + "asynchronously tries to update the component. Move this work to " + "useEffect instead.");
-    });
-  }
+  
 }
 let didWarnAboutUpdateInRender = false;
 let didWarnAboutUpdateInRenderForAnotherComponent;
-if (__DEV__) {
-  didWarnAboutUpdateInRenderForAnotherComponent = new Set();
-}
+
 function warnAboutRenderPhaseUpdatesInDEV(fiber: Fiber) {
-  if (__DEV__) {
-    if (ReactCurrentDebugFiberIsRenderingInDEV) {
-      switch (fiber.tag) {
-        case FunctionComponent:
-        case ForwardRef:
-        case SimpleMemoComponent:
-          {
-            const renderingComponentName = workInProgress && getComponentNameFromFiber(workInProgress) || "Unknown";
-            const dedupeKey = renderingComponentName;
-            if (!didWarnAboutUpdateInRenderForAnotherComponent.has(dedupeKey)) {
-              didWarnAboutUpdateInRenderForAnotherComponent.add(dedupeKey);
-              const setStateComponentName = getComponentNameFromFiber(fiber) || "Unknown";
-              console.error("Cannot update a component (`%s`) while rendering a " + "different component (`%s`). To locate the bad setState() call inside `%s`, " + "follow the stack trace as described in https://react.dev/link/setstate-in-render", setStateComponentName, renderingComponentName, renderingComponentName);
-            }
-            break;
-          }
-        case ClassComponent:
-          {
-            if (!didWarnAboutUpdateInRender) {
-              console.error("Cannot update during an existing state transition (such as " + "within `render`). Render methods should be a pure " + "function of props and state.");
-              didWarnAboutUpdateInRender = true;
-            }
-            break;
-          }
-      }
-    }
-  }
+  
 }
 export function restorePendingUpdaters(root: FiberRoot, lanes: Lanes): void {
   if (enableUpdaterTracking) {
@@ -2796,15 +2655,7 @@ export function restorePendingUpdaters(root: FiberRoot, lanes: Lanes): void {
 }
 const fakeActCallbackNode = {};
 function scheduleCallback(priorityLevel: any, callback) {
-  if (__DEV__) {
-    const actQueue = ReactSharedInternals.actQueue;
-    if (actQueue !== null) {
-      actQueue.push(callback);
-      return fakeActCallbackNode;
-    } else {
-      return Scheduler_scheduleCallback(priorityLevel, callback);
-    }
-  } else {
+  {
     return Scheduler_scheduleCallback(priorityLevel, callback);
   }
 }
@@ -2844,29 +2695,14 @@ export function shouldThrottleSuspenseReveal(boundary: Fiber): boolean {
   return workInProgressRootRevealThrottleCutoff !== -1 && !workInProgressRootIsPrerendering && !shouldForceFlushFallbacksInDEV() && getSuspenseRevealTime(boundary) > workInProgressRootRevealThrottleCutoff + 10;
 }
 function shouldForceFlushFallbacksInDEV() {
-  return __DEV__ && ReactSharedInternals.actQueue !== null;
+  return false;
 }
 function warnIfUpdatesNotWrappedWithActDEV(fiber: Fiber): void {
-  if (__DEV__) {
-    if (!isConcurrentActEnvironment()) {
-      return;
-    }
-    if (ReactSharedInternals.actQueue === null) {
-      runWithFiberInDEV(fiber, () => {
-        console.error("An update to %s inside a test was not wrapped in act(...).\n\n" + "When testing, code that causes React state updates should be " + "wrapped into act(...):\n\n" + "act(() => {\n" + "  /* fire events that update state */\n" + "});\n" + "/* assert on the output */\n\n" + "This ensures that you're testing the behavior the user would see " + "in the browser." + " Learn more at https://react.dev/link/wrap-tests-with-act", getComponentNameFromFiber(fiber));
-      });
-    }
-  }
+  
 }
 function warnIfSuspenseResolutionNotWrappedWithActDEV(root: FiberRoot): void {
-  if (__DEV__) {
-    if (isConcurrentActEnvironment() && ReactSharedInternals.actQueue === null) {
-      console.error("A suspended resource finished loading inside a test, but the event " + "was not wrapped in act(...).\n\n" + "When testing, code that resolves suspended data should be wrapped " + "into act(...):\n\n" + "act(() => {\n" + "  /* finish loading suspended data */\n" + "});\n" + "/* assert on the output */\n\n" + "This ensures that you're testing the behavior the user would see " + "in the browser." + " Learn more at https://react.dev/link/wrap-tests-with-act");
-    }
-  }
+  
 }
 export function setIsRunningInsertionEffect(isRunning: boolean): void {
-  if (__DEV__) {
-    isRunningInsertionEffect = isRunning;
-  }
+  
 }

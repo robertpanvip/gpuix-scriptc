@@ -1,5 +1,5 @@
 ---
-'@gpuix/native': patch
+'@pan/native': patch
 ---
 
 Terminal mode over SSH now sends only the parts of the screen that changed, in

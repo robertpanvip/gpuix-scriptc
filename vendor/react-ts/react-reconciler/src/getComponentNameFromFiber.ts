@@ -99,20 +99,7 @@ export default function getComponentNameFromFiber(fiber: Fiber): string | null {
       break;
     case Throw:
       {
-        if (__DEV__) {
-          const debugInfo = fiber._debugInfo;
-          if (debugInfo != null) {
-            for (let i = debugInfo.length - 1; i >= 0; i--) {
-              if (typeof debugInfo[i].name === "string") {
-                return debugInfo[i].name;
-              }
-            }
-          }
-          if (fiber.return === null) {
-            return null;
-          }
-          return getComponentNameFromFiber(fiber.return);
-        }
+        
         return null;
       }
   }

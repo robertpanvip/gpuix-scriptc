@@ -1,4 +1,4 @@
-// GPUIX React - React bindings for GPUI
+// PAN React - React bindings for GPUI
 export { createRoot, flushSync } from "./reconciler/index.js"
 export { createPortal } from "./reconciler/portal.js"
 export {
@@ -8,7 +8,7 @@ export {
   resetRender,
   startFrameLoop,
 } from "./reconciler/renderer.js"
-export { GpuixContext, useGpuix, useGpuixRequired } from "./hooks/use-gpuix.js"
+export { PanContext, usePan, usePanRequired } from "./hooks/use-pan.js"
 export { useWindowInsets, useWindowSize } from "./hooks/use-window-size.js"
 export { findRanges, useTextSearch } from "./hooks/use-text-search.js"
 export {
@@ -19,8 +19,8 @@ export {
   pushDismissLayer,
   readWindowInsets,
   readWindowSize,
-} from "@gpuix/native/host"
-export type { DismissLayer } from "@gpuix/native/host"
+} from "@pan/native/host"
+export type { DismissLayer } from "@pan/native/host"
 export type {
   FindRangesOptions,
   TextSearch,
@@ -126,8 +126,8 @@ export type {
   DimensionValue,
   EdgeInsets,
   ElementBounds,
-  GpuixMetrics,
-  GpuixTheme,
+  PanMetrics,
+  PanTheme,
   HighlightMatch,
   HighlightSpec,
   ImgInstance,
@@ -159,7 +159,7 @@ export type {
   WindowKeyEventHandlers,
   WindowSizeHost,
 } from "./types/host.js"
-export { handleGpuixEvent } from "./reconciler/event-registry.js"
+export { handlePanEvent } from "./reconciler/event-registry.js"
 export {
   applyMacCpuThrottleFromEnv,
   MAC_CPU_THROTTLES,
@@ -173,6 +173,6 @@ export type {
   EventModifiers,
   WindowOptions,
   WindowSize as NativeWindowSize,
-} from "@gpuix/native"
+} from "@pan/native"
 
-export { GpuixRenderer, isTerminal } from "@gpuix/native"
+export { PanRenderer, isTerminal } from "@pan/native"

@@ -27,7 +27,7 @@ export function readMacCpuThrottle(): MacCpuThrottle | null {
 export function applyMacCpuThrottleFromEnv(): MacCpuThrottle | null {
   const mode = readMacCpuThrottle()
   if (!mode) return null
-  if (process.env.GPUIX_CPU_THROTTLE_APPLIED === mode) return mode
+  if (process.env.PAN_CPU_THROTTLE_APPLIED === mode) return mode
   if (process.platform !== "darwin") {
     throw new Error(`THROTTLE=${mode} needs macOS taskpolicy`)
   }
@@ -40,7 +40,7 @@ export function applyMacCpuThrottleFromEnv(): MacCpuThrottle | null {
   const { spawnSync } = process.getBuiltinModule("node:child_process")
   const result = spawnSync("taskpolicy", ["-c", mode, ...process.argv], {
     stdio: "inherit",
-    env: { ...process.env, GPUIX_CPU_THROTTLE_APPLIED: mode },
+    env: { ...process.env, PAN_CPU_THROTTLE_APPLIED: mode },
   })
   process.exit(result.status ?? 1)
 }

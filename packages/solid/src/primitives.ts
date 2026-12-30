@@ -5,17 +5,17 @@ import {
   observeWindowSize,
   readWindowInsets,
   readWindowSize,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import type {
   ObserverOptions,
   TextSearchOptions,
   WindowInsets,
   WindowSize,
-} from "@gpuix/native/host"
-import { useGpuix, useGpuixRequired } from "./root.js"
+} from "@pan/native/host"
+import { usePan, usePanRequired } from "./root.js"
 
 export function createWindowSize(options: ObserverOptions = {}): Accessor<WindowSize> {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   const [value, setValue] = createSignal(readWindowSize(renderer))
   onCleanup(observeWindowSize(renderer, setValue, options))
   return value
@@ -24,15 +24,15 @@ export function createWindowSize(options: ObserverOptions = {}): Accessor<Window
 export function createWindowInsets(
   options: ObserverOptions = {}
 ): Accessor<WindowInsets> {
-  const renderer = useGpuixRequired()
+  const renderer = usePanRequired()
   const [value, setValue] = createSignal(readWindowInsets(renderer))
   onCleanup(observeWindowInsets(renderer, setValue, options))
   return value
 }
 
 export function createSelectedText(): Accessor<string | null> {
-  const context = useGpuix()
-  if (!context) throw new Error("createSelectedText must be used inside a GPUIX root")
+  const context = usePan()
+  if (!context) throw new Error("createSelectedText must be used inside a PAN root")
   const [value, setValue] = createSignal(context.renderer.getSelectedText?.() ?? null)
   onCleanup(context.subscribeSelection(setValue))
   return value

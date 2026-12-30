@@ -1,15 +1,15 @@
 import type { JSX } from "solid-js"
-import { GpuixRenderer, type WindowOptions } from "@gpuix/native"
-import type { NativeRenderer, RootEventHandlers } from "@gpuix/native/host"
+import { PanRenderer, type WindowOptions } from "@pan/native"
+import type { NativeRenderer, RootEventHandlers } from "@pan/native/host"
 import {
   createNativeRenderer,
   installBrowserAutomation,
   startFrameLoop,
   type FrameLoop,
-} from "@gpuix/native/runtime"
+} from "@pan/native/runtime"
 import { createRoot, type Root } from "./root.js"
 
-const RENDER_HOST = Symbol.for("@gpuix/solid/render-host")
+const RENDER_HOST = Symbol.for("@pan/solid/render-host")
 
 interface RenderSlot {
   renderer?: NativeRenderer
@@ -23,11 +23,11 @@ export interface RenderOptions extends WindowOptions, RootEventHandlers {
 }
 
 export function createRenderer(
-  onEvent?: (event: import("@gpuix/native").EventPayload) => void
-): GpuixRenderer {
+  onEvent?: (event: import("@pan/native").EventPayload) => void
+): PanRenderer {
   return createNativeRenderer({
     onEvent,
-    onError: (error) => console.error("[gpuix-solid] native event error", error),
+    onError: (error) => console.error("[pan-solid] native event error", error),
   })
 }
 
@@ -60,7 +60,7 @@ export function render(code: () => JSX.Element, options: RenderOptions = {}): Ro
         )
       },
     })
-    if (!injected && host.renderer instanceof GpuixRenderer) {
+    if (!injected && host.renderer instanceof PanRenderer) {
       host.renderer.init(windowOptions)
     }
   }
@@ -74,20 +74,20 @@ export function render(code: () => JSX.Element, options: RenderOptions = {}): Ro
     keyboardFocusDim,
     onUncaughtError,
   })
-  if (!injected && host.renderer instanceof GpuixRenderer && !host.loop) {
+  if (!injected && host.renderer instanceof PanRenderer && !host.loop) {
     host.loop = startFrameLoop(host.renderer, {
       onTerminated: () => {
         if (typeof process !== "undefined") process.exit(0)
       },
-      onError: (error) => console.error("[gpuix-solid] frame error", error),
+      onError: (error) => console.error("[pan-solid] frame error", error),
     })
   }
   if (
     typeof window !== "undefined" &&
-    host.renderer instanceof GpuixRenderer &&
-    !Reflect.has(globalThis, "gpuix")
+    host.renderer instanceof PanRenderer &&
+    !Reflect.has(globalThis, "pan")
   ) {
-    Reflect.set(globalThis, "gpuix", installBrowserAutomation(host.renderer))
+    Reflect.set(globalThis, "pan", installBrowserAutomation(host.renderer))
   }
   if (debugFrameOverlay) host.renderer.setDebugFrameOverlay?.(debugFrameOverlay)
   host.root.render(code)

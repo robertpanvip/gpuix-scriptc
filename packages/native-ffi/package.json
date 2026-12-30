@@ -1,0 +1,40 @@
+{
+  "name": "@pan/native-ffi",
+  "version": "0.11.0",
+  "description": "Static GPUI C ABI archive and scriptc FFI manifests for PAN",
+  "license": "Apache-2.0",
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    "./ffi.base.json": "./ffi.base.json",
+    "./ffi.linux-x64-gnu.json": "./ffi.linux-x64-gnu.json",
+    "./ffi.macos-arm64.json": "./ffi.macos-arm64.json",
+    "./ffi.windows-x64-msvc.json": "./ffi.windows-x64-msvc.json",
+    "./index.d.ts": "./index.d.ts",
+    "./gpuix_ffi.h": "./gpuix_ffi.h"
+  },
+  "files": [
+    "ffi.base.json",
+    "ffi.linux-x64-gnu.json",
+    "ffi.macos-arm64.json",
+    "ffi.windows-x64-msvc.json",
+    "gpuix_ffi.h",
+    "gpuix_ffi.c",
+    "index.d.ts",
+    "libgpuix_ffi.a",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/robertpanvip/gpuix-scriptc",
+    "directory": "packages/native-ffi"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "cd ../.. && npm run build:native"
+  }
+}

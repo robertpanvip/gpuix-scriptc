@@ -1,4 +1,4 @@
-// Host-tree shape is based on jhomra21/gpuix-solid (MIT), stripped to GPUIX's
+// Host-tree shape is based on jhomra21/pan-solid (MIT), stripped to PAN's
 // native elements and event contract.
 import {
   BUILT_IN_TYPES,
@@ -8,7 +8,7 @@ import {
   serializeCustomProp,
   unregisterEventHandler,
   unregisterEventHandlers,
-} from "@gpuix/native/host"
+} from "@pan/native/host"
 import type {
   ElementType,
   EventHandlerMap,
@@ -17,8 +17,8 @@ import type {
   MutationRenderer,
   NativeRenderer,
   StyleDesc,
-} from "@gpuix/native/host"
-import type { EventPayload } from "@gpuix/native"
+} from "@pan/native/host"
+import type { EventPayload } from "@pan/native"
 
 export type HostNode = HostElement | HostText
 export type HostParent = HostRoot | HostElement
@@ -109,7 +109,7 @@ export class HostText {
 }
 
 export function createHostElement(type: string): HostElement {
-  if (!isElementType(type)) throw new Error(`Unsupported GPUIX element <${type}>`)
+  if (!isElementType(type)) throw new Error(`Unsupported PAN element <${type}>`)
   return new HostElement(type)
 }
 
@@ -204,7 +204,7 @@ export function setHostProperty(
 
 function mount(root: HostRoot, node: HostNode): void {
   if (node.root && node.root !== root) {
-    throw new Error("Cannot move a GPUIX host node between roots")
+    throw new Error("Cannot move a PAN host node between roots")
   }
   node.root = root
   if (!node.id) node.id = root.allocateId()
@@ -254,7 +254,7 @@ export function insertHostNode(
   anchor?: HostNode | null
 ): void {
   if (anchor && anchor.parent !== parent) {
-    throw new Error("GPUIX Solid anchor is not a child of its parent")
+    throw new Error("PAN Solid anchor is not a child of its parent")
   }
   removeFromParent(node)
   const index = anchor ? parent.children.indexOf(anchor) : parent.children.length

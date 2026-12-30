@@ -355,11 +355,7 @@ function commitLayoutEffectOnFiber(finishedRoot: FiberRoot, current: Fiber | nul
     case ViewTransitionComponent:
       {
         if (enableViewTransition) {
-          if (__DEV__) {
-            if (flags & ViewTransitionNamedStatic) {
-              trackNamedViewTransition(finishedWork);
-            }
-          }
+          
           recursivelyTraverseLayoutEffects(finishedRoot, finishedWork, committedLanes);
           if (flags & Ref) {
             safelyAttachRef(finishedWork, finishedWork.return);
@@ -667,15 +663,13 @@ function detachFiberAfterEffects(fiber: Fiber) {
   fiber.deletions = null;
   fiber.sibling = null;
   if (fiber.tag === HostComponent) {
-    const hostInstance: Instance = fiber.stateNode;
+    const hostInstance: Instance | null = fiber.stateNode;
     if (hostInstance !== null) {
       detachDeletedInstance(hostInstance);
     }
   }
   fiber.stateNode = null;
-  if (__DEV__) {
-    fiber._debugOwner = null;
-  }
+  
   fiber.return = null;
   fiber.dependencies = null;
   fiber.memoizedProps = null;
@@ -905,11 +899,7 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
     case ViewTransitionComponent:
       {
         if (enableViewTransition) {
-          if (__DEV__) {
-            if (deletedFiber.flags & ViewTransitionNamedStatic) {
-              untrackNamedViewTransition(deletedFiber);
-            }
-          }
+          
           safelyDetachRef(deletedFiber, nearestMountedAncestor);
           recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, deletedFiber);
           break;
@@ -946,11 +936,7 @@ function commitSuspenseCallback(finishedWork: Fiber) {
       if (retryQueue !== null) {
         suspenseCallback(new Set(retryQueue));
       }
-    } else if (__DEV__) {
-      if (suspenseCallback !== undefined) {
-        console.error("Unexpected type for suspenseCallback.");
-      }
-    }
+    } else {}
   }
 }
 function commitActivityHydrationCallbacks(finishedRoot: FiberRoot, finishedWork: Fiber) {
@@ -1243,11 +1229,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           }
           if (flags & FormReset) {
             needsFormReset = true;
-            if (__DEV__) {
-              if (finishedWork.type !== "form") {
-                console.error("Unexpected host component type. Expected a form. This is a " + "bug in React.");
-              }
-            }
+            
           }
         } else {
           if (supportsPersistence) {
@@ -1711,9 +1693,7 @@ function recursivelyTraverseLayoutEffects(root: FiberRoot, parentFiber: Fiber, l
   }
 }
 export function disappearLayoutEffectsForDEVValidation(finishedWork: Fiber) {
-  if (__DEV__) {
-    disappearLayoutEffects(finishedWork, NoLayoutEffectTraversalFlags);
-  }
+  
 }
 function disappearLayoutEffects(finishedWork: Fiber, layoutEffectTraversalFlags: LayoutEffectTraversalFlags) {
   const prevEffectStart = pushComponentEffectStart();
@@ -1786,11 +1766,7 @@ function disappearLayoutEffects(finishedWork: Fiber, layoutEffectTraversalFlags:
     case ViewTransitionComponent:
       {
         if (enableViewTransition) {
-          if (__DEV__) {
-            if (finishedWork.flags & ViewTransitionNamedStatic) {
-              untrackNamedViewTransition(finishedWork);
-            }
-          }
+          
           safelyDetachRef(finishedWork, finishedWork.return);
         }
         recursivelyTraverseDisappearLayoutEffects(finishedWork, layoutEffectTraversalFlags);
@@ -1822,9 +1798,7 @@ function recursivelyTraverseDisappearLayoutEffects(parentFiber: Fiber, layoutEff
   }
 }
 export function reappearLayoutEffectsForDEVValidation(finishedRoot: FiberRoot, current: Fiber | null, finishedWork: Fiber) {
-  if (__DEV__) {
-    reappearLayoutEffects(finishedRoot, current, finishedWork, NoLayoutEffectTraversalFlags);
-  }
+  
 }
 function reappearLayoutEffects(finishedRoot: FiberRoot, current: Fiber | null, finishedWork: Fiber, layoutEffectTraversalFlags: LayoutEffectTraversalFlags) {
   const prevEffectStart = pushComponentEffectStart();
@@ -1939,11 +1913,7 @@ function reappearLayoutEffects(finishedRoot: FiberRoot, current: Fiber | null, f
       {
         if (enableViewTransition) {
           recursivelyTraverseReappearLayoutEffects(finishedRoot, finishedWork, layoutEffectTraversalFlags);
-          if (__DEV__) {
-            if (flags & ViewTransitionNamedStatic) {
-              trackNamedViewTransition(finishedWork);
-            }
-          }
+          
           safelyAttachRef(finishedWork, finishedWork.return);
           break;
         }

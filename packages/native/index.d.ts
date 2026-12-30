@@ -34,7 +34,7 @@ export declare class AvailableUpdate {
 }
 
 /** The main GPUI renderer exposed to Node.js. */
-export declare class GpuixRenderer {
+export declare class PanRenderer {
   constructor(eventCallback?: (((err: Error | null, arg: EventPayload) => any)) | undefined | null)
   /** Initialize GPUI using the native event-loop architecture for this OS. */
   init(options?: WindowOptions | undefined | null): void
@@ -250,7 +250,7 @@ export declare class GpuixRenderer {
   /**
    * Dispatch a wheel event through the same GPUI hit test the trackpad uses.
    * Deltas are pixels: negative `delta_y` scrolls down, negative `delta_x`
-   * pans right, matching `TestGpuixRenderer::simulate_scroll_wheel`.
+   * pans right, matching `TestPanRenderer::simulate_scroll_wheel`.
    */
   simulateScrollWheel(x: number, y: number, deltaX: number, deltaY: number, modifiers?: string | undefined | null): void
   clockPause(): number
@@ -263,17 +263,17 @@ export declare class GpuixRenderer {
 /**
  * GPU-backed GPUI test renderer. Uses VisualTestAppContext with the native
  * Metal or DirectX renderer and TestDispatcher for deterministic scheduling.
- * Same GpuixView and rendering pipeline as production.
+ * Same PanView and rendering pipeline as production.
  *
  * Usage from JS:
- *   const r = new TestGpuixRenderer()
+ *   const r = new TestPanRenderer()
  *   r.applyBatch('[["createElement",1,"div"],["setRoot",1]]')
- *   r.flush()                  // triggers GpuixView::render() on the GPU
+ *   r.flush()                  // triggers PanView::render() on the GPU
  *   r.simulateClick(50, 50)    // dispatches through GPUI hit testing
  *   const events = r.drainEvents()
  *   r.captureScreenshot("/tmp/test.png")  // saves rendered UI as PNG
  */
-export declare class TestGpuixRenderer {
+export declare class TestPanRenderer {
   constructor(width?: number | undefined | null, height?: number | undefined | null)
   /**
    * How many elements the retained tree holds, reachable from the root or
@@ -284,13 +284,13 @@ export declare class TestGpuixRenderer {
   getRetainedElementCount(): number
   /**
    * Apply a batch of mutations in a single FFI call.
-   * Same format as GpuixRenderer::apply_batch (string op names).
+   * Same format as PanRenderer::apply_batch (string op names).
    * Returns accumulated destroyed IDs from all destroyElement ops.
    */
   applyBatch(json: string): Array<number>
   /**
    * Notify the view entity and run GPUI until parked.
-   * This triggers GpuixView::render() → build_element() → GPUI layout.
+   * This triggers PanView::render() → build_element() → GPUI layout.
    * Must be called after mutations and before simulating events (GPUI's
    * hit testing requires elements to be laid out).
    */
@@ -374,7 +374,7 @@ export declare class TestGpuixRenderer {
   /** Drop the current selection. */
   clearSelection(): void
   /**
-   * Write text to the clipboard, exactly as `GpuixRenderer` does.
+   * Write text to the clipboard, exactly as `PanRenderer` does.
    *
    * `VisualTestPlatform` keeps this clipboard in memory, so a test never
    * replaces the developer's system clipboard.
@@ -385,7 +385,7 @@ export declare class TestGpuixRenderer {
   /**
    * Syntax-cache counters as `[hits, misses, documents]`.
    *
-   * GPUIX rebuilds its whole element tree every frame, so a `<code>` block
+   * PAN rebuilds its whole element tree every frame, so a `<code>` block
    * that misses the cache reparses at frame rate. A test can watch the hit
    * count to catch that regression before a profiler does.
    */
@@ -488,7 +488,7 @@ export declare class TestGpuixRenderer {
   getElementBounds(id: number): ElementBounds | null
   /**
    * Bounds from the frame the view last published, without painting a new
-   * one. This is what `GpuixRenderer.getElementBounds` returns on Windows
+   * one. This is what `PanRenderer.getElementBounds` returns on Windows
    * and Linux.
    */
   getPublishedElementBounds(id: number): ElementBounds | null
@@ -566,6 +566,9 @@ export interface EventModifiers {
 }
 
 /** Event payload sent back to JS when a user interacts with an element. */
+export type JsonScalar = null | boolean | number | string
+export type JsonValue = { [key: string]: JsonScalar } | JsonScalar
+
 export interface EventPayload {
   /** Numeric element ID (matches the ID assigned in JS via createElement). */
   elementId: number
@@ -696,12 +699,12 @@ export interface EventPayload {
    * Any JSON value, like the DOM's `CustomEvent.detail`. For elements added
    * with `register_custom_element`, whose data fits no field above.
    */
-  detail?: any
+  detail?: JsonValue
   modifiers?: EventModifiers
 }
 
 /** True only when this binary compiled the real GPU test renderer. */
-export declare function hasTestGpuixRenderer(): boolean
+export declare function hasTestPanRenderer(): boolean
 
 /**
  * One highlight wash painted in the last frame, with the boxes it drew.
@@ -828,7 +831,7 @@ export interface PathPromptOptions {
  * Put back the bundle the last update replaced.
  *
  * `downloadAndInstall()` keeps that bundle at
- * `<cache>/gpuix/updater/<bundle name>/previous`, a fixed path because the
+ * `<cache>/pan/updater/<bundle name>/previous`, a fixed path because the
  * installing process exits. The restore consumes it, so a second call has
  * nothing left to restore. Does not relaunch.
  *
@@ -899,7 +902,7 @@ export interface WindowOptions {
    * Render inside the current terminal with the kitty graphics protocol
    * instead of opening a native window. The window fills the terminal, so
    * size and window chrome options are ignored. macOS and Linux. Defaults
-   * to the `GPUIX_TERMINAL=1` environment variable.
+   * to the `PAN_TERMINAL=1` environment variable.
    */
   terminal?: boolean
 }

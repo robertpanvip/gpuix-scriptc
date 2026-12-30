@@ -1,9 +1,9 @@
-# GPUIX todo app
+# PAN todo app
 
-A small todo app that renders on the GPU. Create a copy with the GPUIX CLI.
+A small todo app that renders on the GPU. Create a copy with the PAN CLI.
 
 ```bash
-npx @gpuix/cli new my-app
+npx @pan/cli new my-app
 cd my-app
 npm run dev
 ```
@@ -21,8 +21,8 @@ npm run dev
 | `npm run web:dev` | Bundle for the browser and serve on `:4173` |
 | `npm run screenshot` | Drive the app with the automation client and write a PNG |
 
-The browser renderer ships inside `@gpuix/native`, so `web:dev` needs no Rust.
-Inside the GPUIX repository `packages/native/wasm/` is gitignored; build it once
+The browser renderer ships inside `@pan/native`, so `web:dev` needs no Rust.
+Inside the PAN repository `packages/native/wasm/` is gitignored; build it once
 with `npm run build:web` in `packages/native`.
 
 ## Files
@@ -71,21 +71,21 @@ hovered, so `hover()` comes first.
 ## Create a standalone copy
 
 The CLI downloads this folder and replaces its workspace dependency with the
-latest published `@gpuix/react` version:
+latest published `@pan/react` version:
 
 ```bash
-npx @gpuix/cli new my-app
+npx @pan/cli new my-app
 ```
 
 Nothing else in the folder depends on the repository.
 
 ## Two rules that are easy to miss
 
-**Set `jsxImportSource`.** Without it TypeScript uses DOM types and every GPUIX
+**Set `jsxImportSource`.** Without it TypeScript uses DOM types and every PAN
 element fails:
 
 ```json
-{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@gpuix/react" } }
+{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@pan/react" } }
 ```
 
 **Set a `color` on text.** GPUI does not inherit `color`, so a `<text>` with no

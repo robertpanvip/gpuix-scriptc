@@ -157,9 +157,7 @@ function getHighestPriorityLanes(lanes: Lanes | Lane): Lanes {
     case DeferredLane:
       return NoLanes;
     default:
-      if (__DEV__) {
-        console.error("Should have found matching lanes. This is a bug in React.");
-      }
+      
       return lanes;
   }
 }
@@ -300,9 +298,7 @@ function computeExpirationTime(lane: Lane, currentTime: number) {
     case DeferredLane:
       return NoTimestamp;
     default:
-      if (__DEV__) {
-        console.error("Should have found matching lanes. This is a bug in React.");
-      }
+      
       return NoTimestamp;
   }
 }
@@ -669,7 +665,7 @@ export function upgradePendingLanesToSync(root: FiberRoot, lanesToUpgrade: Lanes
   while (lanes) {
     const index = pickArbitraryLaneIndex(lanes);
     const lane = 1 << index;
-    root.entanglements[SyncLaneIndex] |= lane;
+    root.entanglements[SyncLaneIndex] = root.entanglements[SyncLaneIndex] | lane;
     lanes &= ~lane;
   }
 }

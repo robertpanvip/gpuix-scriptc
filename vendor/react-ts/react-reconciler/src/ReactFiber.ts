@@ -25,16 +25,7 @@ import isArray from "shared/isArray";
 import getComponentNameFromType from "shared/getComponentNameFromType";
 export type { Fiber };
 let hasBadMapPolyfill;
-if (__DEV__) {
-  hasBadMapPolyfill = false;
-  try {
-    const nonExtensibleObject = Object.preventExtensions({});
-    new Map([[nonExtensibleObject, null]]);
-    new Set([nonExtensibleObject]);
-  } catch (e) {
-    hasBadMapPolyfill = true;
-  }
-}
+
 function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode) {
   this.tag = tag;
   this.key = key;
@@ -50,6 +41,9 @@ function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: R
   this.pendingProps = pendingProps;
   this.memoizedProps = null;
   this.updateQueue = null;
+  this.updateQueueState = null;
+  this.updateQueueShared = null;
+  this.functionComponentUpdateQueue = null;
   this.memoizedState = null;
   this.dependencies = null;
   this.mode = mode;
@@ -65,17 +59,7 @@ function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: R
     this.selfBaseDuration = -0;
     this.treeBaseDuration = -0;
   }
-  if (__DEV__) {
-    this._debugInfo = null;
-    this._debugOwner = null;
-    this._debugStack = null;
-    this._debugTask = null;
-    this._debugNeedsRemount = false;
-    this._debugHookTypes = null;
-    if (!hasBadMapPolyfill && typeof Object.preventExtensions === "function") {
-      Object.preventExtensions(this);
-    }
-  }
+  
 }
 function createFiberImplClass(tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber {
   return new FiberNode(tag, pendingProps, key, mode);
@@ -93,6 +77,9 @@ function createFiberImplObject(tag: WorkTag, pendingProps: unknown, key: ReactKe
     refCleanup: null,
     memoizedProps: null,
     updateQueue: null,
+    updateQueueState: null,
+    updateQueueShared: null,
+    functionComponentUpdateQueue: null,
     memoizedState: null,
     dependencies: null,
     flags: NoFlags,
@@ -112,17 +99,7 @@ function createFiberImplObject(tag: WorkTag, pendingProps: unknown, key: ReactKe
     fiber.selfBaseDuration = -0;
     fiber.treeBaseDuration = -0;
   }
-  if (__DEV__) {
-    fiber._debugInfo = null;
-    fiber._debugOwner = null;
-    fiber._debugStack = null;
-    fiber._debugTask = null;
-    fiber._debugNeedsRemount = false;
-    fiber._debugHookTypes = null;
-    if (!hasBadMapPolyfill && typeof Object.preventExtensions === "function") {
-      Object.preventExtensions(fiber);
-    }
-  }
+  
   return fiber;
 }
 const createFiber = enableObjectFiber ? createFiberImplObject : createFiberImplClass;
@@ -131,7 +108,7 @@ function shouldConstruct(Component: Function) {
   return !!(prototype && prototype.isReactComponent);
 }
 export function isSimpleFunctionComponent(type: any): boolean {
-  return typeof type === "function" && !shouldConstruct(type) && type.defaultProps === undefined;
+  return typeof type === "function" && !shouldConstruct(type) && type.defaultProps === undefined && type.$$typeof === undefined;
 }
 export function isFunctionClassComponent(type: () => unknown): boolean {
   return shouldConstruct(type);
@@ -143,12 +120,7 @@ export function createWorkInProgress(current: Fiber, pendingProps: any): Fiber {
     workInProgress.elementType = current.elementType;
     workInProgress.type = current.type;
     workInProgress.stateNode = current.stateNode;
-    if (__DEV__) {
-      workInProgress._debugOwner = current._debugOwner;
-      workInProgress._debugStack = current._debugStack;
-      workInProgress._debugTask = current._debugTask;
-      workInProgress._debugHookTypes = current._debugHookTypes;
-    }
+    
     workInProgress.alternate = current;
     current.alternate = workInProgress;
   } else {
@@ -172,15 +144,14 @@ export function createWorkInProgress(current: Fiber, pendingProps: any): Fiber {
   workInProgress.memoizedProps = current.memoizedProps;
   workInProgress.memoizedState = current.memoizedState;
   workInProgress.updateQueue = current.updateQueue;
+  workInProgress.updateQueueState = current.updateQueueState;
+  workInProgress.updateQueueShared = current.updateQueueShared;
+  workInProgress.functionComponentUpdateQueue = current.functionComponentUpdateQueue;
   const currentDependencies = current.dependencies;
-  workInProgress.dependencies = currentDependencies === null ? null : __DEV__ ? {
-    lanes: currentDependencies.lanes,
-    firstContext: currentDependencies.firstContext,
-    _debugThenableState: currentDependencies._debugThenableState
-  } : {
+  workInProgress.dependencies = currentDependencies === null ? null : ({
     lanes: currentDependencies.lanes,
     firstContext: currentDependencies.firstContext
-  };
+  });
   workInProgress.sibling = current.sibling;
   workInProgress.index = current.index;
   workInProgress.ref = current.ref;
@@ -189,21 +160,7 @@ export function createWorkInProgress(current: Fiber, pendingProps: any): Fiber {
     workInProgress.selfBaseDuration = current.selfBaseDuration;
     workInProgress.treeBaseDuration = current.treeBaseDuration;
   }
-  if (__DEV__) {
-    workInProgress._debugInfo = current._debugInfo;
-    workInProgress._debugNeedsRemount = current._debugNeedsRemount;
-    switch (workInProgress.tag) {
-      case FunctionComponent:
-      case SimpleMemoComponent:
-      case MemoComponent:
-      case ClassComponent:
-      case ForwardRef:
-        workInProgress.type = resolveTypeForHotReloading(current.type);
-        break;
-      default:
-        break;
-    }
-  }
+  
   return workInProgress;
 }
 export function resetWorkInProgress(workInProgress: Fiber, renderLanes: Lanes): Fiber {
@@ -237,14 +194,10 @@ export function resetWorkInProgress(workInProgress: Fiber, renderLanes: Lanes): 
       workInProgress.key = current.key;
     }
     const currentDependencies = current.dependencies;
-    workInProgress.dependencies = currentDependencies === null ? null : __DEV__ ? {
-      lanes: currentDependencies.lanes,
-      firstContext: currentDependencies.firstContext,
-      _debugThenableState: currentDependencies._debugThenableState
-    } : {
+    workInProgress.dependencies = currentDependencies === null ? null : ({
       lanes: currentDependencies.lanes,
       firstContext: currentDependencies.firstContext
-    };
+    });
     if (enableProfilerTimer) {
       workInProgress.selfBaseDuration = current.selfBaseDuration;
       workInProgress.treeBaseDuration = current.treeBaseDuration;
@@ -257,7 +210,7 @@ export function createHostRootFiber(isStrictMode: boolean): Fiber {
   if (isStrictMode === true) {
     mode |= StrictLegacyMode | StrictEffectsMode;
   }
-  if (__DEV__ || enableProfilerTimer && isDevToolsPresent) {
+  if ((enableProfilerTimer && isDevToolsPresent)) {
     mode |= ProfileMode;
   }
   return createFiber(HostRoot, null, null, mode);
@@ -265,10 +218,13 @@ export function createHostRootFiber(isStrictMode: boolean): Fiber {
 export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingProps: any, owner: null | ReactComponentInfo | Fiber, mode: TypeOfMode, lanes: Lanes): Fiber {
   let fiberTag: WorkTag = FunctionComponent;
   let resolvedType = type;
-  if (__DEV__) {
-    resolvedType = resolveTypeForHotReloading(type);
-  }
-  if (typeof resolvedType === "function") {
+  
+  if (typeof resolvedType === "function" && resolvedType.$$typeof === REACT_FORWARD_REF_TYPE) {
+    // A callable forwardRef carries the official $$typeof/render fields so
+    // scriptc can cast it to the callable exotic component type. The official
+    // tag takes precedence over the plain function component classification.
+    fiberTag = ForwardRef;
+  } else if (typeof resolvedType === "function") {
     if (shouldConstruct(resolvedType)) {
       fiberTag = ClassComponent;
     }
@@ -340,25 +296,7 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
           }
           let info = "";
           let typeString;
-          if (__DEV__) {
-            if (type === undefined || typeof type === "object" && type !== null && Object.keys(type).length === 0) {
-              info += " You likely forgot to export your component from the file " + "it's defined in, or you might have mixed up default and named imports.";
-            }
-            if (type === null) {
-              typeString = "null";
-            } else if (isArray(type)) {
-              typeString = "array";
-            } else if (type !== undefined && type.$$typeof === REACT_ELEMENT_TYPE) {
-              typeString = `<${getComponentNameFromType(type.type) || "Unknown"} />`;
-              info = " Did you accidentally export a JSX literal instead of a component?";
-            } else {
-              typeString = typeof type;
-            }
-            const ownerName = owner ? getComponentNameFromOwner(owner) : null;
-            if (ownerName) {
-              info += "\n\nCheck the render method of `" + ownerName + "`.";
-            }
-          } else {
+          {
             typeString = type === null ? "null" : typeof type;
           }
           fiberTag = Throw;
@@ -371,25 +309,17 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
   fiber.elementType = type;
   fiber.type = resolvedType;
   fiber.lanes = lanes;
-  if (__DEV__) {
-    fiber._debugOwner = owner;
-  }
+  
   return fiber;
 }
 export function createFiberFromElement(element: ReactElement, mode: TypeOfMode, lanes: Lanes): Fiber {
   let owner: any = null;
-  if (__DEV__) {
-    owner = element._owner;
-  }
+  
   const type = element.type;
   const key = element.key;
   const pendingProps = element.props;
   const fiber = createFiberFromTypeAndProps(type, key, pendingProps, owner, mode, lanes);
-  if (__DEV__) {
-    fiber._debugOwner = element._owner;
-    fiber._debugStack = element._debugStack;
-    fiber._debugTask = element._debugTask;
-  }
+  
   return fiber;
 }
 export function createFiberFromFragment(elements: ReactFragment, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
@@ -405,11 +335,7 @@ function createFiberFromScope(scope: ReactScope, pendingProps: any, mode: TypeOf
   return fiber;
 }
 function createFiberFromProfiler(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
-  if (__DEV__) {
-    if (typeof pendingProps.id !== "string") {
-      console.error("Profiler must specify an \"id\" of type `string` as a prop. Received the type `%s` instead.", typeof pendingProps.id);
-    }
-  }
+  
   const fiber = createFiber(Profiler, pendingProps, key, mode | ProfileMode);
   fiber.elementType = REACT_PROFILER_TYPE;
   fiber.lanes = lanes;

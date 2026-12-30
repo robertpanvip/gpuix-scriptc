@@ -3,7 +3,7 @@
 
 import React, { useState } from "react"
 import { beforeEach, describe, expect, it } from "vitest"
-import type { EventPayload } from "@gpuix/native"
+import type { EventPayload } from "@pan/native"
 import { createTestRoot, hasNativeTestRenderer } from "../testing"
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip
