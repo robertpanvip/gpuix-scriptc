@@ -1,20 +1,20 @@
 import { createElement, type ReactNode } from "react"
-import { PanRenderer } from "@pan/native"
-import type { EventPayload, WindowOptions } from "@pan/native"
-import { App as AutomationApp } from "@pan/native/automation"
+import { PanRenderer } from "@ts-pan/native"
+import type { EventPayload, WindowOptions } from "@ts-pan/native"
+import { App as AutomationApp } from "@ts-pan/native/automation"
 import {
   createNativeRenderer,
   enableAutomation as enableNativeAutomation,
   installBrowserAutomation as installNativeBrowserAutomation,
   startFrameLoop as startNativeFrameLoop,
-} from "@pan/native/runtime"
+} from "@ts-pan/native/runtime"
 import { createRoot, flushSync, type Root } from "./reconciler.js"
 import type {
   DebugFrameOverlayMode,
   NativeRenderer,
   WindowKeyEventHandlers,
 } from "../types/host.js"
-import type { LiveAutomationRenderer } from "@pan/native/automation"
+import type { LiveAutomationRenderer } from "@ts-pan/native/automation"
 
 export { createRoot, flushSync, reconciler } from "./reconciler.js"
 export type { Root } from "./reconciler.js"
@@ -53,7 +53,7 @@ function uninstallRuntimeErrorHandlers(): void {
 }
 
 export function createRenderer(
-  onEvent?: (event: import("@pan/native").EventPayload) => void
+  onEvent?: (event: import("@ts-pan/native").EventPayload) => void
 ): PanRenderer {
   return createNativeRenderer({
     onEvent,

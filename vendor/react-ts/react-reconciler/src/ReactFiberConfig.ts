@@ -416,7 +416,7 @@ export function removeChildFromContainer(container: any, child: any): void {  if
   container.renderer.destroyElement(child.id);
 }
 export function removeRootViewTransitionClone(_a0: any, _a1: any): any { return null; }
-export const rendererPackageName = "@pan/react";
+export const rendererPackageName = "@ts-pan/react";
 export const rendererVersion = "0.11.0";
 export function replaceContainerChildren(_a0: any, _a1: any): any { return null; }
 export function requestPostPaintCallback(_a0: any): any {  if (activeHostConfig !== null) {

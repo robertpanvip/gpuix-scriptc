@@ -18,12 +18,12 @@ Create an app from the official example. The command downloads only
 native build, or Rust toolchain.
 
 ```bash
-npx @pan/cli new my-app
+npx @ts-pan/cli new my-app
 cd my-app
 npm run dev
 ```
 
-`@pan/react` pulls the native renderer for your platform. Edit `app.tsx` and
+`@ts-pan/react` pulls the native renderer for your platform. Edit `app.tsx` and
 the running window remounts on save. Click and keyboard handlers switch to the
 new tree without recreating the window.
 
@@ -34,13 +34,13 @@ Using Solid 1 instead? Start with the [Solid quick start](#solid-quick-start).
 Install the packages directly when you do not want the example app:
 
 ```bash
-node add --exact @pan/react @pan/native react
+node add --exact @ts-pan/react @ts-pan/native react
 node add -d @types/react typescript
 ```
 
-**Pin your adapter and `@pan/native` to the same exact version.** PAN is
+**Pin your adapter and `@ts-pan/native` to the same exact version.** PAN is
 still pre-1.0, so a new release can break either package. The adapter pulls
-`@pan/native` with a version range, and that range can install a newer native
+`@ts-pan/native` with a version range, and that range can install a newer native
 binary under an older adapter. Add both as direct dependencies. Upgrade them
 together.
 
@@ -57,7 +57,7 @@ typecheck.
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@pan/react",
+    "jsxImportSource": "@ts-pan/react",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
@@ -72,7 +72,7 @@ starts the frame loop.
 
 ```tsx
 import { useState } from 'react'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -206,7 +206,7 @@ is **34 MB**.
 ### 6. Auto-update
 
 Packaging does **not** turn on updates. The running app calls
-`checkUpdate` on `@pan/native`. HTTP uses the same `reqwest_client` as
+`checkUpdate` on `@ts-pan/native`. HTTP uses the same `reqwest_client` as
 `<img>`. There is no second native addon.
 
 Host on **GitHub Releases**. Create the release first. CI packs on each OS,
@@ -226,8 +226,8 @@ Store the private key and its password as repo secrets
 `CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD`. Put the **public** key in the app.
 
 ```tsx
-import { checkUpdate } from '@pan/native'
-import { render } from '@pan/react'
+import { checkUpdate } from '@ts-pan/native'
+import { render } from '@ts-pan/react'
 import { App } from './app'
 
 async function maybeUpdate() {
@@ -310,7 +310,7 @@ temp dir because the installing process exits before anyone can roll back, and
 it is named after the bundle so two apps never restore each other.
 
 ```tsx
-import { rollbackUpdate } from '@pan/native'
+import { rollbackUpdate } from '@ts-pan/native'
 
 try {
   await rollbackUpdate()
@@ -338,7 +338,7 @@ installer if you need that path.
 
 [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) is a complete todo app in one file, with `dev`,
 `build`, `web:dev` and `typecheck` scripts already wired. Create a copy with
-`npx @pan/cli new my-app`.
+`npx @ts-pan/cli new my-app`.
 
 ![The PAN todo example app](./docs/images/todo-app.png)
 
@@ -347,7 +347,7 @@ installer if you need that path.
 Install completions for the `pan` command:
 
 ```bash
-node add -g @pan/cli
+node add -g @ts-pan/cli
 pan completions install
 ```
 
@@ -367,7 +367,7 @@ pan completions install
 | **diff** | `scriptc run diff.tsx` | A diff viewer composed from `<div>` and `<text>` in JS, for comparison |
 | **web** | `npm run web` from the repository root | The ChatGPT example rendered in a browser canvas with WebGPU |
 
-The todo app lives in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) and is meant to be copied with `npx @pan/cli new`.
+The todo app lives in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) and is meant to be copied with `npx @ts-pan/cli new`.
 The rest live in [`examples/`](https://github.com/remorses/gpuix/tree/main/examples). Those `scriptc run` commands need a clone of this repo and a local native build. They will not run against the published packages alone.
 
 Or download a standalone **chat** build from the [GitHub release](https://github.com/remorses/gpuix/releases). No Bun or Rust install is required.
@@ -448,7 +448,7 @@ dependency stays evaluated and cached. Two rules follow:
   Bun runs an importer's dependency-accept callback **even when the imported
   module already self-accepted**, so that callback would remount the tree on top
   of a successful refresh and throw away every `useState`
-- keep the `@pan/native` import in a module that can never become a Refresh
+- keep the `@ts-pan/native` import in a module that can never become a Refresh
   boundary and is never explicitly accepted
 
 The chat example puts a virtualized `<diff>` and a GFM table inside an assistant
@@ -565,15 +565,15 @@ Event handlers are stored in a JS-side registry keyed by `(elementId, eventType)
 
 ## Packages
 
-- **`@pan/native`**: Rust bindings plus the framework-neutral TypeScript host runtime. It owns host types, mutation batching, renderer state, event routing, observers, native testing, and automation.
-- **`@pan/native/host`**: host contracts, mutation helpers, renderer ownership, window observers, selection observation, and text search. Importing it does not load the `.node` addon.
-- **`@pan/native/testing`**: the shared `TestRenderer` over the real `TestPanRenderer`.
-- **`@pan/native/automation`**: the shared automation protocol, client, locators, and process launcher.
-- **`@pan/react`**: the React reconciler and React components. It preserves its existing exports and re-exports shared testing, automation, search, and observer APIs.
-- **`@pan/solid`**: the Solid 1 universal renderer, Solid primitives, motion, Select, Combobox, Tooltip, Bun preload, and build plugin.
-- **`@pan/cli`** — `pan new` downloads `example-app/`, sets its published React dependency, and installs it as a standalone project.
+- **`@ts-pan/native`**: Rust bindings plus the framework-neutral TypeScript host runtime. It owns host types, mutation batching, renderer state, event routing, observers, native testing, and automation.
+- **`@ts-pan/native/host`**: host contracts, mutation helpers, renderer ownership, window observers, selection observation, and text search. Importing it does not load the `.node` addon.
+- **`@ts-pan/native/testing`**: the shared `TestRenderer` over the real `TestPanRenderer`.
+- **`@ts-pan/native/automation`**: the shared automation protocol, client, locators, and process launcher.
+- **`@ts-pan/react`**: the React reconciler and React components. It preserves its existing exports and re-exports shared testing, automation, search, and observer APIs.
+- **`@ts-pan/solid`**: the Solid 1 universal renderer, Solid primitives, motion, Select, Combobox, Tooltip, Bun preload, and build plugin.
+- **`@ts-pan/cli`** — `pan new` downloads `example-app/`, sets its published React dependency, and installs it as a standalone project.
 
-Pin the selected adapter and `@pan/native` to the **same exact version**.
+Pin the selected adapter and `@ts-pan/native` to the **same exact version**.
 PAN is still pre-1.0. Breaking changes can land before v1. Upgrade them
 together.
 
@@ -582,7 +582,7 @@ together.
 Install Solid and the official Solid adapter:
 
 ```bash
-node add --exact @pan/solid @pan/native solid-js
+node add --exact @ts-pan/solid @ts-pan/native solid-js
 ```
 
 Use Solid's preserved JSX. The preload compiles application `.tsx` and `.jsx`
@@ -595,7 +595,7 @@ files for Solid's universal renderer and selects the reactive client runtime.
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "preserve",
-    "jsxImportSource": "@pan/solid",
+    "jsxImportSource": "@ts-pan/solid",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
@@ -604,12 +604,12 @@ files for Solid's universal renderer and selects the reactive client runtime.
 ```
 
 ```toml
-preload = ["@pan/solid/preload"]
+preload = ["@ts-pan/solid/preload"]
 ```
 
 ```tsx
 import { createSignal } from 'solid-js'
-import { render } from '@pan/solid'
+import { render } from '@ts-pan/solid'
 
 function App() {
   const [count, setCount] = createSignal(0)
@@ -635,7 +635,7 @@ scriptc run app.tsx
 For production `Bun.build`, pass the exported plugin:
 
 ```ts
-import solidPlugin from '@pan/solid/node-plugin'
+import solidPlugin from '@ts-pan/solid/node-plugin'
 
 await Bun.build({
   entrypoints: ['./app.tsx'],
@@ -645,7 +645,7 @@ await Bun.build({
 })
 ```
 
-`@pan/solid` targets stable Solid 1.9. Its peer range is `>=1.9 <2`.
+`@ts-pan/solid` targets stable Solid 1.9. Its peer range is `>=1.9 <2`.
 
 The full Solid adapter API is in the [Solid guide](./website/src/guides/solid.mdx).
 
@@ -739,7 +739,7 @@ architectures is required; renaming an x64 binary does not make it ARM64.
 
 ```tsx
 import React, { useState } from 'react'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -856,7 +856,7 @@ to reveal a `show: false` window. Reach it from any component with
 `usePanRequired()`:
 
 ```tsx
-import { usePanRequired } from '@pan/react'
+import { usePanRequired } from '@ts-pan/react'
 
 function Reveal() {
   const renderer = usePanRequired()
@@ -991,7 +991,7 @@ them becomes an empty gap. `isTerminal()` tells the app, and it is a plain
 function, not a hook: the answer never changes after the window opens.
 
 ```tsx
-import { isTerminal } from '@pan/react' // or '@pan/solid'
+import { isTerminal } from '@ts-pan/react' // or '@ts-pan/solid'
 
 function TrafficLightSpacer() {
   const macWindow = process.platform === 'darwin' && !isTerminal()
@@ -1078,7 +1078,7 @@ are independent objects, including each nested inset. Changing one cannot
 change another read, another inset field, or the renderer's own values.
 
 ```ts
-import { readWindowSize, readWindowInsets } from '@pan/native/host'
+import { readWindowSize, readWindowInsets } from '@ts-pan/native/host'
 
 readWindowSize(null) // { width: 800, height: 600 }
 readWindowInsets(null).keyboardVisible // false
@@ -1098,7 +1098,7 @@ React's `useWindowSize` / `useWindowInsets` and Solid's `createWindowSize` /
 the selected absolute paths, or `null` when the user cancels.
 
 ```tsx
-import { usePanRequired } from '@pan/react'
+import { usePanRequired } from '@ts-pan/react'
 
 function AttachFiles() {
   const renderer = usePanRequired()
@@ -1152,7 +1152,7 @@ background daemon, run the app from a `launchd` agent in
 
 `writeToClipboard(text)` and `readFromClipboard()` are renderer methods, like
 `setWindowTitle()`. They are commands, not state: nothing re-renders when the
-clipboard changes. Same call from `@pan/react` and `@pan/solid`:
+clipboard changes. Same call from `@ts-pan/react` and `@ts-pan/solid`:
 
 ```tsx
 function CopyButton({ text }: { text: string }) {
@@ -1183,7 +1183,7 @@ const pasted = usePanRequired().readFromClipboard?.() // string | null
 
 ```tsx
 import { readFileSync } from 'node:fs'
-import { usePanRequired } from '@pan/react'
+import { usePanRequired } from '@ts-pan/react'
 
 function LoadFonts() {
   const renderer = usePanRequired()
@@ -1228,7 +1228,7 @@ every screenshot, click, and assertion runs on a window that never interrupts
 you:
 
 ```ts
-import { launch } from '@pan/react/automation'
+import { launch } from '@ts-pan/react/automation'
 
 const app = await launch({
   command: 'node',
@@ -1277,7 +1277,7 @@ The root is a **concurrent root**, so React commits in a later microtask.
 same as in `react-dom`.
 
 ```tsx
-import { flushSync } from '@pan/react'
+import { flushSync } from '@ts-pan/react'
 
 flushSync(() => setSidebarOpen(true))
 ```
@@ -1339,7 +1339,7 @@ THROTTLE=utility scriptc run chat.tsx
 ### 1. End the file with `render()`
 
 ```tsx
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 function App() {
   return <div style={{ padding: 16 }}>hello</div>
@@ -1435,7 +1435,7 @@ each frame.
 ### Animate a target
 
 ```tsx
-import { motion } from '@pan/react'
+import { motion } from '@ts-pan/react'
 
 function WelcomeCard() {
   return (
@@ -1485,7 +1485,7 @@ width. This reveals or hides the content without reflowing its text on every
 frame.
 
 ```tsx
-import { motion } from '@pan/react'
+import { motion } from '@ts-pan/react'
 import type { ReactNode } from 'react'
 
 function SidebarFrame({
@@ -1530,7 +1530,7 @@ when it is a child of **`AnimatePresence`**. Without `AnimatePresence`, React
 destroys the node on the same commit.
 
 ```tsx
-import { AnimatePresence, motion } from '@pan/react'
+import { AnimatePresence, motion } from '@ts-pan/react'
 
 function Toast({ show }: { show: boolean }) {
   return (
@@ -1563,7 +1563,7 @@ leaving. `usePresence()` returns the same status plus `safeToRemove`, for a
 custom exit that decides when the retained child can unmount.
 
 ```tsx
-import { usePresence } from '@pan/react'
+import { usePresence } from '@ts-pan/react'
 
 function DeferredRemoval() {
   const [isPresent, safeToRemove] = usePresence()
@@ -1587,8 +1587,8 @@ specific timestamps. This avoids timer sleeps and gives CI the same frames on
 every run.
 
 ```tsx
-import { connectTest } from '@pan/react/automation'
-import { createTestRoot } from '@pan/react/testing'
+import { connectTest } from '@ts-pan/react/automation'
+import { createTestRoot } from '@ts-pan/react/testing'
 import { ChatApp } from './chat'
 
 const { render, renderer } = createTestRoot()
@@ -2144,7 +2144,7 @@ next burst. `collectGarbageWhenIdle()` runs one full collection once the app has
 stopped committing for a while, then waits for the next burst.
 
 ```tsx
-import { collectGarbageWhenIdle } from '@pan/react'
+import { collectGarbageWhenIdle } from '@ts-pan/react'
 
 const stop = collectGarbageWhenIdle() // checks every 5s, collects after two quiet checks
 ```
@@ -2408,7 +2408,7 @@ wrap and style it in a local file, then import those local components throughout
 the app.
 
 ```text
-@pan/react/select ► components/ui/select.tsx ► application screens
+@ts-pan/react/select ► components/ui/select.tsx ► application screens
   native behavior       local styles/variants       product-specific use
 ```
 
@@ -2416,12 +2416,12 @@ Each primitive has a dedicated namespace entry point:
 
 | Import | Main parts |
 |---|---|
-| `@pan/react/button` | `Button`, `buttonProps` |
-| `@pan/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
-| `@pan/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
-| `@pan/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
-| `@pan/react/dialog` | `Root`, `Trigger`, `Portal`, `Backdrop`, `Popup`, `Title`, `Description`, `Close` |
-| `@pan/react/floating` | `FloatingLayer`, `renderSlot` |
+| `@ts-pan/react/button` | `Button`, `buttonProps` |
+| `@ts-pan/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
+| `@ts-pan/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
+| `@ts-pan/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
+| `@ts-pan/react/dialog` | `Root`, `Trigger`, `Portal`, `Backdrop`, `Popup`, `Title`, `Description`, `Close` |
+| `@ts-pan/react/floating` | `FloatingLayer`, `renderSlot` |
 
 ### Build a local Select
 
@@ -2430,7 +2430,7 @@ copied and changed without waiting for PAN to add a theme option:
 
 ```tsx
 import * as React from 'react'
-import * as SelectPrimitive from '@pan/react/select'
+import * as SelectPrimitive from '@ts-pan/react/select'
 
 export const Select = SelectPrimitive.Root
 export const SelectValue = SelectPrimitive.Value
@@ -2557,10 +2557,10 @@ Start their local files from namespace imports too:
 
 ```tsx
 // components/ui/combobox.tsx
-import * as ComboboxPrimitive from '@pan/react/combobox'
+import * as ComboboxPrimitive from '@ts-pan/react/combobox'
 
 // components/ui/tooltip.tsx
-import * as TooltipPrimitive from '@pan/react/tooltip'
+import * as TooltipPrimitive from '@ts-pan/react/tooltip'
 ```
 
 The application still uses compound components, not one large configuration
@@ -2686,7 +2686,7 @@ Take `target` from a `ref` and render the portal once it is set. A portal into a
 element that has not mounted has nowhere to attach.
 
 ```tsx
-import { createPortal, type PublicInstance } from '@pan/react'
+import { createPortal, type PublicInstance } from '@ts-pan/react'
 
 function Screen() {
   const [layer, setLayer] = useState<PublicInstance | null>(null)
@@ -2767,7 +2767,7 @@ PAN has no native `<button>`, so a `div` with `onClick` is not reachable with
 Tab and ignores the keyboard. `Button` is the [Base UI Button](https://base-ui.com/react/components/button):
 
 ```tsx
-import { Button } from '@pan/react/button'
+import { Button } from '@ts-pan/react/button'
 
 <Button onClick={save} disabled={saving} style={(state) => ({ opacity: state.disabled ? 0.5 : 1 })}>
   Save
@@ -2791,7 +2791,7 @@ import { Button } from '@pan/react/button'
 Same parts as [Base UI Dialog](https://base-ui.com/react/components/dialog):
 
 ```tsx
-import * as Dialog from '@pan/react/dialog'
+import * as Dialog from '@ts-pan/react/dialog'
 
 <Dialog.Root>
   <Dialog.Trigger>Settings</Dialog.Trigger>
@@ -2863,7 +2863,7 @@ A custom overlay joins the same stack with `DismissableLayer`. Mount it only
 while the overlay is open:
 
 ```tsx
-import { DismissableLayer } from '@pan/react' // or '@pan/solid'
+import { DismissableLayer } from '@ts-pan/react' // or '@ts-pan/solid'
 
 {open && (
   <DismissableLayer onEscapeKeyDown={() => setOpen(false)}>
@@ -2939,7 +2939,7 @@ It fires once when the selected ranges change, including a clear to empty
 The payload is a normal `EventPayload`. `value` is the joined selected text.
 
 **Custom hosts** can use `observeSelectedText(renderer, subscribe, callback)`
-from `@pan/native/host` (also re-exported by both adapters). `subscribe`
+from `@ts-pan/native/host` (also re-exported by both adapters). `subscribe`
 attaches a listener for selection-change payloads and returns an unsubscribe
 function. The helper subscribes before reading and delivering the initial
 selection, so synchronous changes made by that callback are not lost.
@@ -2987,7 +2987,7 @@ because every string PAN paints goes through the same funnel.
 event handlers, so nothing here needs an effect.
 
 ```tsx
-import { useTextSearch } from '@pan/react'
+import { useTextSearch } from '@ts-pan/react'
 
 function Find() {
   const [query, setQuery] = useState('')
@@ -3099,7 +3099,7 @@ Both numbers travel together in `matches`, because supplying one without the
 other is always wrong.
 
 ```tsx
-import { findRanges, useTextSearch } from '@pan/react'
+import { findRanges, useTextSearch } from '@ts-pan/react'
 
 // One entry per row, so a prefix sum gives both numbers.
 const perRow = useMemo(
@@ -3291,7 +3291,7 @@ Bash, TOML, YAML, Markdown, HTML, CSS, C.
 
 A Rust crate can add its own GPUI component as an element. The crate builds its
 own Node addon that links `pan-native`, registers the element at load time,
-and replaces the prebuilt `@pan/native` binary.
+and replaces the prebuilt `@ts-pan/native` binary.
 [`example-rust-native-element/`](./example-rust-native-element) is a complete
 crate with an end-to-end test.
 
@@ -3349,7 +3349,7 @@ fn init() {
 ```
 
 The crate is a `cdylib` with `napi_build::setup()` in its `build.rs`. Take
-`pan-native` from the git tag of the `@pan/native` version your app
+`pan-native` from the git tag of the `@ts-pan/native` version your app
 installs. Cargo also clones the Zed submodule, so the first build takes a while:
 
 ```toml
@@ -3357,7 +3357,7 @@ installs. Cargo also clones the Zed submodule, so the first build takes a while:
 crate-type = ["cdylib"]
 
 [dependencies]
-pan-native = { git = "https://github.com/remorses/gpuix", tag = "@pan/native@0.12.0" }
+pan-native = { git = "https://github.com/remorses/gpuix", tag = "@ts-pan/native@0.12.0" }
 napi = { version = "3", features = ["napi8", "serde-json"] }
 napi-derive = "3"
 serde_json = "1"
@@ -3366,7 +3366,7 @@ serde_json = "1"
 napi-build = "2"
 ```
 
-Every export of `@pan/native` is still in the built addon. Point the app at
+Every export of `@ts-pan/native` is still in the built addon. Point the app at
 it:
 
 ```bash
@@ -3376,12 +3376,12 @@ NAPI_RS_NATIVE_LIBRARY_PATH=./my-addon.node node app.tsx
 ```
 
 Then declare the element for TypeScript. Solid apps augment
-`@pan/solid/jsx-runtime` the same way.
+`@ts-pan/solid/jsx-runtime` the same way.
 
 ```ts
-import type { EventPayload, Props } from "@pan/react"
+import type { EventPayload, Props } from "@ts-pan/react"
 
-declare module "@pan/react/jsx-runtime" {
+declare module "@ts-pan/react/jsx-runtime" {
   namespace JSX {
     interface IntrinsicElements {
       "my-greeting": Props & {
@@ -3396,10 +3396,10 @@ declare module "@pan/react/jsx-runtime" {
 Rules:
 
 - **Same PAN version on both sides.** The addon replaces the whole native
-  half of `@pan/native`. The JavaScript in `@pan/native`, `@pan/react`
-  and `@pan/solid` still comes from npm, and it calls the addon through napi
+  half of `@ts-pan/native`. The JavaScript in `@ts-pan/native`, `@ts-pan/react`
+  and `@ts-pan/solid` still comes from npm, and it calls the addon through napi
   methods and the `applyBatch` protocol, which change between releases. Pin
-  the tag that matches the installed `@pan/native` exactly, and rebuild the
+  the tag that matches the installed `@ts-pan/native` exactly, and rebuild the
   addon on every PAN upgrade. A mismatch fails at run time, not at build time.
 - **Same napi major.** Use `napi` 3 and `napi-derive` 3, like `pan-native`.
   Cargo then links one copy, so the `module_init` and the PAN exports share
@@ -3537,7 +3537,7 @@ stretch one logical pixel into four screen pixels.
 ```tsx
 import { createCanvas } from 'canvas'
 import { useLayoutEffect, useRef } from 'react'
-import type { ImgInstance } from '@pan/react'
+import type { ImgInstance } from '@ts-pan/react'
 
 function Waveform({ samples }: { samples: Float32Array }) {
   const img = useRef<ImgInstance>(null)
@@ -4122,8 +4122,8 @@ Mouse actions use the normal GPUI input path in all three hosts.
 ```
 
 ```ts
-import { createTestRoot } from '@pan/react'
-import { connectTest } from '@pan/react/automation'
+import { createTestRoot } from '@ts-pan/react'
+import { connectTest } from '@ts-pan/react/automation'
 import { ChatApp } from './chat'
 
 const { render, renderer } = createTestRoot()
@@ -4349,7 +4349,7 @@ so a normal terminal run is unchanged. Lines without a `data:` prefix are
 ignored; `console.log` cannot break a message.
 
 ```ts
-import { launch } from '@pan/react/automation'
+import { launch } from '@ts-pan/react/automation'
 
 const app = await launch({
   command: 'node',
@@ -4387,7 +4387,7 @@ when a locator is not enough.
 | Linux | Not yet | Waiting for GPUI's wgpu headless renderer |
 
 ```ts
-import { createTestRoot } from '@pan/react/testing'
+import { createTestRoot } from '@ts-pan/react/testing'
 
 const { root, renderer } = createTestRoot()
 

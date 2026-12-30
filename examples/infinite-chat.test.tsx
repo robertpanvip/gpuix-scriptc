@@ -1,8 +1,8 @@
 /** Exercises the bidirectional, cursor-paginated virtual chat example. */
 
 import React from 'react'
-import { connectTest } from '@pan/react/automation'
-import { createTestRoot, hasNativeTestRenderer, type TestRenderer } from '@pan/react/testing'
+import { connectTest } from '@ts-pan/react/automation'
+import { createTestRoot, hasNativeTestRenderer, type TestRenderer } from '@ts-pan/react/testing'
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeMessageApi, InfiniteChatApp } from './infinite-chat'
 

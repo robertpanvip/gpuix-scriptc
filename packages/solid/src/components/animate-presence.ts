@@ -11,8 +11,8 @@ import {
   type JSX,
   type Signal,
 } from "solid-js"
-import type { EventPayload } from "@pan/native"
-import type { MotionProps } from "@pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
+import type { MotionProps } from "@ts-pan/native/host"
 import { HostElement, setHostProperty } from "../host.js"
 
 export interface PresenceContextValue {

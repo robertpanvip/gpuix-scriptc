@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js"
-import { render } from "@pan/solid"
+import { render } from "@ts-pan/solid"
 
 function App() {
   const [count, setCount] = createSignal(0)

@@ -36,7 +36,7 @@ describe('createPanApp', () => {
     expect(files).toContain('app.tsx')
     expect(files).toContain('assets')
     expect(packageJson.name).toBe('my-app')
-    expect(packageJson.dependencies['@pan/react']).toMatch(/^\^\d+\.\d+\.\d+/)
+    expect(packageJson.dependencies['@ts-pan/react']).toMatch(/^\^\d+\.\d+\.\d+/)
   })
 })
 

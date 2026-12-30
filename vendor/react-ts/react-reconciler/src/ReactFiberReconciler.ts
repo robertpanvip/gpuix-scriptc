@@ -285,7 +285,7 @@ export function injectIntoDevTools(): boolean {
   }
   return injectInternals(internals);
 }
-// GPUI renderer entry: inject the @pan/react hostConfig (mutation protocol
+// GPUI renderer entry: inject the @ts-pan/react hostConfig (mutation protocol
 // backed by NativeRenderer -> Rust GPUI retained tree) into the statically
 // compiled React 19 reconciler, and expose the reconciler API.
 export default function ReactReconciler(hostConfig: Record<string, any>): any {

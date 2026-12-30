@@ -35,7 +35,7 @@ other framework's behaviour.
 
 ## No hooks unless the value is reactive
 
-Do not add a hook to `@pan/react` or a primitive to `@pan/solid` unless the
+Do not add a hook to `@ts-pan/react` or a primitive to `@ts-pan/solid` unless the
 value changes over time and the component must re-render when it does
 (`useWindowSize`, `useWindowInsets`). A value that is fixed once the window
 opens is a plain exported function, like `isTerminal()`. Apps and examples
@@ -56,7 +56,7 @@ Other crates compile against the public custom element API: `CustomElement`,
 
 ## Built-in components follow Base UI
 
-Headless controls in `@pan/react` and `@pan/solid` (`select`, `combobox`,
+Headless controls in `@ts-pan/react` and `@ts-pan/solid` (`select`, `combobox`,
 `tooltip`, and any new primitive) should match [Base UI](https://base-ui.com/react/components/select)
 first: same split between Root data and children.
 
@@ -67,13 +67,13 @@ for the menu to work.
 
 ## React and Solid stay in sync
 
-`@pan/react` and `@pan/solid` must expose the **same features**. When you
+`@ts-pan/react` and `@ts-pan/solid` must expose the **same features**. When you
 add or change a feature in one adapter, do the same in the other in the same
 change: elements, props, events, components (`Select`, `Combobox`, `Tooltip`),
 reactive values (`useWindowSize` ↔ its Solid primitive), renderer options,
 testing and automation helpers.
 
-Put shared logic in `@pan/native` (see [Shared JavaScript runtime](#shared-javascript-runtime))
+Put shared logic in `@ts-pan/native` (see [Shared JavaScript runtime](#shared-javascript-runtime))
 so each adapter only adds its framework glue. Add tests and README docs for
 both adapters. If a feature cannot exist in one framework, say why in the
 README and the changeset.
@@ -118,7 +118,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  └─────────────────────────────────────────────────────────┘   │
 │                              ↓                                  │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @pan/react (packages/react)                           │   │
+│  │  @ts-pan/react (packages/react)                           │   │
 │  │                                                          │   │
 │  │  - React Reconciler (react-reconciler)                   │   │
 │  │  - Builds element tree from React components             │   │
@@ -126,7 +126,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  │  - Manages event handler registry                        │   │
 │  └─────────────────────────────────────────────────────────┘   │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @pan/solid (packages/solid)                           │   │
+│  │  @ts-pan/solid (packages/solid)                           │   │
 │  │  - Solid 1 universal renderer and reactive components   │   │
 │  │  - Bun preload and production build plugin              │   │
 │  └─────────────────────────────────────────────────────────┘   │
@@ -137,7 +137,7 @@ React (TypeScript)  →  napi-rs  →  GPUI (Rust)  →  GPU
 │  Rust / Native                                                  │
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │  @pan/native (packages/native)                         │   │
+│  │  @ts-pan/native (packages/native)                         │   │
 │  │                                                          │   │
 │  │  - PanRenderer: receives JSON, triggers re-render      │   │
 │  │  - build_element(): ElementDesc → GPUI elements          │   │
@@ -170,10 +170,10 @@ We don't fight GPUI's architecture - we embrace it by sending a complete element
 
 ## Shared JavaScript runtime
 
-Framework-neutral TypeScript belongs in `@pan/native`, not in an adapter.
-`@pan/native/host` owns host contracts, mutation batching, renderer-local
+Framework-neutral TypeScript belongs in `@ts-pan/native`, not in an adapter.
+`@ts-pan/native/host` owns host contracts, mutation batching, renderer-local
 IDs, root ownership, event routing, observers, and text search.
-`@pan/native/testing` and `@pan/native/automation` own the shared native
+`@ts-pan/native/testing` and `@ts-pan/native/automation` own the shared native
 test wrapper and automation client. These subpaths must not load the `.node`
 addon at import time, except `testing`, which constructs the native test class.
 
@@ -181,7 +181,7 @@ React and Solid keep only framework scheduling, context, JSX integration, and
 components. React preserves its public testing and automation subpaths as thin
 adapters or re-exports. Do not copy shared runtime code back into an adapter.
 
-`@pan/native/runtime` owns the desktop pump. On macOS it wakes on GPUI's
+`@ts-pan/native/runtime` owns the desktop pump. On macOS it wakes on GPUI's
 display link, with a 100 ms fallback when no wake arrives. `tick()` must stay
 non-blocking so Node.js and Bun I/O can run. Explicit `frameMs` uses timer polling.
 
@@ -189,8 +189,8 @@ The native package is ESM-first. Generate `index.js` with
 `napi build --platform --esm --js index.js`. `index.cjs` exists only for the
 documented Hermes CJS runtime. Keep both loaders beside the `.node` file.
 
-Solid applications use `jsx: "preserve"`, `jsxImportSource: "@pan/solid"`,
-and `@pan/solid/preload` in `bunfig.toml`. The preload runs the Solid
+Solid applications use `jsx: "preserve"`, `jsxImportSource: "@ts-pan/solid"`,
+and `@ts-pan/solid/preload` in `bunfig.toml`. The preload runs the Solid
 universal compiler and selects Solid's client runtime. Do not add Vite or a
 wrapper CLI.
 
@@ -726,7 +726,7 @@ that, not the live window. The tick loop will drown the mount.
 
 ```ts
 import React from 'react'
-import { createTestRoot } from '@pan/react'
+import { createTestRoot } from '@ts-pan/react'
 import { ChatApp } from './chat'
 
 const root = createTestRoot()
@@ -765,7 +765,7 @@ queue.push(['setStyle', id, styleObject])
 queue.push(['setCustomProp', id, 'side', 'top'])
 ```
 
-After a JS reconciler change, **build `@pan/react`**. `examples/` and
+After a JS reconciler change, **build `@ts-pan/react`**. `examples/` and
 `scriptc run chat.tsx` load `packages/react/dist`, not `src`. packages/react
 vitest uses `src`. You will think the fix works in one suite and fail in the
 app.
@@ -911,14 +911,14 @@ Load the `changesets` skill for format and rules. If the change fixes a GitHub i
 Exception: `disktree` ships `tsc` output and no binary, so publish it
 locally with `node publish` in `disktree/` from a clean checkout of `main`.
 `prepublishOnly` wipes `dist/` and rebuilds; run `npm run test` first. Before you publish, check that
-the `@pan/native` and `@pan/react` versions in the repo are already on npm,
+the `@ts-pan/native` and `@ts-pan/react` versions in the repo are already on npm,
 because `workspace:^` becomes a range on those versions.
 
-`.github/workflows/ci.yml` builds `@pan/native` for **four native targets**,
+`.github/workflows/ci.yml` builds `@ts-pan/native` for **four native targets**,
 uploads the `.node` artifacts, then the `publish` job downloads them, runs
-`napi create-npm-dirs` + `napi artifacts`, and publishes `@pan/native`,
-`@pan/react`, and `@pan/solid`. The independent `publish-cli` job tests and
-publishes `@pan/cli` without waiting for native platform tests.
+`napi create-npm-dirs` + `napi artifacts`, and publishes `@ts-pan/native`,
+`@ts-pan/react`, and `@ts-pan/solid`. The independent `publish-cli` job tests and
+publishes `@ts-pan/cli` without waiting for native platform tests.
 
 | OS | Target | Renderer | Features |
 |---|---|---|---|
@@ -940,18 +940,18 @@ that target's `.node`. A release asset is served as raw bytes, so a download los
 the executable bit and, on macOS and Linux, arrives with no extension. The job packs
 those two into `example-chat-<target>.tar.gz`, which keeps the mode and names itself.
 Windows ships the `.exe` as it is. On `main`, the publish job attaches them to the
-`@pan/react@x.y.z` GitHub release.
+`@ts-pan/react@x.y.z` GitHub release.
 
-Publish order is required. Both adapters depend on `@pan/native`
+Publish order is required. Both adapters depend on `@ts-pan/native`
 (`workspace:^`). If an adapter publishes first, an install in that window
 cannot resolve native.
 
 1. `napi pre-publish` publishes the per-platform packages (`darwin-arm64`, `linux-x64-gnu`, …)
-2. `npm publish` publishes `@pan/native`
-3. `npm publish` publishes `@pan/react`
-4. `npm publish` publishes `@pan/solid`
+2. `npm publish` publishes `@ts-pan/native`
+3. `npm publish` publishes `@ts-pan/react`
+4. `npm publish` publishes `@ts-pan/solid`
 
-`@pan/cli` publishes independently. It resolves the latest published React
+`@ts-pan/cli` publishes independently. It resolves the latest published React
 version when `pan new` runs, so it has no package dependency on this sequence.
 
 A local `npm publish` / `node publish` would ship only the host binary and break every other platform. `prepublishOnly` exits if `CI` is unset.
@@ -982,11 +982,11 @@ Release order:
 3. Tag and create the releases **now**, while the native builds run:
 
 ```bash
-git tag '@pan/native@0.5.0' && git tag '@pan/react@0.5.0' && git tag '@pan/solid@0.5.0'
-git push origin '@pan/native@0.5.0' '@pan/react@0.5.0' '@pan/solid@0.5.0'
-gh release create '@pan/react@0.5.0' --title '@pan/react@0.5.0' \
+git tag '@ts-pan/native@0.5.0' && git tag '@ts-pan/react@0.5.0' && git tag '@ts-pan/solid@0.5.0'
+git push origin '@ts-pan/native@0.5.0' '@ts-pan/react@0.5.0' '@ts-pan/solid@0.5.0'
+gh release create '@ts-pan/react@0.5.0' --title '@ts-pan/react@0.5.0' \
   --notes-file /tmp/react-notes.md --latest
-gh release create '@pan/solid@0.5.0' --title '@pan/solid@0.5.0' \
+gh release create '@ts-pan/solid@0.5.0' --title '@ts-pan/solid@0.5.0' \
   --notes-file /tmp/solid-notes.md --latest=false
 ```
 
@@ -1464,7 +1464,7 @@ render(<App />, { focus: process.env.PAN_BACKGROUND !== '1' })
 the desktop window to become active.
 
 ```ts
-import { launch } from '@pan/react/automation'
+import { launch } from '@ts-pan/react/automation'
 
 const app = await launch({
   command: 'node',
@@ -1521,7 +1521,7 @@ If remorses says OK, follow the rest of this file and these rules.
 **Must**
 
 - Add a `.changeset/*.md` file for every user-facing fix or feature. Put `Fixes #N` on its own line when the work closes an issue
-- Run the package test scripts: `packages/react` then build `@pan/react`, then `examples`
+- Run the package test scripts: `packages/react` then build `@ts-pan/react`, then `examples`
 - Keep one scroll parent. Nested scrolling is not supported
 - Send every painted string through `crate::text`. Never `div().child(some_string)`
 - Put layout numbers on `Theme::metrics`, not new Rust constants

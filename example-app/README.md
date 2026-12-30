@@ -3,7 +3,7 @@
 A small todo app that renders on the GPU. Create a copy with the PAN CLI.
 
 ```bash
-npx @pan/cli new my-app
+npx @ts-pan/cli new my-app
 cd my-app
 npm run dev
 ```
@@ -21,7 +21,7 @@ npm run dev
 | `npm run web:dev` | Bundle for the browser and serve on `:4173` |
 | `npm run screenshot` | Drive the app with the automation client and write a PNG |
 
-The browser renderer ships inside `@pan/native`, so `web:dev` needs no Rust.
+The browser renderer ships inside `@ts-pan/native`, so `web:dev` needs no Rust.
 Inside the PAN repository `packages/native/wasm/` is gitignored; build it once
 with `npm run build:web` in `packages/native`.
 
@@ -71,10 +71,10 @@ hovered, so `hover()` comes first.
 ## Create a standalone copy
 
 The CLI downloads this folder and replaces its workspace dependency with the
-latest published `@pan/react` version:
+latest published `@ts-pan/react` version:
 
 ```bash
-npx @pan/cli new my-app
+npx @ts-pan/cli new my-app
 ```
 
 Nothing else in the folder depends on the repository.
@@ -85,7 +85,7 @@ Nothing else in the folder depends on the repository.
 element fails:
 
 ```json
-{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@pan/react" } }
+{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@ts-pan/react" } }
 ```
 
 **Set a `color` on text.** GPUI does not inherit `color`, so a `<text>` with no

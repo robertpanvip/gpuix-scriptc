@@ -1,6 +1,6 @@
 ---
-"@pan/native": minor
-"@pan/react": minor
+"@ts-pan/native": minor
+"@ts-pan/react": minor
 ---
 
 Add `locator.scrollIntoView()` to the automation client. It scrolls the

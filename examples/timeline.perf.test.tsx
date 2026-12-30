@@ -26,7 +26,7 @@ import {
   hasNativeTestRenderer,
   readMacCpuThrottle,
   type TestRoot,
-} from '@pan/react/testing'
+} from '@ts-pan/react/testing'
 import { TimelineApp } from './timeline'
 import { createProject } from './timeline-data'
 

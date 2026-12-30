@@ -13,8 +13,8 @@ import {
   useState,
 } from "react"
 import type { ReactElement, Ref } from "react"
-import type { EventPayload } from "@pan/native"
-import { pushDismissLayer } from "@pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
+import { pushDismissLayer } from "@ts-pan/native/host"
 import type {
   DismissLayer,
   ElementNode,

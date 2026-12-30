@@ -42,27 +42,27 @@ jobs:
       - name: Build static FFI archive and publishable packages
         run: npm run build
 
-      - name: Publish @pan/native-ffi
+      - name: Publish @ts-pan/native-ffi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@pan/native-ffi --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --workspace=@ts-pan/native-ffi --access public ${{ inputs.dry_run && '--dry-run' || '' }}
 
-      - name: Publish @pan/native
+      - name: Publish @ts-pan/native
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@pan/native --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --workspace=@ts-pan/native --access public ${{ inputs.dry_run && '--dry-run' || '' }}
 
-      - name: Publish @pan/react
+      - name: Publish @ts-pan/react
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@pan/react --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --workspace=@ts-pan/react --access public ${{ inputs.dry_run && '--dry-run' || '' }}
 
-      - name: Publish @pan/solid
+      - name: Publish @ts-pan/solid
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@pan/solid --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --workspace=@ts-pan/solid --access public ${{ inputs.dry_run && '--dry-run' || '' }}
 
-      - name: Publish @pan/cli
+      - name: Publish @ts-pan/cli
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@pan/cli --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --workspace=@ts-pan/cli --access public ${{ inputs.dry_run && '--dry-run' || '' }}

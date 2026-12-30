@@ -53,7 +53,7 @@ export function compileSolidEntry(entryPath, outPath) {
     configFile: false,
     babelrc: false,
     presets: [
-      [solidPreset, { generate: "universal", moduleName: "@pan/solid" }],
+      [solidPreset, { generate: "universal", moduleName: "@ts-pan/solid" }],
       [typescriptPreset],
     ],
   })

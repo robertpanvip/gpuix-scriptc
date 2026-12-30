@@ -1,5 +1,5 @@
-import { PanRenderer } from "@pan/native"
-import type { EventPayload } from "@pan/native"
+import { PanRenderer } from "@ts-pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import {
   App,
   browserRendererAsTest,

@@ -10,12 +10,12 @@
 
    Frames render offscreen and are shown with the kitty graphics protocol, in kitty and Ghostty. On the same machine they go through shared memory. Over SSH each frame is sent inline, zlib compressed, with at most two frames in flight so input stays responsive. Mouse, hover, scroll, keyboard with key-up, paste, focus and resize all reach the app. ctrl-c quits, also from a focused text field. The terminal is restored on quit, SIGTERM, SIGINT, a native panic and `process.exit()`.
 
-   `isTerminal()`, exported by `@pan/react` and `@pan/solid`, tells an app it runs in a terminal, so it can drop the space reserved for the macOS traffic lights. See [Run in a terminal](./README.md#run-in-a-terminal).
+   `isTerminal()`, exported by `@ts-pan/react` and `@ts-pan/solid`, tells an app it runs in a terminal, so it can drop the space reserved for the macOS traffic lights. See [Run in a terminal](./README.md#run-in-a-terminal).
 
 2. **Add a headless `Dialog`, and make Escape close only the top overlay.** Same parts as Base UI:
 
    ```tsx
-   import * as Dialog from '@pan/react/dialog' // or '@pan/solid/dialog'
+   import * as Dialog from '@ts-pan/react/dialog' // or '@ts-pan/solid/dialog'
 
    <Dialog.Root>
      <Dialog.Trigger>Settings</Dialog.Trigger>
@@ -62,7 +62,7 @@
 4. **Visible keyboard focus, and a headless `Button`.**
 
    ```tsx
-   import { Button } from '@pan/react/button' // or '@pan/solid/button'
+   import { Button } from '@ts-pan/react/button' // or '@ts-pan/solid/button'
 
    <Button onClick={save} disabled={saving}>Save</Button>
    <div tabIndex={0} style={{ focusVisible: { outlineWidth: 2, outlineColor: '#89b4fa', outlineOffset: 2 } }} />
@@ -74,7 +74,7 @@
    - small pointer jitter (under 8px) no longer ends keyboard focus styles
    - `Button` is a tab stop with `role="button"` that fires `onClick` on press, Enter key down and Space key up. `disabled` removes it from the Tab order, `focusableWhenDisabled` keeps it. `buttonProps()` gives the same behavior to your own parts
 
-5. **Add `createPortal(children, target)` to `@pan/react`.** It mounts children into an element that is already mounted. Take `target` from a `ref`. Use it for a toast layer, a drag preview or an overlay root. See "Portals" in the README.
+5. **Add `createPortal(children, target)` to `@ts-pan/react`.** It mounts children into an element that is already mounted. Take `target` from a `ref`. Use it for a toast layer, a drag preview or an overlay root. See "Portals" in the README.
 
 6. **Add `onLayout` and `onScrollChange` events.**
 
@@ -106,13 +106,13 @@
 
 11. **Add `getElementsAt(x, y)`**, like the DOM's `elementsFromPoint`. It returns the elements under a window point, topmost first, and respects clipping, `pointerEvents: "none"` and deferred `<anchored>` layers. The test renderer has it too.
 
-12. **Add `collectGarbageWhenIdle()`** to `@pan/react`. It runs one full garbage collection after the app stops committing for a while, so a long session's heap comes back down after a burst of work. It returns a function that stops it.
+12. **Add `collectGarbageWhenIdle()`** to `@ts-pan/react`. It runs one full garbage collection after the app stops committing for a while, so a long session's heap comes back down after a burst of work. It returns a function that stops it.
 
 13. **macOS frames follow the display link** instead of an 8 ms timer. The pump stays non-blocking, so Bun and Node.js I/O run between frames. A 100 ms fallback handles hidden windows. `startFrameLoop(renderer, { frameMs })` keeps timer polling, and `renderer.setFrameWakeCallback(callback | null)` exposes the native wake for manual pumps.
 
-14. **Windows ARM64 builds.** `@pan/native-win32-arm64-msvc` ships alongside x64, and the release includes `example-chat-aarch64-pc-windows-msvc.exe`. Use an ARM64 Node.js or Bun to load it. The chat example now keeps the native Windows title bar.
+14. **Windows ARM64 builds.** `@ts-pan/native-win32-arm64-msvc` ships alongside x64, and the release includes `example-chat-aarch64-pc-windows-msvc.exe`. Use an ARM64 Node.js or Bun to load it. The chat example now keeps the native Windows title bar.
 
-15. **`@pan/react` uses `react-reconciler@^0.33.0` and peers on `react@^19.2.0`.** Apps on React 19.2 no longer need an override.
+15. **`@ts-pan/react` uses `react-reconciler@^0.33.0` and peers on `react@^19.2.0`.** Apps on React 19.2 no longer need an override.
 
 16. **Fixed Linux apps opening no window under X11.** GPUI's Wayland and X11 compositor selection is now enabled in release builds.
 
@@ -142,7 +142,7 @@
     - find-in-page compiles the query once per keystroke
     - a 75,000-element chat uses 33.6 MB of native tree heap instead of 44.5 MB, and React releases temporary child lists after mount
 
-    `@pan/native/host` exports `sameMutationValue(left, right)` and `EVENT_TYPE_BY_PROP` for adapters.
+    `@ts-pan/native/host` exports `sameMutationValue(left, right)` and `EVENT_TYPE_BY_PROP` for adapters.
 
 Fixes https://github.com/remorses/gpuix/issues/73
 Fixes https://github.com/remorses/gpuix/issues/77
@@ -158,28 +158,28 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 0.10.0
 
-1. **Add the official Solid 1 renderer** as `@pan/solid`. Solid applications run through normal Bun commands with a preload. The framework-neutral JavaScript runtime now lives in `@pan/native`.
+1. **Add the official Solid 1 renderer** as `@ts-pan/solid`. Solid applications run through normal Bun commands with a preload. The framework-neutral JavaScript runtime now lives in `@ts-pan/native`.
 
    ```bash
-   node add --exact @pan/solid @pan/native solid-js
+   node add --exact @ts-pan/solid @ts-pan/native solid-js
    ```
 
    ```json
    {
      "compilerOptions": {
        "jsx": "preserve",
-       "jsxImportSource": "@pan/solid"
+       "jsxImportSource": "@ts-pan/solid"
      }
    }
    ```
 
    ```toml
-   preload = ["@pan/solid/preload"]
+   preload = ["@ts-pan/solid/preload"]
    ```
 
    ```tsx
    import { createSignal } from 'solid-js'
-   import { render } from '@pan/solid'
+   import { render } from '@ts-pan/solid'
 
    const [count, setCount] = createSignal(0)
 
@@ -190,16 +190,16 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ))
    ```
 
-   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@pan/solid/preload`, and `@pan/solid/node-plugin` for production `Bun.build` calls. Pin `@pan/solid` and `@pan/native` to the same exact version.
+   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@ts-pan/solid/preload`, and `@ts-pan/solid/node-plugin` for production `Bun.build` calls. Pin `@ts-pan/solid` and `@ts-pan/native` to the same exact version.
 
-   Framework-neutral APIs are now available from `@pan/native/host`, `@pan/native/testing`, and `@pan/native/automation`. React keeps its current public imports as adapters and re-exports. The native package now exposes an ESM loader by default; its explicit CommonJS condition remains for the documented Hermes runtime.
+   Framework-neutral APIs are now available from `@ts-pan/native/host`, `@ts-pan/native/testing`, and `@ts-pan/native/automation`. React keeps its current public imports as adapters and re-exports. The native package now exposes an ESM loader by default; its explicit CommonJS condition remains for the documented Hermes runtime.
 
    Empty text nodes take zero layout space instead of a full line. Solid's universal renderer creates an empty placeholder for every dynamic hole (`<Show>`, `<For>`, `{cond && <x/>}`). Those placeholders no longer stretch flex columns. React never emits empty text nodes, so this is a no-op for React apps.
 
 2. **Add exit animations for `motion.div`** through an `AnimatePresence` API shaped like Motion for React.
 
    ```tsx
-   import { AnimatePresence, motion } from '@pan/react'
+   import { AnimatePresence, motion } from '@ts-pan/react'
 
    function Toast({ show }: { show: boolean }) {
      return (
@@ -222,7 +222,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    React keeps the leaving node mounted. Native motion tweens to `exit`, then `motionComplete` lets `AnimatePresence` unmount it. Without `AnimatePresence`, unmount is still immediate. Give each leaving child a unique `key`.
 
-   Completion stays tied to the target that started it, including no-op targets, and offscreen virtual-list rows finish without being painted. A partial exit target also keeps animated properties it does not replace. `@pan/solid` exports the same `AnimatePresence` and `motion` APIs.
+   Completion stays tied to the target that started it, including no-op targets, and offscreen virtual-list rows finish without being painted. A partial exit target also keeps animated properties it does not replace. `@ts-pan/solid` exports the same `AnimatePresence` and `motion` APIs.
 
 3. **Add live image uploads and `scrollIntoView` on host refs.** `<img>` refs can push image bytes without a data URL or JSON mutation:
 
@@ -305,10 +305,10 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Fixes https://github.com/remorses/gpuix/issues/38
 
-3. **Pin `@pan/react` and `@pan/native` to the same exact version.** PAN is still pre-1.0. A new release can break either package. `@pan/react` depends on `@pan/native` with a version range, so that range can install a newer native binary under an older React package. Add both as direct dependencies and upgrade them together.
+3. **Pin `@ts-pan/react` and `@ts-pan/native` to the same exact version.** PAN is still pre-1.0. A new release can break either package. `@ts-pan/react` depends on `@ts-pan/native` with a version range, so that range can install a newer native binary under an older React package. Add both as direct dependencies and upgrade them together.
 
    ```bash
-   node add --exact @pan/react @pan/native react
+   node add --exact @ts-pan/react @ts-pan/native react
    ```
 
 ## 0.8.0
@@ -362,7 +362,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    The child must forward its ref and host props. Native hover, event ids, disabled state, selection, and popup close stay on one hit target.
 
-   `@pan/react` now exports `Props`, `PanTheme`, `PanMetrics`, `InputProps`, `AnchoredProps`, and the other host prop types. Import `FloatingLayer` and `renderSlot` from `@pan/react/floating`. `getElementBounds(id)` is on the live renderer and returns `{ x, y, width, height }`, or `null`. `getFocusedElementId()`, `focusNextWithin(id)`, and `focusPreviousWithin(id)` walk GPUI's painted tab map. `visibility: "hidden"` maps to GPUI `invisible()`, so a hidden tab stop is skipped.
+   `@ts-pan/react` now exports `Props`, `PanTheme`, `PanMetrics`, `InputProps`, `AnchoredProps`, and the other host prop types. Import `FloatingLayer` and `renderSlot` from `@ts-pan/react/floating`. `getElementBounds(id)` is on the live renderer and returns `{ x, y, width, height }`, or `null`. `getFocusedElementId()`, `focusNextWithin(id)`, and `focusPreviousWithin(id)` walk GPUI's painted tab map. `visibility: "hidden"` maps to GPUI `invisible()`, so a hidden tab stop is skipped.
 
    Fixes https://github.com/remorses/gpuix/issues/59
 
@@ -379,10 +379,10 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    `event.paths` is `string[]`: absolute Unicode filesystem paths. `event.x` and `event.y` are the drop point in window pixels. An empty drop, or a drop that contains a non-Unicode path, does not fire. Works on `div`, `text`, `img`, `svg`, `input`, `textarea`, `code`, `markdown`, `diff`, and `anchored`. `<virtual-list>` does not take this event; wrap it in a `div`. Desktop only.
 
-4. **Add `checkUpdate()` on `@pan/native` so a packaged app can update itself from GitHub Releases.** HTTP uses the same `reqwest_client` as `<img>`. There is no second native addon and no feed JSON.
+4. **Add `checkUpdate()` on `@ts-pan/native` so a packaged app can update itself from GitHub Releases.** HTTP uses the same `reqwest_client` as `<img>`. There is no second native addon and no feed JSON.
 
    ```tsx
-   import { checkUpdate } from '@pan/native'
+   import { checkUpdate } from '@ts-pan/native'
 
    const update = await checkUpdate('0.1.0', {
      endpoints: ['https://github.com/OWNER/REPO/releases/latest'],
@@ -548,14 +548,14 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Export `TestPanRenderer` consistently on every platform.** macOS and Windows builds with test support construct the GPU renderer. Linux and other builds without test support now throw a clear availability error instead of `TypeError: TestPanRenderer is not a constructor`.
 
    ```ts
-   import { TestPanRenderer, hasTestPanRenderer } from '@pan/native'
+   import { TestPanRenderer, hasTestPanRenderer } from '@ts-pan/native'
 
    if (hasTestPanRenderer()) {
      const renderer = new TestPanRenderer()
    }
    ```
 
-   `@pan/react/testing` exposes the matching `hasNativeTestRenderer` guard. `PanRenderer` is unchanged and continues to work on Linux.
+   `@ts-pan/react/testing` exposes the matching `hasNativeTestRenderer` guard. `PanRenderer` is unchanged and continues to work on Linux.
 
    Fixes https://github.com/remorses/gpuix/issues/30
 
@@ -687,14 +687,14 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 ## 0.5.1
 
-1. **Fixed `@pan/react/testing` reporting no native renderer when installed from npm.** `hasNativeTestRenderer` was always `false`, so every suite that guards on it skipped silently:
+1. **Fixed `@ts-pan/react/testing` reporting no native renderer when installed from npm.** `hasNativeTestRenderer` was always `false`, so every suite that guards on it skipped silently:
 
    ```
    Test Files  1 skipped (1)
         Tests  6 skipped (6)
    ```
 
-   `testing.js` ships as ESM and loaded the addon with a bare `require("@pan/native")`. Node has no `require` in ESM. Inside this repository vitest inlines the workspace package and provides one, so the suite here always passed; installed from npm the package is externalized and run by Node, the call threw, and the `catch` reported native as missing. It now uses `createRequire(import.meta.url)`.
+   `testing.js` ships as ESM and loaded the addon with a bare `require("@ts-pan/native")`. Node has no `require` in ESM. Inside this repository vitest inlines the workspace package and provides one, so the suite here always passed; installed from npm the package is externalized and run by Node, the call threw, and the `catch` reported native as missing. It now uses `createRequire(import.meta.url)`.
 
 ## 0.5.0
 
@@ -715,7 +715,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    await globalThis.pan.clock.fastForward(200)
    ```
 
-   Two rules for a browser entry, both learned the hard way: never call `import.meta.hot.accept("./your-app", ...)` in the entry file, because Bun runs the dependency-accept callback even when the module already self-accepted for Fast Refresh and the remount wipes every hook; and keep the `@pan/native` import out of any Refresh boundary, because the Wasm half is a singleton and `WebPanRenderer::init` fails with `PAN web is already running`.
+   Two rules for a browser entry, both learned the hard way: never call `import.meta.hot.accept("./your-app", ...)` in the entry file, because Bun runs the dependency-accept callback even when the module already self-accepted for Fast Refresh and the remount wipes every hook; and keep the `@ts-pan/native` import out of any Refresh boundary, because the Wasm half is a singleton and `WebPanRenderer::init` fails with `PAN web is already running`.
 
    Browser-specific fixes that landed with it: the debug frame overlay works on Wasm (`render(<App />, { debugFrameOverlay: 'full' })`), macOS browsers get Option+Left / Option+Right word navigation in inputs, diagonal resize cursors point the right way, and GPUI Web's IME bridge is fully hidden so host `input` CSS can no longer unhide a stray text field at the top of the page.
 
@@ -734,7 +734,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    `useTextSearch` owns the cursor and the count, so a find bar needs no effects:
 
    ```tsx
-   import { useTextSearch } from '@pan/react'
+   import { useTextSearch } from '@ts-pan/react'
 
    const search = useTextSearch({ query })
 
@@ -763,7 +763,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    A `<virtual-list>` never builds off-screen rows, so the app supplies both numbers with the new `findRanges` export, which runs the same algorithm as the native matcher on a string you give it:
 
    ```tsx
-   import { findRanges, useTextSearch } from '@pan/react'
+   import { findRanges, useTextSearch } from '@ts-pan/react'
 
    const perRow = useMemo(
      () => rows.map((row) => findRanges({ text: row.text, query }).length),
@@ -958,13 +958,13 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     A 5,000-row chat also stops rebuilding virtual-list focus maps on every GPUI frame, so sidebar motion and caret blink no longer pay that cost per tick, and custom-element props are only re-parsed when a retained value actually changes. `getAutomationTree()` stops serializing style, events, and custom props, which took a 5k-row tree from about 110ms to about 22ms, so `getByTestId().click()` is no longer dominated by encoding unused style maps.
 
-13. **The install is about 8x smaller.** `@pan/native` packed every platform binary into the main tarball through a `*.node` glob, on top of the six per-platform packages that `optionalDependencies` already resolves. A hello-world install paid for all of it:
+13. **The install is about 8x smaller.** `@ts-pan/native` packed every platform binary into the main tarball through a `*.node` glob, on top of the six per-platform packages that `optionalDependencies` already resolves. A hello-world install paid for all of it:
 
     ```
     node_modules                       254M
-    ├── @pan/native                  185M  ◄── all six binaries, unused
-    ├── @pan/native-darwin-arm64      23M  ◄── the one that loads
-    └── @pan/react                   544K
+    ├── @ts-pan/native                  185M  ◄── all six binaries, unused
+    ├── @ts-pan/native-darwin-arm64      23M  ◄── the one that loads
+    └── @ts-pan/react                   544K
     ```
 
     Only the loader, the types, the browser entry, and the Wasm build ship in the main package now. Nothing changes at runtime.
@@ -972,7 +972,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 14. **Fixed Windows x64 native binding failing to load with `ERR_DLOPEN_FAILED`.** The published `.node` statically imported `TaskDialogIndirect` from comctl32 v6 and `u_strlen` from `icuuc.dll`. Node and Bun do not activate comctl32 v6, so Windows resolved the old comctl32 and `LoadLibrary` failed before any JS ran.
 
     ```bash
-    node -e "require('@pan/native'); console.log('OK')"
+    node -e "require('@ts-pan/native'); console.log('OK')"
     ```
 
 15. **Every CSS `cursor` keyword GPUI can paint is supported**, not just `pointer` and `default`. Resize and drag cursors are what tell a user that an edge can be trimmed or a clip can be grabbed; until now `col-resize` was silently dropped.
@@ -1068,7 +1068,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
       Property 'key' does not exist on type 'Props'.
     ```
 
-    `key` lives on `Props` now, next to `ref`. It cannot live on `JSX.IntrinsicAttributes`, because TypeScript 5 ignores that member for intrinsic elements. Every element prop type extends `Props`, so `<div>`, `<text>`, `<img>`, `<svg>`, `<canvas>`, `<input>`, `<textarea>`, `<anchored>`, `<code>`, `<diff>`, `<markdown>` and `<virtual-list>` accept `key` again, and so do `motion.div`, Select, Combobox and Tooltip. `@pan/react/jsx-dev-runtime` types also match the runtime file now: they re-exported `jsx` and `jsxs` from `react/jsx-dev-runtime`, which exports only `jsxDEV`.
+    `key` lives on `Props` now, next to `ref`. It cannot live on `JSX.IntrinsicAttributes`, because TypeScript 5 ignores that member for intrinsic elements. Every element prop type extends `Props`, so `<div>`, `<text>`, `<img>`, `<svg>`, `<canvas>`, `<input>`, `<textarea>`, `<anchored>`, `<code>`, `<diff>`, `<markdown>` and `<virtual-list>` accept `key` again, and so do `motion.div`, Select, Combobox and Tooltip. `@ts-pan/react/jsx-dev-runtime` types also match the runtime file now: they re-exported `jsx` and `jsxs` from `react/jsx-dev-runtime`, which exports only `jsxDEV`.
 
 23. **Abandoned concurrent renders stay out of the native mutation queue.** React may throw away a Suspense render. PAN waits until commit before it creates native elements, so fallback text paints and abandoned text does not. Unchanged click handlers also stay registered across rerenders, because the whole handler map is no longer cleared before every update.
 
@@ -1125,12 +1125,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
 28. **A Quickstart and a todo starter app.** The README described the architecture and the mutation protocol before it ever said how to install the packages, and never mentioned `jsxImportSource`, which is required: without it TypeScript falls back to DOM types and `<virtual-list>`, `<markdown>`, `<code>` and `style.hover` all fail.
 
     ```bash
-    node add @pan/react react
+    node add @ts-pan/react react
     node add -d @types/react typescript
     ```
 
     ```json
-    { "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@pan/react" } }
+    { "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "@ts-pan/react" } }
     ```
 
     `example-app/` is a complete todo app in one file, with scripts already wired:
@@ -1144,7 +1144,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
     | `npm run test` | Vitest against the GPU test renderer |
     | `npm run typecheck` | `tsc --noEmit` |
 
-    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@pan/react` from `workspace:^` to a version range, and run `npm install`.
+    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@ts-pan/react` from `workspace:^` to a version range, and run `npm install`.
 
 29. **A video-editor timeline example**, to answer whether PAN can carry a real editing surface. It drags clips between tracks, trims both edges with snapping, scrubs a playhead, marquee-selects, zooms under the pointer, and pans on both axes with a frozen ruler and a frozen track column.
 
@@ -1165,7 +1165,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     macOS may block the unsigned binary the first time: right-click the file, choose Open, and confirm. On Windows, download `example-chat-x86_64-pc-windows-msvc.exe` and double-click it.
 
-31. **`@pan/native` and `@pan/react` are published as Apache-2.0.** Both packages declare `license: Apache-2.0` and ship the license text in the npm tarball. GPUI itself is Apache-2.0, so this matches the native dependency.
+31. **`@ts-pan/native` and `@ts-pan/react` are published as Apache-2.0.** Both packages declare `license: Apache-2.0` and ship the license text in the npm tarball. GPUI itself is Apache-2.0, so this matches the native dependency.
 
 32. Smaller fixes: `destroyElement` no longer leaves a dangling child id on the parent or skips invalidating the parent chain, so a cache keyed on the subtree revision cannot serve text that left the tree; automation calls after `close()` are rejected and shutdown is idempotent across the in-process and SSE backends.
 
@@ -1174,7 +1174,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 1. **Native `motion.div` animations** — animate from an initial style to a target style. React sends the targets once. Rust interpolates the presentation style and requests GPUI frames. The React tree is not reconciled on each frame.
 
    ```tsx
-   import { motion } from '@pan/react'
+   import { motion } from '@ts-pan/react'
 
    <motion.div
      initial={{ width: 0, opacity: 0 }}
@@ -1194,7 +1194,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 2. **Playwright-like automation API** — mark elements with `testId`, then drive them from tests or from another process. Ordinary log lines are ignored.
 
    ```ts
-   import { connectTest } from '@pan/react/automation'
+   import { connectTest } from '@ts-pan/react/automation'
 
    const app = await connectTest(renderer)
    await app.getByTestId('inc').click()
@@ -1211,7 +1211,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    A live app listens on stdin when stdin is a pipe, not a TTY. A terminal run is unchanged. `launch({ command, args })` pipes stdin and speaks SSE `data:` lines:
 
    ```ts
-   import { launch } from '@pan/react/automation'
+   import { launch } from '@ts-pan/react/automation'
 
    const app = await launch({ command: 'node', args: ['examples/chat.tsx'] })
    await app.getByTestId('composer').fill('hello')
@@ -1242,7 +1242,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 2. **Window chrome at open time** — `render()` now honors a transparent titlebar, traffic-light position, and a blurred or transparent window background. Traffic lights can sit in a sidebar. The native titlebar does not take a strip above the app.
 
    ```tsx
-   import { render } from '@pan/react'
+   import { render } from '@ts-pan/react'
 
    render(<App />, {
      title: 'Waku',
@@ -1277,7 +1277,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Debug frame overlay** — see draw time on a live window. The overlay paints after layout. It is not a React element.
 
    ```tsx
-   import { render } from '@pan/react'
+   import { render } from '@ts-pan/react'
 
    render(<App />, { title: 'My App', debugFrameOverlay: 'full' })
    ```
@@ -1425,7 +1425,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 3. **`render()` remounts React on the same native window** — a `scriptc run` save remounts the tree without creating a second window.
 
    ```tsx
-   import { render } from '@pan/react'
+   import { render } from '@ts-pan/react'
 
    function App() {
      return <div style={{ padding: 16 }}>hello</div>
@@ -1447,7 +1447,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 4. **Headless Select, Combobox, and Tooltip** — unstyled primitives with the same compound composition used by shadcn. Import a namespace, wrap it in a local `components/ui/*.tsx`, and use those styled components in the app.
 
    ```tsx
-   import * as SelectPrimitive from '@pan/react/select'
+   import * as SelectPrimitive from '@ts-pan/react/select'
 
    <SelectPrimitive.Root value={model} onValueChange={setModel}>
      <SelectPrimitive.Trigger>
@@ -1463,11 +1463,11 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    | Import | Main parts |
    |---|---|
-   | `@pan/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
-   | `@pan/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
-   | `@pan/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
+   | `@ts-pan/react/select` | `Root`, `Trigger`, `Value`, `Content`, `Item` |
+   | `@ts-pan/react/combobox` | `Root`, `Input`, `Content`, `List`, `Item`, `Empty` |
+   | `@ts-pan/react/tooltip` | `Provider`, `Root`, `Trigger`, `Content` |
 
-   The barrel `@pan/react` still exports the prefixed names (`Select`, `SelectTrigger`, and the rest).
+   The barrel `@ts-pan/react` still exports the prefixed names (`Select`, `SelectTrigger`, and the rest).
 
    Each part accepts PAN styles, including state-based item style functions. Menus support native focus, keyboard navigation, outside-click dismissal, window-edge snapping, and click occlusion. Comboboxes use the native text input and rank prefix matches before substring matches.
 
@@ -1502,7 +1502,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 7. **`startFrameLoop()`** — stop burning CPU on idle apps. The old `setImmediate` loop spun at roughly 27,000 ticks per second and measured **73.5% CPU** on an idle counter. `startFrameLoop` paces at ~125fps (~1% CPU).
 
    ```tsx
-   import { startFrameLoop } from '@pan/react'
+   import { startFrameLoop } from '@ts-pan/react'
 
    startFrameLoop(renderer)
    ```
@@ -1587,12 +1587,12 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 - **Add GitHub Actions CI/CD pipeline** (`.github/workflows/ci.yml`) — builds native binaries for 4 targets (macOS arm64/x64, Linux x64/arm64), runs tests on macOS, and publishes to npm.
 - Publish is version-gated: skips if the package.json version is already on npm. Bump version + push to main to release.
-- Two packages published: `@pan/native` (per-platform binaries via napi pre-publish) and `@pan/react` (pure TypeScript).
+- Two packages published: `@ts-pan/native` (per-platform binaries via napi pre-publish) and `@ts-pan/react` (pure TypeScript).
 - Generate `packages/native/npm/` per-platform package scaffolding (darwin-arm64, darwin-x64, linux-x64-gnu, linux-arm64-gnu).
 - Add `build:release` script for Linux CI builds without test-support (gpui_macos is macOS-only).
 - macOS builds include test-support by default so published binaries ship `TestPanRenderer` for user testing.
-- Update `@pan/react` dependency on `@pan/native` from `workspace:*` to `workspace:^` for publishing.
-- Add `publishConfig` to `@pan/react` package.json.
+- Update `@ts-pan/react` dependency on `@ts-pan/native` from `workspace:*` to `workspace:^` for publishing.
+- Add `publishConfig` to `@ts-pan/react` package.json.
 - Document Cargo feature gate in Cargo.toml comments.
 
 ## 2026-03-02 16:32 UTC

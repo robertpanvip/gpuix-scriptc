@@ -1,5 +1,5 @@
 /**
- * Static scriptc target for `@pan/native/runtime`.
+ * Static scriptc target for `@ts-pan/native/runtime`.
  *
  * Same frame loop and event dispatch as `dist/runtime.js`, but bound to the
  * C-ABI FFI renderer instead of the Node/napi-rs backend, and without the

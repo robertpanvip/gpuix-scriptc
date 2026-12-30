@@ -1,5 +1,5 @@
 {
-  "name": "@pan/solid",
+  "name": "@ts-pan/solid",
   "version": "0.11.0",
   "description": "Solid renderer for PAN",
   "license": "Apache-2.0",
@@ -94,7 +94,7 @@
   "dependencies": {
     "@babel/core": "^7.28.0",
     "@babel/preset-typescript": "^7.27.1",
-    "@pan/native": "0.11.0",
+    "@ts-pan/native": "0.11.0",
     "babel-preset-solid": "1.9.15"
   },
   "peerDependencies": {

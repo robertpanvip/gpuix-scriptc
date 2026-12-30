@@ -4,7 +4,7 @@
  * This archive can be compiled and linked on any host without GPUI, so the
  * scriptc FFI call chain can be built and verified before the Rust/GPUI
  * static library is available. It implements the exact C ABI in gpuix_ffi.h
- * and the mutation-batch protocol used by @pan/react -> ReactFiberConfig.
+ * and the mutation-batch protocol used by @ts-pan/react -> ReactFiberConfig.
  *
  * The production implementation is src/lib.rs, which calls pan_native's
  * PanRenderer and the Zed GPUI fork through the same symbols.

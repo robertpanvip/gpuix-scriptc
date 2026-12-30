@@ -10,8 +10,8 @@
 
 import React from 'react'
 import { describe, expect, it } from 'vitest'
-import { connectTest } from '@pan/react/automation'
-import { createTestRoot, hasNativeTestRenderer } from '@pan/react/testing'
+import { connectTest } from '@ts-pan/react/automation'
+import { createTestRoot, hasNativeTestRenderer } from '@ts-pan/react/testing'
 
 import { TodoApp } from './app'
 

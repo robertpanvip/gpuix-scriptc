@@ -6,7 +6,7 @@
 
 import { createContext } from "react"
 import { DefaultEventPriority } from "react-reconciler/constants.js"
-import type { HostEventHandler } from "@pan/native/host"
+import type { HostEventHandler } from "@ts-pan/native/host"
 import {
   BUILT_IN_TYPES,
   handlerEventType,
@@ -15,7 +15,7 @@ import {
   RESERVED_PROPS,
   sameMutationValue,
   serializeCustomProp,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 
 const NoEventPriority = 0
 import type {

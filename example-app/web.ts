@@ -4,7 +4,7 @@
  * The Wasm renderer uses shared memory, so every response needs the two
  * cross-origin isolation headers. A production host must send the same ones.
  *
- * `@pan/native` resolves to its `browser` entry during the browser bundle.
+ * `@ts-pan/native` resolves to its `browser` entry during the browser bundle.
  * That entry imports the Wasm file, so esbuild copies it next to the bundle.
  */
 

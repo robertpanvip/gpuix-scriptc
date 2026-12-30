@@ -2,7 +2,7 @@
 title: PAN on iOS
 description: >
   Ship a PAN React app as an App Store IPA by embedding Hermes
-  (bytecode, no JIT), loading @pan/native through Hermes Node-API,
+  (bytecode, no JIT), loading @ts-pan/native through Hermes Node-API,
   and painting with upstream gpui_ios. Not a Bun compile. Not Flutter AOT.
 ---
 
@@ -63,7 +63,7 @@ alone. The combination is the work:
    branch implements `napi_*` including `napi_create_threadsafe_function`
    ([API/napi](https://github.com/facebook/hermes/tree/static_h/API/napi),
    [COMPATIBILITY.md](https://github.com/facebook/hermes/blob/static_h/API/napi/COMPATIBILITY.md)).
-    `@pan/native` already speaks that ABI. The desktop
+    `@ts-pan/native` already speaks that ABI. The desktop
     Bun / hermes-node `process.dlopen` **sidecar** does not come along.
     An in-bundle signed `.framework` **can** still `dlopen`. See
     [In-bundle dlopen](#in-bundle-dlopen-is-real).
@@ -118,7 +118,7 @@ configuration.
 ```
 Mac (CI / Xcode build)
 
-  app.tsx + @pan/react
+  app.tsx + @ts-pan/react
        ►  bundler (one JS file, no Node builtins)
        ►  hermesc / hermes -emit-binary
           https://github.com/facebook/hermes/blob/static_h/doc/BuildingAndRunning.md
@@ -160,7 +160,7 @@ What **fails** review if we ship it:
 What is **consistent with this policy**, if we do it like RN:
 
 - Hermes in the IPA (static or RN-style framework)
-- `@pan/native` either **statically linked** (`libgpuix.a`) or a **signed
+- `@ts-pan/native` either **statically linked** (`libgpuix.a`) or a **signed
   `.framework` inside the IPA** loaded with `hermes_napi_load_module`
 - `app.hbc` in the bundle, compiled at **build** time from the submitted
   source
@@ -222,7 +222,7 @@ Desktop hermes-node                 iOS (Callstack, ships today)
   path = next to exe                path = signed framework IN the IPA
 ```
 
-Two legal loaders for `@pan/native` on iOS:
+Two legal loaders for `@ts-pan/native` on iOS:
 
 | Loader | When |
 |---|---|
@@ -273,7 +273,7 @@ interpreter is production; native compilation is experimental.
    │   libgpuix.a           default: static, force-load              │
    │   or pan.framework   alt: signed, hermes_napi_load_module     │
    │   gpui_ios             UIKit + Metal                            │
-   │   app.hbc              React tree + @pan/react                │
+   │   app.hbc              React tree + @ts-pan/react                │
   │                                                                 │
   │   optional Swift       Camera.present(from: vc)                 │
   └─────────────────────────────────────────────────────────────────┘
@@ -432,7 +432,7 @@ hermes -emit-binary -out app.hbc app.js
 # or hermesc, compiler-only, no VM
 ```
 
-### 3. @pan/native over Node-API, without Node
+### 3. @ts-pan/native over Node-API, without Node
 
 napi-rs emits a `.node` plus `index.js` that calls `process.dlopen`
 ([napi-rs](https://napi.rs/),
@@ -499,13 +499,13 @@ The iOS bundle is **one file**, with a **defined** native contract.
 Do not leave "global or require shim" open.
 
 `packages/react/src/reconciler/renderer.ts` does
-`import { PanRenderer } from "@pan/native"`. The published
-`@pan/native` loader is Node/`process.dlopen`. A normal bundle of
-`@pan/react` will pull that loader and die.
+`import { PanRenderer } from "@ts-pan/native"`. The published
+`@ts-pan/native` loader is Node/`process.dlopen`. A normal bundle of
+`@ts-pan/react` will pull that loader and die.
 
 Concrete contract:
 
-- alias `@pan/native` to a tiny iOS module that reads
+- alias `@ts-pan/native` to a tiny iOS module that reads
   `globalThis.__panNative`
 - do **not** start the desktop frame loop (`instanceof PanRenderer`
   + `process` in `renderer.ts`)
@@ -657,7 +657,7 @@ Order. Do not skip.
 4. **Cargo iOS target**: one `libgpuix_ios.a`, no `wayland`/`x11`,
    no `dyn-symbols`, no `test-support`. Inventory `renderer.rs`
    public methods for iOS.
-5. **JS bundle script**: alias `@pan/native`, one file in, `.hbc`
+5. **JS bundle script**: alias `@ts-pan/native`, one file in, `.hbc`
    out. Fail if `process.dlopen` remains.
 6. **Native modules as napi**: camera completion in the Xcode host.
 7. **Docs + changeset** when any of this is user-facing. Until then
@@ -669,7 +669,7 @@ Out of scope for v1:
 - Inline UIView-in-div
 - Fast Refresh on device (RN has it; we do not need it to ship)
 - Sharing the desktop Bun / hermes-node host with the phone
-- Rewriting `@pan/native` in JSI / TurboModules
+- Rewriting `@ts-pan/native` in JSI / TurboModules
 - `scriptc build --release --strip` or hermes-node `--build-exe` for iOS
 - AOT `shermes` of the React tree (experimental, does not pull GPUI)
 

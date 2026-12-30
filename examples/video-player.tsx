@@ -26,8 +26,8 @@
 // Must run before Mediabunny looks for `VideoDecoder` and `AudioDecoder`.
 import '@napi-rs/webcodecs/polyfill'
 import React, { useRef, useSyncExternalStore } from 'react'
-import { render, usePan } from '@pan/react'
-import type { EventPayload, ImgInstance, PublicInstance } from '@pan/react'
+import { render, usePan } from '@ts-pan/react'
+import type { EventPayload, ImgInstance, PublicInstance } from '@ts-pan/react'
 import {
   ALL_FORMATS,
   AudioSampleSink,

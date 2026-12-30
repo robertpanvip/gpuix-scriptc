@@ -13,7 +13,7 @@
  */
 
 import React, { useState } from 'react'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 const README = `# PAN
 

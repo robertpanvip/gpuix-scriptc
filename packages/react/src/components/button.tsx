@@ -2,7 +2,7 @@
 
 import { forwardRef } from "react"
 import type { ReactElement } from "react"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import type { ElementNode, KeyEvent, Props, PublicInstance, StyleDesc } from "../types/host.js"
 import { renderSlot, resolveStyle, type StateStyle } from "./floating.js"
 

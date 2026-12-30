@@ -1,10 +1,10 @@
 /**
- * Static scriptc target for `@pan/native/automation`.
+ * Static scriptc target for `@ts-pan/native/automation`.
  *
  * The full Playwright-style automation stack (`dist/automation/*`) depends on
  * zod and Node.js SSE/stdio transports, neither of which is available in a
  * statically compiled scriptc program. This module keeps the surface used by
- * `@pan/react`'s renderer so the app can link and run; automation entry
+ * `@ts-pan/react`'s renderer so the app can link and run; automation entry
  * points fail explicitly rather than silently doing nothing.
  */
 

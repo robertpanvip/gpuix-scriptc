@@ -16,12 +16,12 @@ const common: esbuild.BuildOptions = {
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  external: ['@pan/native'],
+  external: ['@ts-pan/native'],
   jsx: 'automatic',
-  jsxImportSource: '@pan/react',
+  jsxImportSource: '@ts-pan/react',
   define: { 'process.env.NODE_ENV': '"production"' },
   alias: {
-    '@pan/react': path.join(repo, 'packages/react'),
+    '@ts-pan/react': path.join(repo, 'packages/react'),
     react: path.join(repo, 'node_modules/react'),
   },
   plugins: [

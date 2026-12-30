@@ -12,7 +12,7 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { launch } from '@pan/react/automation'
+import { launch } from '@ts-pan/react/automation'
 
 // The renderer writes the file itself and does not create the folder.
 const out = process.argv[2] ?? 'screenshots/todo.png'

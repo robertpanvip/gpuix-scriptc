@@ -1,1 +1,1 @@
-export * from "@pan/native/automation"
+export * from "@ts-pan/native/automation"

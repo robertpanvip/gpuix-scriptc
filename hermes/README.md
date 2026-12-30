@@ -2,10 +2,10 @@
 
 Proof that a PAN React app can run on [hermes-node](https://github.com/tmikov/hermes-node) instead of Node or Bun.
 
-The window is real GPUI. React reconciles in Hermes. The native addon is the same `@pan/native` `.node` file.
+The window is real GPUI. React reconciles in Hermes. The native addon is the same `@ts-pan/native` `.node` file.
 
 ```
-React CJS bundle  ►  hermes-node  ►  process.dlopen  ►  @pan/native  ►  GPUI
+React CJS bundle  ►  hermes-node  ►  process.dlopen  ►  @ts-pan/native  ►  GPUI
 ```
 
 ## Run

@@ -33,7 +33,7 @@ there is no installer, no dmg to drag into Applications, and no auto-updater to 
 
 the usual reason apps are painful is the build matrix. every platform needs its own binary, and every JS change means building and uploading all of them again.
 
-with pan the only native code is `@pan/native`, and that is compiled once per release by the pan CI and published as prebuilt platform packages for macOS arm64, Linux x64 and Windows x64. npm picks the right one at install time. your app never touches a compiler, so shipping a change is `npm publish` and nothing else.
+with pan the only native code is `@ts-pan/native`, and that is compiled once per release by the pan CI and published as prebuilt platform packages for macOS arm64, Linux x64 and Windows x64. npm picks the right one at install time. your app never touches a compiler, so shipping a change is `npm publish` and nothing else.
 
 ## almost instant to download and start
 
@@ -49,7 +49,7 @@ when I built disktree, a GPU treemap of what fills your disk, I made the folder 
 
 ```tsx
 import path from 'node:path'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 import { DisktreeApp, createDisktreeStore } from './app.tsx'
 
 const root = path.resolve(process.argv[2] ?? process.cwd())
@@ -76,7 +76,7 @@ this is the part I care most about. because the app is just a package of JavaScr
 pan also ships a playwright-like automation API, so an agent can drive a real app window. mark elements with `testId`, then launch the app as a child process:
 
 ```ts
-import { launch } from '@pan/react/automation'
+import { launch } from '@ts-pan/react/automation'
 
 const app = await launch({
   command: 'npx',

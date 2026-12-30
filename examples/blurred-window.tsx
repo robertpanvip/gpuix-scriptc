@@ -1,6 +1,6 @@
 /** A macOS frosted-glass window using GPUI's native blurred backdrop. */
 
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 const glass = {
   display: 'flex' as const,

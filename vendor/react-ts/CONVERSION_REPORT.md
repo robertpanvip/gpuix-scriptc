@@ -2,7 +2,7 @@
 
 来源：`facebook/react` 主分支 `packages/{react,react-reconciler,scheduler,shared}`
 目标编译器：TypeScript 7.1.2 + scriptc 0.6.0
-目标渲染器：GPUI（`@pan/react` 的 mutation hostConfig → `NativeRenderer` → Rust retained tree）
+目标渲染器：GPUI（`@ts-pan/react` 的 mutation hostConfig → `NativeRenderer` → Rust retained tree）
 
 ## 1. 转换结果
 
@@ -22,7 +22,7 @@
 按 `scriptc 0.6.0` 的对象模型与调用签名约束，对转换产物做了系统静态化：
 
 - **对象形状**：`ReactSharedInternalsClient` 用静态对象字面量初始化，移除 `Object.defineProperties` 动态改形状；`ReactBaseClasses` 从 `Component.prototype.*` 赋值改为静态 `class Component` / `PureComponent`。
-- **宿主配置**：`react-reconciler/src/ReactFiberConfig.ts` 生成 24 个类型导出与 150 个固定签名运行时导出（函数参数形态按 React 源码最大实参数统计），对齐 pan `MutationRenderer.flushMutations()` 协议，并提供 `configureHostConfig(config)` 桥接 `@pan/react` 运行时注入的 hostConfig（48 个方法委托）。
+- **宿主配置**：`react-reconciler/src/ReactFiberConfig.ts` 生成 24 个类型导出与 150 个固定签名运行时导出（函数参数形态按 React 源码最大实参数统计），对齐 pan `MutationRenderer.flushMutations()` 协议，并提供 `configureHostConfig(config)` 桥接 `@ts-pan/react` 运行时注入的 hostConfig（48 个方法委托）。
 - **编译器不支持的构造**：移除 `Reflect`、`console.createTask`、`Function.prototype.bind`、`arguments`、`eval`、`Object.assign` 泛型重载、`new Array<unknown>` 等；拆分 `Map | WeakMap` 联合接收者、union 属性读取、窄 shape→宽 shape 强转；模块级计数器封装为状态对象以消除 `SC1016` 循环导入。
 - **循环依赖**：`ReactClient` / `ReactSharedInternals` 用 re-export 打破；`viewTransitionHostInstanceIdx` 独立为 `ReactViewTransitionState.ts`；`scheduler` 指向本地 fork 消除 npm island。
 

@@ -54,7 +54,7 @@ describe("native ESM package", () => {
       "node",
       "--input-type=module",
       "-e",
-      "Promise.all([import('@pan/native/host'), import('@pan/native/automation')]).then(([host, automation]) => console.log(typeof host.createMutationQueue, typeof automation.connectTest))",
+      "Promise.all([import('@ts-pan/native/host'), import('@ts-pan/native/automation')]).then(([host, automation]) => console.log(typeof host.createMutationQueue, typeof automation.connectTest))",
     ])
     expect(imported.status, imported.stderr).toBe(0)
     expect(imported.stdout.trim()).toBe("function function")
@@ -64,7 +64,7 @@ describe("native ESM package", () => {
       "--conditions=browser",
       "--input-type=module",
       "-e",
-      "console.log(import.meta.resolve('@pan/native'))",
+      "console.log(import.meta.resolve('@ts-pan/native'))",
     ])
     expect(browser.status, browser.stderr).toBe(0)
     expect(browser.stdout).toContain("browser.mjs")

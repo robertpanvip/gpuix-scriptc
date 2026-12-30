@@ -1,5 +1,5 @@
 ---
-"@pan/native": minor
+"@ts-pan/native": minor
 ---
 
 Let apps use the OS clipboard with `writeToClipboard(text)` and

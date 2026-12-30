@@ -4,12 +4,12 @@ import {
   observeWindowSize,
   readWindowInsets,
   readWindowSize,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   ObserverOptions,
   WindowInsets,
   WindowSize,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import { usePan } from "./use-pan.js"
 
 export interface WindowSizeOptions extends ObserverOptions {}

@@ -51,7 +51,7 @@ import {
   useWindowSize,
   type EventPayload,
   type StyleDesc,
-} from '@pan/react'
+} from '@ts-pan/react'
 import {
   createProject,
   formatTimecode,

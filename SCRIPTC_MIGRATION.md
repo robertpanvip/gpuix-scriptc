@@ -1,6 +1,6 @@
 # PAN → Node + scriptc + TypeScript 7.1 + 原生 FFI 移植说明
 
-本目录是 `remorses/gpuix` 的完整移植副本：去除 Bun 运行时与构建依赖，改用 Node.js + `scriptc 0.6.0` + TypeScript 7.1.2；把 `facebook/react` 官方源码转换为严格静态 TypeScript 后，按 pan 的 `hostConfig → NativeRenderer → GPUI` 路径接入 `@pan/react`；并用 **scriptc 原生 FFI + C ABI 静态库** 替代 napi-rs `.node` 动态加载。
+本目录是 `remorses/gpuix` 的完整移植副本：去除 Bun 运行时与构建依赖，改用 Node.js + `scriptc 0.6.0` + TypeScript 7.1.2；把 `facebook/react` 官方源码转换为严格静态 TypeScript 后，按 pan 的 `hostConfig → NativeRenderer → GPUI` 路径接入 `@ts-pan/react`；并用 **scriptc 原生 FFI + C ABI 静态库** 替代 napi-rs `.node` 动态加载。
 
 ## 1. 交付结构
 
@@ -11,8 +11,8 @@
 | `vendor/react-ts/index.ts` | 静态版 React 入口，导出 `React`、`Reconciler`（`ReactReconciler` 工厂） |
 | `vendor/react-ts/react-reconciler/src/ReactFiberConfig.ts` | GPUI 对齐的静态 hostConfig：24 个类型 + 150 个固定签名导出 + `configureHostConfig` 桥接 |
 | `packages/native-ffi/` | **原生 FFI 层**：`gpuix_ffi.h`、`gpuix_ffi.c`（离线参考）、`src/lib.rs`（C ABI）、`src/retained.rs`（mutation 协议）、`src/gpui_view.rs`（开源 GPUI 桥接）、`ffi.linux-x64-gnu.json`、`index.d.ts`、`build.sh` |
-| `packages/native/js/ffi.ts` | `@pan/native` 的 C ABI 后端，实现 `PanRenderer` 协议并导出 `isTerminal` |
-| `packages/react/scriptc/tsconfig.json` | scriptc 专用配置，通过 `paths` 把 `@pan/native` 指向 FFI 后端；与 `packages/react/tsconfig.json`（tsc 类型检查 0 错误）隔离 |
+| `packages/native/js/ffi.ts` | `@ts-pan/native` 的 C ABI 后端，实现 `PanRenderer` 协议并导出 `isTerminal` |
+| `packages/react/scriptc/tsconfig.json` | scriptc 专用配置，通过 `paths` 把 `@ts-pan/native` 指向 FFI 后端；与 `packages/react/tsconfig.json`（tsc 类型检查 0 错误）隔离 |
 | `scripts/node-compat.ts` | Bun API 的 Node/scriptc 替代层（esbuild 打包、node:http 服务、scriptc 原生编译） |
 
 ## 2. Bun 去除清单
@@ -52,19 +52,19 @@
 ```
 packages/react/src/reconciler/reconciler.ts  ReactReconciler(hostConfig)
   → vendor/react-ts/react-reconciler/src/ReactFiberReconciler.ts  export default ReactReconciler
-  → configureHostConfig(hostConfig)  (48 个方法委托到 @pan/react hostConfig)
+  → configureHostConfig(hostConfig)  (48 个方法委托到 @ts-pan/react hostConfig)
   → vendor/react-ts/react-reconciler/src/ReactFiberConfig.ts  (静态默认 GPUI hostConfig)
   → container.renderer.flushMutations() / MutationRenderer
-  → @pan/native/host → createMutationQueue → applyBatch(JSON)
+  → @ts-pan/native/host → createMutationQueue → applyBatch(JSON)
   → packages/native/js/ffi.ts  (signature-only declare function 直接调用)
   → --ffi ffi.linux-x64-gnu.json  → libgpuix_ffi.a  (C ABI 静态链接)
   → Rust #[unsafe(no_mangle)] extern "C" 适配层
   → retained tree → gpui 0.3.0 / gpui_platform 0.3.0 (crates.io 独立开源 GPUI)
 ```
 
-`ReactFiberConfig.ts` 导出 24 个类型与 150 个固定签名运行时函数，未注入 hostConfig 时直接使用 `MutationRenderer` 静态实现；注入 `@pan/react` 的 hostConfig 后，48 个核心方法委托到 `packages/react/src/reconciler/host-config.ts`，走真实 `hostNodeStates` → `NativeRenderer` 路径。
+`ReactFiberConfig.ts` 导出 24 个类型与 150 个固定签名运行时函数，未注入 hostConfig 时直接使用 `MutationRenderer` 静态实现；注入 `@ts-pan/react` 的 hostConfig 后，48 个核心方法委托到 `packages/react/src/reconciler/host-config.ts`，走真实 `hostNodeStates` → `NativeRenderer` 路径。
 
-`packages/react/scriptc/tsconfig.json` 的 `paths` 把 `@pan/native` 指向 `packages/native/js/ffi.ts`，因此经 `packages/react/scriptc/index.ts` 编译时，`@pan/react` 与 `runtime.ts` 不再解析到 napi-rs 的 `packages/native/index.js`；Node 环境与原 `packages/react/tsconfig.json` 类型检查仍使用原 napi-rs 入口。静态版 React（`vendor/react-ts`）以 `vendor/react-ts/tsconfig.json` 作为独立编译单元产出 `.o`，再与 FFI 后端目标文件链接——不要混入 `@pan/react` 的 TS 程序，否则 tsconfig 类型上下文差异会引入额外 blocker。
+`packages/react/scriptc/tsconfig.json` 的 `paths` 把 `@ts-pan/native` 指向 `packages/native/js/ffi.ts`，因此经 `packages/react/scriptc/index.ts` 编译时，`@ts-pan/react` 与 `runtime.ts` 不再解析到 napi-rs 的 `packages/native/index.js`；Node 环境与原 `packages/react/tsconfig.json` 类型检查仍使用原 napi-rs 入口。静态版 React（`vendor/react-ts`）以 `vendor/react-ts/tsconfig.json` 作为独立编译单元产出 `.o`，再与 FFI 后端目标文件链接——不要混入 `@ts-pan/react` 的 TS 程序，否则 tsconfig 类型上下文差异会引入额外 blocker。
 
 ## 5. 原生 FFI 设计
 
@@ -101,7 +101,7 @@ scriptc 0.6.0 的官方 Native FFI 支持 `--ffi <manifest.json>`（format 1–7
 | `npx tsc --noEmit -p vendor/react-ts/tsconfig.json` | **0 错误** |
 | `scriptc coverage vendor/react-ts/index.ts --coverage=reached --fail-on=blockers` | **15169 / 15169 静态（100%），0 error blocker**，退出码 0 |
 | `scriptc build vendor/react-ts/index.ts --emit=obj` | **成功**，产出 5.47 MB `.o`，退出码 0 |
-| `scriptc coverage packages/react/scriptc/index.ts --ffi packages/native-ffi/ffi.linux-x64-gnu.json --coverage=full --fail-on=blockers` | **0 error blocker**，退出码 0；`react`、`react-reconciler`、`@pan/native`、`@pan/react` 全部 static（入口为纯 re-export，故语句数为 0） |
+| `scriptc coverage packages/react/scriptc/index.ts --ffi packages/native-ffi/ffi.linux-x64-gnu.json --coverage=full --fail-on=blockers` | **0 error blocker**，退出码 0；`react`、`react-reconciler`、`@ts-pan/native`、`@ts-pan/react` 全部 static（入口为纯 re-export，故语句数为 0） |
 | `scriptc build packages/react/scriptc/index.ts --ffi ... -o /tmp/pan_react_ffi_entry` | **成功**，原生可执行文件，退出码 0 |
 | `npx tsc --noEmit -p packages/react/tsconfig.json` | **0 错误**（TS 7.1.2） |
 | FFI 端到端验证（`FfiPanRenderer` + `libgpuix_ffi.a`） | **110 / 110 静态，0 blocker**；编译链接运行通过：init/tick、窗口尺寸、mutation batch 返回 destroyed `2,1`、焦点、剪贴板、帧唤醒回调均正确；产物含 34 个 `gpuix_ffi_*` 符号、**0 个 `napi_*`、0 个 `dlopen`**，仅依赖 libc |
@@ -144,7 +144,7 @@ scriptc 0.6.0 不支持 struct-by-value、owned pointer 返回、variadic 调用
 |---|---|---|
 | `vendor/react-ts/react/src/jsx/ReactJSXElement.ts`、`ReactProfilerTimer.ts` | 转换时把 `console.createTask` 置为 `null`，dev 路径首个 JSX 元素即 `TypeError: createTask is not a function` | 提供 no-op task（带 `run`），保持 dev 调试路径可运行 |
 | `packages/native/package.json` 的 `./runtime`、`./automation` | 无 `scriptc` 条件导出，子路径解析落到 Node 版 `dist/automation/*` → `zod` → `SC8005` Node island / `localeError` 崩溃 | 新增 `packages/native/js/scriptc-runtime.ts`、`scriptc-automation.ts` 纯静态实现（C-ABI FFI + 完整帧循环，不含 zod/Node SSE；Node 侧导出不变） |
-| `examples/tsconfig.json` | 子路径不在编译图，`SC2013` / `SC1090` | 补 `@pan/native/runtime`、`@pan/native/automation` 的 paths 映射；避免 `createRendererState(...).dispatch(...)` 链式调用 |
+| `examples/tsconfig.json` | 子路径不在编译图，`SC2013` / `SC1090` | 补 `@ts-pan/native/runtime`、`@ts-pan/native/automation` 的 paths 映射；避免 `createRendererState(...).dispatch(...)` 链式调用 |
 
 修复后 `scriptc coverage examples/counter.tsx --ffi packages/native-ffi/ffi.linux-x64-gnu.json --coverage=reached --fail-on=blockers` 为 **100% 静态、0 blocker**，但 `scriptc run examples/counter.tsx`（同样是静态编译后执行，无 JIT 回退）仍在模块加载阶段命中 §7.4 的 `ReactSuspenseThrottle.ts:3` null 槽位错误（该 dev-only 槽位后已在 §7.7 中随 dev 分支一并删除，运行推进到 `ReactFiberHooks.ts:103`），印证运行时限制属于编译器侧而非移植语法。
 
@@ -164,7 +164,7 @@ Solid 1.9 不依赖 React reconciler/Fiber，实测是 scriptc 当前可行的�
 |---|---|---|
 | `solid-js` 无响应式：`createSignal` 能读写值，但 `observers` 始终为 `null` | `solid-js` 的 `exports` 中 `node` 条件指向 `dist/server.js`（SSR 无响应式实现）；scriptc 沿用了 Node 条件 | `examples/tsconfig.json` 的 `paths` 将 `solid-js` 指向客户端响应式版 `dist/solid.js` 的补丁副本，不修改 `node_modules` |
 | `SC9001: TDZ global "transPending" / "setTransPending"` | `dist/solid.js` 顶层 `const [transPending, setTransPending] = createSignal(false)` 数组解构，scriptc 无法为其分配 TDZ 存储 | 预编译脚本生成 `solid-scriptc.js`，把该解构改写为三次显式赋值；`transPending` / `setTransPending` 语义不变 |
-| 静态文本：`{count()}` 只求值一次，点击后 signal 更新但不触发 `replaceHostText` | scriptc 的 JSX 降级是 React 风格 `jsx(type, props)`，动态表达式立即求值；Solid 需要 `insert(el, count)` 把表达式编译成惰性 getter | 构建期用 `babel-preset-solid`（`generate: "universal", moduleName: "@pan/solid"`）+ `@babel/preset-typescript` 预编译 `.tsx` → `.js`，再交给 `scriptc` |
+| 静态文本：`{count()}` 只求值一次，点击后 signal 更新但不触发 `replaceHostText` | scriptc 的 JSX 降级是 React 风格 `jsx(type, props)`，动态表达式立即求值；Solid 需要 `insert(el, count)` 把表达式编译成惰性 getter | 构建期用 `babel-preset-solid`（`generate: "universal", moduleName: "@ts-pan/solid"`）+ `@babel/preset-typescript` 预编译 `.tsx` → `.js`，再交给 `scriptc` |
 
 配套改动：
 
@@ -429,7 +429,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" /path/to/pan-app
 
 ## 7.17 Bun 版 dashboard 视觉对比与真 AOT 体积实测
 
-用**同一份 `examples/dashboard.tsx`** 在原 Bun/napi 版（`6f7f281^`，npm 预编译 `@pan/native-linux-x64-gnu@0.11.0` 的 `pan-native.linux-x64-gnu.node`，50.02 MiB）与 scriptc 静态 FFI 版分别运行、截图并做像素级对比。
+用**同一份 `examples/dashboard.tsx`** 在原 Bun/napi 版（`6f7f281^`，npm 预编译 `@ts-pan/native-linux-x64-gnu@0.11.0` 的 `pan-native.linux-x64-gnu.node`，50.02 MiB）与 scriptc 静态 FFI 版分别运行、截图并做像素级对比。
 
 ### 视觉一致性
 
@@ -491,18 +491,18 @@ xvfb-run -a -s "-screen 0 1280x800x24" /path/to/pan-app
 
 | 包 | 内容 | tarball 体积 |
 |---|---|---|
-| `@pan/native-ffi` | `libgpuix_ffi.a`（Linux x64）、三平台 FFI manifest、`index.d.ts`、`gpuix_ffi.h/.c` | 14 MB |
-| `@pan/native` | 渲染器协议、静态 FFI 后端 `js/ffi.ts`、自包含 `ffi-declarations.d.ts` | 127 KB |
-| `@pan/react` | `dist` + `src` + `scriptc` 入口 + 自包含静态 React 移植 `scriptc/vendor/react-ts` | 376 KB |
-| `@pan/solid` | Solid 渲染器与组件 | 43 KB |
-| `@pan/cli` | `pan` 命令、内置 `scriptc@0.6.0` 与 `@pan/native-ffi` | 6.9 KB |
+| `@ts-pan/native-ffi` | `libgpuix_ffi.a`（Linux x64）、三平台 FFI manifest、`index.d.ts`、`gpuix_ffi.h/.c` | 14 MB |
+| `@ts-pan/native` | 渲染器协议、静态 FFI 后端 `js/ffi.ts`、自包含 `ffi-declarations.d.ts` | 127 KB |
+| `@ts-pan/react` | `dist` + `src` + `scriptc` 入口 + 自包含静态 React 移植 `scriptc/vendor/react-ts` | 376 KB |
+| `@ts-pan/solid` | Solid 渲染器与组件 | 43 KB |
+| `@ts-pan/cli` | `pan` 命令、内置 `scriptc@0.6.0` 与 `@ts-pan/native-ffi` | 6.9 KB |
 
-依赖全部由 `file:` 改为精确版本号（workspace 内由 npm workspaces 自动链接，发布后从 registry 解析）。`@pan/native/js/ffi.ts` 的声明引用改为包内 `../ffi-declarations.d.ts`，`@pan/react` 自带静态 React 移植，两者不再依赖仓库相对目录。
+依赖全部由 `file:` 改为精确版本号（workspace 内由 npm workspaces 自动链接，发布后从 registry 解析）。`@ts-pan/native/js/ffi.ts` 的声明引用改为包内 `../ffi-declarations.d.ts`，`@ts-pan/react` 自带静态 React 移植，两者不再依赖仓库相对目录。
 
 ### `pan build` / `pan run` / `pan coverage` 行为
 
 - 默认注入 `--ffi <平台 manifest>`（Linux x64 / macOS arm64 / Windows x64），其余参数**原样透传**给 `scriptc`；用户显式传 `--ffi` 时不注入。
-- 首次在外部项目构建时，`pan` 自动把 `@pan/react`、`@pan/native` 的源码导出到 `<project>/.pan/vendor/@pan/` 并把 `node_modules/@pan/{react,native}` 链接到该目录，生成/补全 `tsconfig.json` 的 PAN 静态 paths（含 `globals.d.ts`）。原因是 scriptc 仅把 realpath 位于 `node_modules` 之外的包当作项目源码编译；留在 node_modules 的拷贝安装会被判为 Node island（`SC8005`）。
+- 首次在外部项目构建时，`pan` 自动把 `@ts-pan/react`、`@ts-pan/native` 的源码导出到 `<project>/.pan/vendor/@ts-pan/` 并把 `node_modules/@ts-pan/{react,native}` 链接到该目录，生成/补全 `tsconfig.json` 的 PAN 静态 paths（含 `globals.d.ts`）。原因是 scriptc 仅把 realpath 位于 `node_modules` 之外的包当作项目源码编译；留在 node_modules 的拷贝安装会被判为 Node island（`SC8005`）。
 - 使用 `.pan/vendor` 布局时默认注入 `--npm-static react,react-reconciler`，让静态 React 移植完全替代 npm 包实体；用户显式传 `--npm-static` 时不注入。
 - 在 PAN 仓库 workspace 内构建时，已有静态 paths 生效，不导出 `.pan/vendor`、不注入 `--npm-static`，行为保持不变。
 
@@ -514,11 +514,9 @@ xvfb-run -a -s "-screen 0 1280x800x24" /path/to/pan-app
 - Xvfb 真窗运行标题 `PAN Consumer`，点击 `Count: 0 → 1` 正常；
 - 仓库内 `pan build examples/counter.tsx --strip` 同样通过，无回归。
 
-发布命令（需先在 `https://registry.npmjs.org/` 登录）：
+发布到 npmjs.org 有两条路径：
 
-```bash
-npm login --registry=https://registry.npmjs.org/
-npm run release
-```
+1. **GitHub Actions（推荐）**：`.github/workflows/publish.yml` 支持 `workflow_dispatch`（可先勾选 `dry_run`）与 `v*` tag 触发，按依赖顺序发布五个包。在仓库 Settings → Secrets and variables → Actions 添加 `NPM_TOKEN`（npmjs.org 的 Automation token）即可在 GitHub 上一键发布。
+2. **本地发布**：需先在 `https://registry.npmjs.org/` 登录，然后执行 `npm run release`。
 
-平台边界：当前 `@pan/native-ffi` 只随包提供 Linux x64 预编译静态库；macOS arm64 / Windows x64 已在 manifest 中声明，需要对应平台运行 `npm run build:native` 后重新打包发布。
+平台边界：当前 `@ts-pan/native-ffi` 只随包提供 Linux x64 预编译静态库；macOS arm64 / Windows x64 已在 manifest 中声明，需要对应平台运行 `npm run build:native` 后重新打包发布。

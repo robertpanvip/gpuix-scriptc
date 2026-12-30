@@ -1,4 +1,4 @@
-// scriptc compilation entry for @pan/react.
+// scriptc compilation entry for @ts-pan/react.
 // Uses the sibling tsconfig.json to bind static React (vendor/react-ts) and
 // the native FFI backend (packages/native/js/ffi.ts).
 //

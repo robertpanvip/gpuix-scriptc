@@ -76,9 +76,9 @@ export async function createPanApp({
     targetPackage.name = path.basename(targetDirectory)
     targetPackage.dependencies = {
       ...targetPackage.dependencies,
-      '@pan/react': version,
-      '@pan/native': version,
-      '@pan/cli': version,
+      '@ts-pan/react': version,
+      '@ts-pan/native': version,
+      '@ts-pan/cli': version,
       react: '^19.2.4',
     }
     targetPackage.scripts = {

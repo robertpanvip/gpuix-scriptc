@@ -1,4 +1,4 @@
-/** @jsxImportSource @pan/react */
+/** @jsxImportSource @ts-pan/react */
 /**
  * disktree: a treemap of what fills a folder, on a frosted macOS window.
  *
@@ -19,7 +19,7 @@
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { memo, useMemo, useState, useSyncExternalStore } from 'react'
-import { isTerminal, useWindowSize, type EventPayload } from '@pan/react'
+import { isTerminal, useWindowSize, type EventPayload } from '@ts-pan/react'
 
 import {
   AGE_BUCKETS,

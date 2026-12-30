@@ -38,7 +38,7 @@ export function ffiManifestName(platform: NodeJS.Platform, arch: string): string
 }
 
 export function resolveFfiManifest(): string {
-  const ffiRoot = path.dirname(require.resolve('@pan/native-ffi/package.json'))
+  const ffiRoot = path.dirname(require.resolve('@ts-pan/native-ffi/package.json'))
   const manifestPath = path.join(
     ffiRoot,
     ffiManifestName(process.platform, process.arch),
@@ -95,7 +95,7 @@ function sourcePackageLinked(projectRoot: string, packageName: string): boolean 
 }
 
 const VENDOR_ITEMS: Record<string, string[]> = {
-  '@pan/react': [
+  '@ts-pan/react': [
     'scriptc',
     'src',
     'dist',
@@ -106,7 +106,7 @@ const VENDOR_ITEMS: Record<string, string[]> = {
     'package.json',
     'LICENSE',
   ],
-  '@pan/native': [
+  '@ts-pan/native': [
     'js',
     'dist',
     'ffi-declarations.d.ts',
@@ -125,8 +125,8 @@ const VENDOR_ITEMS: Record<string, string[]> = {
  * port and FFI backend compile without Node.js islands.
  */
 export function preparePanSource(projectRoot: string): void {
-  if (sourcePackageLinked(projectRoot, '@pan/react') &&
-      sourcePackageLinked(projectRoot, '@pan/native')) {
+  if (sourcePackageLinked(projectRoot, '@ts-pan/react') &&
+      sourcePackageLinked(projectRoot, '@ts-pan/native')) {
     return
   }
 
@@ -164,15 +164,15 @@ export function preparePanSource(projectRoot: string): void {
   fs.writeFileSync(path.join(vendorRoot, '.stamp'), `${stampParts.join('\n')}\n`)
 }
 
-const VENDOR_REL = './.pan/vendor/@pan'
+const VENDOR_REL = './.pan/vendor/@ts-pan'
 
 export function panStaticPaths(): Record<string, string[]> {
   const native = `${VENDOR_REL}/native`
   const reactTs = `${VENDOR_REL}/react/scriptc/vendor/react-ts`
   return {
-    '@pan/native': [`${native}/js/ffi.ts`],
-    '@pan/native/runtime': [`${native}/js/scriptc-runtime.ts`],
-    '@pan/native/automation': [`${native}/js/scriptc-automation.ts`],
+    '@ts-pan/native': [`${native}/js/ffi.ts`],
+    '@ts-pan/native/runtime': [`${native}/js/scriptc-runtime.ts`],
+    '@ts-pan/native/automation': [`${native}/js/scriptc-automation.ts`],
     react: [`${reactTs}/react/index.ts`],
     'react/jsx-runtime': [`${reactTs}/react/jsx-runtime.ts`],
     'react-reconciler': [`${reactTs}/react-reconciler/src/ReactFiberReconciler.ts`],
@@ -196,7 +196,7 @@ export function panTsconfig(): TsConfig {
       module: 'ESNext',
       moduleResolution: 'bundler',
       jsx: 'react-jsx',
-      jsxImportSource: '@pan/react',
+      jsxImportSource: '@ts-pan/react',
       strict: true,
       noImplicitAny: false,
       esModuleInterop: true,
@@ -246,7 +246,7 @@ export function ensurePanTsconfig(projectRoot: string): boolean {
       missing.push(key)
     }
   }
-  if (options.jsxImportSource === undefined) options.jsxImportSource = '@pan/react'
+  if (options.jsxImportSource === undefined) options.jsxImportSource = '@ts-pan/react'
   if (options.types === undefined) options.types = ['node']
   existing.compilerOptions = { ...options, paths }
 

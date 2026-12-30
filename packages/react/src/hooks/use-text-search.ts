@@ -2,11 +2,11 @@ import { useEffect, useState } from "react"
 import {
   createTextSearchController,
   findRanges,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   FindRangesOptions,
   TextSearchOptions,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type { Props } from "../types/host.js"
 
 export type { FindRangesOptions, TextSearchOptions }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import { createTestRoot, hasNativeTestRenderer } from "../testing.js"
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip

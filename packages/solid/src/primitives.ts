@@ -5,13 +5,13 @@ import {
   observeWindowSize,
   readWindowInsets,
   readWindowSize,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   ObserverOptions,
   TextSearchOptions,
   WindowInsets,
   WindowSize,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import { usePan, usePanRequired } from "./root.js"
 
 export function createWindowSize(options: ObserverOptions = {}): Accessor<WindowSize> {

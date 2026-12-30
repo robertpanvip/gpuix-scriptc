@@ -8,8 +8,8 @@ import {
   useRef,
 } from "react"
 import type { MutableRefObject, ReactElement } from "react"
-import type { EventPayload } from "@pan/native"
-import { resolveFocusTarget } from "@pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
+import { resolveFocusTarget } from "@ts-pan/native/host"
 import { createProviderElement } from "./provider.js"
 import type { ElementNode, FocusTarget, KeyEvent, Props, PublicInstance } from "../types/host.js"
 import { usePan } from "../hooks/use-pan.js"

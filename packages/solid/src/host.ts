@@ -8,7 +8,7 @@ import {
   serializeCustomProp,
   unregisterEventHandler,
   unregisterEventHandlers,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   ElementType,
   EventHandlerMap,
@@ -17,8 +17,8 @@ import type {
   MutationRenderer,
   NativeRenderer,
   StyleDesc,
-} from "@pan/native/host"
-import type { EventPayload } from "@pan/native"
+} from "@ts-pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
 
 export type HostNode = HostElement | HostText
 export type HostParent = HostRoot | HostElement

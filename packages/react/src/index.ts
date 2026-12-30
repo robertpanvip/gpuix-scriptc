@@ -19,8 +19,8 @@ export {
   pushDismissLayer,
   readWindowInsets,
   readWindowSize,
-} from "@pan/native/host"
-export type { DismissLayer } from "@pan/native/host"
+} from "@ts-pan/native/host"
+export type { DismissLayer } from "@ts-pan/native/host"
 export type {
   FindRangesOptions,
   TextSearch,
@@ -173,6 +173,6 @@ export type {
   EventModifiers,
   WindowOptions,
   WindowSize as NativeWindowSize,
-} from "@pan/native"
+} from "@ts-pan/native"
 
-export { PanRenderer, isTerminal } from "@pan/native"
+export { PanRenderer, isTerminal } from "@ts-pan/native"

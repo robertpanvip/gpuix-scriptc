@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@pan/react",
+    "jsxImportSource": "@ts-pan/react",
     "types": ["node"],
     "strict": true,
     "esModuleInterop": true,

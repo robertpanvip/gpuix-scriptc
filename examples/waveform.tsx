@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { render } from '@pan/react'
-import type { ImgInstance, PublicInstance } from '@pan/react'
+import { render } from '@ts-pan/react'
+import type { ImgInstance, PublicInstance } from '@ts-pan/react'
 
 const WIDTH = 720
 const HEIGHT = 96

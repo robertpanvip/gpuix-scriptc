@@ -1,14 +1,14 @@
 import type { ReactNode } from "react"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import {
   TestRenderer,
   hasNativeTestRenderer,
   type TestWindowOptions,
-} from "@pan/native/testing"
+} from "@ts-pan/native/testing"
 import { createRoot, flushSync, type Root } from "./reconciler/reconciler.js"
 import { handlePanEvent } from "./reconciler/event-registry.js"
 
-export * from "@pan/native/testing"
+export * from "@ts-pan/native/testing"
 
 export interface TestRoot {
   root: Root

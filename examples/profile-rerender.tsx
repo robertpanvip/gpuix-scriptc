@@ -9,8 +9,8 @@
  */
 
 import React from 'react'
-import { flushSync } from '@pan/react'
-import { createTestRoot } from '@pan/react/testing'
+import { flushSync } from '@ts-pan/react'
+import { createTestRoot } from '@ts-pan/react/testing'
 import { App } from './rerender-fixture'
 
 const mode = process.env.MODE ?? 'frame'

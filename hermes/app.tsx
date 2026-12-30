@@ -2,7 +2,7 @@
  * PAN counter for hermes-node. Bundled to CJS; the .node stays external.
  */
 import React, { useState } from 'react'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 function App() {
   const [count, setCount] = useState(0)

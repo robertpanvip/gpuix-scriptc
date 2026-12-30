@@ -1,15 +1,15 @@
 import type { JSX } from "solid-js"
-import { PanRenderer, type WindowOptions } from "@pan/native"
-import type { NativeRenderer, RootEventHandlers } from "@pan/native/host"
+import { PanRenderer, type WindowOptions } from "@ts-pan/native"
+import type { NativeRenderer, RootEventHandlers } from "@ts-pan/native/host"
 import {
   createNativeRenderer,
   installBrowserAutomation,
   startFrameLoop,
   type FrameLoop,
-} from "@pan/native/runtime"
+} from "@ts-pan/native/runtime"
 import { createRoot, type Root } from "./root.js"
 
-const RENDER_HOST = Symbol.for("@pan/solid/render-host")
+const RENDER_HOST = Symbol.for("@ts-pan/solid/render-host")
 
 interface RenderSlot {
   renderer?: NativeRenderer
@@ -23,7 +23,7 @@ export interface RenderOptions extends WindowOptions, RootEventHandlers {
 }
 
 export function createRenderer(
-  onEvent?: (event: import("@pan/native").EventPayload) => void
+  onEvent?: (event: import("@ts-pan/native").EventPayload) => void
 ): PanRenderer {
   return createNativeRenderer({
     onEvent,

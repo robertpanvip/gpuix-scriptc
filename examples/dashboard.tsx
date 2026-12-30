@@ -8,7 +8,7 @@
 
 import { useState } from "react"
 import type { StyleDesc } from "../packages/react/src/types/host.ts"
-import { render } from "@pan/react"
+import { render } from "@ts-pan/react"
 import { Button } from "../packages/react/src/components/button.tsx"
 import {
   Select,

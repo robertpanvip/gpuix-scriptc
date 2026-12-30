@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** @jsxImportSource @pan/react */
+/** @jsxImportSource @ts-pan/react */
 /**
  * disktree [dir]: scan `dir`, or the directory it runs from, and open the window.
  *
@@ -9,7 +9,7 @@
  */
 
 import path from 'node:path'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 
 import { DisktreeApp, createDisktreeStore, type DisktreeStore } from './app.tsx'
 

@@ -1,5 +1,5 @@
 ---
-"@pan/native": minor
+"@ts-pan/native": minor
 ---
 
 Add `resizeWindow(width, height)` and `isFullscreen()` to the desktop renderer,

@@ -1,2 +1,2 @@
-export { collectGarbageWhenIdle } from "@pan/native/idle-gc"
-export type { IdleGcOptions } from "@pan/native/idle-gc"
+export { collectGarbageWhenIdle } from "@ts-pan/native/idle-gc"
+export type { IdleGcOptions } from "@ts-pan/native/idle-gc"

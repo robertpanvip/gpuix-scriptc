@@ -22,8 +22,8 @@ import {
   hasNativeTestRenderer,
   readMacCpuThrottle,
   type TestRoot,
-} from '@pan/react/testing'
-import { connectTest } from '@pan/react/automation'
+} from '@ts-pan/react/testing'
+import { connectTest } from '@ts-pan/react/automation'
 import { ChatApp } from './chat'
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip

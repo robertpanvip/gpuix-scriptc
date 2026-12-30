@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import ReactReconciler from "react-reconciler"
 import type { OpaqueRoot } from "react-reconciler"
 import { ConcurrentRoot } from "react-reconciler/constants.js"
-import { createMutationQueue } from "@pan/native/host"
+import { createMutationQueue } from "@ts-pan/native/host"
 import { PanContext, type PanContextValue } from "../hooks/use-pan.js"
 import type {
   Container,

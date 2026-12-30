@@ -12,8 +12,8 @@
 
 import React from 'react'
 import { describe, expect, it } from 'vitest'
-import { flushSync } from '@pan/react'
-import { createTestRoot, hasNativeTestRenderer, type TestRoot } from '@pan/react/testing'
+import { flushSync } from '@ts-pan/react'
+import { createTestRoot, hasNativeTestRenderer, type TestRoot } from '@ts-pan/react/testing'
 import { App } from './rerender-fixture'
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip

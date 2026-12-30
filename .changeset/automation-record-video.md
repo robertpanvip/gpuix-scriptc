@@ -1,7 +1,7 @@
 ---
-'@pan/native': minor
-'@pan/react': minor
-'@pan/solid': minor
+'@ts-pan/native': minor
+'@ts-pan/react': minor
+'@ts-pan/solid': minor
 ---
 
 Add `app.recordVideo({ path, fps })` to the automation client. It pauses the

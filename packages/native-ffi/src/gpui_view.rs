@@ -542,7 +542,7 @@ fn sync_focus_handles(
 
 /// Window-level key bridge matching Bun's `window.on_root_key_event`:
 /// `windowKeyDown` / `windowKeyUp` drive Escape dismissal and Tab navigation
-/// in `@pan/native/renderer-state`. The FFI backend is a single-window
+/// in `@ts-pan/native/renderer-state`. The FFI backend is a single-window
 /// singleton, so `elementId = 1` matches the JS renderer's first `generation`.
 struct KeyboardBridge {
     child: AnyElement,

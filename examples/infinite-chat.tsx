@@ -17,7 +17,7 @@ import {
   usePan,
   type EventPayload,
   type PublicInstance,
-} from '@pan/react'
+} from '@ts-pan/react'
 import dedent from 'string-dedent'
 import { SafeMdxContent } from './chat'
 

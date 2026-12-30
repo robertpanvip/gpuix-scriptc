@@ -1,7 +1,7 @@
 /** Browser entry for the full PAN chat example. */
 
 import React from 'react'
-import { render } from '@pan/react'
+import { render } from '@ts-pan/react'
 import { ChatApp } from './chat'
 
 // Do NOT add `import.meta.hot.accept("./chat", ...)` here. Bun runs an

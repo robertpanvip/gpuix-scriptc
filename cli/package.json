@@ -1,5 +1,5 @@
 {
-  "name": "@pan/cli",
+  "name": "@ts-pan/cli",
   "version": "0.11.0",
   "description": "Create a PAN app from the official example template",
   "license": "Apache-2.0",
@@ -52,7 +52,7 @@
     "prepublishOnly": "rimraf dist \"*.tsbuildinfo\" && npm run build"
   },
   "dependencies": {
-    "@pan/native-ffi": "0.11.0",
+    "@ts-pan/native-ffi": "0.11.0",
     "@types/node": "^25.3.3",
     "goke": "^6.14.1",
     "jszip": "^3.10.1",

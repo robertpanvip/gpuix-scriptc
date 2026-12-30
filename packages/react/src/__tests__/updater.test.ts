@@ -25,7 +25,7 @@ type NativeUpdater = {
   ) => Promise<AvailableUpdate | null>
 }
 
-const native = createRequire(import.meta.url)("@pan/native") as NativeUpdater
+const native = createRequire(import.meta.url)("@ts-pan/native") as NativeUpdater
 const describeNative = typeof native.checkUpdate === "function" ? describe : describe.skip
 
 function listen(

@@ -107,7 +107,7 @@ describe("browser bundle safety", () => {
 
 describe("TestPanRenderer availability", () => {
   it("exports a constructor, and a flag that is true only when construction works", () => {
-    const native = createRequire(import.meta.url)("@pan/native") as {
+    const native = createRequire(import.meta.url)("@ts-pan/native") as {
       TestPanRenderer?: new (width?: number, height?: number) => unknown
       hasTestPanRenderer?: () => boolean
     }
@@ -124,7 +124,7 @@ describe("TestPanRenderer availability", () => {
   })
 
   it("rejects invalid options through the production promise bridge", async () => {
-    const native = createRequire(import.meta.url)("@pan/native") as {
+    const native = createRequire(import.meta.url)("@ts-pan/native") as {
       PanRenderer: new () => {
         promptForPaths(options: {
           files: boolean
@@ -140,7 +140,7 @@ describe("TestPanRenderer availability", () => {
   })
 
   it("exports desktop window controls through the production renderer", () => {
-    const native = createRequire(import.meta.url)("@pan/native") as {
+    const native = createRequire(import.meta.url)("@ts-pan/native") as {
       PanRenderer: new () => {
         minimizeWindow(): void
         zoomWindow(): void

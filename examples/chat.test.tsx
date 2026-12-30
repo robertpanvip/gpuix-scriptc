@@ -10,9 +10,9 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import React from 'react'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { render, resetRender } from '@pan/react'
-import { connectTest, launch } from '@pan/react/automation'
-import { createTestRoot, hasNativeTestRenderer, TestRenderer } from '@pan/react/testing'
+import { render, resetRender } from '@ts-pan/react'
+import { connectTest, launch } from '@ts-pan/react/automation'
+import { createTestRoot, hasNativeTestRenderer, TestRenderer } from '@ts-pan/react/testing'
 import { ChatApp, SafeMdxContent, SafeMdxTranscript } from './chat'
 
 const describeNative = hasNativeTestRenderer ? describe : describe.skip

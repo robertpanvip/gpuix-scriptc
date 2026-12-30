@@ -1,5 +1,5 @@
 ---
-'@pan/react': patch
+'@ts-pan/react': patch
 ---
 
 Add a video player example with sound, built on

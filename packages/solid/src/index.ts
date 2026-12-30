@@ -87,9 +87,9 @@ export {
   resolveStyle,
   DismissableLayer,
 } from "./components/floating.js"
-export * from "@pan/native/host"
-export { PanRenderer, isTerminal } from "@pan/native"
-export type { EventModifiers, EventPayload, WindowOptions } from "@pan/native"
+export * from "@ts-pan/native/host"
+export { PanRenderer, isTerminal } from "@ts-pan/native"
+export type { EventModifiers, EventPayload, WindowOptions } from "@ts-pan/native"
 export type { JSX, SolidHostProps } from "./jsx-runtime.js"
 export type { MotionDivProps } from "./components/motion.js"
 export type {

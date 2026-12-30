@@ -10,7 +10,7 @@
  */
 
 import { useMemo, useRef, useState } from 'react'
-import { Button, motion, render } from '@pan/react'
+import { Button, motion, render } from '@ts-pan/react'
 
 import iconCheck from './assets/icons/check.svg' with { type: 'text' }
 import iconCircleCheck from './assets/icons/circle-check.svg' with { type: 'text' }

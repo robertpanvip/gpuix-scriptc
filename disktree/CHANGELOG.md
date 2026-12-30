@@ -15,7 +15,7 @@
 1. **Windows support fixes** — the native Windows title bar stays, so the window can be dragged, minimized, maximized and closed. Source builds no longer need the Unix `chmod` tool.
 2. **Platform file manager** — the selection panel opens Explorer on Windows, Finder on macOS and `xdg-open` on Linux, and names it on the button. On Linux, selecting a file opens its folder. Launch errors show in the panel instead of crashing.
 3. **Lower memory after large scans** — a 350,000-file scan retains about 24 MiB of tree heap instead of 32 MiB.
-4. **Built on `@pan/react` 0.11.0**.
+4. **Built on `@ts-pan/react` 0.11.0**.
 
 Fixes https://github.com/remorses/gpuix/issues/74
 Fixes https://github.com/remorses/gpuix/issues/75

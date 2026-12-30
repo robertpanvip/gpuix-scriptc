@@ -71,12 +71,12 @@ describe("Solid package consumer", () => {
       private: true,
       type: "module",
       dependencies: {
-        "@pan/native": `file:./${nativeTarball}`,
-        "@pan/solid": `file:./${solidTarball}`,
+        "@ts-pan/native": `file:./${nativeTarball}`,
+        "@ts-pan/solid": `file:./${solidTarball}`,
         "solid-js": "1.9.15",
       },
       overrides: {
-        "@pan/native": `file:./${nativeTarball}`,
+        "@ts-pan/native": `file:./${nativeTarball}`,
       },
     }))
     for (const filename of [

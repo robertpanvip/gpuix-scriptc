@@ -1,5 +1,5 @@
 import type { Key, ReactElement, Ref } from "react"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import type {
   ElementIdAllocator,
   ElementType,
@@ -18,9 +18,9 @@ import type {
   NativeRenderer,
   RootEventHandlers,
   WindowKeyEventHandlers,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 
-export * from "@pan/native/host"
+export * from "@ts-pan/native/host"
 
 // Component-kit children are concrete elements or element arrays. React's
 // public ReactNode now uses a locally declared ReactIterable (no SC9001), but
@@ -113,7 +113,7 @@ export interface AnchoredProps extends NativeAnchoredProps {
   ref?: Ref<PublicInstance>
 }
 
-export type VirtualListProps = import("@pan/native/host").VirtualListProps & {
+export type VirtualListProps = import("@ts-pan/native/host").VirtualListProps & {
   key?: Key | null
   children?: ElementNode
   ref?: Ref<PublicInstance>

@@ -1,5 +1,5 @@
 {
-  "name": "@pan/native",
+  "name": "@ts-pan/native",
   "version": "0.11.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -65,7 +65,7 @@
     "test": "vitest run js/__tests__"
   },
   "dependencies": {
-    "@pan/native-ffi": "0.11.0",
+    "@ts-pan/native-ffi": "0.11.0",
     "eventsource-parser": "^4.1.0",
     "zod": "^4.4.3"
   },

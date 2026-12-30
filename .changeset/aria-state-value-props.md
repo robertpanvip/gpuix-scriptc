@@ -1,6 +1,6 @@
 ---
-"@pan/native": minor
-"@pan/react": minor
+"@ts-pan/native": minor
+"@ts-pan/react": minor
 ---
 
 Map the remaining ARIA state, value, and relation props onto AccessKit:

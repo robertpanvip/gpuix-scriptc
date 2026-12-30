@@ -11,7 +11,7 @@ import {
   useState,
 } from "react"
 import type { MutableRefObject, ReactElement } from "react"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import type { ElementNode, KeyEvent, Props, PublicInstance } from "../types/host.js"
 import { usePan } from "../hooks/use-pan.js"
 import { createProviderElement } from "./provider.js"

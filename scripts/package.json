@@ -1,5 +1,5 @@
 {
-  "name": "@pan/scripts",
+  "name": "@ts-pan/scripts",
   "private": true,
   "type": "module",
   "devDependencies": {

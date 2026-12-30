@@ -1,7 +1,7 @@
 //! Retained element tree driven by the PAN mutation-batch protocol.
 //!
 //! Matches `packages/native/src/renderer.rs::apply_batch_to_tree` opcodes so the
-//! static FFI backend consumes the exact batches emitted by `@pan/react`
+//! static FFI backend consumes the exact batches emitted by `@ts-pan/react`
 //! (`ReactFiberConfig.ts` -> `MutationRenderer`). Styles are kept as raw JSON
 //! values and interpreted by the GPUI view when building a frame.
 

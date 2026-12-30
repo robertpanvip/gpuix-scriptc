@@ -18,7 +18,7 @@ import React, { useState, useRef } from "react"
 import { createTestRoot, hasNativeTestRenderer } from "../testing"
 import { startFrameLoop } from "../reconciler/renderer.js"
 import { motion } from "../index"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import { expectScreenshotsDiffer, expectScreenshotsEqual, SHOTS_DIR } from "./test-utils"
 
 // All tests require the native GPUI test renderer (cargo build with test-support).
@@ -30,8 +30,8 @@ describe("frame loop", () => {
     () => {
       const script = [
         'import { readFile } from "node:fs/promises"',
-        'import { PanRenderer } from "@pan/native"',
-        'import { startFrameLoop } from "@pan/native/runtime"',
+        'import { PanRenderer } from "@ts-pan/native"',
+        'import { startFrameLoop } from "@ts-pan/native/runtime"',
         "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false })",
         "let wakes = 0",
@@ -67,8 +67,8 @@ describe("frame loop", () => {
     "uses the occluded-window fallback and keeps replacement loops registered",
     () => {
       const script = [
-        'import { PanRenderer } from "@pan/native"',
-        'import { startFrameLoop } from "@pan/native/runtime"',
+        'import { PanRenderer } from "@ts-pan/native"',
+        'import { startFrameLoop } from "@ts-pan/native/runtime"',
         "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false, show: false })",
         "let clears = 0",
@@ -114,7 +114,7 @@ describe("frame loop", () => {
     "returns control to JavaScript while AppKit is idle",
     () => {
       const script = [
-        'import { PanRenderer } from "@pan/native"',
+        'import { PanRenderer } from "@ts-pan/native"',
         "const renderer = new PanRenderer(() => {})",
         "renderer.init({ focus: false })",
         "renderer.tick()",

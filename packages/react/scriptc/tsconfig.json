@@ -4,7 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@pan/react",
+    "jsxImportSource": "@ts-pan/react",
     "strict": true,
     "strictNullChecks": true,
     "noImplicitAny": false,
@@ -20,13 +20,13 @@
       "node"
     ],
     "paths": {
-      "@pan/native": [
+      "@ts-pan/native": [
         "../../native/js/ffi.ts"
       ],
-      "@pan/native/runtime": [
+      "@ts-pan/native/runtime": [
         "../../native/js/scriptc-runtime.ts"
       ],
-      "@pan/native/automation": [
+      "@ts-pan/native/automation": [
         "../../native/js/scriptc-automation.ts"
       ],
       "react": [

@@ -1,10 +1,10 @@
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import {
   createRendererState,
   registerEventHandler,
   unregisterEventHandler,
   unregisterEventHandlers,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   Container,
   ElementIdAllocator,

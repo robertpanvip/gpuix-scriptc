@@ -1,5 +1,5 @@
 ---
-"@pan/native": minor
+"@ts-pan/native": minor
 ---
 
 Add `rollbackUpdate()` to put back the version the last update replaced.

@@ -91,7 +91,7 @@ interface KeystrokeFlags {
   stopped: boolean
 }
 
-const STATE_KEY = Symbol.for("@pan/native/renderer-states")
+const STATE_KEY = Symbol.for("@ts-pan/native/renderer-states")
 
 /** Register an open overlay on this renderer's layer stack. */
 export function pushDismissLayer(

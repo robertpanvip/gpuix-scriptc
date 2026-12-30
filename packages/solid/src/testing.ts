@@ -3,10 +3,10 @@ import {
   TestRenderer,
   hasNativeTestRenderer,
   type TestRendererOptions,
-} from "@pan/native/testing"
+} from "@ts-pan/native/testing"
 import { createRoot, type Root } from "./root.js"
 
-export * from "@pan/native/testing"
+export * from "@ts-pan/native/testing"
 
 export interface TestRoot {
   root: Root

@@ -1,5 +1,5 @@
 /// PAN JSX runtime types — maps intrinsic elements to PAN Props
-/// instead of DOM types. Activated via "jsxImportSource": "@pan/react".
+/// instead of DOM types. Activated via "jsxImportSource": "@ts-pan/react".
 ///
 /// `key` is declared on `Props`, not on `IntrinsicAttributes` below.
 /// TypeScript 5 ignores `IntrinsicAttributes` for intrinsic elements.

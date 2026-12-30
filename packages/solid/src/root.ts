@@ -1,15 +1,15 @@
 import { createComponent, createContext, useContext, type JSX } from "solid-js"
-import type { EventPayload } from "@pan/native"
+import type { EventPayload } from "@ts-pan/native"
 import {
   createMutationQueue,
   createRendererState,
   unregisterEventHandlers,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import type {
   NativeRenderer,
   RendererRootBinding,
   RootEventHandlers,
-} from "@pan/native/host"
+} from "@ts-pan/native/host"
 import { HostRoot, removeHostNode } from "./host.js"
 import { universalRender } from "./universal.js"
 

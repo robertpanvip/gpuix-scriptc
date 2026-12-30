@@ -9,9 +9,9 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@pan/native"
-import { resolveFocusTarget } from "@pan/native/host"
-import type { FocusTarget, HostProps, KeyEvent } from "@pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
+import { resolveFocusTarget } from "@ts-pan/native/host"
+import type { FocusTarget, HostProps, KeyEvent } from "@ts-pan/native/host"
 import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
 import { usePanRequired } from "../root.js"

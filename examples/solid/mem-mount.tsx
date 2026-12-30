@@ -1,4 +1,4 @@
-import { createTestRoot } from "@pan/solid/testing"
+import { createTestRoot } from "@ts-pan/solid/testing"
 import { ChatApp } from "./chat"
 
 const turnCount = Number(process.env.TURNS ?? "1000")

@@ -1,9 +1,9 @@
 /// <reference path="../ffi-declarations.d.ts" />
 
 /*
- * Native FFI backend for @pan/native.
+ * Native FFI backend for @ts-pan/native.
  *
- * Implements the PanRenderer protocol used by @pan/react on top of
+ * Implements the PanRenderer protocol used by @ts-pan/react on top of
  * scriptc's static outbound FFI. Every call below directly invokes a
  * signature-only `declare function` from native-ffi/index.d.ts, which scriptc
  * lowers to a direct C ABI call at link time via --ffi. No Node.js, no
@@ -347,7 +347,7 @@ export function createFfiRenderer(
   return new FfiPanRenderer(eventCallback);
 }
 
-/* Drop-in names for the napi-rs `@pan/native` entry point. */
+/* Drop-in names for the napi-rs `@ts-pan/native` entry point. */
 export { FfiPanRenderer as PanRenderer };
 export type {
   FfiEventPayload as EventPayload,

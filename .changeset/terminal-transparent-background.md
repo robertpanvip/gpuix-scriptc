@@ -1,5 +1,5 @@
 ---
-"@pan/native": minor
+"@ts-pan/native": minor
 ---
 
 Terminal mode honours `windowBackground: 'transparent'` and `'blurred'`. Frames

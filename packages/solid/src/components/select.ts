@@ -8,8 +8,8 @@ import {
   useContext,
   type JSX,
 } from "solid-js"
-import type { EventPayload } from "@pan/native"
-import type { HostProps, KeyEvent } from "@pan/native/host"
+import type { EventPayload } from "@ts-pan/native"
+import type { HostProps, KeyEvent } from "@ts-pan/native/host"
 import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
 import { usePanRequired } from "../root.js"

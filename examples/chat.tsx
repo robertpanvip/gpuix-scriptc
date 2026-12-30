@@ -33,7 +33,7 @@ import {
   type Props,
   type PublicInstance,
   type StyleDesc,
-} from '@pan/react'
+} from '@ts-pan/react'
 import { SafeMdxRenderer } from 'safe-mdx'
 import { mdxParse } from 'safe-mdx/parse'
 import type { Root } from 'mdast'

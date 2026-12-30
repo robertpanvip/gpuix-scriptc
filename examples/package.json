@@ -1,5 +1,5 @@
 {
-  "name": "@pan/examples",
+  "name": "@ts-pan/examples",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -20,8 +20,8 @@
     "bench:serde": "npx tsx bench-serialization.ts"
   },
   "dependencies": {
-    "@pan/react": "file:../packages/react",
-    "@pan/solid": "file:../packages/solid",
+    "@ts-pan/react": "file:../packages/react",
+    "@ts-pan/solid": "file:../packages/solid",
     "@kmamal/sdl": "^0.11.12",
     "@napi-rs/webcodecs": "1.5.0",
     "diff": "^7.0.0",

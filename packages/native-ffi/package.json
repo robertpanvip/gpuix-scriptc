@@ -1,5 +1,5 @@
 {
-  "name": "@pan/native-ffi",
+  "name": "@ts-pan/native-ffi",
   "version": "0.11.0",
   "description": "Static GPUI C ABI archive and scriptc FFI manifests for PAN",
   "license": "Apache-2.0",
