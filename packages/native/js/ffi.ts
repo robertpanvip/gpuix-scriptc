@@ -347,7 +347,7 @@ export function createFfiRenderer(
 
 /* Drop-in names for the napi-rs `@gpuix/native` entry point. */
 export { FfiGpuixRenderer as GpuixRenderer };
-export type { FfiEventPayload as EventPayload };
+export type { FfiEventPayload as EventPayload, FfiWindowOptions as WindowOptions };
 export function isTerminal(): boolean {
   return gpuixFfiIsTerminal();
 }
