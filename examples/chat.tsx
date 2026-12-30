@@ -2475,9 +2475,7 @@ export function ChatApp({
 }
 
 const isEntryPoint =
-  typeof Bun !== 'undefined'
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof process !== 'undefined' && process.argv[1]?.endsWith('chat.tsx')
+  typeof process !== 'undefined' && process.argv[1]?.endsWith('chat.tsx')
 
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()

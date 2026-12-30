@@ -6,7 +6,7 @@ const root = createTestRoot()
 const t = performance.now()
 root.render(() => <ChatApp turnCount={turnCount} />)
 const mountMs = +(performance.now() - t).toFixed(1)
-Bun.gc(true)
+globalThis.gc?.()
 const m = process.memoryUsage()
 console.log(
   JSON.stringify({

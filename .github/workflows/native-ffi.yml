@@ -1,0 +1,68 @@
+name: Native FFI (multi-platform)
+
+on:
+  push:
+    paths:
+      - 'packages/native-ffi/**'
+      - 'packages/react/scriptc/**'
+      - 'vendor/react-ts/**'
+      - '.github/workflows/native-ffi.yml'
+  pull_request:
+    paths:
+      - 'packages/native-ffi/**'
+      - 'packages/react/scriptc/**'
+      - 'vendor/react-ts/**'
+      - '.github/workflows/native-ffi.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64-gnu
+            runner: ubuntu-24.04
+          - target: macos-arm64
+            runner: macos-14
+          - target: windows-x64-msvc
+            runner: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux GPUI system libraries
+        if: matrix.target == 'linux-x64-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install scriptc
+        run: npm install -g scriptc@0.6.0 --allow-remote=all
+
+      - name: Build GPUI staticlib and verify scriptc FFI
+        working-directory: packages/native-ffi
+        run: ./build-all.sh "" "${{ matrix.target }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpuix-ffi-${{ matrix.target }}
+          path: |
+            packages/native-ffi/ffi.${{ matrix.target }}.json
+            packages/native-ffi/libgpuix_ffi.a
+            packages/native-ffi/libgpuix_ffi.lib
+          if-no-files-found: warn

@@ -1450,9 +1450,7 @@ export function TimelineApp(props: TimelineAppProps = {}) {
 }
 
 const isEntryPoint =
-  typeof Bun !== 'undefined'
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof process !== 'undefined' && process.argv[1]?.endsWith('timeline.tsx')
+  typeof process !== 'undefined' && process.argv[1]?.endsWith('timeline.tsx')
 
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()

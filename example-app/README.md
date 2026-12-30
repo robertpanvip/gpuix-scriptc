@@ -3,27 +3,27 @@
 A small todo app that renders on the GPU. Create a copy with the GPUIX CLI.
 
 ```bash
-bunx @gpuix/cli new my-app
+npx @gpuix/cli new my-app
 cd my-app
-bun run dev
+npm run dev
 ```
 
-`dev` runs `bun --hot app.tsx`. A save remounts React on the same window.
+`dev` runs `scriptc run app.tsx`. A save remounts React on the same window.
 
 ## Scripts
 
 | Script | What it does |
 |---|---|
-| `bun run dev` | Start the desktop app with hot remount |
-| `bun run build` | Compile a standalone binary into `dist/todo` |
-| `bun run test` | Drive the app through the GPU test renderer with Vitest |
-| `bun run typecheck` | Run `tsc --noEmit` |
-| `bun run web:dev` | Bundle for the browser and serve on `:4173` |
-| `bun run screenshot` | Drive the app with the automation client and write a PNG |
+| `npm run dev` | Start the desktop app with hot remount |
+| `npm run build` | Compile a standalone binary into `dist/todo` |
+| `npm run test` | Drive the app through the GPU test renderer with Vitest |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm run web:dev` | Bundle for the browser and serve on `:4173` |
+| `npm run screenshot` | Drive the app with the automation client and write a PNG |
 
 The browser renderer ships inside `@gpuix/native`, so `web:dev` needs no Rust.
 Inside the GPUIX repository `packages/native/wasm/` is gitignored; build it once
-with `bun run build:web` in `packages/native`.
+with `npm run build:web` in `packages/native`.
 
 ## Files
 
@@ -74,7 +74,7 @@ The CLI downloads this folder and replaces its workspace dependency with the
 latest published `@gpuix/react` version:
 
 ```bash
-bunx @gpuix/cli new my-app
+npx @gpuix/cli new my-app
 ```
 
 Nothing else in the folder depends on the repository.

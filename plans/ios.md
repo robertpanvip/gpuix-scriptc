@@ -38,7 +38,7 @@ branch, before any GPUIX window on a phone.
 ```
 Today (desktop)                         iOS (this plan)
 
-  bun / node / hermes-node                tiny ObjC / Swift runner
+  node / node / hermes-node                tiny ObjC / Swift runner
        ►  process.dlopen                       ►  libhermes (static_h interpreter)
        ►  gpuix-native.node                    ►  app.hbc
        ►  gpui_macos                           ►  libgpuix.a  OR  gpuix.framework
@@ -96,7 +96,7 @@ The `MAP_JIT` / `com.apple.security.cs.allow-jit` entitlement is a
 ([Allow execution of JIT-compiled code](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.allow-jit)),
 not an iOS App Store entitlement third-party apps get.
 
-That kills V8 JIT, Bun-with-JSC-JIT, and `bun build --compile` on iOS.
+That kills V8 JIT, Bun-with-JSC-JIT, and `scriptc build --release --strip` on iOS.
 
 Guideline **2.5.2** is the other half
 ([App Review Guidelines, Software Requirements](https://developer.apple.com/app-store/review/guidelines/#software-requirements)):
@@ -151,7 +151,7 @@ What **fails** review if we ship it:
 | Ship this | Why it dies |
 |---|---|
 | Bun / Node / V8 JIT | XN / W^X. No iOS JIT entitlement |
-| `bun build --compile` | embeds a JIT runtime |
+| `scriptc build --release --strip` | embeds a JIT runtime |
 | A loose sidecar `.node` next to a CLI, or a download after review | [2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) + no Node process |
 | JS source evaluated with `eval` of **downloaded** code | [2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) |
 | An empty dummy binary that downloads the real app | 2.5.2 |
@@ -493,7 +493,7 @@ Do not enable the napi-rs `noop` feature; that kills registration.
 
 ## JS bundle
 
-Hermes is not Node. There is no `fs`, `require`, `process`, or bun APIs.
+Hermes is not Node. There is no `fs`, `require`, `process`, or node APIs.
 
 The iOS bundle is **one file**, with a **defined** native contract.
 Do not leave "global or require shim" open.
@@ -510,7 +510,7 @@ Concrete contract:
 - do **not** start the desktop frame loop (`instanceof GpuixRenderer`
   + `process` in `renderer.ts`)
 - fail the build if the bundle still contains `process.dlopen`,
-  `node:fs`, or bun APIs
+  `node:fs`, or node APIs
 
 Hermes also has almost no host stdlib
 ([hermes-host-starter](https://github.com/serishema/hermes-host-starter)).
@@ -523,7 +523,7 @@ The runner must install, before `hermes_run_bytecode`:
 | `queueMicrotask` (Select / Combobox) | `TextEncoder` / `TextDecoder` |
 | `performance.now` | `AbortController`, `WebSocket`, `crypto.getRandomValues` |
 
-Metro or `bun build` to a single IIFE, then `hermesc` to `.hbc`.
+Metro or `node build` to a single IIFE, then `hermesc` to `.hbc`.
 
 ## Native iOS APIs and Swift screens
 
@@ -670,7 +670,7 @@ Out of scope for v1:
 - Fast Refresh on device (RN has it; we do not need it to ship)
 - Sharing the desktop Bun / hermes-node host with the phone
 - Rewriting `@gpuix/native` in JSI / TurboModules
-- `bun build --compile` or hermes-node `--build-exe` for iOS
+- `scriptc build --release --strip` or hermes-node `--build-exe` for iOS
 - AOT `shermes` of the React tree (experimental, does not pull GPUI)
 
 ## Desktop stays Bun (or hermes-node)
@@ -678,12 +678,12 @@ Out of scope for v1:
 iOS is a **second host**. Desktop keeps:
 
 ```
-bun / node / hermes-node  ►  gpuix-native.node  ►  gpui_macos / linux / windows
+node / node / hermes-node  ►  gpuix-native.node  ►  gpui_macos / linux / windows
 ```
 
 Do not embed a custom Hermes host on desktop. napi-rs + Node / Bun /
 hermes-node already works. hermes-node is optional and **smaller**
-than `bun build --compile` (see `website/src/guides/hermes.mdx`). It
+than `scriptc build --release --strip` (see `website/src/guides/hermes.mdx`). It
 is still a desktop runtime.
 
 One addon, two loaders: `process.dlopen` on desktop, static or

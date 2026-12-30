@@ -56,7 +56,7 @@ the same bytes.
 
 ```bash
 cd examples
-TURNS=10000 SAFE_MDX=1 bun run bench:serde     # writes tmp/batch-fixture.json
+TURNS=10000 SAFE_MDX=1 npm run bench:serde     # writes tmp/batch-fixture.json
 
 cd ../packages/native
 cargo run --release --example bench_serde

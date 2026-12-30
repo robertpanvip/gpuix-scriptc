@@ -87,7 +87,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@gpuix/native": "workspace:^",
+    "@gpuix/native": "file:../native",
     "react-reconciler": "^0.33.0"
   },
   "peerDependencies": {
@@ -99,7 +99,7 @@
     "@types/react": "^19.2.0",
     "@types/react-reconciler": "^0.28.0",
     "react-refresh": "^0.18.0",
-    "typescript": "^5.3.0",
+    "typescript": "^7.1.2",
     "vitest": "^4.0.18"
   }
 }

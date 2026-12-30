@@ -13,7 +13,7 @@ prompt: |
   @https://github.com/tmikov/hermes-node/blob/master/docs/superpowers/specs/2026-08-21-bundle-natives-design.md,
   @https://github.com/tmikov/hermes-node/blob/master/docs/superpowers/specs/2026-08-23-single-executable-design.md.
 
-  Cover rebuild of hermes-node on macOS (dead_strip drops napi_*, tmikov/hermes-node#11), bun build --format=cjs,
+  Cover rebuild of hermes-node on macOS (dead_strip drops napi_*, tmikov/hermes-node#11), node build --format=cjs,
   measured 12 MB exe + 22 MB .node sidecar, wrapping both files in a .app with
   cargo-packager, shrinking the .node with napi --strip / strip -x to 17 MB,
   and that dlopen cannot load a .node from inside the binary.
@@ -26,11 +26,11 @@ prompt: |
 GPUIX already talks to native code through **Node-API**, so the same `@gpuix/native`
 `.node` loads. The JS side must be **CommonJS**. Hermes has no ESM loader.
 
-The point is **size**. A `bun build --compile` chat binary on this machine is **83 MB**.
+The point is **size**. A `scriptc build --release --strip` chat binary on this machine is **83 MB**.
 A Hermes-linked counter is **12 MB** plus the **22 MB** native sidecar. **33 MB** total.
 
 ```diagram
-                        bun build --format=cjs
+                        node build --format=cjs
   app.tsx  ──────────────────────────────────────────►  app.cjs
   React + GPUIX                                            │
                                                            │ process.dlopen
@@ -58,7 +58,7 @@ Measured on **macOS arm64**, Release, GPUIX counter:
 | **`gpuix-hermes` executable**         | **12 MB** |
 | **`gpuix-native.darwin-arm64.node`**  | **22 MB** |
 | **exe + native, the ship set**        | **33 MB** |
-| `bun build --compile` chat, for scale | 83 MB     |
+| `scriptc build --release --strip` chat, for scale | 83 MB     |
 
 Almost all of the 33 MB is **GPUI** inside the `.node`. Hermes itself is the 12 MB exe.
 `--build-exe` cannot put the `.node` inside the Mach-O. `dlopen` needs a path.
@@ -81,7 +81,7 @@ Rebuild without the test renderer:
 
 ```bash
 cd packages/native
-bun run build:release -- --strip
+npm run build:release -- --strip
 ```
 
 That is `napi build --platform --release --no-default-features --strip`.
@@ -143,7 +143,7 @@ render(<App />, { title: 'GPUIX Hermes', width: 480, height: 320 })
 Install from a folder that can resolve workspace packages, or from a real app:
 
 ```bash
-bun add @gpuix/react react
+node add @gpuix/react react
 ```
 
 ## 2. Rebuild hermes-node on macOS
@@ -191,12 +191,12 @@ files with the **same Team ID** if you ship.
 </Note>
 </Aside>
 
-## 3. Bundle to CommonJS with bun build
+## 3. Bundle to CommonJS with node build
 
 Hermes **parses** `import` only in module mode. hermes-node never turns that on.
 `import()` is a **syntax error**: `Invalid expression encountered`.
 
-**bun build** emits CJS. It still leaves a few runtime `import(specifier)`
+**node build** emits CJS. It still leaves a few runtime `import(specifier)`
 calls (the automation client, `safe-mdx` ESM helpers). Hermes cannot parse
 those. Rewrite leftover `import(` to `require(` with **perl**. That is enough
 for the desktop app path. Do not use esbuild.
@@ -204,7 +204,7 @@ for the desktop app path. Do not use esbuild.
 Run this from a package that depends on `@gpuix/react`, for example `examples/`:
 
 ```bash
-bun build app.tsx \
+node build app.tsx \
   --target=node \
   --format=cjs \
   --outfile=app.cjs \
@@ -240,13 +240,13 @@ hermes-node --no-compile-cache app.cjs
 ```
 
 `require('@gpuix/native')` must resolve. Run from the app directory after
-`bun add @gpuix/react`, or set `NODE_PATH` to that `node_modules`.
+`node add @gpuix/react`, or set `NODE_PATH` to that `node_modules`.
 
 ```bash
 NODE_PATH=./node_modules hermes-node --no-compile-cache app.cjs
 ```
 
-A save does **not** remount. There is no `bun --hot` here. Rebuild `app.cjs`
+A save does **not** remount. There is no `scriptc run` here. Rebuild `app.cjs`
 and restart.
 
 ## 5. Ship two files
@@ -355,7 +355,7 @@ platform:
 <Aside>
 <Tip>
 A Bun chat binary needs no sidecar. Compile first, then pack one binary:
-`bun build --compile chat.tsx --outfile dist/chat`, then the same
+`scriptc build --release --strip chat.tsx --outfile dist/chat`, then the same
 `cargo packager` call with a single `{ "path": "chat", "main": true }`.
 That `.app` was **82 MB** here.
 </Tip>
@@ -378,7 +378,7 @@ Do not wait for a one-file `.node` embed. It is a written non-goal.
 These are **Hermes** limits, not GPUIX:
 
 - **No ESM.** `import` / `export` / `import()` / `"type": "module"`. Bundle to CJS.
-- **No `queueMicrotask` / `performance`.** The bun `--banner` covers both.
+- **No `queueMicrotask` / `performance`.** The node `--banner` covers both.
 - **No `crypto` / `tls` / `worker_threads`.** Unused by GPUIX.
 - **No `fetch`.** Hermes is a JS engine. Networking lives in the host. Use **`node-fetch@2`**.
 - **NAPI v10** is implemented, including thread-safe functions.
@@ -393,7 +393,7 @@ v3 is ESM and Hermes cannot parse it. `node-fetch` wraps Node `http` /
 `https`, so **HTTPS still fails**. Plain HTTP works.
 
 ```bash
-bun add node-fetch@2
+node add node-fetch@2
 ```
 
 ```js

@@ -7,7 +7,7 @@ Add a video player example with sound, built on
 pause, skip, mute, a scrubbable seek bar, and keyboard shortcuts:
 
 ```bash
-cd examples && bun --hot video-player.tsx ~/Movies/clip.mp4
+cd examples && scriptc run video-player.tsx ~/Movies/clip.mp4
 ```
 
 ```

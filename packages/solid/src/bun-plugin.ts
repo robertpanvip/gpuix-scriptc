@@ -2,7 +2,7 @@
 import { transformAsync } from "@babel/core"
 import typescript from "@babel/preset-typescript"
 import solid from "babel-preset-solid"
-import { plugin as registerBunPlugin, type BunPlugin } from "bun"
+import type { Plugin } from "esbuild"
 import { readFile } from "node:fs/promises"
 
 const PLUGIN_STATE = Symbol.for("@gpuix/solid/bun-plugin")
@@ -26,7 +26,7 @@ async function transformSource(code: string, filename: string): Promise<string> 
   return result?.code ?? code
 }
 
-export function createSolidPlugin(): BunPlugin {
+export function createSolidPlugin(): Plugin {
   return {
     name: "gpuix-solid",
     setup(build) {
@@ -55,12 +55,12 @@ export function createSolidPlugin(): BunPlugin {
   }
 }
 
+/**
+ * esbuild plugins are passed explicitly to `buildBrowserBundle`, so there is
+ * no global preload registration. Kept for API compatibility.
+ */
 export function ensureSolidPlugin(): boolean {
-  const state = globalThis as typeof globalThis & { [PLUGIN_STATE]?: boolean }
-  if (state[PLUGIN_STATE]) return false
-  void registerBunPlugin(createSolidPlugin())
-  state[PLUGIN_STATE] = true
-  return true
+  return false
 }
 
 const solidPlugin = createSolidPlugin()

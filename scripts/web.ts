@@ -27,8 +27,7 @@ import { spawn } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import chatPage from "../examples/web.html"
-import infinitePage from "../examples/web-infinite-chat.html"
+import { buildBrowserBundle, serveHttp } from "./node-compat.ts"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const NATIVE = path.join(ROOT, "packages", "native")
@@ -54,8 +53,8 @@ const ISOLATION_HEADERS = {
  * server emits is same-origin. Tracking: https://github.com/oven-sh/bun/issues/16873
  */
 const EXAMPLES = [
-  { path: "/", document: "/__gpuix-document-chat", page: chatPage },
-  { path: "/infinite", document: "/__gpuix-document-infinite", page: infinitePage },
+  { path: "/", page: "examples/web.html" },
+  { path: "/infinite", page: "examples/web-infinite-chat.html" },
 ]
 
 function run({ command, args, cwd }: { command: string; args: string[]; cwd: string }): Promise<void> {
@@ -89,13 +88,11 @@ async function buildWasm(): Promise<void> {
 async function buildProduction(): Promise<void> {
   fs.rmSync(PRODUCTION_OUTPUT, { recursive: true, force: true })
   console.log(`web: bundling the chat example into ${path.relative(ROOT, PRODUCTION_OUTPUT)}`)
-  const bundle = await Bun.build({
+  const bundle = await buildBrowserBundle({
     entrypoints: [path.join(ROOT, "examples", "web-chat.tsx")],
     outdir: PRODUCTION_OUTPUT,
-    target: "browser",
-    format: "esm",
     minify: true,
-    naming: { entry: "chat.js", asset: "[name].[ext]" },
+    naming: "chat.js",
   })
   if (!bundle.success) {
     for (const message of bundle.logs) console.error(message)
@@ -124,31 +121,22 @@ async function main() {
   // exist. Run `bun run dev` in `packages/react` to keep it fresh while editing
   // the library itself.
   console.log("web: building @gpuix/react")
-  await run({ command: "bun", args: ["run", "build"], cwd: path.join(ROOT, "packages", "react") })
+  await run({ command: "npm", args: ["run", "build"], cwd: path.join(ROOT, "packages", "react") })
 
   if (production) {
     await buildProduction()
     return
   }
 
-  const routes: Record<string, unknown> = {}
-  for (const example of EXAMPLES) {
-    routes[example.document] = example.page
-    routes[example.path] = async (_request: Request, self: { url: string }) => {
-      const bundled = await fetch(new URL(example.document, self.url))
-      const headers = new Headers(bundled.headers)
-      for (const [key, value] of Object.entries(ISOLATION_HEADERS)) {
-        headers.set(key, value)
-      }
-      return new Response(bundled.body, { status: bundled.status, headers })
-    }
-  }
-
-  const server = Bun.serve({
-    port: Number(process.env.PORT || 4173),
-    routes: routes as Parameters<typeof Bun.serve>[0]["routes"],
-    development: { hmr: true, console: true },
-  })
+  const routes = EXAMPLES.map((example) => ({
+    path: example.path,
+    headers: ISOLATION_HEADERS,
+    handler: (_req: unknown, res: { setHeader: (k: string, v: string) => void; end: (s: string) => void }) => {
+      res.setHeader("Content-Type", "text/html; charset=utf-8")
+      res.end(fs.readFileSync(path.join(ROOT, example.page), "utf8"))
+    },
+  }))
+  const server = await serveHttp(Number(process.env.PORT || 4173), routes)
   for (const example of EXAMPLES) {
     console.log(`web: ${new URL(example.path, server.url)}`)
   }

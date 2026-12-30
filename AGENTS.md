@@ -52,7 +52,7 @@ can break an app that already registered that name.
 Other crates compile against the public custom element API: `CustomElement`,
 `CustomRenderContext`, `custom_surface`, `register_custom_element`, and
 `EventPayload`. After you change any of them, run
-`cd example-rust-native-element && bun run test`.
+`cd example-rust-native-element && npm run test`.
 
 ## Built-in components follow Base UI
 
@@ -379,28 +379,28 @@ There is no hot reload and there cannot be: `require()` of a `.node` calls
 `process.dlopen`, Node has no unload, and the event loop, GPU device, window and
 selection registry all live in thread-locals of the loaded library.
 
-Use `bun run dev` (see `scripts/dev.ts`). It watches `packages/native/src`,
+Use `npm run dev` (see `scripts/dev.ts`). It watches `packages/native/src`,
 rebuilds, and re-renders the screenshot tests. **A Rust edit reaches fresh PNGs
 in about 4 seconds.** Prefer screenshot mode over `--app`: PNGs in
 `packages/react/screenshots/` can be read by an agent, a live window cannot.
 
-**Never ship or start the app on a debug native build.** `bun run build:debug`
+**Never ship or start the app on a debug native build.** `npm run build:debug`
 and `cargo build` without `--release` produce an unoptimized `.node`. GPUI
 paint is then many times slower, and that looks like an app bug. Always use
-`bun run build` in `packages/native` (release). Use `build:debug` only when
+`npm run build` in `packages/native` (release). Use `build:debug` only when
 the user asks, or when a debug-only tool (lldb, sanitizers) cannot run on
 release. After any debug build, rebuild release before starting `chat.tsx`
 or judging frame time.
 
 ## Two Bun modes, only one of them refreshes React
 
-`bun --hot chat.tsx` is the **runtime**. It re-evaluates the module graph in the
+`scriptc run chat.tsx` is the **runtime**. It re-evaluates the module graph in the
 same process, so `render()` finds its window on `globalThis.__gpuixRenderHost`
 and remounts. There is no bundler, so there is no Fast Refresh transform and no
 `import.meta.hot`. Every save loses `useState`. Tracked upstream as
-[oven-sh/bun#40179](https://github.com/oven-sh/bun/issues/40179).
+[oven-sh/node#40179](https://github.com/oven-sh/node/issues/40179).
 
-`bun scripts/web.ts` is the **bundler dev server**. Bun applies the Fast Refresh
+`node scripts/web.ts` is the **bundler dev server**. Bun applies the Fast Refresh
 transform and its HMR runtime calls `refreshRuntime.injectIntoGlobalHook(window)`,
 which is the only thing our reconciler needs: `injectIntoDevTools()` in
 `reconciler.ts` hands the hook `scheduleRefresh` and `setRefreshHandler`, and
@@ -423,7 +423,7 @@ self-accepted for Fast Refresh. The callback then remounts on top of a
 successful refresh and wipes every hook. This looks exactly like Fast Refresh
 being broken, and it is not.
 
-**Never run `bun run clean` in `packages/react` while the web dev server is up.**
+**Never run `npm run clean` in `packages/react` while the web dev server is up.**
 That folder is inside the dev server's module graph, so removing it under a
 running server permanently corrupts the registry: every page load then fails
 with `Failed to load bundled module 'packages/react/dist/index.js'`, even after
@@ -512,8 +512,8 @@ those handlers moved into GPUI actions first.
 (`Quit`, `Hide`, `HideOthers`, `ShowAll`) are `cx.on_action` globals.
 
 Two things real AppKit decides for you. The **title of the application menu is
-the executable name**, not the `Menu` name you pass, so `bun app.tsx` shows
-`bun`; only a `.app` bundle changes it. And the menu named `Window` is handed to
+the executable name**, not the `Menu` name you pass, so `node app.tsx` shows
+`node`; only a `.app` bundle changes it. And the menu named `Window` is handed to
 `setWindowsMenu:`, which prepends AppKit's own tiling items, `Enter Full Screen`
 included. Do not add that item yourself.
 
@@ -691,7 +691,7 @@ which is exactly what a filter does.
 Keep chrome state out of the component that maps the list. `memo(Transcript)`
 so a sidebar click or composer keystroke does not remap every row. A 5k-row
 chat paid 250ms per click before that. Profile that path with
-`INTERACT=1 bun profile-chat-scroll.tsx`. Do not treat a fast wheel flush as
+`INTERACT=1 node profile-chat-scroll.tsx`. Do not treat a fast wheel flush as
 proof that chrome updates are cheap.
 
 ## Profiling and optimizing
@@ -737,8 +737,8 @@ console.log(`mount ${(performance.now() - start).toFixed(1)}ms`)
 
 ```bash
 cd examples
-MOUNT_ONLY=1 bun --cpu-prof --cpu-prof-dir=../tmp/cpu-profiles profile-chat-scroll.tsx
-INTERACT=1 bun profile-chat-scroll.tsx
+MOUNT_ONLY=1 node --cpu-prof --cpu-prof-dir=../tmp/cpu-profiles profile-chat-scroll.tsx
+INTERACT=1 node profile-chat-scroll.tsx
 npx profano ../tmp/cpu-profiles/CPU.*.cpuprofile -n 30
 npx profano ../tmp/cpu-profiles/CPU.*.cpuprofile --sort total -n 20
 ```
@@ -766,12 +766,12 @@ queue.push(['setCustomProp', id, 'side', 'top'])
 ```
 
 After a JS reconciler change, **build `@gpuix/react`**. `examples/` and
-`bun --hot chat.tsx` load `packages/react/dist`, not `src`. packages/react
+`scriptc run chat.tsx` load `packages/react/dist`, not `src`. packages/react
 vitest uses `src`. You will think the fix works in one suite and fail in the
 app.
 
 ```bash
-cd packages/react && bun run build
+cd packages/react && npm run build
 ```
 
 ### Scroll / paint
@@ -790,10 +790,10 @@ Do not flatten the frame loop to hide fat rows. Flatten the rows
 
 ### Native
 
-For Rust time, `sample` the bun/node pid, or `samply`. GPUI also has
+For Rust time, `sample` the node/node pid, or `samply`. GPUI also has
 `ZED_MEASUREMENTS=1`. That is Zed's frame log, not our overlay.
 
-A `.node` cannot unload. After a native rebuild, restart the app. `bun --hot`
+A `.node` cannot unload. After a native rebuild, restart the app. `scriptc run`
 only remounts React.
 
 ### Mutation wire format and tree memory
@@ -804,7 +804,7 @@ measures both halves on the real `ChatApp` queue, and the answer is that the
 codec is the **smallest** lever.
 
 ```bash
-cd examples && TURNS=10000 SAFE_MDX=1 bun run bench:serde
+cd examples && TURNS=10000 SAFE_MDX=1 npm run bench:serde
 cd packages/native && cargo run --release --example bench_serde
 ```
 
@@ -889,14 +889,14 @@ shaped that way.
 
 ## Auto-generated files (do NOT edit manually)
 
-The following files in `packages/native/` are auto-generated by napi-rs during `bun run build`. Never edit them by hand — they are regenerated from the Rust `#[napi]` annotations every build:
+The following files in `packages/native/` are auto-generated by napi-rs during `npm run build`. Never edit them by hand — they are regenerated from the Rust `#[napi]` annotations every build:
 
 - `packages/native/index.d.ts` — TypeScript type declarations
 - `packages/native/index.js` — ESM Node.js loader/binding glue
 - `packages/native/index.cjs` — Hermes CommonJS loader/binding glue
 - `packages/native/*.node` — compiled native binary
 
-To update the TypeScript API surface, edit the Rust source files in `packages/native/src/` (add/modify `#[napi]` structs, methods, functions), then run `bun run build` in `packages/native` to regenerate.
+To update the TypeScript API surface, edit the Rust source files in `packages/native/src/` (add/modify `#[napi]` structs, methods, functions), then run `npm run build` in `packages/native` to regenerate.
 
 ## Changesets
 
@@ -909,8 +909,8 @@ Load the `changesets` skill for format and rules. If the change fixes a GitHub i
 **Never publish from a local machine.** CI is the only release path.
 
 Exception: `disktree` ships `tsc` output and no binary, so publish it
-locally with `bun publish` in `disktree/` from a clean checkout of `main`.
-`prepublishOnly` wipes `dist/` and rebuilds; run `bun run test` first. Before you publish, check that
+locally with `node publish` in `disktree/` from a clean checkout of `main`.
+`prepublishOnly` wipes `dist/` and rebuilds; run `npm run test` first. Before you publish, check that
 the `@gpuix/native` and `@gpuix/react` versions in the repo are already on npm,
 because `workspace:^` becomes a range on those versions.
 
@@ -935,7 +935,7 @@ Every extra target is a full gpui build, and gpui is most of the wall clock here
 same set.** A target in one and not the other means the published loader looks for
 a platform package that CI never built. Add a target back when someone asks for it.
 
-Each build job also compiles `examples/chat.tsx` with `bun build --compile` against
+Each build job also compiles `examples/chat.tsx` with `scriptc build --release --strip` against
 that target's `.node`. A release asset is served as raw bytes, so a download loses
 the executable bit and, on macOS and Linux, arrives with no extension. The job packs
 those two into `example-chat-<target>.tar.gz`, which keeps the mode and names itself.
@@ -954,7 +954,7 @@ cannot resolve native.
 `@gpuix/cli` publishes independently. It resolves the latest published React
 version when `gpuix new` runs, so it has no package dependency on this sequence.
 
-A local `npm publish` / `bun publish` would ship only the host binary and break every other platform. `prepublishOnly` exits if `CI` is unset.
+A local `npm publish` / `node publish` would ship only the host binary and break every other platform. `prepublishOnly` exits if `CI` is unset.
 
 ### Create the GitHub release before CI gets to the publish job
 
@@ -996,7 +996,7 @@ gh release create '@gpuix/solid@0.5.0' --title '@gpuix/solid@0.5.0' \
    example, so it is stale until you deploy:
 
 ```bash
-cd website && bun run deploy:prod
+cd website && npm run deploy:prod
 ```
 
 **Each adapter gets its own GitHub release**, because a Solid user never installs
@@ -1165,7 +1165,7 @@ xcodebuild -downloadComponent MetalToolchain
 2. Resolve any embedded `gpui_macos` conflicts in a new commit; do not rewrite history.
 3. Fast-forward the `zed/` submodule to the updated `gpuix` branch.
 4. Match `rust-toolchain.toml` to `zed/rust-toolchain.toml`.
-5. Run `cargo check --all-targets`, `bun run build`, and the test suites.
+5. Run `cargo check --all-targets`, `npm run build`, and the test suites.
 
 ### Search Zed before you touch GPUI
 
@@ -1352,10 +1352,10 @@ belong in README. This list is only the remaining engineering work.
 
 - [x] **Window resize** - `resizeWindow` maps to GPUI's `Window::resize`
 - [ ] **Multiple windows** - Support multiple GPUI windows
-- [x] **JS remount** - `render()` plus `bun --hot` remounts the React tree on the same window
-- [x] **React Refresh in the browser** - `bun run web` keeps `useState` across saves
-- [ ] **React Refresh on desktop** - `bun --hot` is the runtime, not the bundler, so it runs no Fast Refresh transform. Tracked as [oven-sh/bun#40179](https://github.com/oven-sh/bun/issues/40179)
-- [ ] **Native hot reload** - cannot unload a `.node`. `bun run dev` rebuilds and restarts
+- [x] **JS remount** - `render()` plus `scriptc run` remounts the React tree on the same window
+- [x] **React Refresh in the browser** - `npm run web` keeps `useState` across saves
+- [ ] **React Refresh on desktop** - `scriptc run` is the runtime, not the bundler, so it runs no Fast Refresh transform. Tracked as [oven-sh/node#40179](https://github.com/oven-sh/node/issues/40179)
+- [ ] **Native hot reload** - cannot unload a `.node`. `npm run dev` rebuilds and restarts
 - [ ] **DevTools** - React DevTools integration
 - [ ] **Animations** - Interpolated style transitions
 
@@ -1368,25 +1368,25 @@ belong in README. This list is only the remaining engineering work.
 cd packages/native && cargo test --lib
 
 # React reconciler + GPU-backed test renderer
-cd packages/react && bun run test
+cd packages/react && npm run test
 
 # Example app tests
-cd examples && bun run test
+cd examples && npm run test
 
 # Starter todo app, driven through the automation client
-cd example-app && bun run test
+cd example-app && npm run test
 
 # A separate crate registers <rust-greeting> via register_custom_element.
 # Builds its own addon with cargo, then loads it with NAPI_RS_NATIVE_LIBRARY_PATH
-cd example-rust-native-element && bun run test
+cd example-rust-native-element && npm run test
 
 # Chat and timeline draw / chrome regressions (excluded from the default run)
-cd examples && bun run test:perf
+cd examples && npm run test:perf
 
 # macOS CPU clamp. E-cores, not Chrome 6x. Do not set in CI.
-THROTTLE=utility bun run test:perf
-THROTTLE=utility bun profile-chat-scroll.tsx
-THROTTLE=utility bun --hot chat.tsx
+THROTTLE=utility npm run test:perf
+THROTTLE=utility node profile-chat-scroll.tsx
+THROTTLE=utility scriptc run chat.tsx
 ```
 
 `examples/chat.perf.test.tsx` and `examples/timeline.perf.test.tsx` are the
@@ -1403,7 +1403,7 @@ machine. `taskpolicy -c` only works at launch. The vitest config wraps the main
 process so workers inherit the clamp. A throttled run **logs** numbers and
 skips the default budgets. Those budgets are for an unclamped M-series CPU.
 
-Use `bun run test`, not `bun test`. The suites are vitest, so `bun test` picks the
+Use `npm run test`, not `vitest run`. The suites are vitest, so `vitest run` picks the
 wrong runner and fails on the `vitest` imports.
 
 ### Asserting on native elements
@@ -1423,7 +1423,7 @@ can be inspected after a run.
 ### Integration Test
 
 ```bash
-cd examples && GPUIX_BACKGROUND=1 bun --hot chat.tsx
+cd examples && GPUIX_BACKGROUND=1 scriptc run chat.tsx
 ```
 
 Use tuistory for the long-running process. Do not use `tsx` or raw `tmux`.
@@ -1434,9 +1434,9 @@ work. Linux currently ignores `focus`.
 ### Drive the live window
 
 When the user asks to **open an example so they can look**, start
-`bun --hot <file>.tsx` and **leave that session running**. A save remounts
+`scriptc run <file>.tsx` and **leave that session running**. A save remounts
 React on the same window. Do not relaunch without `--hot`. Do not kill the
-session after a screenshot. `bun --hot` still drops `useState` on save; that
+session after a screenshot. `scriptc run` still drops `useState` on save; that
 is the desktop remount path, not Fast Refresh.
 
 **Do not use `usecomputer`, `screencapture`, or desktop clicks.** GPUIX has a
@@ -1467,7 +1467,7 @@ the desktop window to become active.
 import { launch } from '@gpuix/react/automation'
 
 const app = await launch({
-  command: 'bun',
+  command: 'node',
   args: ['chat.tsx'],
   cwd: 'examples',
   env: { GPUIX_BACKGROUND: '1' },
@@ -1511,12 +1511,12 @@ If remorses says OK, follow the rest of this file and these rules.
 
 **Do not**
 
-- Edit auto-generated files: `packages/native/index.d.ts`, `packages/native/index.js`, `packages/native/*.node`. Change the Rust `#[napi]` source and run `bun run build` in `packages/native`
+- Edit auto-generated files: `packages/native/index.d.ts`, `packages/native/index.js`, `packages/native/*.node`. Change the Rust `#[napi]` source and run `npm run build` in `packages/native`
 - Edit `CHANGELOG.md` or bump `package.json` version by hand
 - Publish from a local machine. CI is the only release path
 - Branch, commit, or reset the `zed/` submodule in this checkout. Do not open a Zed PR from here
-- Ship or start the app on a debug native build. Use `bun run build` in `packages/native` (release)
-- Use `bun test`. The suites are Vitest. Use `bun run test`
+- Ship or start the app on a debug native build. Use `npm run build` in `packages/native` (release)
+- Use `vitest run`. The suites are Vitest. Use `npm run test`
 
 **Must**
 

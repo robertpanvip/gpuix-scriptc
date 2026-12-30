@@ -18,3 +18,8 @@ examples/AppIcon.icns
 tmp-icons/
 # Test output churns every run; the curated set the README links to lives in
 # docs/images and is regenerated with `bun scripts/screenshots.ts`.
+
+# Native FFI static archives are built per target by packages/native-ffi/build.sh
+packages/native-ffi/libgpuix_ffi.a
+packages/native-ffi/libgpuix_ffi.lib
+packages/native-ffi/*.o

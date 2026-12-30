@@ -11,21 +11,22 @@
     "disktree"
   ],
   "scripts": {
-    "build": "bun run build:native && bun run build:react && bun run build:solid",
-    "build:native": "cd packages/native && bun run build",
-    "build:react": "cd packages/react && bun run build",
-    "build:solid": "cd packages/solid && bun run build",
-    "example:counter": "cd examples && bun --hot counter.tsx",
-    "dev": "bun scripts/dev.ts",
-    "web": "bun scripts/web.ts",
-    "web:wasm": "bun scripts/web.ts --build-only"
+    "build": "npm run build:native && npm run build:react && npm run build:solid",
+    "build:native": "cd packages/native && npm run build",
+    "build:react": "cd packages/react && npm run build",
+    "build:solid": "cd packages/solid && npm run build",
+    "example:counter": "cd examples && scriptc run counter.tsx",
+    "dev": "npx tsx scripts/dev.ts",
+    "web": "npx tsx scripts/web.ts",
+    "web:wasm": "npx tsx scripts/web.ts --build-only"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.0",
     "react-refresh": "^0.18.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.3.0",
-    "vitest": "^4.0.18"
+    "typescript": "^7.1.2",
+    "vitest": "^4.0.18",
+    "@types/node": "^25.3.3",
+    "esbuild": "^0.25.0"
   },
   "dependencies": {
     "react": "^19.2.4",

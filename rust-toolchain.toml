@@ -1,4 +1,4 @@
 [toolchain]
-# must match zed's rust-toolchain.toml for the pinned gpui revision
-channel = "1.97.1"
+# gpui 0.3.0 from crates.io tracks latest stable Rust; trim_prefix_suffix stabilized in 1.101.0
+channel = "1.101.0"
 profile = "minimal"

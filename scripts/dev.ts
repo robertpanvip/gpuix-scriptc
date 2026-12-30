@@ -83,7 +83,7 @@ async function main() {
 
   const startApp = (script: string) => {
     app?.kill("SIGTERM")
-    app = spawn("bun", ["run", script], {
+    app = spawn("npm", ["run", script], {
       cwd: path.join(ROOT, "examples"),
       stdio: "inherit",
     })
@@ -99,7 +99,7 @@ async function main() {
     try {
       const started = Date.now()
       log("building native…")
-      const built = await run("bun", ["run", "build:debug"], path.join(ROOT, "packages", "native"))
+      const built = await run("npm", ["run", "build:debug"], path.join(ROOT, "packages", "native"))
       if (built !== 0) {
         log("build failed, waiting for the next change")
         return
@@ -112,7 +112,7 @@ async function main() {
         startApp(mode.script)
       } else {
         log(`rendering "${mode.pattern}" screenshots`)
-        await run("bun", ["run", "test", mode.pattern], path.join(ROOT, "packages", "react"))
+        await run("npm", ["run", "test", "--", mode.pattern], path.join(ROOT, "packages", "react"))
         log(`screenshots in ${path.relative(ROOT, SHOTS)}`)
       }
     } finally {

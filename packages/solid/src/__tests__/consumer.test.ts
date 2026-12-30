@@ -1,23 +1,25 @@
-import { afterAll, describe, expect, it } from "bun:test"
+import { afterAll, describe, expect, it } from "vitest"
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import * as esbuild from "esbuild"
 import solidPlugin from "../bun-plugin.js"
 import { hasNativeTestRenderer } from "../testing.js"
 
-const fixture = join(import.meta.dir, "../../fixtures/consumer")
-const workspace = resolve(import.meta.dir, "../../../..")
+const here = dirname(fileURLToPath(import.meta.url))
+const fixture = join(here, "../../fixtures/consumer")
+const workspace = resolve(here, "../../../..")
 const temp = mkdtempSync(join(tmpdir(), "gpuix-solid-consumer-"))
 
 afterAll(() => rmSync(temp, { recursive: true, force: true }))
 
 function run(command: string[], cwd: string, env?: Record<string, string>) {
-  return Bun.spawnSync({
-    cmd: command,
+  return spawnSync(command[0]!, command.slice(1), {
     cwd,
     env: { ...process.env, ...env },
-    stdout: "pipe",
-    stderr: "pipe",
+    encoding: "utf8",
   })
 }
 
@@ -31,31 +33,26 @@ function nativeBindingPath(): string {
 }
 
 describe("Solid package consumer", () => {
-  // The fixture renders through createTestRoot(), which is macOS and Windows only.
-  it.skipIf(!hasNativeTestRenderer)("runs imported TSX through the bunfig preload", () => {
-    const result = Bun.spawnSync({
-      cmd: ["bun", "main.tsx"],
-      cwd: fixture,
-      stdout: "pipe",
-      stderr: "pipe",
-    })
-    expect(result.exitCode, result.stderr.toString()).toBe(0)
-    expect(result.stdout.toString()).toContain("consumer 2")
+  it.skipIf(!hasNativeTestRenderer)("runs imported TSX through the esbuild plugin", () => {
+    const result = run(["node", "--import", "tsx", "main.tsx"], fixture)
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain("consumer 2")
   })
 
-  it("builds TSX with the exported Bun plugin", async () => {
-    const result = await Bun.build({
-      entrypoints: [join(fixture, "build-entry.tsx")],
-      target: "bun",
+  it("builds TSX with the exported esbuild plugin", async () => {
+    const result = await esbuild.build({
+      entryPoints: [join(fixture, "build-entry.tsx")],
+      bundle: true,
+      platform: "node",
+      format: "esm",
       plugins: [solidPlugin],
       write: false,
     })
-    expect(result.success, result.logs.join("\n")).toBe(true)
-    expect(await result.outputs[0]!.text()).toContain("built with plugin")
+    const output = new TextDecoder().decode(result.outputFiles[0]!.contents)
+    expect(output).toContain("built with plugin")
   })
 
-  // The fixture renders through createTestRoot(), which is macOS and Windows only.
-  it.skipIf(!hasNativeTestRenderer)("runs the preload and build plugin from installed tarballs", () => {
+  it.skipIf(!hasNativeTestRenderer)("runs the build plugin from installed tarballs", () => {
     const nativeTarball = "gpuix-native.tgz"
     const solidTarball = "gpuix-solid.tgz"
     for (const [packageDirectory, filename] of [
@@ -63,15 +60,11 @@ describe("Solid package consumer", () => {
       [join(workspace, "packages/solid"), solidTarball],
     ]) {
       const packed = run([
-        "bun",
-        "pm",
-        "pack",
-        "--filename",
-        join(temp, filename),
-        "--ignore-scripts",
-        "--quiet",
+        "npm", "pack", "--pack-destination", temp, "--ignore-scripts", "--silent",
       ], packageDirectory)
-      expect(packed.exitCode, packed.stderr.toString()).toBe(0)
+      expect(packed.status, packed.stderr).toBe(0)
+      const produced = packed.stdout.trim().split("\n").pop()!.trim()
+      if (produced !== join(temp, filename)) cpSync(produced, join(temp, filename))
     }
 
     writeFileSync(join(temp, "package.json"), JSON.stringify({
@@ -87,27 +80,20 @@ describe("Solid package consumer", () => {
       },
     }))
     for (const filename of [
-      "build-entry.tsx",
-      "build.ts",
-      "bunfig.toml",
-      "main.tsx",
-      "tsconfig.json",
-      "view.tsx",
+      "build-entry.tsx", "build.ts", "main.tsx", "tsconfig.json", "view.tsx",
     ]) {
       cpSync(join(fixture, filename), join(temp, filename))
     }
 
-    const installed = run(["bun", "install", "--ignore-scripts"], temp)
-    expect(installed.exitCode, installed.stderr.toString()).toBe(0)
-    const env = {
-      NAPI_RS_NATIVE_LIBRARY_PATH: nativeBindingPath(),
-    }
-    const executed = run(["bun", "main.tsx"], temp, env)
-    expect(executed.exitCode, executed.stderr.toString()).toBe(0)
-    expect(executed.stdout.toString()).toContain("consumer 2")
+    const installed = run(["npm", "install", "--ignore-scripts"], temp)
+    expect(installed.status, installed.stderr).toBe(0)
+    const env = { NAPI_RS_NATIVE_LIBRARY_PATH: nativeBindingPath() }
+    const executed = run(["node", "--import", "tsx", "main.tsx"], temp, env)
+    expect(executed.status, executed.stderr).toBe(0)
+    expect(executed.stdout).toContain("consumer 2")
 
-    const built = run(["bun", "build.ts"], temp, env)
-    expect(built.exitCode, built.stderr.toString()).toBe(0)
-    expect(built.stdout.toString()).toContain("build plugin ok")
+    const built = run(["node", "--import", "tsx", "build.ts"], temp, env)
+    expect(built.status, built.stderr).toBe(0)
+    expect(built.stdout).toContain("build plugin ok")
   }, 30_000)
 })

@@ -52,7 +52,7 @@ describe("frame loop", () => {
         "console.log(JSON.stringify({ wakes }))",
         "process.exit(0)",
       ].join("\n")
-      for (const command of ["bun", "node"]) {
+      for (const command of ["node"]) {
         const result = spawnSync(command, ["--input-type=module", "-e", script], {
           encoding: "utf8",
           timeout: 5_000,
@@ -99,7 +99,7 @@ describe("frame loop", () => {
         "console.log(JSON.stringify({ ticks, clears, elapsedMs: performance.now() - started }))",
         "process.exit(0)",
       ].join("\n")
-      const result = spawnSync("bun", ["-e", script], {
+      const result = spawnSync("node", ["-e", script], {
         encoding: "utf8",
         timeout: 5_000,
       })
@@ -275,7 +275,7 @@ describe("frame loop", () => {
       "  process.exit(0)",
       "}, 40)",
     ].join("\n")
-    const result = spawnSync("bun", ["-e", script], {
+    const result = spawnSync("node", ["-e", script], {
       encoding: "utf8",
       timeout: 3_000,
     })

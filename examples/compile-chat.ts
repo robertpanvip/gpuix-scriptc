@@ -1,3 +1,4 @@
+import { compileNative } from '../scripts/node-compat.ts'
 /**
  * Compile the GPUIX chat example into a standalone Bun binary.
  * On macOS also wraps it in a .app so Finder and Dock can show a custom icon.
@@ -69,12 +70,12 @@ async function buildIcons(): Promise<void> {
   }
 
   log(`building icons from ${path.relative(ROOT, SVG)}`)
-  const svg = (await Bun.file(SVG).text()).replace(
+  const svg = (await readFile(SVG, 'utf8')).replace(
     'fill="currentColor"',
     'fill="#ffffff"',
   )
   const whiteSvg = path.join(DIST, 'app-icon.svg')
-  await Bun.write(whiteSvg, svg)
+  await writeFile(whiteSvg, svg)
 
   run('rsvg-convert', [
     '-w',
@@ -149,17 +150,11 @@ async function compileBinary(): Promise<void> {
     }
   }
 
-  const result = await Bun.build({
-    entrypoints: [path.join(ROOT, 'chat.tsx')],
-    compile,
-    minify: true,
-  })
-  if (!result.success) {
-    for (const message of result.logs) console.error(message)
-    throw new Error('bun build --compile failed')
-  }
-  const output = result.outputs[0]?.path ?? BINARY
-  log(`wrote ${path.relative(ROOT, output)}`)
+  // scriptc replaces bun build --compile; platform icon/metadata bundling is
+  // handled by an external packaging step.
+  const rc = await compileNative(path.join(ROOT, 'chat.tsx'), BINARY)
+  if (rc !== 0) throw new Error('scriptc build failed')
+  log(`wrote ${path.relative(ROOT, BINARY)}`)
 }
 
 function wrapMacApp(): void {

@@ -1228,9 +1228,7 @@ export function MailApp() {
 }
 
 const isEntryPoint =
-  typeof Bun !== 'undefined'
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof process !== 'undefined' && process.argv[1]?.endsWith('mail.tsx')
+  typeof process !== 'undefined' && process.argv[1]?.endsWith('mail.tsx')
 
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()

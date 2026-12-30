@@ -15,7 +15,7 @@
     "jsx": "preserve",
     "jsxImportSource": "@gpuix/solid",
     "lib": ["ES2022", "DOM"],
-    "types": ["bun", "node"]
+    "types": ["node"]
   },
   "include": ["src/**/*"],
   "exclude": ["src/__tests__", "dist"]

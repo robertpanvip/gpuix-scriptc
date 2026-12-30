@@ -27,7 +27,7 @@ things GPUIX is missing: **cross-element text selection**, **Tree-sitter syntax 
 a **streaming markdown renderer**, and a **virtualized unified diff viewer**.
 
 A local copy is at `tmp/comet/` (gitignored). Fetch it again with
-`bunx opensrc path zeronsh/comet`.
+`npx opensrc path zeronsh/comet`.
 
 ## Answer to the core question
 

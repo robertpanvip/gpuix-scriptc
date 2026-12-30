@@ -890,9 +890,7 @@ function App() {
 // Only runs when executed directly (not when imported by tests).
 
 const isEntryPoint =
-  typeof Bun !== "undefined"
-    ? Bun.main === import.meta.path
-    : process.argv[1]?.endsWith("diff.tsx") || process.argv[1]?.endsWith("diff.js")
+  process.argv[1]?.endsWith("diff.tsx") || process.argv[1]?.endsWith("diff.js")
 
 if (isEntryPoint) {
   render(<App />, {

@@ -13,7 +13,7 @@ React CJS bundle  ►  hermes-node  ►  process.dlopen  ►  @gpuix/native  ►
 Needs a **locally rebuilt** `hermes-node`. The v0.0.2 macOS release cannot load any `.node` addon. See [NAPI blocking issues](#napi-blocking-issues).
 
 ```bash
-bun hermes/build.ts
+node hermes/build.ts
 GPUIX_BACKGROUND=1 hermes-node --no-compile-cache hermes/app.cjs
 ```
 

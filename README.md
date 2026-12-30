@@ -18,9 +18,9 @@ Create an app from the official example. The command downloads only
 native build, or Rust toolchain.
 
 ```bash
-bunx @gpuix/cli new my-app
+npx @gpuix/cli new my-app
 cd my-app
-bun run dev
+npm run dev
 ```
 
 `@gpuix/react` pulls the native renderer for your platform. Edit `app.tsx` and
@@ -34,8 +34,8 @@ Using Solid 1 instead? Start with the [Solid quick start](#solid-quick-start).
 Install the packages directly when you do not want the example app:
 
 ```bash
-bun add --exact @gpuix/react @gpuix/native react
-bun add -d @types/react typescript
+node add --exact @gpuix/react @gpuix/native react
+node add -d @types/react typescript
 ```
 
 **Pin your adapter and `@gpuix/native` to the same exact version.** GPUIX is
@@ -105,10 +105,10 @@ render(<App />, { title: 'My App', width: 800, height: 600 })
 ### 3. Run it
 
 ```bash
-bun --hot app.tsx
+scriptc run app.tsx
 ```
 
-For hot reload during development, use `bun --hot` rather than plain `bun`.
+For hot reload during development, use `scriptc run` rather than plain `node`.
 A save then remounts React on the same window instead of opening a second one.
 
 Bun is not required to run the renderer. GPUIX uses Node-API native bindings,
@@ -120,7 +120,7 @@ Bun-specific; running an app on Node.js does not provide Bun's hot reload.
 ### 4. Ship a binary
 
 ```bash
-bun build --compile app.tsx --outfile dist/app
+scriptc build --release --strip app.tsx --outfile dist/app
 ./dist/app
 ```
 
@@ -269,7 +269,7 @@ replaces an asset if CI retries. Do **not** upload a feed JSON.
 
 ```bash
 # macOS
-bun build --compile app.tsx --outfile dist/app
+scriptc build --release --strip app.tsx --outfile dist/app
 cargo packager --release --config packager.json
 gh release upload v0.1.0 \
   "bundle/My App.app.tar.gz" \
@@ -277,7 +277,7 @@ gh release upload v0.1.0 \
   --clobber
 
 # Linux
-bun build --compile app.tsx --outfile dist/app
+scriptc build --release --strip app.tsx --outfile dist/app
 cargo packager --release --config packager.json
 gh release upload v0.1.0 \
   bundle/app_0.1.0_x86_64.AppImage \
@@ -285,7 +285,7 @@ gh release upload v0.1.0 \
   --clobber
 
 # Windows
-bun build --compile app.tsx --outfile dist/app.exe
+scriptc build --release --strip app.tsx --outfile dist/app.exe
 cargo packager --release --config packager.json
 gh release upload v0.1.0 \
   bundle/app_0.1.0_x64-setup.exe \
@@ -338,7 +338,7 @@ installer if you need that path.
 
 [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) is a complete todo app in one file, with `dev`,
 `build`, `web:dev` and `typecheck` scripts already wired. Create a copy with
-`bunx @gpuix/cli new my-app`.
+`npx @gpuix/cli new my-app`.
 
 ![The GPUIX todo example app](./docs/images/todo-app.png)
 
@@ -347,7 +347,7 @@ installer if you need that path.
 Install completions for the `gpuix` command:
 
 ```bash
-bun add -g @gpuix/cli
+node add -g @gpuix/cli
 gpuix completions install
 ```
 
@@ -355,20 +355,20 @@ gpuix completions install
 
 | Example | Run | What it shows |
 |---|---|---|
-| **todo** | `bun run dev` in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) | The starting point: one file, a `<virtual-list>`, a native `<input>`, and an animated sidebar |
-| **blurred window** | `bun run blurred-window` | A macOS frosted-glass surface using GPUI's native vibrancy backdrop and transparent titlebar |
-| **chat** | `bun --hot chat.tsx` | A GPUIX app: transparent titlebar, animated sidebar, per-thread transcripts, demo replies, composer, `<markdown>` |
-| **timeline** | `bun --hot timeline.tsx` | A video-editor timeline: clip dragging, edge trimming with snapping, playhead scrubbing, marquee selection, zoom under the pointer, and a two-axis pan with a frozen ruler and track column |
-| **mail** | `bun --hot mail.tsx` | A Superhuman-style mail client: three panes, thread list, and a Framer newsletter |
-| **video player** | `bun --hot video-player.tsx [file-or-url]` | A video player with sound: [Mediabunny](https://mediabunny.dev) decodes through WebCodecs (`@napi-rs/webcodecs`), each frame is uploaded to an `<img>` with `setImagePixels`, and audio plays through `node-web-audio-api`. Play, pause, skip, mute, and a scrubbable seek bar |
+| **todo** | `npm run dev` in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) | The starting point: one file, a `<virtual-list>`, a native `<input>`, and an animated sidebar |
+| **blurred window** | `npm run blurred-window` | A macOS frosted-glass surface using GPUI's native vibrancy backdrop and transparent titlebar |
+| **chat** | `scriptc run chat.tsx` | A GPUIX app: transparent titlebar, animated sidebar, per-thread transcripts, demo replies, composer, `<markdown>` |
+| **timeline** | `scriptc run timeline.tsx` | A video-editor timeline: clip dragging, edge trimming with snapping, playhead scrubbing, marquee selection, zoom under the pointer, and a two-axis pan with a frozen ruler and track column |
+| **mail** | `scriptc run mail.tsx` | A Superhuman-style mail client: three panes, thread list, and a Framer newsletter |
+| **video player** | `scriptc run video-player.tsx [file-or-url]` | A video player with sound: [Mediabunny](https://mediabunny.dev) decodes through WebCodecs (`@napi-rs/webcodecs`), each frame is uploaded to an `<img>` with `setImagePixels`, and audio plays through `node-web-audio-api`. Play, pause, skip, mute, and a scrubbable seek bar |
 | **disktree** | `npx disktree [dir]`, source in [`disktree/`](https://github.com/remorses/gpuix/tree/main/disktree) | A port of [tobi/disktree](https://github.com/tobi/disktree) published to npm: scans a folder or the whole disk on worker threads, draws a translucent treemap on a frosted window, and ranks what could go |
-| **native-text** | `bun --hot native-text.tsx` | The three native text components with a tab switcher |
-| **counter** | `bun --hot counter.tsx` | The smallest possible app: state, events, hover |
-| **diff** | `bun --hot diff.tsx` | A diff viewer composed from `<div>` and `<text>` in JS, for comparison |
-| **web** | `bun run web` from the repository root | The ChatGPT example rendered in a browser canvas with WebGPU |
+| **native-text** | `scriptc run native-text.tsx` | The three native text components with a tab switcher |
+| **counter** | `scriptc run counter.tsx` | The smallest possible app: state, events, hover |
+| **diff** | `scriptc run diff.tsx` | A diff viewer composed from `<div>` and `<text>` in JS, for comparison |
+| **web** | `npm run web` from the repository root | The ChatGPT example rendered in a browser canvas with WebGPU |
 
-The todo app lives in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) and is meant to be copied with `bunx @gpuix/cli new`.
-The rest live in [`examples/`](https://github.com/remorses/gpuix/tree/main/examples). Those `bun --hot` commands need a clone of this repo and a local native build. They will not run against the published packages alone.
+The todo app lives in [`example-app/`](https://github.com/remorses/gpuix/tree/main/example-app) and is meant to be copied with `npx @gpuix/cli new`.
+The rest live in [`examples/`](https://github.com/remorses/gpuix/tree/main/examples). Those `scriptc run` commands need a clone of this repo and a local native build. They will not run against the published packages alone.
 
 Or download a standalone **chat** build from the [GitHub release](https://github.com/remorses/gpuix/releases). No Bun or Rust install is required.
 
@@ -401,7 +401,7 @@ The web build needs nightly Rust and the matching wasm-bindgen CLI:
 ```bash
 rustup toolchain install nightly --component rust-src --target wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.127 --locked
-bun run web
+npm run web
 ```
 
 The generated Wasm uses shared memory, so the page must be cross-origin
@@ -417,16 +417,16 @@ Cross-Origin-Embedder-Policy: require-corp
 their own CORS or `Cross-Origin-Resource-Policy`. Serve the JavaScript and the
 Wasm from the same origin as the document and nothing else is needed.
 
-`bun run web` rebuilds the Wasm only when `packages/native/wasm` is missing.
+`npm run web` rebuilds the Wasm only when `packages/native/wasm` is missing.
 After a Rust change, force it:
 
 ```bash
-bun scripts/web.ts --rebuild
+node scripts/web.ts --rebuild
 ```
 
 #### Hot reload in the browser
 
-`bun run web` serves the example through Bun's frontend dev server, so an edit
+`npm run web` serves the example through Bun's frontend dev server, so an edit
 to `examples/chat.tsx` arrives as a **React Fast Refresh** update. Components
 swap in place and `useState` survives, which means the composer text, the
 sidebar selection, and the scroll position all stay where they were. The GPUI
@@ -582,7 +582,7 @@ together.
 Install Solid and the official Solid adapter:
 
 ```bash
-bun add --exact @gpuix/solid @gpuix/native solid-js
+node add --exact @gpuix/solid @gpuix/native solid-js
 ```
 
 Use Solid's preserved JSX. The preload compiles application `.tsx` and `.jsx`
@@ -628,18 +628,18 @@ render(() => <App />, { title: 'Solid GPUIX', width: 800, height: 600 })
 Run it directly. No wrapper command or Vite configuration is required.
 
 ```bash
-bun app.tsx
-bun --hot app.tsx
+node app.tsx
+scriptc run app.tsx
 ```
 
 For production `Bun.build`, pass the exported plugin:
 
 ```ts
-import solidPlugin from '@gpuix/solid/bun-plugin'
+import solidPlugin from '@gpuix/solid/node-plugin'
 
 await Bun.build({
   entrypoints: ['./app.tsx'],
-  target: 'bun',
+  target: 'node',
   outdir: './dist',
   plugins: [solidPlugin],
 })
@@ -669,26 +669,26 @@ Unix. Windows needs no `chmod` command.
 xcodebuild -downloadComponent MetalToolchain
 
 # Install dependencies
-bun install
+npm install
 
 # Check out the pinned GPUI fork
 git submodule update --init --recursive
 
 # Build native package
 cd packages/native
-bun run build
+npm run build
 
 # Build React package
 cd ../react
-bun run build
+npm run build
 
 # Build Solid package
 cd ../solid
-bun run build
+npm run build
 
 # Run example (use tmux for long-running sessions)
 cd ../../examples
-bun --hot counter.tsx
+scriptc run counter.tsx
 ```
 
 ### Windows ARM64 source builds
@@ -713,21 +713,21 @@ if (!(Test-Path "$llvm\clang.exe")) { throw 'Install the ARM64 Clang tools in Vi
 $env:PATH = "$llvm;$env:PATH"
 
 node -p 'process.arch' # must print arm64
-bun -p 'process.arch'  # must print arm64
+node -p 'process.arch'  # must print arm64
 clang --version
 cmake --version
 
 rustup target add aarch64-pc-windows-msvc
 $env:CARGO_BUILD_TARGET = 'aarch64-pc-windows-msvc'
-bun install
+npm install
 Push-Location packages/native
-bun run build
+npm run build
 Pop-Location
 Push-Location packages/react
-bun run build
+npm run build
 Pop-Location
 Push-Location packages/solid
-bun run build
+npm run build
 Pop-Location
 ```
 
@@ -812,15 +812,15 @@ Apple    <executable>             Window
 ```
 
 **`appName` does not set the title of the application menu.** macOS takes that
-from the executable, so `bun app.tsx` shows `bun` during development and a
-`bun build --compile` binary shows its own file name. Only a real `.app` bundle
+from the executable, so `node app.tsx` shows `node` during development and a
+`scriptc build --release --strip` binary shows its own file name. Only a real `.app` bundle
 changes it. `appName` reaches the items inside the menu, and nothing else.
 
 There is **no Edit menu**, on purpose. A menu key equivalent is consumed by
 AppKit before the window sees the key event, so an Edit menu carrying `⌘C`
 would take the keystroke away from text selection and from `<input>`.
 
-Use **`render()`**, not `createRenderer()`, in the app entry. `bun --hot`
+Use **`render()`**, not `createRenderer()`, in the app entry. `scriptc run`
 re-runs the whole file on save. `createRenderer()` plus `init()` would then
 build a second host. `render()` is idempotent: the first call owns the window,
 later calls only remount React.
@@ -877,7 +877,7 @@ render(<App />, { terminal: true })
 ```
 
 ```bash
-GPUIX_TERMINAL=1 bun app.tsx   # same, without changing the code
+GPUIX_TERMINAL=1 node app.tsx   # same, without changing the code
 ```
 
 ```
@@ -908,7 +908,7 @@ GPUI scene ──► offscreen Metal / wgpu render ──► RGBA in POSIX share
   limit
 - **Clipboard**: copy writes the system clipboard with OSC 52. Paste with the
   terminal's own paste shortcut
-- **Hot reload**: `bun --hot app.tsx` remounts React in the same terminal on
+- **Hot reload**: `scriptc run app.tsx` remounts React in the same terminal on
   save, like it does in a native window
 - **Memory**: slightly less than a native window of the same size, because
   there are no window surfaces. The terminal keeps its own copy of each frame,
@@ -934,7 +934,7 @@ at 1600x960, so expect fewer frames per second on a slow link. tmux is not
 supported.
 
 ```bash
-ssh -t my-server 'GPUIX_TERMINAL=1 bun app.tsx'   # -t: the app needs a tty
+ssh -t my-server 'GPUIX_TERMINAL=1 node app.tsx'   # -t: the app needs a tty
 ```
 
 **VS Code needs one setting.** Its terminal supports kitty graphics since
@@ -1219,8 +1219,8 @@ render(<App />, {
 ```
 
 ```bash
-bun app.tsx                      # you: window comes to the front
-GPUIX_BACKGROUND=1 bun app.tsx   # agent: window opens behind your editor
+node app.tsx                      # you: window comes to the front
+GPUIX_BACKGROUND=1 node app.tsx   # agent: window opens behind your editor
 ```
 
 `launch()` passes `env` straight through, so an agent script sets it once and
@@ -1231,7 +1231,7 @@ you:
 import { launch } from '@gpuix/react/automation'
 
 const app = await launch({
-  command: 'bun',
+  command: 'node',
   args: ['app.tsx'],
   env: { GPUIX_BACKGROUND: '1' },
 })
@@ -1330,8 +1330,8 @@ On macOS, `THROTTLE=utility` restarts the process under `taskpolicy -c utility`.
 
 ```bash
 cd examples
-THROTTLE=utility bun run test:perf
-THROTTLE=utility bun --hot chat.tsx
+THROTTLE=utility npm run test:perf
+THROTTLE=utility scriptc run chat.tsx
 ```
 
 ## Hot reload
@@ -1348,23 +1348,23 @@ function App() {
 render(<App />, { title: 'My App', width: 800, height: 600 })
 ```
 
-Do **not** call `createRenderer()` or `init()` in this file. `bun --hot` re-runs
+Do **not** call `createRenderer()` or `init()` in this file. `scriptc run` re-runs
 the whole entry on save. A second `init()` would open a second window.
 
-### 2. Start the app with `bun --hot`
+### 2. Start the app with `scriptc run`
 
-Prefer **`bun --hot`** over a plain `bun` or `tsx` run. Without `--hot`, a
+Prefer **`scriptc run`** over a plain `node` or `tsx` run. Without `--hot`, a
 save starts a second process. With it, `render()` remounts React on the same
 window.
 
 ```bash
-bun --hot app.tsx
+scriptc run app.tsx
 ```
 
 ### 3. Save the file
 
 ```
-save .tsx  ►  bun re-evaluates the entry  ►  render() remounts React
+save .tsx  ►  node re-evaluates the entry  ►  render() remounts React
                      │
                      ▼
               GpuixRenderer, window, GPU stay
@@ -1379,8 +1379,8 @@ Each save unmounts the React tree and mounts a new one on that same host.
 
 This is a remount, not React Refresh. Keeping hook state needs Bun to inject
 `$RefreshReg$` during `--hot`. That transform exists on
-`bun build --react-fast-refresh` only. Tracked in
-[oven-sh/bun#40179](https://github.com/oven-sh/bun/issues/40179).
+`node build --react-fast-refresh` only. Tracked in
+[oven-sh/node#40179](https://github.com/oven-sh/node/issues/40179).
 
 Native `.node` edits still need a rebuild. See [Developing the Rust side](#developing-the-rust-side).
 
@@ -1401,9 +1401,9 @@ still arrive. Manual callers must also pump when the display link is stopped.
 
 A **runtime throw does not freeze the window.** The frame loop catches errors from
 `tick()`, native event callbacks catch throws from React handlers, and `render()`
-installs `uncaughtException` / `unhandledRejection` listeners so bun stays alive.
+installs `uncaughtException` / `unhandledRejection` listeners so node stays alive.
 The window shows the stack and a **Reload** button that remounts the last
-`render()` tree. Save under `bun --hot` also remounts. The process does not
+`render()` tree. Save under `scriptc run` also remounts. The process does not
 exit.
 
 On **Windows and Linux**, GPUI runs its normal blocking native event loop on one
@@ -1418,7 +1418,7 @@ the full React and example test suites through DirectX on Windows.
 On **Linux**, the native addon enables both Wayland and X11. GPUI selects
 Wayland when `WAYLAND_DISPLAY` is non-empty, otherwise X11 when `DISPLAY` is
 non-empty. To use X11 under XWayland, start the app with
-`env -u WAYLAND_DISPLAY bun app.tsx`. `ZED_HEADLESS` must be unset for a window.
+`env -u WAYLAND_DISPLAY node app.tsx`. `ZED_HEADLESS` must be unset for a window.
 
 > [!IMPORTANT]
 > On macOS, never drive `tick()` from a `setImmediate` loop. That spins at tens of thousands of
@@ -3372,7 +3372,7 @@ it:
 ```bash
 cargo build --release
 cp target/release/libmy_addon.dylib my-addon.node   # .so on Linux, .dll on Windows
-NAPI_RS_NATIVE_LIBRARY_PATH=./my-addon.node bun app.tsx
+NAPI_RS_NATIVE_LIBRARY_PATH=./my-addon.node node app.tsx
 ```
 
 Then declare the element for TypeScript. Solid apps augment
@@ -3667,8 +3667,8 @@ the same as `style.color`.
 
 #### Bun
 
-Use Bun's [`text` loader](https://bun.sh/docs/bundler/loaders#text). The import
-is a string containing the complete SVG, and `bun build` embeds it in the
+Use Bun's [`text` loader](https://node.sh/docs/bundler/loaders#text). The import
+is a string containing the complete SVG, and `node build` embeds it in the
 bundle.
 
 ```tsx
@@ -4352,7 +4352,7 @@ ignored; `console.log` cannot break a message.
 import { launch } from '@gpuix/react/automation'
 
 const app = await launch({
-  command: 'bun',
+  command: 'node',
   args: ['examples/chat.tsx'],
   env: { GPUIX_BACKGROUND: '1' },
 })
@@ -4463,7 +4463,7 @@ diff to every commit. The curated set the README links to lives in
 `docs/images/` and is regenerated with:
 
 ```bash
-bun scripts/screenshots.ts
+node scripts/screenshots.ts
 ```
 
 ## Developing the Rust side
@@ -4482,17 +4482,17 @@ after touching one file:
 |---|---|
 | `cargo check --lib` | 1.5s |
 | `cargo build --lib` | 4.9s |
-| `bun run build:debug` (napi) | ~2s |
+| `npm run build:debug` (napi) | ~2s |
 | One vitest screenshot file | ~2s |
 
-`bun run dev` wires that into a loop: it watches `packages/native/src`,
+`npm run dev` wires that into a loop: it watches `packages/native/src`,
 rebuilds, and re-renders the screenshot tests. **Rust edit to fresh PNGs is
 about 4 seconds.**
 
 ```bash
-bun run dev                      # rebuild, re-render the showcase screenshots
-bun scripts/dev.ts --shots diff  # only tests matching "diff"
-bun scripts/dev.ts --app native-text   # rebuild, restart an example app
+npm run dev                      # rebuild, re-render the showcase screenshots
+node scripts/dev.ts --shots diff  # only tests matching "diff"
+node scripts/dev.ts --app native-text   # rebuild, restart an example app
 ```
 
 Screenshot mode is the better default. Open
@@ -4543,9 +4543,9 @@ The test renderer uses `VisualTestAppContext` with a `TestDispatcher` for determ
 - [x] Debug frame overlay (`debugFrameOverlay` / `setDebugFrameOverlay`)
 - [ ] Canvas element
 - [ ] Multiple windows
-- [x] JS remount under `bun --hot` (`render()` keeps the native window)
-- [ ] React Refresh during `bun --hot` (needs a Bun runtime transform)
-- [ ] Hot reload of the native `.node` addon. `bun run dev` rebuilds and restarts. Native modules cannot unload.
+- [x] JS remount under `scriptc run` (`render()` keeps the native window)
+- [ ] React Refresh during `scriptc run` (needs a Bun runtime transform)
+- [ ] Hot reload of the native `.node` addon. `npm run dev` rebuilds and restarts. Native modules cannot unload.
 - [x] Native `motion.div` transitions with deterministic frame capture
 - [x] `AnimatePresence` exit transitions for `motion.div`
 

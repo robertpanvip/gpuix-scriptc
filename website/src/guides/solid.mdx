@@ -10,7 +10,7 @@ prompt: |
   @/packages/native/js/host-runtime.ts, @/packages/native/js/testing.ts,
   and @/packages/native/js/automation/index.ts.
 
-  Cover install, jsx preserve, bunfig preload, bun-plugin, render,
+  Cover install, jsx preserve, bunfig preload, node-plugin, render,
   createRoot, primitives, motion, Select Combobox Tooltip, testing,
   automation, and every public package export with a usage snippet.
   Do not invent APIs. Match Solid names (Select, not Root).
@@ -38,7 +38,7 @@ Host elements, styles, events, virtual lists, and native text are the same as Re
 Pin **`@gpuix/solid`** and **`@gpuix/native`** to the same exact version. GPUIX is still pre-1.0. Upgrade them together.
 
 ```bash
-bun add --exact @gpuix/solid @gpuix/native solid-js
+node add --exact @gpuix/solid @gpuix/native solid-js
 ```
 
 The peer range is **`solid-js` `>=1.9 <2`**.
@@ -117,41 +117,41 @@ Read signals with **`count()`**. `render` takes a function, not a pre-built elem
 ## Run
 
 ```bash
-bun app.tsx
-bun --hot app.tsx
+node app.tsx
+scriptc run app.tsx
 ```
 
-Use **`bun --hot`** so a save remounts Solid on the same window. `render()` is idempotent. The first call owns the window. Later calls only remount.
+Use **`scriptc run`** so a save remounts Solid on the same window. `render()` is idempotent. The first call owns the window. Later calls only remount.
 
-Do **not** call `createRenderer()` or `init()` in the app entry. `bun --hot` re-runs the file. A second `init()` would open a second window.
+Do **not** call `createRenderer()` or `init()` in the app entry. `scriptc run` re-runs the file. A second `init()` would open a second window.
 
 <Aside>
 <Warning>
-Desktop `bun --hot` remounts the tree. It does not keep `createSignal` state. That is the same remount path as React, not Fast Refresh.
+Desktop `scriptc run` remounts the tree. It does not keep `createSignal` state. That is the same remount path as React, not Fast Refresh.
 </Warning>
 </Aside>
 
 ### Production bundle
 
-For **`Bun.build`**, pass the exported plugin. The preload is for `bun app.tsx`. The plugin is for a production build.
+For **`Bun.build`**, pass the exported plugin. The preload is for `node app.tsx`. The plugin is for a production build.
 
 ```ts
-import solidPlugin from '@gpuix/solid/bun-plugin'
+import solidPlugin from '@gpuix/solid/node-plugin'
 
 await Bun.build({
   entrypoints: ['./app.tsx'],
-  target: 'bun',
+  target: 'node',
   outdir: './dist',
   plugins: [solidPlugin],
 })
 ```
 
 ```bash
-bun build --compile dist/app.js --outfile dist/app
+scriptc build --release --strip dist/app.js --outfile dist/app
 ./dist/app
 ```
 
-A worked chat lives in `examples/solid/chat.tsx`. Run it with `cd examples && bun --hot solid/chat.tsx`.
+A worked chat lives in `examples/solid/chat.tsx`. Run it with `cd examples && scriptc run solid/chat.tsx`.
 
 ## Package exports
 
@@ -161,7 +161,7 @@ A worked chat lives in `examples/solid/chat.tsx`. Run it with `cd examples && bu
 | `@gpuix/solid/jsx-runtime`     | `jsx`, `jsxs`, `Fragment`. Used by `jsxImportSource` |
 | `@gpuix/solid/jsx-dev-runtime` | `jsxDEV`, `Fragment`                                 |
 | `@gpuix/solid/preload`         | Bun preload. Put it in `bunfig.toml`                 |
-| `@gpuix/solid/bun-plugin`      | `Bun.build` plugin                                   |
+| `@gpuix/solid/node-plugin`      | `Bun.build` plugin                                   |
 | `@gpuix/solid/testing`         | `createTestRoot`, `TestRenderer`                     |
 | `@gpuix/solid/automation`      | `launch`, `connectTest`                              |
 | `@gpuix/solid/select`          | Select primitives                                    |
@@ -568,7 +568,7 @@ The subpath re-exports **`@gpuix/native/testing`**, including `TestRenderer` and
 import { launch } from '@gpuix/solid/automation'
 
 const app = await launch({
-  command: 'bun',
+  command: 'node',
   args: ['app.tsx'],
   env: { GPUIX_BACKGROUND: '1' },
 })

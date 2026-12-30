@@ -30,11 +30,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/remorses/gpuix",
+    "url": "https://github.com/robertpanvip/gpuix-scriptc",
     "directory": "cli"
   },
-  "homepage": "https://github.com/remorses/gpuix#quickstart",
-  "bugs": "https://github.com/remorses/gpuix/issues",
+  "homepage": "https://github.com/robertpanvip/gpuix-scriptc#quickstart",
+  "bugs": "https://github.com/robertpanvip/gpuix-scriptc/issues",
   "keywords": [
     "gpui",
     "gpuix",
@@ -49,7 +49,7 @@
   "scripts": {
     "build": "tsc && node -e \"if (process.platform !== 'win32') require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
     "test": "vitest run src",
-    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/cli locally. CI is the only release path. See AGENTS.md.'); process.exit(1) }\" && rimraf dist \"*.tsbuildinfo\" && bun run build"
+    "prepublishOnly": "node -e \"if (!process.env.CI) { console.error('Never publish @gpuix/cli locally. CI is the only release path. See AGENTS.md.'); process.exit(1) }\" && rimraf dist \"*.tsbuildinfo\" && npm run build"
   },
   "dependencies": {
     "goke": "^6.14.1",

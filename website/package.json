@@ -4,9 +4,9 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "build": "bun run build:chat && tsc && vite build",
-    "build:chat": "bun ../scripts/web.ts --production --rebuild",
-    "deploy:prod": "bun run build && wrangler deploy",
+    "build": "npm run build:chat && tsc && vite build",
+    "build:chat": "npx tsx ../scripts/web.ts --production --rebuild",
+    "deploy:prod": "npm run build && wrangler deploy",
     "dev": "tuistory -- vite dev",
     "start": "vite preview",
     "typecheck": "tsc",
@@ -25,9 +25,10 @@
   "devDependencies": {
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "typescript": "^5.8.3",
+    "typescript": "^7.1.2",
     "vite": "^8.3.4",
-    "wrangler": "4.151.2"
+    "wrangler": "4.151.2",
+    "@types/node": "^25.3.3"
   },
   "engines": {
     "node": ">=18.0.0"

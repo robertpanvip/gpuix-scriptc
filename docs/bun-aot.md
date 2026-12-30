@@ -68,8 +68,8 @@ not cold-boot guarantees. The first launch of a new large binary was much slower
 was needed. All measured application variants use that exact binary's runtime.
 
 ```sh
-bunx bun-pr 45631
-bun-45631 --revision
+npx node-pr 45631
+node-45631 --revision
 # 1.4.4-canary.1+a640bf2cf
 ```
 
@@ -81,13 +81,13 @@ the macOS temporary directory. No `NAPI_RS_NATIVE_LIBRARY_PATH` or external pack
 cd examples
 
 # Explicit entry and original name are needed for this generated loader in plain --compile.
-bun-45631 build --compile chat.tsx ../packages/native/gpuix-native.darwin-arm64.node \
-  --asset-naming='[name].[ext]' --outfile ../tmp/bun-aot/chat-compile
+node-45631 build --compile chat.tsx ../packages/native/gpuix-native.darwin-arm64.node \
+  --asset-naming='[name].[ext]' --outfile ../tmp/node-aot/chat-compile
 
 # AOT finds and embeds the addon through the generated loader without that extra entry.
-bun-45631 build --compile --aot chat.tsx --outfile ../tmp/bun-aot/chat-aot
+node-45631 build --compile --aot chat.tsx --outfile ../tmp/node-aot/chat-aot
 
-bun-45631 build --compile --aot --trim chat.tsx --outfile ../tmp/bun-aot/chat-aot-trim
+node-45631 build --compile --aot --trim chat.tsx --outfile ../tmp/node-aot/chat-aot-trim
 ```
 
 **Plain `--compile chat.tsx` alone did not load the addon.** It built successfully, but
@@ -154,8 +154,8 @@ renderer, 40 ms in `applyBatch`, 24 ms in native flush, and 12 ms in `JSON.strin
 
 ```sh
 cd examples
-NODE_ENV=production MOUNT_ONLY=1 TURNS=10000 bun-45631 \
-  --cpu-prof --cpu-prof-dir=../tmp/bun-aot --cpu-prof-name=mount.cpuprofile \
+NODE_ENV=production MOUNT_ONLY=1 TURNS=10000 node-45631 \
+  --cpu-prof --cpu-prof-dir=../tmp/node-aot --cpu-prof-name=mount.cpuprofile \
   profile-chat-scroll.tsx
 ```
 
@@ -187,7 +187,7 @@ when trying section-address mapping. No per-function AOT timings are claimed.
 
 ## Reproduce the measurements
 
-**The benchmark scripts and raw evidence are in `tmp/bun-aot/`**, which is gitignored.
+**The benchmark scripts and raw evidence are in `tmp/node-aot/`**, which is gitignored.
 They were run in this checkout; only this report remains as a tracked change.
 
 | File | Purpose |
@@ -203,8 +203,8 @@ They were run in this checkout; only this report remains as a tracked change.
 | `mount.cpuprofile`, `sample-aot.txt` | Diagnostic CPU artifacts |
 
 ```sh
-RUNS=5 bun tmp/bun-aot/measure.ts
-TURNS=10000 RUNS=5 bun tmp/bun-aot/measure.ts
+RUNS=5 node tmp/node-aot/measure.ts
+TURNS=10000 RUNS=5 node tmp/node-aot/measure.ts
 ```
 
 **The large entry is a scratch copy**, because `chat.tsx` fixes its live entry at 1,000
@@ -260,14 +260,14 @@ Unrelated `website/` and `zed` work was left alone.
 docs moved from `docs/bundler/aot.mdx` to `docs/compiler/`. The implemented library
 condition is **`"aot"`**, with `.aot.ts` output, not the PR body's older `"full-types"` text.
 
-- [Bun PR #45631](https://github.com/oven-sh/bun/pull/45631)
+- [Bun PR #45631](https://github.com/oven-sh/node/pull/45631)
 - [Engine PR #757](https://github.com/oven-sh/WebKit/pull/757)
-- [AOT overview](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/aot.mdx)
-- [Types and fixed layouts](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/types.mdx)
-- [Typed library condition](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/libraries.mdx)
-- [Smaller executables](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/size.mdx)
-- [Compiler test suite](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/test/aot/README.md)
-- [Native addon/plugin tests](https://github.com/oven-sh/bun/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/test/aot/build-plugins-native.test.ts)
+- [AOT overview](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/aot.mdx)
+- [Types and fixed layouts](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/types.mdx)
+- [Typed library condition](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/libraries.mdx)
+- [Smaller executables](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/docs/compiler/size.mdx)
+- [Compiler test suite](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/test/aot/README.md)
+- [Native addon/plugin tests](https://github.com/oven-sh/node/blob/a640bf2cfc48869be1b6744fa3436129c82734a2/test/aot/build-plugins-native.test.ts)
 
 **Source-fetch caveat:** the `opensrc` checkout advertised this revision but lacked the
 AOT tree. Documentation and tests were therefore read from a commit-pinned GitHub archive,

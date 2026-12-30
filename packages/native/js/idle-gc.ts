@@ -7,7 +7,7 @@ export interface IdleGcOptions {
    * moves on every commit, scroll-driven render and typed character.
    */
   activity?: () => number
-  /** Runs the collection. Defaults to `Bun.gc(true)`, then `globalThis.gc` (Node's `--expose-gc`). */
+  /** Runs the collection. Defaults to `globalThis.gc?.()`, then `globalThis.gc` (Node's `--expose-gc`). */
   collect?: () => void
   /** How often to look, in ms. Default 5000. */
   checkMs?: number
@@ -27,13 +27,8 @@ function cpuMs(): number {
 }
 
 function defaultCollector(): Collector | undefined {
-  const runtime = globalThis as unknown as {
-    Bun?: { gc(force: boolean): void }
-    gc?: () => void
-  }
-  if (runtime.Bun) return () => runtime.Bun!.gc(true)
-  if (runtime.gc) return () => runtime.gc!()
-  return undefined
+  const gc = (globalThis as unknown as { gc?: () => void }).gc
+  return gc ? () => gc.call(globalThis) : undefined
 }
 
 /**

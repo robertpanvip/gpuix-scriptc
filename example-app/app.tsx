@@ -553,9 +553,7 @@ export function TodoApp() {
 
 // Only open a window when this file is the program. A test imports `TodoApp`.
 const isEntryPoint =
-  typeof Bun !== 'undefined'
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof window !== 'undefined'
+  typeof window !== 'undefined'
 
 if (isEntryPoint) {
   render(<TodoApp />, {

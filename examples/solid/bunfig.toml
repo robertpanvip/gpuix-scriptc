@@ -1,4 +1,0 @@
-preload = ["@gpuix/solid/preload"]
-
-[test]
-preload = ["@gpuix/solid/preload"]

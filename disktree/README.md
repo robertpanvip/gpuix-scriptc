@@ -12,7 +12,7 @@ npx disktree ~/src      # or any folder
 npx disktree /          # the whole disk
 ```
 
-Runs on Node 20+ or Bun (`bunx disktree`). No Electron, no web view: GPUI paints it with Metal.
+Runs on Node 20+ or Bun (`npx disktree`). No Electron, no web view: GPUI paints it with Metal.
 
 ## Run in a terminal
 

@@ -425,11 +425,11 @@ console.log('## What interning actually costs JS\n')
 console.log(benchInterningCost(ops, iterations))
 console.log()
 
-const fixturePath = resolve(import.meta.dir, '../tmp/batch-fixture.json')
+const fixturePath = resolve(dirname(fileURLToPath(import.meta.url)), '../tmp/batch-fixture.json')
 mkdirSync(dirname(fixturePath), { recursive: true })
 writeFileSync(fixturePath, JSON.stringify(ops))
 writeFileSync(
-  resolve(import.meta.dir, '../tmp/batch-fixture-interned.json'),
+  resolve(dirname(fileURLToPath(import.meta.url)), '../tmp/batch-fixture-interned.json'),
   JSON.stringify(internStyles(ops)),
 )
 console.log(`wrote ${fixturePath}`)

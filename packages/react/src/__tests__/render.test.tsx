@@ -326,7 +326,7 @@ describeNative("render()", () => {
         "  process.exit(0)",
         "}, 40)",
       ].join("\n")
-      const result = spawnSync("bun", ["-e", script], {
+      const result = spawnSync("node", ["-e", script], {
         encoding: "utf8",
         timeout: 5_000,
       })
@@ -532,7 +532,7 @@ describeNative("render()", () => {
     const file = join(srcDir, "__tests__", "hot-app.tmp.tsx")
     writeFileSync(file, hotAppSource("hello"))
 
-    const child = spawn("bun", ["--hot", file], {
+    const child = spawn("scriptc", ["run", file], {
       cwd: srcDir,
       stdio: ["ignore", "pipe", "pipe"],
     })

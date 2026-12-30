@@ -28,9 +28,9 @@
   ],
   "scripts": {
     "build": "tsc && node -e \"if (process.platform !== 'win32') require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
-    "dev": "bun --hot src/cli.tsx",
+    "dev": "scriptc run src/cli.tsx",
     "test": "vitest run --dir src",
-    "prepublishOnly": "rimraf dist \"*.tsbuildinfo\" && bun run build"
+    "prepublishOnly": "rimraf dist \"*.tsbuildinfo\" && npm run build"
   },
   "repository": {
     "type": "git",
@@ -51,15 +51,15 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@gpuix/native": "workspace:^",
-    "@gpuix/react": "workspace:^",
+    "@gpuix/native": "file:../packages/native",
+    "@gpuix/react": "file:../packages/react",
     "react": "^19.2.4"
   },
   "devDependencies": {
     "@types/node": "^25.3.3",
     "@types/react": "^19.2.0",
     "rimraf": "^6.0.1",
-    "typescript": "^5.9.2",
+    "typescript": "^7.1.2",
     "vitest": "^4.0.18"
   }
 }

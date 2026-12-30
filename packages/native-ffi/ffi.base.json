@@ -1,0 +1,92 @@
+{
+  "ffi_format": 7,
+  "functions": [
+    { "name": "gpuixFfiIsTerminal", "symbol": "gpuix_ffi_is_terminal", "params": [], "returns": "bool" },
+    { "name": "gpuixFfiCreate", "symbol": "gpuix_ffi_create", "params": [], "returns": "u64" },
+    { "name": "gpuixFfiDestroy", "symbol": "gpuix_ffi_destroy", "params": ["u64"], "returns": "void" },
+    { "name": "gpuixFfiInit", "symbol": "gpuix_ffi_init", "params": ["u64", "string"], "returns": "i32" },
+    { "name": "gpuixFfiTick", "symbol": "gpuix_ffi_tick", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiRequiresTick", "symbol": "gpuix_ffi_requires_tick", "params": ["u64"], "returns": "bool" },
+    {
+      "name": "gpuixFfiApplyBatch",
+      "symbol": "gpuix_ffi_apply_batch",
+      "params": ["u64", "string", "mutable-bytes"],
+      "returns": "i32"
+    },
+    {
+      "name": "gpuixFfiSetEventCallback",
+      "symbol": "gpuix_ffi_set_event_callback",
+      "params": [
+        {
+          "callback": {
+            "id": "event",
+            "params": ["string", { "context": "event" }],
+            "returns": "void",
+            "lifetime": "retained",
+            "invoke": "foreign"
+          }
+        },
+        { "context": "event" }
+      ],
+      "returns": "void"
+    },
+    {
+      "name": "gpuixFfiClearEventCallback",
+      "symbol": "gpuix_ffi_clear_event_callback",
+      "params": [
+        { "callback": { "release": "gpuixFfiSetEventCallback:event" } },
+        { "context": "gpuixFfiSetEventCallback:event" }
+      ],
+      "returns": "void"
+    },
+    {
+      "name": "gpuixFfiSetFrameWakeCallback",
+      "symbol": "gpuix_ffi_set_frame_wake_callback",
+      "params": [
+        {
+          "callback": {
+            "id": "frame_wake",
+            "params": [{ "context": "frame_wake" }],
+            "returns": "void",
+            "lifetime": "retained",
+            "invoke": "foreign"
+          }
+        },
+        { "context": "frame_wake" }
+      ],
+      "returns": "bool"
+    },
+    {
+      "name": "gpuixFfiClearFrameWakeCallback",
+      "symbol": "gpuix_ffi_clear_frame_wake_callback",
+      "params": [
+        { "callback": { "release": "gpuixFfiSetFrameWakeCallback:frame_wake" } },
+        { "context": "gpuixFfiSetFrameWakeCallback:frame_wake" }
+      ],
+      "returns": "void"
+    },
+    { "name": "gpuixFfiGetWindowSize", "symbol": "gpuix_ffi_get_window_size", "params": ["u64", "mutable-bytes"], "returns": "i32" },
+    { "name": "gpuixFfiGetWindowInsets", "symbol": "gpuix_ffi_get_window_insets", "params": ["u64", "mutable-bytes"], "returns": "i32" },
+    { "name": "gpuixFfiSetWindowTitle", "symbol": "gpuix_ffi_set_window_title", "params": ["u64", "string"], "returns": "i32" },
+    { "name": "gpuixFfiResizeWindow", "symbol": "gpuix_ffi_resize_window", "params": ["u64", "f64", "f64"], "returns": "i32" },
+    { "name": "gpuixFfiActivateWindow", "symbol": "gpuix_ffi_activate_window", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiMinimizeWindow", "symbol": "gpuix_ffi_minimize_window", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiZoomWindow", "symbol": "gpuix_ffi_zoom_window", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiToggleFullscreen", "symbol": "gpuix_ffi_toggle_fullscreen", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiIsFullscreen", "symbol": "gpuix_ffi_is_fullscreen", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiFocusElement", "symbol": "gpuix_ffi_focus_element", "params": ["u64", "u64"], "returns": "i32" },
+    { "name": "gpuixFfiGetFocusedElementId", "symbol": "gpuix_ffi_get_focused_element_id", "params": ["u64", "mutable-bytes"], "returns": "i32" },
+    { "name": "gpuixFfiFocusNext", "symbol": "gpuix_ffi_focus_next", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiFocusPrevious", "symbol": "gpuix_ffi_focus_previous", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiBlur", "symbol": "gpuix_ffi_blur", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiSetWindowKeyEvents", "symbol": "gpuix_ffi_set_window_key_events", "params": ["u64", "bool", "bool", "u64"], "returns": "i32" },
+    { "name": "gpuixFfiSetWindowSelectionChange", "symbol": "gpuix_ffi_set_window_selection_change", "params": ["u64", "bool", "u64"], "returns": "i32" },
+    { "name": "gpuixFfiWriteClipboard", "symbol": "gpuix_ffi_write_clipboard", "params": ["u64", "string"], "returns": "i32" },
+    { "name": "gpuixFfiReadClipboard", "symbol": "gpuix_ffi_read_clipboard", "params": ["u64", "mutable-bytes"], "returns": "i32" },
+    { "name": "gpuixFfiGetSelectedText", "symbol": "gpuix_ffi_get_selected_text", "params": ["u64", "mutable-bytes"], "returns": "i32" },
+    { "name": "gpuixFfiClearSelection", "symbol": "gpuix_ffi_clear_selection", "params": ["u64"], "returns": "i32" },
+    { "name": "gpuixFfiNotify", "symbol": "gpuix_ffi_notify", "params": ["u64", "string"], "returns": "i32" },
+    { "name": "gpuixFfiDismissNotification", "symbol": "gpuix_ffi_dismiss_notification", "params": ["u64", "string"], "returns": "i32" },
+    { "name": "gpuixFfiPollEvent", "symbol": "gpuix_ffi_poll_event", "params": ["u64", "mutable-bytes"], "returns": "i32" }
+  ]
+}

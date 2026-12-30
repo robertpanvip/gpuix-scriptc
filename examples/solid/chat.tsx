@@ -1879,9 +1879,7 @@ export function ChatApp(propsIn: { turnCount?: number } = {}) {
 }
 
 const isEntryPoint =
-  typeof Bun !== "undefined"
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof process !== "undefined" && process.argv[1]?.endsWith("chat.tsx")
+  typeof process !== "undefined" && process.argv[1]?.endsWith("chat.tsx")
 
 if (isEntryPoint) {
   render(() => <ChatApp turnCount={1_000} />, {

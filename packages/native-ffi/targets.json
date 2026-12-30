@@ -1,0 +1,73 @@
+{
+  "linux-x64-gnu": {
+    "runner": "ubuntu-24.04",
+    "archive": "libgpuix_ffi.a",
+    "system_libraries": [
+      "xcb",
+      "xkbcommon",
+      "xkbcommon-x11",
+      "X11",
+      "wayland-client",
+      "EGL",
+      "fontconfig",
+      "pthread",
+      "dl",
+      "m",
+      "rt"
+    ],
+    "apt_packages": [
+      "libxcb1-dev",
+      "libxkbcommon-dev",
+      "libxkbcommon-x11-dev",
+      "libx11-dev",
+      "libwayland-dev",
+      "libegl1-mesa-dev",
+      "libfontconfig1-dev"
+    ]
+  },
+  "macos-arm64": {
+    "runner": "macos-14",
+    "archive": "libgpuix_ffi.a",
+    "frameworks": [
+      "AppKit",
+      "Metal",
+      "CoreGraphics",
+      "CoreText",
+      "CoreFoundation",
+      "Foundation",
+      "QuartzCore",
+      "CoreVideo",
+      "CoreMedia",
+      "UniformTypeIdentifiers",
+      "UserNotifications",
+      "ApplicationServices",
+      "Security",
+      "SystemConfiguration",
+      "IOKit",
+      "objc"
+    ],
+    "system_libraries": ["pthread", "dl", "m", "iconv", "z"]
+  },
+  "windows-x64-msvc": {
+    "runner": "windows-2022",
+    "archive": "libgpuix_ffi.lib",
+    "system_libraries": [
+      "kernel32",
+      "user32",
+      "gdi32",
+      "shell32",
+      "ole32",
+      "oleaut32",
+      "advapi32",
+      "comdlg32",
+      "shcore",
+      "uuid",
+      "d3d11",
+      "dxgi",
+      "dwmapi",
+      "windowscodecs",
+      "propsys",
+      "runtimeobject"
+    ]
+  }
+}

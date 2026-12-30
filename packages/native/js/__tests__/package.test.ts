@@ -47,7 +47,7 @@ describe("native ESM package", () => {
     expect(packed.status, packed.stderr).toBe(0)
     const [{ filename }] = JSON.parse(packed.stdout) as Array<{ filename: string }>
     writeFileSync(join(temp, "package.json"), '{"type":"module","private":true}\n')
-    const install = run(["bun", "add", join(temp, filename)])
+    const install = run(["npm", "install", join(temp, filename)])
     expect(install.status, install.stderr).toBe(0)
 
     const imported = run([
@@ -79,11 +79,12 @@ describe("native ESM package", () => {
       )
       const output = join(temp, `${adapter}-browser`)
       const bundled = run([
-        "bun",
-        "build",
+        "npx",
+        "esbuild",
         entry,
-        "--target",
-        "browser",
+        "--bundle",
+        "--platform=browser",
+        "--format=esm",
         "--outdir",
         output,
       ])

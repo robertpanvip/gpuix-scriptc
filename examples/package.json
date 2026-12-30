@@ -3,23 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "blurred-window": "bun --hot blurred-window.tsx",
-    "counter": "bun --hot counter.tsx",
-    "diff": "bun --hot diff.tsx",
+    "blurred-window": "scriptc run blurred-window.tsx",
+    "counter": "scriptc run counter.tsx",
+    "diff": "scriptc run diff.tsx",
     "test": "vitest run --exclude '**/*.perf.test.tsx'",
     "test:perf": "NODE_ENV=production vitest run --no-file-parallelism chat.perf.test.tsx timeline.perf.test.tsx rerender.perf.test.tsx",
-    "native-text": "bun --hot native-text.tsx",
-    "chat": "bun --hot chat.tsx",
-    "chat-solid": "bun --hot solid/chat.tsx",
-    "infinite-chat": "bun --hot infinite-chat.tsx",
-    "timeline": "bun --hot timeline.tsx",
-    "mail": "bun --hot mail.tsx",
-    "compile": "bun compile-chat.ts",
-    "bench:serde": "bun bench-serialization.ts"
+    "native-text": "scriptc run native-text.tsx",
+    "chat": "scriptc run chat.tsx",
+    "chat-solid": "scriptc run solid/chat.tsx",
+    "infinite-chat": "scriptc run infinite-chat.tsx",
+    "timeline": "scriptc run timeline.tsx",
+    "mail": "scriptc run mail.tsx",
+    "compile": "npx tsx compile-chat.ts",
+    "bench:serde": "npx tsx bench-serialization.ts"
   },
   "dependencies": {
-    "@gpuix/react": "workspace:^",
-    "@gpuix/solid": "workspace:^",
+    "@gpuix/react": "file:../packages/react",
+    "@gpuix/solid": "file:../packages/solid",
     "@kmamal/sdl": "^0.11.12",
     "@napi-rs/webcodecs": "1.5.0",
     "diff": "^7.0.0",
@@ -37,6 +37,7 @@
     "cbor-x": "^1.6.6",
     "msgpackr": "^2.0.6",
     "tsx": "^4.19.0",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "@types/node": "^25.3.3"
   }
 }

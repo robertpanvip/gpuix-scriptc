@@ -25,7 +25,7 @@ npx disktree
 npx disktree@latest
 ```
 
-disktree runs its TypeScript directly with Bun, so it needs Bun installed, and `bunx disktree` works the same way. gpuix itself also runs on Node 18+.
+disktree runs its TypeScript directly with Bun, so it needs Bun installed, and `npx disktree` works the same way. gpuix itself also runs on Node 18+.
 
 there is no installer, no dmg to drag into Applications, and no auto-updater to write. `@latest` is the update mechanism, and npm versions are the release channel.
 
@@ -94,12 +94,12 @@ and if the app is missing a feature or has a bug, the agent does not need to fin
 
 ## hot reload without cloning anything
 
-the same thing makes hot reloading work out of the box, even for an app you did not write. install it in any folder and run the entry file with `bun --hot`:
+the same thing makes hot reloading work out of the box, even for an app you did not write. install it in any folder and run the entry file with `scriptc run`:
 
 ```bash
 mkdir play && cd play
 npm install disktree
-bun --hot node_modules/disktree/src/cli.tsx ~/Downloads
+scriptc run node_modules/disktree/src/cli.tsx ~/Downloads
 ```
 
 now every save remounts the React tree on the same window, in about the time it takes to switch tabs. there is no compile step and you never cloned the original repository. disktree even keeps its scan result on `globalThis`, so a save redraws the finished tree instead of scanning the disk again.

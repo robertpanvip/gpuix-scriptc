@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@gpuix/react",
+    "strict": true,
+    "strictNullChecks": true,
+    "noImplicitAny": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "paths": {
+      "@gpuix/native": ["../native/js/ffi.ts"],
+      "@gpuix/native/host": ["../native/js/host.ts"],
+      "@gpuix/native/js/*": ["../native/js/*"],
+      "react": ["../../vendor/react-ts/react/index.ts"],
+      "react/jsx-runtime": ["../../vendor/react-ts/react/src/jsx/ReactJSX.ts"],
+      "react/jsx-dev-runtime": ["../../vendor/react-ts/react/src/jsx/ReactJSX.ts"],
+      "react-reconciler": ["../../vendor/react-ts/react-reconciler/src/ReactFiberReconciler.ts"],
+      "react-reconciler/constants.js": ["../../vendor/react-ts/react-reconciler/constants.ts"],
+      "scheduler": ["../../vendor/react-ts/scheduler/src/forks/Scheduler.ts"],
+      "shared/*": ["../../vendor/react-ts/shared/*"],
+      "react/*": ["../../vendor/react-ts/react/*"],
+      "react-reconciler/*": ["../../vendor/react-ts/react-reconciler/*"],
+      "scheduler/*": ["../../vendor/react-ts/scheduler/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../../vendor/react-ts/**/*.ts",
+    "../../vendor/react-ts/globals.d.ts",
+    "../native/js/ffi.ts",
+    "../native-ffi/index.d.ts"
+  ],
+  "exclude": ["src/__tests__"]
+}

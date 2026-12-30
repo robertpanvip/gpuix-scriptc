@@ -131,7 +131,7 @@
     - `observeSelectedText` also delivers a selection change made by its own initial callback
     - chained automation locators return each element once, so `count()` and `element()` are no longer inflated by overlapping parents
     - a style change on an element hidden by Suspense or Activity keeps it hidden
-    - docs cover the Node.js runtime and separate `bun --hot` development from normal startup
+    - docs cover the Node.js runtime and separate `scriptc run` development from normal startup
 
 22. **Faster and leaner**
 
@@ -161,7 +161,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 1. **Add the official Solid 1 renderer** as `@gpuix/solid`. Solid applications run through normal Bun commands with a preload. The framework-neutral JavaScript runtime now lives in `@gpuix/native`.
 
    ```bash
-   bun add --exact @gpuix/solid @gpuix/native solid-js
+   node add --exact @gpuix/solid @gpuix/native solid-js
    ```
 
    ```json
@@ -190,7 +190,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ))
    ```
 
-   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@gpuix/solid/preload`, and `@gpuix/solid/bun-plugin` for production `Bun.build` calls. Pin `@gpuix/solid` and `@gpuix/native` to the same exact version.
+   The package includes native motion, Select, Combobox, Tooltip, shared testing and automation, Solid JSX declarations, `@gpuix/solid/preload`, and `@gpuix/solid/node-plugin` for production `Bun.build` calls. Pin `@gpuix/solid` and `@gpuix/native` to the same exact version.
 
    Framework-neutral APIs are now available from `@gpuix/native/host`, `@gpuix/native/testing`, and `@gpuix/native/automation`. React keeps its current public imports as adapters and re-exports. The native package now exposes an ESM loader by default; its explicit CommonJS condition remains for the documented Hermes runtime.
 
@@ -308,7 +308,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 3. **Pin `@gpuix/react` and `@gpuix/native` to the same exact version.** GPUIX is still pre-1.0. A new release can break either package. `@gpuix/react` depends on `@gpuix/native` with a version range, so that range can install a newer native binary under an older React package. Add both as direct dependencies and upgrade them together.
 
    ```bash
-   bun add --exact @gpuix/react @gpuix/native react
+   node add --exact @gpuix/react @gpuix/native react
    ```
 
 ## 0.8.0
@@ -464,13 +464,13 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Fixes https://github.com/remorses/gpuix/issues/63
 
-10. **Keep the macOS window alive after a JavaScript runtime error, and show a stack overlay with Reload.** A throw used to kill the AppKit pump or leave the window empty. `render()` now catches `tick()` errors, native event callbacks, `uncaughtException`, and `unhandledRejection`, paints the message and stack, and **Reload** remounts the last tree. Save under `bun --hot` still remounts too.
+10. **Keep the macOS window alive after a JavaScript runtime error, and show a stack overlay with Reload.** A throw used to kill the AppKit pump or leave the window empty. `render()` now catches `tick()` errors, native event callbacks, `uncaughtException`, and `unhandledRejection`, paints the message and stack, and **Reload** remounts the last tree. Save under `scriptc run` still remounts too.
 
     ```tsx
     render(<App />)
     ```
 
-11. **Keep click, keyboard, and other event handlers active after `bun --hot` remounts an app on its existing native window.** Renderer event ownership and element IDs now survive JavaScript module reloads for the full life of the native renderer.
+11. **Keep click, keyboard, and other event handlers active after `scriptc run` remounts an app on its existing native window.** Renderer event ownership and element IDs now survive JavaScript module reloads for the full life of the native renderer.
 
     Fixes https://github.com/remorses/gpuix/issues/37
 
@@ -490,7 +490,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 16. **Stop the browser chat example from dying before the WebGPU window opens.** The error overlay no longer reads `process.platform` at module load. Window-key listeners and `focusElement()` calls made while the asynchronous WebGPU window opens are queued until the window exists. Applications can focus an input from a mount effect without a `GPUIX web window is not ready` startup error.
 
-17. **Document how to ship a GPUIX React app on [hermes-node](https://github.com/tmikov/hermes-node).** The guide is at `website/src/guides/hermes.mdx` and is linked from the README. It covers the macOS rebuild, `bun build --format=cjs`, wrapping the two files in a `.app` with [cargo-packager](https://github.com/crabnebula-dev/cargo-packager), shrinking the `.node`, and the measured ship set.
+17. **Document how to ship a GPUIX React app on [hermes-node](https://github.com/tmikov/hermes-node).** The guide is at `website/src/guides/hermes.mdx` and is linked from the README. It covers the macOS rebuild, `node build --format=cjs`, wrapping the two files in a `.app` with [cargo-packager](https://github.com/crabnebula-dev/cargo-packager), shrinking the `.node`, and the measured ship set.
 
 ## 0.7.0
 
@@ -576,7 +576,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    })
    ```
 
-   Run it from `examples/` with `bun run blurred-window`.
+   Run it from `examples/` with `npm run blurred-window`.
 
 ## 0.6.0
 
@@ -610,7 +610,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    ```ts
    const app = await launch({
-     command: 'bun',
+     command: 'node',
      args: ['app.tsx'],
      env: { GPUIX_BACKGROUND: '1' },
    })
@@ -644,8 +644,8 @@ Fixes https://github.com/remorses/gpuix/issues/99
    `PublicInstance` is now exported for typed host refs. The new `examples/infinite-chat.tsx` shows delayed cursor pagination in both directions, variable-height Safe MDX rows, bounded page retention, loading voids, stable anchors, and links to messages outside the loaded page. Run it on desktop or in the browser:
 
    ```bash
-   cd examples && bun run infinite-chat
-   bun run web # open /infinite
+   cd examples && npm run infinite-chat
+   npm run web # open /infinite
    ```
 
 4. **Custom renderers now implement one atomic `applyBatch(json)` transport.** The separate native mutation methods are removed from `NativeRenderer`. React validates and sends one batch per commit on desktop, web, and in tests.
@@ -701,11 +701,11 @@ Fixes https://github.com/remorses/gpuix/issues/99
 1. **GPUIX apps now run in the browser.** The same React tree renders through GPUI's browser platform on WebGPU, with a WebGL2 fallback. `RetainedTree`, `GpuixView`, styles, and text painting are shared with desktop, so events, selects, comboboxes, inputs, motion, and GPUI scroll gestures all work through a Wasm-to-JavaScript callback bridge. napi-rs stays the desktop bridge; wasm-bindgen starts `gpui_web` in the page.
 
    ```sh
-   bun run web       # build the Wasm if it is missing, then serve with HMR
-   bun run web:wasm  # only cargo + wasm-bindgen
+   npm run web       # build the Wasm if it is missing, then serve with HMR
+   npm run web:wasm  # only cargo + wasm-bindgen
    ```
 
-   `bun run web` serves through Bun's frontend dev server, so an edit to a component module is a **React Fast Refresh** update instead of a page reload. `useState` survives, the GPUI canvas is never re-created, and the ~19 MB Wasm module is never re-fetched.
+   `npm run web` serves through Bun's frontend dev server, so an edit to a component module is a **React Fast Refresh** update instead of a page reload. `useState` survives, the GPUI canvas is never re-created, and the ~19 MB Wasm module is never re-fetched.
 
    Browser apps always expose the automation API on `globalThis`, so Playwright or Playwriter can drive them by evaluating in the page:
 
@@ -877,7 +877,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    render(<App />, { title: 'Todo', appName: 'Todo' })
    ```
 
-   `appName` does **not** set the title of the application menu: macOS takes that from the executable, so `bun app.tsx` shows `bun`. Only a real `.app` bundle changes it. There is no Edit menu on purpose, because AppKit consumes a menu key equivalent before the window sees it and `⌘C` would be taken away from text selection and from `<input>`.
+   `appName` does **not** set the title of the application menu: macOS takes that from the executable, so `node app.tsx` shows `node`. Only a real `.app` bundle changes it. There is no Edit menu on purpose, because AppKit consumes a menu key equivalent before the window sees it and `⌘C` would be taken away from text selection and from `<input>`.
 
 8. **Pointer capture, like HTML.** `onMouseMove` and `onMouseUp` continue after the pointer leaves the element that received `onMouseDown`, matching [`setPointerCapture`](https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture). A clip, resizer, or slider keeps receiving events without a full-window overlay.
 
@@ -972,7 +972,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 14. **Fixed Windows x64 native binding failing to load with `ERR_DLOPEN_FAILED`.** The published `.node` statically imported `TaskDialogIndirect` from comctl32 v6 and `u_strlen` from `icuuc.dll`. Node and Bun do not activate comctl32 v6, so Windows resolved the old comctl32 and `LoadLibrary` failed before any JS ran.
 
     ```bash
-    bun -e "require('@gpuix/native'); console.log('OK')"
+    node -e "require('@gpuix/native'); console.log('OK')"
     ```
 
 15. **Every CSS `cursor` keyword GPUI can paint is supported**, not just `pointer` and `default`. Resize and drag cursors are what tell a user that an edge can be trimmed or a clip can be grabbed; until now `col-resize` was silently dropped.
@@ -1118,15 +1118,15 @@ Fixes https://github.com/remorses/gpuix/issues/99
     On macOS, `THROTTLE=utility` restarts a run under `taskpolicy -c utility`, which pins work to E-cores as an M1/M2 Air CPU proxy. `background` and `maintenance` are slower. GPU and RAM stay on the host machine, so this is not Chrome 6x, and it should not be set in CI.
 
     ```bash
-    THROTTLE=utility bun run test chat.perf.test.tsx
-    THROTTLE=utility bun --hot chat.tsx
+    THROTTLE=utility npm run test chat.perf.test.tsx
+    THROTTLE=utility scriptc run chat.tsx
     ```
 
 28. **A Quickstart and a todo starter app.** The README described the architecture and the mutation protocol before it ever said how to install the packages, and never mentioned `jsxImportSource`, which is required: without it TypeScript falls back to DOM types and `<virtual-list>`, `<markdown>`, `<code>` and `style.hover` all fail.
 
     ```bash
-    bun add @gpuix/react react
-    bun add -d @types/react typescript
+    node add @gpuix/react react
+    node add -d @types/react typescript
     ```
 
     ```json
@@ -1137,19 +1137,19 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
     | Script | What it does |
     |---|---|
-    | `bun run dev` | Desktop app with hot remount |
-    | `bun run build` | Standalone binary in `dist/todo` |
-    | `bun run web:dev` | Browser build served with isolation headers |
-    | `bun run screenshot` | Drives the app through the automation client |
-    | `bun run test` | Vitest against the GPU test renderer |
-    | `bun run typecheck` | `tsc --noEmit` |
+    | `npm run dev` | Desktop app with hot remount |
+    | `npm run build` | Standalone binary in `dist/todo` |
+    | `npm run web:dev` | Browser build served with isolation headers |
+    | `npm run screenshot` | Drives the app through the automation client |
+    | `npm run test` | Vitest against the GPU test renderer |
+    | `npm run typecheck` | `tsc --noEmit` |
 
-    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@gpuix/react` from `workspace:^` to a version range, and run `bun install`.
+    It shows `<virtual-list>`, a native `<input>`, `motion.div`, tinted `<svg>` icons, native `hover` and `active`, and `testId` automation hooks. Copy the folder, change `@gpuix/react` from `workspace:^` to a version range, and run `npm install`.
 
 29. **A video-editor timeline example**, to answer whether GPUIX can carry a real editing surface. It drags clips between tracks, trims both edges with snapping, scrubs a playhead, marquee-selects, zooms under the pointer, and pans on both axes with a frozen ruler and a frozen track column.
 
     ```bash
-    cd examples && bun --hot timeline.tsx
+    cd examples && scriptc run timeline.tsx
     ```
 
     Two patterns in it are worth copying. **React owns the scroll offset**: a native `overflow: "scroll"` grid cannot drive a frozen header, because GPUI moves the grid on the wheel frame and the `onScroll` callback arrives a frame later, so the two tear apart during a fast pan. **A drag needs no overlay**: each clip and trim handle listens for `onMouseDown`, `onMouseMove` and `onMouseUp`, which arms pointer capture, so a release past the window edge still ends the gesture, while an overlay mounted on the press cannot arm anything.
@@ -1213,7 +1213,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ```ts
    import { launch } from '@gpuix/react/automation'
 
-   const app = await launch({ command: 'bun', args: ['examples/chat.tsx'] })
+   const app = await launch({ command: 'node', args: ['examples/chat.tsx'] })
    await app.getByTestId('composer').fill('hello')
    await app.screenshot({ path: 'live.png' })
    await app.close()
@@ -1293,7 +1293,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Modes are `hidden` (default), `minimal` (last draw time), and `full` (`CUR`, `1%`, `10%`, `MAX`, `FRAMES`). The readout is **draw time**, not FPS. `8.3 MS` is about 120 Hz.
 
-5. **Quit when the last window closes** — on macOS the red traffic-light button used to destroy the window and leave the bun/Node process running. Closing the last window now quits AppKit. The next `tick()` returns `false`. `render()` exits the process, so the Dock icon goes away.
+5. **Quit when the last window closes** — on macOS the red traffic-light button used to destroy the window and leave the node/Node process running. Closing the last window now quits AppKit. The next `tick()` returns `false`. `render()` exits the process, so the Dock icon goes away.
 
 6. **Overlays block hits, and `pointerEvents` works** — a filled or absolutely positioned `div` now inserts a blocking hitbox. Clicks, hovers, and scroll no longer reach controls under a Select, Combobox, or any other card.
 
@@ -1303,7 +1303,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
 8. **`<svg>` icons paint on the first frame** — file paths are read from disk. `data:image/svg+xml` URLs from Bun/Vitest `import … with { type: 'file' }` are percent-decoded. The icon paints with `svg().data(...)`.
 
-9. **`bun --hot` remounts no longer paint a black window** — `render()` now unmounts the previous React root with `flushSync`, so the old tree is gone before the new one is created.
+9. **`scriptc run` remounts no longer paint a black window** — `render()` now unmounts the previous React root with `flushSync`, so the old tree is gone before the new one is created.
 
 10. **Cmd+Delete and Cmd+Backspace in `<input>` and `<textarea>`** — on macOS these match the system text field. Cmd+Backspace deletes to the start of the line. Cmd+Delete deletes to the end of the line.
 
@@ -1422,7 +1422,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
 
    Both support a native caret, mouse selection, IME composition, clipboard actions, undo/redo, caret movement and grapheme-safe deletion. `Enter` submits and `Shift+Enter` inserts a newline in a textarea.
 
-3. **`render()` remounts React on the same native window** — a `bun --hot` save remounts the tree without creating a second window.
+3. **`render()` remounts React on the same native window** — a `scriptc run` save remounts the tree without creating a second window.
 
    ```tsx
    import { render } from '@gpuix/react'
@@ -1435,7 +1435,7 @@ Fixes https://github.com/remorses/gpuix/issues/99
    ```
 
    ```bash
-   bun --hot app.tsx
+   scriptc run app.tsx
    ```
 
    The first call creates the GPUI renderer, window, React root, and frame loop. Later calls reuse that host and remount the tree. `useState` resets. The native `.node` addon stays loaded.

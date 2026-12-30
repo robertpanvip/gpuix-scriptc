@@ -30,6 +30,6 @@ Fixes https://github.com/remorses/gpuix/issues/77
    npx disktree ~/src
    ```
 
-   The package ships compiled JavaScript and needs Node 20 or later. `bunx disktree` still works.
+   The package ships compiled JavaScript and needs Node 20 or later. `npx disktree` still works.
 
 2. **iCloud folders are scanned like any other folder** — the Bun-only check that skipped evicted iCloud folders is gone.

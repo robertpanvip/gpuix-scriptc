@@ -9,7 +9,7 @@
     "noImplicitAny": false,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "types": ["bun", "node"],
+    "types": ["node"],
     "noEmit": true
   },
   "include": ["./*.tsx", "./*.ts"]

@@ -1,5 +1,8 @@
 {
   "name": "@gpuix/scripts",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^25.3.3"
+  }
 }

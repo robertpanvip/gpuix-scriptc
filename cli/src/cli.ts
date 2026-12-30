@@ -12,8 +12,8 @@ import JSZip from 'jszip'
 
 const require = createRequire(import.meta.url)
 const packageJson = require('../package.json') as { version: string }
-const archiveUrl = 'https://github.com/remorses/gpuix/archive/refs/heads/main.zip'
-const templatePrefix = 'gpuix-main/example-app/'
+const archiveUrl = 'https://github.com/robertpanvip/gpuix-scriptc/archive/refs/heads/main.zip'
+const templatePrefix = 'gpuix-scriptc-main/example-app/'
 const reactPackageUrl = 'https://registry.npmjs.org/@gpuix%2Freact/latest'
 
 export async function createGpuixApp({
@@ -86,14 +86,14 @@ export async function createGpuixApp({
 
 async function installDependencies(targetDirectory: string) {
   await new Promise<void>((resolve, reject) => {
-    const child = spawn('bun', ['install'], {
+    const child = spawn('npm', ['install'], {
       cwd: targetDirectory,
       stdio: 'inherit',
     })
     child.on('error', reject)
     child.on('exit', (code) => {
       if (code === 0) resolve()
-      else reject(new Error(`bun install exited with code ${code}`))
+      else reject(new Error(`npm install exited with code ${code}`))
     })
   })
 }
@@ -102,7 +102,7 @@ export const cli = goke('gpuix')
 
 cli
   .command('new <name>', 'Create a GPUIX app from the official example')
-  .option('--no-install', 'Skip `bun install`')
+  .option('--no-install', 'Skip `npm install`')
   .example('gpuix new my-app')
   .action(async (name, options, { console, process }) => {
     const targetDirectory = path.resolve(process.cwd, name)
@@ -118,7 +118,7 @@ cli
     }
 
     console.log(`Created ${name}`)
-    console.log(`\nNext steps:\n  cd ${name}\n  bun run dev`)
+    console.log(`\nNext steps:\n  cd ${name}\n  npm run dev`)
   })
 
 cli.help()

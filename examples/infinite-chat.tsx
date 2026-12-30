@@ -643,9 +643,7 @@ export function InfiniteChatApp({
 }
 
 const isEntryPoint =
-  typeof Bun !== 'undefined'
-    ? Bun.isStandaloneExecutable || Bun.main === import.meta.path
-    : typeof process !== 'undefined' && process.argv[1]?.endsWith('infinite-chat.tsx')
+  typeof process !== 'undefined' && process.argv[1]?.endsWith('infinite-chat.tsx')
 
 if (isEntryPoint) {
   applyMacCpuThrottleFromEnv()

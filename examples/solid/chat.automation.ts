@@ -23,8 +23,8 @@ function step(name: string) {
 }
 
 const app = await launch({
-  command: "bun",
-  args: ["chat.tsx"],
+  command: "scriptc",
+  args: ["run", "chat.tsx"],
   cwd: here,
   env: { GPUIX_BACKGROUND: "1" },
 })

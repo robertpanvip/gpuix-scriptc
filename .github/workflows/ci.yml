@@ -29,24 +29,24 @@ jobs:
           # default features include test-support (TestGpuixRenderer)
           - host: macos-latest
             target: aarch64-apple-darwin
-            bunTarget: bun-darwin-arm64
-            build: bun run build
+            bunTarget: node-darwin-arm64
+            build: npm run build
           # ── Linux (Vulkan/wgpu) ────────────────────────────────────
           # build:release disables test-support until wgpu image readback lands.
           - host: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            bunTarget: bun-linux-x64
-            build: bun run build:release
+            bunTarget: node-linux-x64
+            build: npm run build:release
           # ── Windows (Direct3D) ─────────────────────────────────────
           # Test support includes TestGpuixRenderer and render_to_image.
           - host: windows-latest
             target: x86_64-pc-windows-msvc
-            bunTarget: bun-windows-x64
-            build: bun run build
+            bunTarget: node-windows-x64
+            build: npm run build
           - host: windows-11-arm
             target: aarch64-pc-windows-msvc
-            bunTarget: bun-windows-arm64
-            build: bun run build
+            bunTarget: node-windows-arm64
+            build: npm run build
     name: build - ${{ matrix.settings.target }}
     runs-on: ${{ matrix.settings.host }}
     defaults:
@@ -57,8 +57,8 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup node
+        uses: oven-sh/setup-node@v2
 
       # Reads the channel from rust-toolchain.toml, which must match zed's
       # pin for the gpui revision in packages/native/Cargo.toml.
@@ -121,7 +121,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: .
-        run: bun install
+        run: npm install
 
       # The target must reach napi, not the final tsc command in the build script.
       - name: Build native
@@ -140,12 +140,12 @@ jobs:
       - name: Build React package
         working-directory: packages/react
         shell: bash
-        run: bun run build
+        run: npm run build
 
       - name: Build Solid package
         working-directory: packages/solid
         shell: bash
-        run: bun run build
+        run: npm run build
 
       - name: Compile chat example
         working-directory: examples
@@ -155,7 +155,7 @@ jobs:
           COMPILE_TARGET: ${{ matrix.settings.bunTarget }}
           COMPILE_SKIP_ICONS: "1"
           COMPILE_SKIP_APP: "1"
-        run: bun compile-chat.ts
+        run: node compile-chat.ts
 
       # A release asset is served as raw bytes, so a download loses the
       # executable bit and arrives with no extension: macOS and Linux users
@@ -192,11 +192,11 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup node
+        uses: oven-sh/setup-node@v2
 
       - name: Install dependencies
-        run: bun install
+        run: npm install
 
       - name: Download macOS arm64 artifact
         uses: actions/download-artifact@v4
@@ -205,23 +205,23 @@ jobs:
           path: packages/native/
 
       - name: Build native shared TypeScript
-        run: bun run build:js
+        run: npm run build:js
         working-directory: packages/native
 
       - name: Run React tests
-        run: bun run test
+        run: npm run test
         working-directory: packages/react
 
       - name: Build React package
-        run: bun run build
+        run: npm run build
         working-directory: packages/react
 
       - name: Run Solid tests
-        run: bun run test
+        run: npm run test
         working-directory: packages/solid
 
       - name: Build Solid package
-        run: bun run build
+        run: npm run build
         working-directory: packages/solid
 
       - name: Install browser Rust toolchain
@@ -237,31 +237,31 @@ jobs:
         run: cargo install wasm-bindgen-cli --version 0.2.127 --locked
 
       - name: Build browser package
-        run: bun run build:web
+        run: npm run build:web
         working-directory: packages/native
 
       - name: Run native package tests
-        run: bun run test
+        run: npm run test
         working-directory: packages/native
 
       - name: Run example tests
-        run: bun run test
+        run: npm run test
         working-directory: examples
 
       # Bun never typechecks. This step is what catches a broken public type,
       # such as `key` disappearing from every element.
       - name: Typecheck the example app
-        run: bun run typecheck
+        run: npm run typecheck
         working-directory: example-app
 
       - name: Test CLI
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run test
+        run: npm run test
         working-directory: cli
 
       - name: Build CLI
-        run: bun run build
+        run: npm run build
         working-directory: cli
 
   test-windows:
@@ -281,8 +281,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup node
+        uses: oven-sh/setup-node@v2
 
       - name: Setup node
         uses: actions/setup-node@v4
@@ -291,7 +291,7 @@ jobs:
           architecture: ${{ matrix.settings.arch }}
 
       - name: Install dependencies
-        run: bun install
+        run: npm install
 
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
@@ -300,37 +300,37 @@ jobs:
           path: packages/native/
 
       - name: Load native binding with Bun
-        run: bun -e "import('./packages/native/index.js').then(() => console.log('Windows native binding OK (bun)'))"
+        run: node -e "import('./packages/native/index.js').then(() => console.log('Windows native binding OK (node)'))"
 
       - name: Load native binding with Node
         run: node -e "import('./packages/native/index.js').then(() => console.log('Windows native binding OK (node)'))"
 
       - name: Verify Windows test renderer
         shell: bash
-        run: bun -e "import { statSync } from 'node:fs'; const { TestGpuixRenderer } = await import('./packages/native/index.js'); const renderer = new TestGpuixRenderer(320, 200); renderer.applyBatch(JSON.stringify([['createElement',1,'text'],['setText',1,'Windows test renderer'],['setRoot',1]])); renderer.flush(); renderer.captureScreenshot('windows-test-renderer.png'); if (renderer.getAllText()[0] !== 'Windows test renderer' || statSync('windows-test-renderer.png').size === 0) throw new Error('TestGpuixRenderer did not render')"
+        run: node -e "import { statSync } from 'node:fs'; const { TestGpuixRenderer } = await import('./packages/native/index.js'); const renderer = new TestGpuixRenderer(320, 200); renderer.applyBatch(JSON.stringify([['createElement',1,'text'],['setText',1,'Windows test renderer'],['setRoot',1]])); renderer.flush(); renderer.captureScreenshot('windows-test-renderer.png'); if (renderer.getAllText()[0] !== 'Windows test renderer' || statSync('windows-test-renderer.png').size === 0) throw new Error('TestGpuixRenderer did not render')"
 
       - name: Build native shared TypeScript
-        run: bun run build:js
+        run: npm run build:js
         working-directory: packages/native
 
       - name: Run React tests
-        run: bun run test
+        run: npm run test
         working-directory: packages/react
 
       - name: Build React package
-        run: bun run build
+        run: npm run build
         working-directory: packages/react
 
       - name: Run Solid tests
-        run: bun run test
+        run: npm run test
         working-directory: packages/solid
 
       - name: Build Solid package
-        run: bun run build
+        run: npm run build
         working-directory: packages/solid
 
       - name: Run example tests
-        run: bun run test
+        run: npm run test
         working-directory: examples
 
   publish-cli:
@@ -342,16 +342,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup node
+        uses: oven-sh/setup-node@v2
 
       - name: Install dependencies
-        run: bun install
+        run: npm install
 
       - name: Test CLI
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run test
+        run: npm run test
         working-directory: cli
 
       - name: Publish @gpuix/cli
@@ -366,7 +366,7 @@ jobs:
           else
             echo "Publishing @gpuix/cli@${CURRENT_VERSION}"
             cd cli
-            bunx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && bun publish --access public'
+            npx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && node publish --access public'
           fi
 
   publish:
@@ -389,8 +389,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Setup bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup node
+        uses: oven-sh/setup-node@v2
 
       - name: Install browser Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -405,7 +405,7 @@ jobs:
         run: cargo install wasm-bindgen-cli --version 0.2.127 --locked
 
       - name: Install dependencies
-        run: bun install
+        run: npm install
 
       - name: Download native artifacts
         uses: actions/download-artifact@v4
@@ -415,9 +415,9 @@ jobs:
 
       - name: Build native runtime and collect platform packages
         run: |
-          bun run build:js
-          bunx @napi-rs/cli create-npm-dirs
-          bunx @napi-rs/cli artifacts
+          npm run build:js
+          npx @napi-rs/cli create-npm-dirs
+          npx @napi-rs/cli artifacts
         working-directory: packages/native
 
       - name: List packages
@@ -438,11 +438,11 @@ jobs:
           else
             echo "Publishing @gpuix/native@${CURRENT_VERSION}"
             cd packages/native
-            bunx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && bun publish --access public'
+            npx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && node publish --access public'
           fi
 
       - name: Build @gpuix/react
-        run: bun run build
+        run: npm run build
         working-directory: packages/react
 
       - name: Publish @gpuix/react
@@ -464,11 +464,11 @@ jobs:
               pkg.dependencies['@gpuix/native'] = '^' + native
               fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
             "
-            bunx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && bun publish --access public'
+            npx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && node publish --access public'
           fi
 
       - name: Build @gpuix/solid
-        run: bun run build
+        run: npm run build
         working-directory: packages/solid
 
       - name: Publish @gpuix/solid
@@ -490,7 +490,7 @@ jobs:
               pkg.dependencies['@gpuix/native'] = '^' + native
               fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
             "
-            bunx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && bun publish --access public'
+            npx sigillo run --command 'printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > "$HOME/.npmrc" && node publish --access public'
           fi
 
       - name: Download example artifacts
