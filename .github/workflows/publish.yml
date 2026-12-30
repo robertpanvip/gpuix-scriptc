@@ -1,0 +1,68 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run npm publish --dry-run without publishing'
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux GPUI system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libwayland-dev libegl1-mesa-dev libfontconfig1-dev
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.101.0'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org/'
+
+      - name: Install workspace dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Build static FFI archive and publishable packages
+        run: npm run build
+
+      - name: Publish @pan/native-ffi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@pan/native-ffi --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Publish @pan/native
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@pan/native --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Publish @pan/react
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@pan/react --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Publish @pan/solid
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@pan/solid --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Publish @pan/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@pan/cli --access public ${{ inputs.dry_run && '--dry-run' || '' }}
