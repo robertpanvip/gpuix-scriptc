@@ -4,14 +4,20 @@ on:
   push:
     paths:
       - 'packages/native-ffi/**'
-      - 'packages/react/scriptc/**'
+      - 'packages/native/**'
+      - 'packages/react/**'
       - 'vendor/react-ts/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/native-ffi.yml'
   pull_request:
     paths:
       - 'packages/native-ffi/**'
-      - 'packages/react/scriptc/**'
+      - 'packages/native/**'
+      - 'packages/react/**'
       - 'vendor/react-ts/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/native-ffi.yml'
   workflow_dispatch:
 
@@ -50,6 +56,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Install workspace dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Install scriptc
         run: npm install -g scriptc@0.6.0 --allow-remote=all
