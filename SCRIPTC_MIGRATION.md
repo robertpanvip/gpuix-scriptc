@@ -520,3 +520,37 @@ xvfb-run -a -s "-screen 0 1280x800x24" /path/to/pan-app
 2. **本地发布**：需先在 `https://registry.npmjs.org/` 登录，然后执行 `npm run release`。
 
 平台边界：当前 `@ts-pan/native-ffi` 只随包提供 Linux x64 预编译静态库；macOS arm64 / Windows x64 已在 manifest 中声明，需要对应平台运行 `npm run build:native` 后重新打包发布。
+
+## 7.19 逐组件像素级对比（Bun/napi vs PAN 静态 FFI）
+
+用同一份组件矩阵模板生成 Bun（`@gpuix/react` + napi `.node`）与 PAN（`@ts-pan/react` + 静态 FFI）两套入口，统一 900×615 窗口、相同背景与样式，分别截取稳态与交互态并逐像素对比。总览见 `examples/component-parity-matrix.png`，差异放大与热图见 `examples/component-parity-diff.png`。
+
+### 稳态（8 组场景）
+
+| 场景 | 平均像素差 | 差异>20 像素数 | 结论 |
+|---|---|---|---|
+| Button（变体/禁用/阴影/渐变） | 0.0283 | 0 | 仅 `boxShadow` 光晕最大差 13 |
+| Select（defaultOpen + group/separator） | 0.0000 | 0 | 逐像素一致 |
+| Combobox（defaultOpen + placeholder） | 0.0000 | 0 | 逐像素一致 |
+| Dialog（defaultOpen + backdrop/popup） | 0.0000 | 0 | 逐像素一致 |
+| Tooltip（四方向 defaultOpen） | 0.0000 | 0 | 逐像素一致 |
+| FloatingLayer + AnimatePresence/motion | 0.0000 | 0 | 逐像素一致 |
+| Basics（渐变/阴影/边框/padding/input/scroll） | 0.0656 | 609（0.11%） | 仅阴影扩散与文字抗锯齿，最大差 43 |
+| Anchored（fill=window + flex center） | 0.0000 | 0 | 逐像素一致 |
+
+### 交互态
+
+| 交互 | 结果 |
+|---|---|
+| Button hover / active / release / leave | 两侧 0 实质差异；hover 与 active 都正确触发（相对初始态 max=145） |
+| Select 点击选项 / outside-press 关闭 | 两侧 0 差异，均正确关闭 popup 并更新值 |
+| Tooltip hover / leave | 两侧 0 差异 |
+| Dialog Close 点击 / Escape | 两侧表现一致（非 PAN 相对 Bun 的差异） |
+| **Combobox 输入过滤** | **Bun 正确过滤，PAN 完全无响应（真实缺失）** |
+
+### 发现的问题
+
+1. **`<input>` / `<textarea>` 可编辑文本与 `onChange` 未移植（真实功能缺失）**。Bun 的 `custom_elements/input.rs`（2191 行）实现了 GPUI Input 编辑器，处理键盘输入、选区、光标与 `onChange`；PAN 静态 FFI 后端将 `<input>` 当普通 GPUI 容器，只补了空值时的 placeholder 绘制（§7.17），因此 Combobox 输入过滤、输入框受控更新都不可用。修复路径：移植 `custom_elements/input.rs` 或接入 gpui `Input` 元素并打通 `onChange` 序列化。
+2. **`boxShadow` 模糊扩散与文字抗锯齿存在极低幅度差异**（≤13 / ≤43）。源于 Bun 基线链接 gpui 0.2.2、PAN 链接 gpui 0.3.0 的渲染差异，不是移植错误；`gpui::BoxShadowValue` 字段与 `apply_styles` 逻辑已与 Bun 对齐。
+
+未覆盖边界：IME 输入、文本选区/光标、虚拟列表滚动、文件拖拽、逐帧动画中间态。
