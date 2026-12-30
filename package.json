@@ -7,12 +7,11 @@
     "packages/*",
     "examples",
     "example-app",
-    "example-rust-native-element",
     "disktree"
   ],
   "scripts": {
     "build": "npm run build:native && npm run build:react && npm run build:solid",
-    "build:native": "cd packages/native && npm run build",
+    "build:native": "cd packages/native-ffi && ./build.sh",
     "build:react": "cd packages/react && npm run build",
     "build:solid": "cd packages/solid && npm run build",
     "example:counter": "cd examples && scriptc run counter.tsx",
