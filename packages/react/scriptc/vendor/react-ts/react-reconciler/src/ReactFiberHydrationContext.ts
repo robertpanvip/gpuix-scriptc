@@ -175,7 +175,7 @@ function tryHydrateSuspense(fiber: Fiber, nextInstance: unknown): null | Suspens
   return (suspenseInstance as HostNode | null);
 }
 export const HydrationMismatchException: unknown = new Error("Hydration Mismatch Exception: This is not a real error, and should not leak into " + "userspace. If you're seeing this, it's likely a bug in React.");
-function throwOnHydrationMismatch(fiber: Fiber, fromText: boolean = false) {
+function throwOnHydrationMismatch(fiber: Fiber, fromText: boolean = false): never {
   let diff = "";
   
   const error = new Error(`Hydration failed because the server rendered ${fromText ? "text" : "HTML"} didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
@@ -233,7 +233,7 @@ function claimNextHydratableActivityInstance(fiber: Fiber): ActivityInstance {
   if (activityInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as unknown as HostNode;
+    throw HydrationMismatchException;
   }
   return activityInstance;
 }
@@ -243,7 +243,7 @@ function claimNextHydratableSuspenseInstance(fiber: Fiber): SuspenseInstance {
   if (suspenseInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as unknown as HostNode;
+    throw HydrationMismatchException;
   }
   return suspenseInstance;
 }

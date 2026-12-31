@@ -56,7 +56,7 @@
     "@types/node": "^25.3.3",
     "goke": "^6.14.1",
     "jszip": "^3.10.1",
-    "scriptc": "0.6.0"
+    "scriptc": "0.6.1"
   },
   "devDependencies": {
     "@types/node": "^25.3.3",

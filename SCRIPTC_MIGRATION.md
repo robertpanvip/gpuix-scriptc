@@ -695,3 +695,11 @@ export type ReactContext<T> = ReactContextBase & {
 * 非 vendor 的 4 个测试文件直接删除 `@ts-nocheck`；`packages/native/index.js` / `index.cjs` 中 26 个 `try` 块的 `const binding` / `bindingPackageVersion` 按目标三元组改名（`binding_linux_x64_gnu` 等），解决 scriptc 把它们当作重复标识符的 26 个 SC0001（保留生成文件其余内容与版本校验逻辑不变）。
 
 验证：全仓 `@ts-nocheck` 为 **0**，`vendor/react-ts` 类型层面 `any` 为 **0**；`vendor/react-ts` `tsc -p tsconfig.json --noEmit --noImplicitAny` **0 错误**；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11094/11094（100% 静态、0 blocker）**；`scriptc build` counter（38 MB）与 dashboard（41 MB）均 **0 error**；Xvfb 下 counter 点击两次数字 `0 → 2`、dashboard 正常渲染 `mount complete` 无崩溃；`cargo test` **23/23** 通过。
+
+## 7.25 升级 ScriptC 0.6.1
+
+ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `cli/package.json`、`.github/workflows/native-ffi.yml` 与 `package-lock.json` 中的 `scriptc` 从 `0.6.0` 统一升到 `0.6.1`（§7.18 中 0.11.0 发布时的历史表格保留原值）。
+
+**新诊断与修复**：0.6.1 新增 `SC2018` blocker，拒绝 `null as unknown as HostNode` 这种把 `null` 塞进不可空槽位的双重断言（Node 会擦除断言并保留 `null`，直到使用时才失败）。`ReactFiberHydrationContext.ts:236` / `:246` 的 `claimNextHydratableActivityInstance` 与 `claimNextHydratableSuspenseInstance` 在 `throwOnHydrationMismatch(fiber)` 之后原有不可达的 `return null as unknown as HostNode`。将 `throwOnHydrationMismatch` 返回类型标为 `never`，并把死返回改为 `throw HydrationMismatchException`（与前一行抛出的异常完全相同），语义不变且无 `null` 进入不可空槽位；同步 `packages/react/scriptc/vendor/react-ts`。
+
+验证（0.6.1）：`vendor/react-ts` `tsc --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11094/11094（100% 静态、0 blocker）**；`scriptc build` counter（38.1 MB）与 dashboard（41.0 MB）均 0 error；Xvfb 下 counter 点击两次 `0 → 2`、dashboard `mount complete` 无崩溃，与 0.6.0 构建产物截图 **像素差 0**（counter 点击后与 dashboard 首帧均逐字节一致）；`cargo test` 23/23 通过。

@@ -61,7 +61,7 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Install scriptc
-        run: npm install -g scriptc@0.6.0 --allow-remote=all
+        run: npm install -g scriptc@0.6.1 --allow-remote=all
 
       - name: Build GPUI staticlib and verify scriptc FFI
         working-directory: packages/native-ffi
