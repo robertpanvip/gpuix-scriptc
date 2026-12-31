@@ -60,10 +60,10 @@ let didWarnAboutAsyncClientComponent;
 let didWarnAboutUseFormState;
 
 export type Hook = {
-  memoizedState: any;
-  baseState: any;
-  baseQueue: Update<any, any> | null;
-  queue: any;
+  memoizedState: unknown;
+  baseState: unknown;
+  baseQueue: Update<unknown, unknown> | null;
+  queue: unknown;
   next: Hook | null;
 };
 type EffectInstance = {
@@ -94,8 +94,8 @@ type EventFunctionPayload<Args, Return, F> = {
 export type FunctionComponentUpdateQueue = {
   lastEffect: Effect | null;
   effectCount: number;
-  events: Array<EventFunctionPayload<any, any, any>> | null;
-  stores: Array<StoreConsistencyCheck<any>> | null;
+  events: Array<EventFunctionPayload<unknown, unknown, unknown>> | null;
+  stores: Array<StoreConsistencyCheck<unknown>> | null;
   memoCache: MemoCache | null;
 };
 type BasicStateAction<S> = ((arg0: S) => S) | S;
@@ -153,7 +153,7 @@ function areHookInputsEqual(nextDeps: Array<unknown>, prevDeps: Array<unknown> |
   }
   return true;
 }
-export function renderWithHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any, props: Props, secondArg: SecondArg, nextRenderLanes: Lanes): any {
+export function renderWithHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => unknown, props: Props, secondArg: SecondArg, nextRenderLanes: Lanes): unknown {
   renderLanes = nextRenderLanes;
   currentlyRenderingFiber = workInProgress;
   didSkipUpdateOrChangeState = false;
@@ -183,12 +183,12 @@ export function renderWithHooks<Props, SecondArg>(current: Fiber | null, workInP
   finishRenderingHooks(current, workInProgress, Component);
   return children;
 }
-function finishRenderingHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any): void {
+function finishRenderingHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => unknown): void {
   
   ReactSharedInternals.H = ContextOnlyDispatcher;
   const didRenderTooFewHooks = currentHook !== null && currentHook.next !== null;
   renderLanes = NoLanes;
-  currentlyRenderingFiber = null as any;
+  currentlyRenderingFiber = null as unknown;
   currentHook = null;
   workInProgressHook = null;
   
@@ -208,7 +208,7 @@ function finishRenderingHooks<Props, SecondArg>(current: Fiber | null, workInPro
   }
   
 }
-export function replaySuspendedComponentWithHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any, props: Props, secondArg: SecondArg): any {
+export function replaySuspendedComponentWithHooks<Props, SecondArg>(current: Fiber | null, workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => unknown, props: Props, secondArg: SecondArg): unknown {
   
   workInProgress.updateQueue = null;
   workInProgress.functionComponentUpdateQueue = null;
@@ -216,7 +216,7 @@ export function replaySuspendedComponentWithHooks<Props, SecondArg>(current: Fib
   finishRenderingHooks(current, workInProgress, Component);
   return children;
 }
-function renderWithHooksAgain<Props, SecondArg>(workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => any, props: Props, secondArg: SecondArg): any {
+function renderWithHooksAgain<Props, SecondArg>(workInProgress: Fiber, Component: (p: Props, arg: SecondArg) => unknown, props: Props, secondArg: SecondArg): unknown {
   currentlyRenderingFiber = workInProgress;
   let numberOfReRenders: number = 0;
   let children;
@@ -246,11 +246,11 @@ export function renderTransitionAwareHostComponentWithHooks(current: Fiber | nul
   return renderWithHooks(current, workInProgress, TransitionAwareHostComponent, null, null, lanes);
 }
 export function TransitionAwareHostComponent(): TransitionStatus {
-  const dispatcher: any = ReactSharedInternals.H;
+  const dispatcher: unknown = ReactSharedInternals.H;
   const [maybeThenable] = dispatcher.useState();
   let nextState;
   if (typeof maybeThenable.then === "function") {
-    const thenable: Thenable<TransitionStatus> = maybeThenable as any;
+    const thenable: Thenable<TransitionStatus> = maybeThenable as unknown;
     nextState = useThenable(thenable);
   } else {
     const status: TransitionStatus = maybeThenable;
@@ -283,7 +283,7 @@ export function bailoutHooks(current: Fiber, workInProgress: Fiber, lanes: Lanes
   }
 }
 export function resetHooksAfterThrow(): void {
-  currentlyRenderingFiber = null as any;
+  currentlyRenderingFiber = null as unknown;
   ReactSharedInternals.H = ContextOnlyDispatcher;
 }
 export function resetHooksOnUnwind(workInProgress: Fiber): void {
@@ -299,7 +299,7 @@ export function resetHooksOnUnwind(workInProgress: Fiber): void {
     didScheduleRenderPhaseUpdate = false;
   }
   renderLanes = NoLanes;
-  currentlyRenderingFiber = null as any;
+  currentlyRenderingFiber = null as unknown;
   currentHook = null;
   workInProgressHook = null;
   
@@ -408,19 +408,19 @@ function useThenable<T>(thenable: Thenable<T>): T {
 function use<T>(usable: Usable<T>): T {
   if (usable !== null && typeof usable === "object") {
     if (typeof usable.then === "function") {
-      const thenable: Thenable<T> = usable as any;
+      const thenable: Thenable<T> = usable as unknown;
       return useThenable(thenable);
     } else if (usable.$$typeof === REACT_RECOVERABLE_TYPE) {
-      return undefined as any;
+      return undefined as unknown;
     } else if (usable.$$typeof === REACT_CONTEXT_TYPE) {
-      const context: ReactContext<T> = usable as any;
+      const context: ReactContext<T> = usable as unknown;
       return readContext(context);
     }
   }
   throw new Error("An unsupported type was passed to use(): " + String(usable));
 }
-function useMemoCache(size: number): Array<any> {
-  let memoCache: any = null;
+function useMemoCache(size: number): Array<unknown> {
+  let memoCache: unknown = null;
   let updateQueue: FunctionComponentUpdateQueue | null = currentlyRenderingFiber.functionComponentUpdateQueue;
   if (updateQueue !== null) {
     memoCache = updateQueue.memoCache;
@@ -465,7 +465,7 @@ function useMemoCache(size: number): Array<any> {
   memoCache.index = memoCache.index + 1;
   return data;
 }
-function basicStateReducer(state: any, action: any): any {
+function basicStateReducer(state: unknown, action: unknown): unknown {
   return typeof action === "function" ? action(state) : action;
 }
 function mountReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
@@ -482,7 +482,7 @@ function mountReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, 
       }
     }
   } else {
-    initialState = initialArg as any as S;
+    initialState = initialArg as unknown as S;
   }
   hook.memoizedState = hook.baseState = initialState;
   const queue: UpdateQueue<S, A> = {
@@ -490,7 +490,7 @@ function mountReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, 
     lanes: NoLanes,
     dispatch: null,
     lastRenderedReducer: reducer,
-    lastRenderedState: initialState as any
+    lastRenderedState: initialState as unknown
   };
   hook.queue = queue;
   const fiber = currentlyRenderingFiber;
@@ -502,7 +502,7 @@ function mountReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, 
 }
 function updateReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
   const hook = updateWorkInProgressHook();
-  return updateReducerImpl(hook, currentHook as any as Hook, reducer);
+  return updateReducerImpl(hook, currentHook as unknown as Hook, reducer);
 }
 function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, arg1: A) => S): [S, Dispatch<A>] {
   const queue = hook.queue;
@@ -529,8 +529,8 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
   } else {
     const first = baseQueue.next;
     let newState = baseState;
-    let newBaseState: any = null;
-    let newBaseQueueFirst: any = null;
+    let newBaseState: unknown = null;
+    let newBaseQueueFirst: unknown = null;
     let newBaseQueueLast: Update<S, A> | null = null;
     let update = first;
     let didReadFromEntangledAsyncAction = false;
@@ -569,7 +569,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
           action: update.action,
           hasEagerState: update.hasEagerState,
           eagerState: update.eagerState,
-          next: null as any
+          next: null as unknown
         };
         if (newBaseQueueLast === null) {
           newBaseQueueFirst = newBaseQueueLast = clone;
@@ -590,7 +590,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
               action: update.action,
               hasEagerState: update.hasEagerState,
               eagerState: update.eagerState,
-              next: null as any
+              next: null as unknown
             };
             newBaseQueueLast = newBaseQueueLast.next = clone;
           }
@@ -615,7 +615,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
               action: update.action,
               hasEagerState: update.hasEagerState,
               eagerState: update.eagerState,
-              next: null as any
+              next: null as unknown
             };
             if (newBaseQueueLast === null) {
               newBaseQueueFirst = newBaseQueueLast = clone;
@@ -633,11 +633,11 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
         }
         const prevState = newState;
         if (update.hasEagerState) {
-          newState = update.eagerState as any as S;
+          newState = update.eagerState as unknown as S;
         } else {
           newState = reducer(newState, action);
         }
-        if (revertLane === NoLane && reducer as any === basicStateReducer && is(prevState, newState)) {
+        if (revertLane === NoLane && reducer as unknown === basicStateReducer && is(prevState, newState)) {
           noOpUpdateCount++;
         }
       }
@@ -646,7 +646,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
     if (newBaseQueueLast === null) {
       newBaseState = newState;
     } else {
-      newBaseQueueLast.next = newBaseQueueFirst as any;
+      newBaseQueueLast.next = newBaseQueueFirst as unknown;
     }
     if (noOpUpdateCount === updateCount) {
       current.baseQueue = null;
@@ -670,7 +670,7 @@ function updateReducerImpl<S, A>(hook: Hook, current: Hook, reducer: (arg0: S, a
   if (baseQueue === null) {
     queue.lanes = intersectLanes(queue.lanes, getLanesUpdatedDuringRender());
   }
-  const dispatch: Dispatch<A> = queue.dispatch as any;
+  const dispatch: Dispatch<A> = queue.dispatch as unknown;
   return [hook.memoizedState, dispatch];
 }
 function rerenderReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: I, init?: (arg0: I) => S): [S, Dispatch<A>] {
@@ -680,7 +680,7 @@ function rerenderReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: 
     throw new Error("Should have a queue. You are likely calling Hooks conditionally, " + "which is not allowed. (https://react.dev/link/invalid-hook-call)");
   }
   queue.lastRenderedReducer = reducer;
-  const dispatch: Dispatch<A> = queue.dispatch as any;
+  const dispatch: Dispatch<A> = queue.dispatch as unknown;
   const lastRenderPhaseUpdate = queue.pending;
   let newState = hook.memoizedState;
   if (lastRenderPhaseUpdate !== null) {
@@ -699,7 +699,7 @@ function rerenderReducer<S, I, A>(reducer: (arg0: S, arg1: A) => S, initialArg: 
           action,
           hasEagerState: update.hasEagerState,
           eagerState: update.eagerState,
-          next: null as any
+          next: null as unknown
         };
         clone.next = baseQueueLast.next;
         baseQueueLast.next = clone;
@@ -819,7 +819,7 @@ function updateStoreInstance<T>(fiber: Fiber, inst: StoreInstance<T>, nextSnapsh
     forceStoreRerender(fiber);
   }
 }
-function subscribeToStore<T>(fiber: Fiber, inst: StoreInstance<T>, subscribe: (arg0: () => void) => () => void): any {
+function subscribeToStore<T>(fiber: Fiber, inst: StoreInstance<T>, subscribe: (arg0: () => void) => () => void): unknown {
   const handleStoreChange = () => {
     if (checkIfSnapshotChanged(inst)) {
       startUpdateTimerByLane(SyncLane, "updateSyncExternalStore()", fiber);
@@ -864,7 +864,7 @@ function mountStateImpl<S>(initialState: (() => S) | S): Hook {
     lanes: NoLanes,
     dispatch: null,
     lastRenderedReducer: basicStateReducer,
-    lastRenderedState: initialState as any
+    lastRenderedState: initialState as unknown
   };
   hook.queue = queue;
   return hook;
@@ -905,17 +905,17 @@ function mountOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S
 }
 function updateOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
   const hook = updateWorkInProgressHook();
-  return updateOptimisticImpl(hook, currentHook as any as Hook, passthrough, reducer);
+  return updateOptimisticImpl(hook, currentHook as unknown as Hook, passthrough, reducer);
 }
 function updateOptimisticImpl<S, A>(hook: Hook, current: Hook | null, passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
   hook.baseState = passthrough;
-  const resolvedReducer: (arg0: S, arg1: A) => S = typeof reducer === "function" ? reducer : basicStateReducer as any;
-  return updateReducerImpl(hook, currentHook as any as Hook, resolvedReducer);
+  const resolvedReducer: (arg0: S, arg1: A) => S = typeof reducer === "function" ? reducer : basicStateReducer as unknown;
+  return updateReducerImpl(hook, currentHook as unknown as Hook, resolvedReducer);
 }
 function rerenderOptimistic<S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined): [S, (arg0: A) => void] {
   const hook = updateWorkInProgressHook();
   if (currentHook !== null) {
-    return updateOptimisticImpl(hook, currentHook as any as Hook, passthrough, reducer);
+    return updateOptimisticImpl(hook, currentHook as unknown as Hook, passthrough, reducer);
   }
   hook.baseState = passthrough;
   const dispatch = hook.queue.dispatch;
@@ -934,8 +934,8 @@ type ActionStateQueueNode<S, P> = {
   isTransition: boolean;
   then: (listener: () => void) => void;
   status: "pending" | "rejected" | "fulfilled";
-  value: any;
-  reason: any;
+  value: unknown;
+  reason: unknown;
   listeners: Array<() => void>;
 };
 function dispatchActionState<S, P>(fiber: Fiber, actionQueue: ActionStateQueue<S, P>, setPendingState: (arg0: boolean) => void, setState: Dispatch<ActionStateQueueNode<S, P>>, payload: P): void {
@@ -949,7 +949,7 @@ function dispatchActionState<S, P>(fiber: Fiber, actionQueue: ActionStateQueue<S
   const actionNode: ActionStateQueueNode<S, P> = {
     payload,
     action: currentAction,
-    next: null as any,
+    next: null as unknown,
     isTransition: true,
     status: "pending",
     value: null,
@@ -983,7 +983,7 @@ function runActionStateAction<S, P>(actionQueue: ActionStateQueue<S, P>, node: A
   const prevState = actionQueue.state;
   if (node.isTransition) {
     const prevTransition = ReactSharedInternals.T;
-    const currentTransition: Transition = {} as any;
+    const currentTransition: Transition = {} as unknown;
     if (enableViewTransition) {
       currentTransition.types = prevTransition !== null ? prevTransition.types : null;
     }
@@ -1024,14 +1024,14 @@ function runActionStateAction<S, P>(actionQueue: ActionStateQueue<S, P>, node: A
 }
 function handleActionReturnValue<S, P>(actionQueue: ActionStateQueue<S, P>, node: ActionStateQueueNode<S, P>, returnValue: unknown) {
   if (returnValue !== null && typeof returnValue === "object" && typeof returnValue.then === "function") {
-    const thenable = returnValue as any as Thenable<Awaited<S>>;
+    const thenable = returnValue as unknown as Thenable<Awaited<S>>;
     
     thenable.then((nextState: Awaited<S>) => {
       onActionSuccess(actionQueue, node, nextState);
     }, (error: unknown) => onActionError(actionQueue, node, error));
     
   } else {
-    const nextState = returnValue as any as Awaited<S>;
+    const nextState = returnValue as unknown as Awaited<S>;
     onActionSuccess(actionQueue, node, nextState);
   }
 }
@@ -1079,7 +1079,7 @@ function actionStateReducer<S>(oldState: S, newState: S): S {
 function mountActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialStateProp: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
   let initialState: Awaited<S> = initialStateProp;
   if (getIsHydrating()) {
-    const root: FiberRoot = getWorkInProgressRoot() as any;
+    const root: FiberRoot = getWorkInProgressRoot() as unknown;
     const ssrFormState = root.formState;
     if (ssrFormState !== null) {
       const isMatching = tryToClaimNextHydratableFormMarkerInstance(currentlyRenderingFiber);
@@ -1093,36 +1093,36 @@ function mountActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initia
   const stateQueue = {
     pending: null,
     lanes: NoLanes,
-    dispatch: null as any,
+    dispatch: null as unknown,
     lastRenderedReducer: actionStateReducer,
     lastRenderedState: initialState
   };
   stateHook.queue = stateQueue;
   const fiber = currentlyRenderingFiber;
   const setState: Dispatch<S | Awaited<S>> = (action: S | Awaited<S>): void => {
-    dispatchSetState(fiber, stateQueue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
+    dispatchSetState(fiber, stateQueue as unknown as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
   };
   stateQueue.dispatch = setState;
   const pendingStateHook = mountStateImpl(false as Thenable<boolean> | boolean);
   const setPendingState: (arg0: boolean) => void = (action: boolean): void => {
-    dispatchOptimisticSetState(fiber, false, pendingStateHook.queue as any as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
+    dispatchOptimisticSetState(fiber, false, pendingStateHook.queue as unknown as UpdateQueue<S | Awaited<S>, S | Awaited<S>>, action);
   };
   const actionQueueHook = mountWorkInProgressHook();
   const actionQueue: ActionStateQueue<S, P> = {
     state: initialState,
-    dispatch: null as any,
+    dispatch: null as unknown,
     action,
     pending: null
   };
   actionQueueHook.queue = actionQueue;
-  const dispatch = (dispatchActionState as any).bind(null, currentlyRenderingFiber, actionQueue, setPendingState, setState);
+  const dispatch = (dispatchActionState as unknown).bind(null, currentlyRenderingFiber, actionQueue, setPendingState, setState);
   actionQueue.dispatch = dispatch;
   actionQueueHook.memoizedState = action;
   return [initialState, dispatch, false];
 }
 function updateActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
   const stateHook = updateWorkInProgressHook();
-  const currentStateHook = currentHook as any as Hook;
+  const currentStateHook = currentHook as unknown as Hook;
   return updateActionStateImpl(stateHook, currentStateHook, action, initialState, permalink);
 }
 function updateActionStateImpl<S, P>(stateHook: Hook, currentStateHook: Hook, action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink: string | undefined): [Awaited<S>, (arg0: P) => void, boolean] {
@@ -1131,7 +1131,7 @@ function updateActionStateImpl<S, P>(stateHook: Hook, currentStateHook: Hook, ac
   let state: Awaited<S>;
   if (typeof actionResult === "object" && actionResult !== null && typeof actionResult.then === "function") {
     try {
-      state = useThenable(actionResult as any as Thenable<Awaited<S>>);
+      state = useThenable(actionResult as unknown as Thenable<Awaited<S>>);
     } catch (x) {
       if (x === SuspenseException) {
         throw SuspenseActionException;
@@ -1140,7 +1140,7 @@ function updateActionStateImpl<S, P>(stateHook: Hook, currentStateHook: Hook, ac
       }
     }
   } else {
-    state = actionResult as any;
+    state = actionResult as unknown;
   }
   const actionQueueHook = updateWorkInProgressHook();
   const actionQueue = actionQueueHook.queue;
@@ -1273,7 +1273,7 @@ function mountEvent<Args, Return, F extends () => Return>(callback: F): F {
     impl: callback
   };
   hook.memoizedState = ref;
-  return function eventFn(...args: Array<any>): any {
+  return function eventFn(...args: Array<unknown>): unknown {
     if (isInvalidExecutionContextForEventFunction()) {
       throw new Error("A function wrapped in useEffectEvent can't be called during rendering.");
     }
@@ -1287,7 +1287,7 @@ function updateEvent<Args, Return, F extends () => Return>(callback: F): F {
     ref,
     nextImpl: callback
   });
-  return function eventFn(...args: Array<any>): any {
+  return function eventFn(...args: Array<unknown>): unknown {
     if (isInvalidExecutionContextForEventFunction()) {
       throw new Error("A function wrapped in useEffectEvent can't be called during rendering.");
     }
@@ -1412,7 +1412,7 @@ function mountDeferredValue<T>(value: T, initialValue?: T): T {
 }
 function updateDeferredValue<T>(value: T, initialValue?: T): T {
   const hook = updateWorkInProgressHook();
-  const resolvedCurrentHook: Hook = currentHook as any;
+  const resolvedCurrentHook: Hook = currentHook as unknown;
   const prevState: DeferredValueState<T> = resolvedCurrentHook.memoizedState;
   return updateDeferredValueImpl(hook, prevState.value, prevState.isInitial, value, initialValue);
 }
@@ -1508,7 +1508,7 @@ function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, Ba
   const previousPriority = getCurrentUpdatePriority();
   setCurrentUpdatePriority(higherEventPriority(previousPriority, ContinuousEventPriority));
   const prevTransition = ReactSharedInternals.T;
-  const currentTransition: Transition = {} as any;
+  const currentTransition: Transition = {} as unknown;
   if (enableViewTransition) {
     currentTransition.types = prevTransition !== null ? prevTransition.types : null;
   }
@@ -1529,10 +1529,10 @@ function startTransition<S>(fiber: Fiber, queue: UpdateQueue<S | Thenable<S>, Ba
       onStartTransitionFinish(currentTransition, returnValue);
     }
     if (returnValue !== null && typeof returnValue === "object" && typeof returnValue.then === "function") {
-      const thenable = returnValue as any as Thenable<unknown>;
+      const thenable = returnValue as unknown as Thenable<unknown>;
       
       const thenableForFinishedState = chainThenableValue(thenable, finishedState);
-      dispatchSetStateInternal(fiber, queue, thenableForFinishedState as any, requestUpdateLane(fiber));
+      dispatchSetStateInternal(fiber, queue, thenableForFinishedState as unknown, requestUpdateLane(fiber));
     } else {
       dispatchSetStateInternal(fiber, queue, finishedState, requestUpdateLane(fiber));
     }
@@ -1574,7 +1574,7 @@ function ensureFormComponentIsStateful(formFiber: Fiber) {
   const newQueue: UpdateQueue<Thenable<TransitionStatus> | TransitionStatus, BasicStateAction<Thenable<TransitionStatus> | TransitionStatus>> = {
     pending: null,
     lanes: NoLanes,
-    dispatch: null as any,
+    dispatch: null as unknown,
     lastRenderedReducer: basicStateReducer,
     lastRenderedState: NoPendingHostTransition
   };
@@ -1589,7 +1589,7 @@ function ensureFormComponentIsStateful(formFiber: Fiber) {
   const newResetStateQueue: UpdateQueue<Object, Object> = {
     pending: null,
     lanes: NoLanes,
-    dispatch: null as any,
+    dispatch: null as unknown,
     lastRenderedReducer: basicStateReducer,
     lastRenderedState: initialResetState
   };
@@ -1618,9 +1618,9 @@ export function requestFormReset(formFiber: Fiber) {
   let stateHook: Hook = ensureFormComponentIsStateful(formFiber);
   const newResetState = {};
   if (stateHook.next === null) {
-    stateHook = (formFiber.alternate as any).memoizedState;
+    stateHook = (formFiber.alternate as unknown).memoizedState;
   }
-  const resetStateHook: Hook = stateHook.next as any;
+  const resetStateHook: Hook = stateHook.next as unknown;
   const resetStateQueue = resetStateHook.queue;
   dispatchSetStateInternal(formFiber, resetStateQueue, newResetState, requestUpdateLane(formFiber));
 }
@@ -1653,7 +1653,7 @@ function useHostTransitionStatus(): TransitionStatus {
 }
 function mountId(): string {
   const hook = mountWorkInProgressHook();
-  const root = getWorkInProgressRoot() as any as FiberRoot;
+  const root = getWorkInProgressRoot() as unknown as FiberRoot;
   const identifierPrefix = root.identifierPrefix;
   let id;
   if (getIsHydrating()) {
@@ -1676,7 +1676,7 @@ function updateId(): string {
   const id: string = hook.memoizedState;
   return id;
 }
-function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<any>): void {
+function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<unknown>): void {
   
   const lane = requestUpdateLane(fiber);
   const update: Update<S, A> = {
@@ -1686,7 +1686,7 @@ function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, act
     action,
     hasEagerState: false,
     eagerState: null,
-    next: null as any
+    next: null as unknown
   };
   if (isRenderPhaseUpdate(fiber)) {
     enqueueRenderPhaseUpdate(queue, update);
@@ -1700,7 +1700,7 @@ function dispatchReducerAction<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, act
   }
   markUpdateInDevTools(fiber, lane, action);
 }
-function dispatchSetState<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<any>): void {
+function dispatchSetState<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, action: A, ...args: Array<unknown>): void {
   
   const lane = requestUpdateLane(fiber);
   const didScheduleUpdate = dispatchSetStateInternal(fiber, queue, action, lane);
@@ -1717,7 +1717,7 @@ function dispatchSetStateInternal<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, 
     action,
     hasEagerState: false,
     eagerState: null,
-    next: null as any
+    next: null as unknown
   };
   if (isRenderPhaseUpdate(fiber)) {
     enqueueRenderPhaseUpdate(queue, update);
@@ -1726,10 +1726,10 @@ function dispatchSetStateInternal<S, A>(fiber: Fiber, queue: UpdateQueue<S, A>, 
     if (fiber.lanes === NoLanes && (alternate === null || alternate.lanes === NoLanes)) {
       const lastRenderedReducer = queue.lastRenderedReducer;
       if (lastRenderedReducer !== null) {
-        let prevDispatcher: any = null;
+        let prevDispatcher: unknown = null;
         
         try {
-          const currentState: S = queue.lastRenderedState as any;
+          const currentState: S = queue.lastRenderedState as unknown;
           const eagerState = lastRenderedReducer(currentState, action);
           update.hasEagerState = true;
           update.eagerState = eagerState;
@@ -1762,7 +1762,7 @@ function dispatchOptimisticSetState<S, A>(fiber: Fiber, throwIfDuringRender: boo
     action,
     hasEagerState: false,
     eagerState: null,
-    next: null as any
+    next: null as unknown
   };
   if (isRenderPhaseUpdate(fiber)) {
     if (throwIfDuringRender) {

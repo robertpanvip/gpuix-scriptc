@@ -10,7 +10,7 @@ import { ownerStackLimit, enableOptimisticKey } from "shared/ReactFeatureFlags";
 // Original: `const createTask = __DEV__ ? console.createTask : null`.
 // console.createTask is not available in scriptc's static environment; a no-op
 // task keeps the dev-only debugTask path working without a console hook.
-const createTask: ((name: string) => any) | null = (_name: string): any => ({
+const createTask: ((name: string) => unknown) | null = (_name: string): unknown => ({
   run: <T>(fn: T): T => fn,
 });
 function getTaskName(type) {
@@ -57,7 +57,7 @@ function hasValidKey(config) {
 function defineKeyPropWarningGetter(props, displayName) {
   
 }
-function elementRefGetterWithDeprecationWarning(element: any): any {
+function elementRefGetterWithDeprecationWarning(element: unknown): unknown {
   
   return null;
 }
@@ -78,7 +78,7 @@ function ReactElement(type, key, props, owner, debugStack, debugTask) {
   return element;
 }
 export function jsxProd(type, config, maybeKey) {
-  let key: any = null;
+  let key: unknown = null;
   if (maybeKey !== undefined) {
     if (enableOptimisticKey && maybeKey === REACT_OPTIMISTIC_KEY) {
       key = REACT_OPTIMISTIC_KEY;
@@ -130,7 +130,7 @@ export function createElement(type, config, ...childrenArgs) {
   
   let propName;
   const props = {};
-  let key: any = null;
+  let key: unknown = null;
   if (config != null) {
     
     if (hasValidKey(config)) {

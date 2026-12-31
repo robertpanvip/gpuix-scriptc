@@ -16,7 +16,7 @@ const callComponent = {
     }
   }
 };
-export const callComponentInDEV: <Props, Arg, R>(Component: (p: Props, arg: Arg) => R, props: Props, secondArg: Arg) => R = (null as any);
+export const callComponentInDEV: <Props, Arg, R>(Component: (p: Props, arg: Arg) => R, props: Props, secondArg: Arg) => R = (null as unknown as <Props, Arg, R>(Component: (p: Props, arg: Arg) => R, props: Props, secondArg: Arg) => R);
 interface ClassInstance<R> {
   render: () => R;
   componentDidMount: () => void;
@@ -38,9 +38,9 @@ const callRender = {
     }
   }
 };
-export const callRenderInDEV: <R>(instance: ClassInstance<R>) => (arg0: R) => R = (null as any);
+export const callRenderInDEV: <R>(instance: ClassInstance<R>) => (arg0: R) => R = (null as unknown as <R>(instance: ClassInstance<R>) => (arg0: R) => R);
 const callComponentDidMount = {
-  react_stack_bottom_frame: function (finishedWork: Fiber, instance: ClassInstance<any>): void {
+  react_stack_bottom_frame: function (finishedWork: Fiber, instance: ClassInstance<unknown>): void {
     try {
       instance.componentDidMount();
     } catch (error) {
@@ -48,9 +48,9 @@ const callComponentDidMount = {
     }
   }
 };
-export const callComponentDidMountInDEV: (finishedWork: Fiber, instance: ClassInstance<any>) => void = (null as any);
+export const callComponentDidMountInDEV: (finishedWork: Fiber, instance: ClassInstance<unknown>) => void = (null as unknown as (finishedWork: Fiber, instance: ClassInstance<unknown>) => void);
 const callComponentDidUpdate = {
-  react_stack_bottom_frame: function (finishedWork: Fiber, instance: ClassInstance<any>, prevProps: Object, prevState: Object, snapshot: Object): void {
+  react_stack_bottom_frame: function (finishedWork: Fiber, instance: ClassInstance<unknown>, prevProps: Object, prevState: Object, snapshot: Object): void {
     try {
       instance.componentDidUpdate(prevProps, prevState, snapshot);
     } catch (error) {
@@ -58,9 +58,9 @@ const callComponentDidUpdate = {
     }
   }
 };
-export const callComponentDidUpdateInDEV: (finishedWork: Fiber, instance: ClassInstance<any>, prevProps: Object, prevState: Object, snaphot: Object) => void = (null as any);
+export const callComponentDidUpdateInDEV: (finishedWork: Fiber, instance: ClassInstance<unknown>, prevProps: Object, prevState: Object, snaphot: Object) => void = (null as unknown as (finishedWork: Fiber, instance: ClassInstance<unknown>, prevProps: Object, prevState: Object, snaphot: Object) => void);
 const callComponentDidCatch = {
-  react_stack_bottom_frame: function (instance: ClassInstance<any>, errorInfo: CapturedValue<unknown>): void {
+  react_stack_bottom_frame: function (instance: ClassInstance<unknown>, errorInfo: CapturedValue<unknown>): void {
     const error = errorInfo.value;
     const stack = errorInfo.stack;
     instance.componentDidCatch(error, {
@@ -68,9 +68,9 @@ const callComponentDidCatch = {
     });
   }
 };
-export const callComponentDidCatchInDEV: (instance: ClassInstance<any>, errorInfo: CapturedValue<unknown>) => void = (null as any);
+export const callComponentDidCatchInDEV: (instance: ClassInstance<unknown>, errorInfo: CapturedValue<unknown>) => void = (null as unknown as (instance: ClassInstance<unknown>, errorInfo: CapturedValue<unknown>) => void);
 const callComponentWillUnmount = {
-  react_stack_bottom_frame: function (current: Fiber, nearestMountedAncestor: Fiber | null, instance: ClassInstance<any>): void {
+  react_stack_bottom_frame: function (current: Fiber, nearestMountedAncestor: Fiber | null, instance: ClassInstance<unknown>): void {
     try {
       instance.componentWillUnmount();
     } catch (error) {
@@ -78,7 +78,7 @@ const callComponentWillUnmount = {
     }
   }
 };
-export const callComponentWillUnmountInDEV: (current: Fiber, nearestMountedAncestor: Fiber | null, instance: ClassInstance<any>) => void = (null as any);
+export const callComponentWillUnmountInDEV: (current: Fiber, nearestMountedAncestor: Fiber | null, instance: ClassInstance<unknown>) => void = (null as unknown as (current: Fiber, nearestMountedAncestor: Fiber | null, instance: ClassInstance<unknown>) => void);
 const callCreate = {
   react_stack_bottom_frame: function (effect: Effect): (() => void) | {} | void | null {
     const create = effect.create;
@@ -88,7 +88,7 @@ const callCreate = {
     return destroy;
   }
 };
-export const callCreateInDEV: (effect: Effect) => (() => void) | void = (null as any);
+export const callCreateInDEV: (effect: Effect) => (() => void) | void = (null as unknown as (effect: Effect) => (() => void) | void);
 const callDestroy = {
   react_stack_bottom_frame: function (current: Fiber, nearestMountedAncestor: Fiber | null, destroy: () => void): void {
     try {
@@ -98,12 +98,12 @@ const callDestroy = {
     }
   }
 };
-export const callDestroyInDEV: (current: Fiber, nearestMountedAncestor: Fiber | null, destroy: (() => void) | ((arg0: {}) => void)) => void = (null as any);
+export const callDestroyInDEV: (current: Fiber, nearestMountedAncestor: Fiber | null, destroy: (() => void) | ((arg0: {}) => void)) => void = (null as unknown as (current: Fiber, nearestMountedAncestor: Fiber | null, destroy: (() => void) | ((arg0: {}) => void)) => void);
 const callLazyInit = {
-  react_stack_bottom_frame: function (lazy: LazyComponent<any, any>): any {
+  react_stack_bottom_frame: function (lazy: LazyComponent<unknown, unknown>): unknown {
     const payload = lazy._payload;
     const init = lazy._init;
     return init(payload);
   }
 };
-export const callLazyInitInDEV: (lazy: LazyComponent<any, any>) => any = (null as any);
+export const callLazyInitInDEV: (lazy: LazyComponent<unknown, unknown>) => unknown = (null as unknown as (lazy: LazyComponent<unknown, unknown>) => unknown);

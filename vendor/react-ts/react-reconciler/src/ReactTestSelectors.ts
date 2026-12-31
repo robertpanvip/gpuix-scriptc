@@ -70,18 +70,18 @@ export function createTestNameSelector(id: string): TestNameSelector {
   };
 }
 function findFiberRootForHostRoot(hostRoot: Instance): Fiber {
-  const maybeFiber = getInstanceFromNode(hostRoot as any);
+  const maybeFiber = getInstanceFromNode(hostRoot as unknown);
   if (maybeFiber != null) {
     if (typeof maybeFiber.memoizedProps["data-testname"] !== "string") {
       throw new Error("Invalid host root specified. Should be either a React container or a node with a testname attribute.");
     }
-    return maybeFiber as any as Fiber;
+    return maybeFiber as unknown as Fiber;
   } else {
     const fiberRoot = findFiberRoot(hostRoot);
     if (fiberRoot === null) {
       throw new Error("Could not find React container within specified host subtree.");
     }
-    return (fiberRoot as any).stateNode.current as Fiber;
+    return (fiberRoot as unknown).stateNode.current as Fiber;
   }
 }
 function matchSelector(fiber: Fiber, selector: Selector): boolean {
@@ -93,11 +93,11 @@ function matchSelector(fiber: Fiber, selector: Selector): boolean {
       }
       break;
     case HAS_PSEUDO_CLASS_TYPE:
-      return hasMatchingPaths(fiber, (selector as any as HasPseudoClassSelector).value);
+      return hasMatchingPaths(fiber, (selector as unknown as HasPseudoClassSelector).value);
     case ROLE_TYPE:
       if (tag === HostComponent || tag === HostHoistable || tag === HostSingleton) {
         const node = fiber.stateNode;
-        if (matchAccessibilityRole(node, (selector as any as RoleSelector).value)) {
+        if (matchAccessibilityRole(node, (selector as unknown as RoleSelector).value)) {
           return true;
         }
       }
@@ -105,7 +105,7 @@ function matchSelector(fiber: Fiber, selector: Selector): boolean {
     case TEXT_TYPE:
       if (tag === HostComponent || tag === HostText || tag === HostHoistable || tag === HostSingleton) {
         const textContent = getTextContent(fiber);
-        if (textContent !== null && textContent.indexOf((selector as any as TextSelector).value) >= 0) {
+        if (textContent !== null && textContent.indexOf((selector as unknown as TextSelector).value) >= 0) {
           return true;
         }
       }
@@ -113,7 +113,7 @@ function matchSelector(fiber: Fiber, selector: Selector): boolean {
     case TEST_NAME_TYPE:
       if (tag === HostComponent || tag === HostHoistable || tag === HostSingleton) {
         const dataTestID = fiber.memoizedProps["data-testname"];
-        if (typeof dataTestID === "string" && dataTestID.toLowerCase() === (selector as any as TestNameSelector).value.toLowerCase()) {
+        if (typeof dataTestID === "string" && dataTestID.toLowerCase() === (selector as unknown as TestNameSelector).value.toLowerCase()) {
           return true;
         }
       }
@@ -131,11 +131,11 @@ function selectorToString(selector: Selector): string | null {
     case HAS_PSEUDO_CLASS_TYPE:
       return `:has(${selectorToString(selector) || ""})`;
     case ROLE_TYPE:
-      return `[role="${(selector as any as RoleSelector).value}"]`;
+      return `[role="${(selector as unknown as RoleSelector).value}"]`;
     case TEXT_TYPE:
-      return `"${(selector as any as TextSelector).value}"`;
+      return `"${(selector as unknown as TextSelector).value}"`;
     case TEST_NAME_TYPE:
-      return `[data-testname="${(selector as any as TestNameSelector).value}"]`;
+      return `[data-testname="${(selector as unknown as TestNameSelector).value}"]`;
     default:
       throw new Error("Invalid selector type specified.");
   }
@@ -145,9 +145,9 @@ function findPaths(root: Fiber, selectors: Array<Selector>): Array<Fiber> {
   const stack = [root, 0];
   let index = 0;
   while (index < stack.length) {
-    const fiber = stack[index++] as any as Fiber;
+    const fiber = stack[index++] as unknown as Fiber;
     const tag = fiber.tag;
-    let selectorIndex = stack[index++] as any as number;
+    let selectorIndex = stack[index++] as unknown as number;
     let selector = selectors[selectorIndex];
     if ((tag === HostComponent || tag === HostHoistable || tag === HostSingleton) && isHiddenSubtree(fiber)) {
       continue;
@@ -173,9 +173,9 @@ function hasMatchingPaths(root: Fiber, selectors: Array<Selector>): boolean {
   const stack = [root, 0];
   let index = 0;
   while (index < stack.length) {
-    const fiber = stack[index++] as any as Fiber;
+    const fiber = stack[index++] as unknown as Fiber;
     const tag = fiber.tag;
-    let selectorIndex = stack[index++] as any as number;
+    let selectorIndex = stack[index++] as unknown as number;
     let selector = selectors[selectorIndex];
     if ((tag === HostComponent || tag === HostHoistable || tag === HostSingleton) && isHiddenSubtree(fiber)) {
       continue;
@@ -207,7 +207,7 @@ export function findAllNodes(hostRoot: Instance, selectors: Array<Selector>): Ar
   const stack = Array.from(matchingFibers);
   let index = 0;
   while (index < stack.length) {
-    const node = stack[index++] as any as Fiber;
+    const node = stack[index++] as unknown as Fiber;
     const tag = node.tag;
     if (tag === HostComponent || tag === HostHoistable || tag === HostSingleton) {
       if (isHiddenSubtree(node)) {
@@ -234,9 +234,9 @@ export function getFindAllNodesFailureDescription(hostRoot: Instance, selectors:
   const stack = [root, 0];
   let index = 0;
   while (index < stack.length) {
-    const fiber = stack[index++] as any as Fiber;
+    const fiber = stack[index++] as unknown as Fiber;
     const tag = fiber.tag;
-    let selectorIndex = stack[index++] as any as number;
+    let selectorIndex = stack[index++] as unknown as number;
     const selector = selectors[selectorIndex];
     if ((tag === HostComponent || tag === HostHoistable || tag === HostSingleton) && isHiddenSubtree(fiber)) {
       continue;
@@ -330,7 +330,7 @@ export function focusWithin(hostRoot: Instance, selectors: Array<Selector>): boo
   const stack = Array.from(matchingFibers);
   let index = 0;
   while (index < stack.length) {
-    const fiber = stack[index++] as any as Fiber;
+    const fiber = stack[index++] as unknown as Fiber;
     const tag = fiber.tag;
     if (isHiddenSubtree(fiber)) {
       continue;

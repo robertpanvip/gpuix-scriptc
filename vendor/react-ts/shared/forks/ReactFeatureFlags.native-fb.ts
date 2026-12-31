@@ -61,4 +61,4 @@ export const enableOptimisticKey: boolean = false;
 export const eprh_enableUseKeyedStateCompilerLint: boolean = false;
 export const eprh_enableVerboseNoSetStateInEffectCompilerLint: boolean = false;
 export const eprh_enableExhaustiveEffectDependenciesCompilerLint: "off" | "all" | "extra-only" | "missing-only" = "off";
-null as any as ExportsType as FeatureFlagsType as ExportsType;
+null as unknown as ExportsType as FeatureFlagsType as ExportsType;

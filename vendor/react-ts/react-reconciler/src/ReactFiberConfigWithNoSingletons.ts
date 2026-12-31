@@ -1,4 +1,4 @@
-function shim(...args): any {
+function shim(...args: Array<unknown>): unknown {
   throw new Error("The current renderer does not support Singletons. " + "This error is likely caused by a bug in React. " + "Please file an issue.");
 }
 export const supportsSingletons: boolean = false;

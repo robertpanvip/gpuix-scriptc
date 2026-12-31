@@ -25,7 +25,7 @@ export type SharedStateClient = {
   recentlyCreatedOwnerStacks: 0;
 };
 export type RendererTask = (arg0: boolean) => RendererTask | null;
-const ReactSharedInternals: any = {
+const ReactSharedInternals: SharedStateClient = {
   H: null,
   A: null,
   T: null,

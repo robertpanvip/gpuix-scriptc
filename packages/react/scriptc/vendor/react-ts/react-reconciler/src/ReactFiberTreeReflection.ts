@@ -330,8 +330,8 @@ export function getInstanceFromHostFiber<I extends Instance | TextInstance | Con
       throw new Error("Expected to find a host node. This is a bug in React.");
   }
 }
-let searchTarget: any = null;
-let searchBoundary: any = null;
+let searchTarget: unknown = null;
+let searchBoundary: unknown = null;
 function pushSearchTarget(target: null | Fiber): void {
   searchTarget = target;
 }

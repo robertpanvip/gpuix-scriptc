@@ -546,11 +546,137 @@ xvfb-run -a -s "-screen 0 1280x800x24" /path/to/pan-app
 | Select 点击选项 / outside-press 关闭 | 两侧 0 差异，均正确关闭 popup 并更新值 |
 | Tooltip hover / leave | 两侧 0 差异 |
 | Dialog Close 点击 / Escape | 两侧表现一致（非 PAN 相对 Bun 的差异） |
-| **Combobox 输入过滤** | **Bun 正确过滤，PAN 完全无响应（真实缺失）** |
+| **Combobox 输入过滤**（初始 / `zz` / `Al`） | **已修复**：三态与 Bun 逐像素一致（平均差 0.0000，差异>20 像素数 0） |
+| 受控 `<input>` / `<textarea>` 编辑与 `onChange` | 已验证：`value` 与 React state 双向同步，多行与本地编辑不被每帧重建清空 |
 
-### 发现的问题
+### 发现的问题与修复
 
-1. **`<input>` / `<textarea>` 可编辑文本与 `onChange` 未移植（真实功能缺失）**。Bun 的 `custom_elements/input.rs`（2191 行）实现了 GPUI Input 编辑器，处理键盘输入、选区、光标与 `onChange`；PAN 静态 FFI 后端将 `<input>` 当普通 GPUI 容器，只补了空值时的 placeholder 绘制（§7.17），因此 Combobox 输入过滤、输入框受控更新都不可用。修复路径：移植 `custom_elements/input.rs` 或接入 gpui `Input` 元素并打通 `onChange` 序列化。
-2. **`boxShadow` 模糊扩散与文字抗锯齿存在极低幅度差异**（≤13 / ≤43）。源于 Bun 基线链接 gpui 0.2.2、PAN 链接 gpui 0.3.0 的渲染差异，不是移植错误；`gpui::BoxShadowValue` 字段与 `apply_styles` 逻辑已与 Bun 对齐。
+1. **`<input>` / `<textarea>` 可编辑文本与 `onChange` 未移植（已修复，见 §7.21）**。最初把 `<input>` 当普通 GPUI 容器，只补了空值 placeholder（§7.17）。现已将 Bun 的 `custom_elements/input.rs` 移植到 `packages/native-ffi/src/input.rs`，打通键盘输入、IME、选区/光标、撤销重做、剪贴板、`change` / `submit` / `keyDown` / `keyUp` 事件与受控 `value` 同步。
+2. **Context 传播失效（已修复，见 §7.22）**。移植 input 后暴露出 Combobox 输入过滤时 `ComboboxList` 不重渲染：`T` 进入 `ReactContext<T>` 的运行时布局导致跨布局转换时对象被复制（SC2021/SC6001），官方 React 的 `===` 身份契约失效。改为单布局运行时 + phantom `unique symbol` 保留 `T`，彻底消除复制，恢复官方语义。
+3. **`boxShadow` 模糊扩散与文字抗锯齿存在极低幅度差异**（≤13 / ≤43）。源于 Bun 基线链接 gpui 0.2.2、PAN 链接 gpui 0.3.0 的渲染差异，不是移植错误；`gpui::BoxShadowValue` 字段与 `apply_styles` 逻辑已与 Bun 对齐。
 
-未覆盖边界：IME 输入、文本选区/光标、虚拟列表滚动、文件拖拽、逐帧动画中间态。
+未覆盖边界：IME 组合态中间帧、虚拟列表滚动、逐帧动画中间态。
+
+## 7.21 `<input>` / `<textarea>` 可编辑实现移植
+
+将 Bun 基线 `custom_elements/input.rs`（2191 行）移植为 PAN retained-tree 后端 `packages/native-ffi/src/input.rs`：
+
+* 模块依赖改为 `crate::gpui_view::{emit, focus_handle_for, key_event_payload, Shared}`、`crate::retained::NodeSnapshot`、`crate::style`，事件通过 `emit(&shared, id, "change", json!({ "value": content }))` 回传 JS；`keyDown` / `keyUp` 由宿主容器跳过以免重复上报。
+* `EDITORS: RefCell<HashMap<u64, Entity<TextEditorState>>>` 与 `LAST_PROP_VALUES: RefCell<HashMap<u64, String>>` 为线程本地持久状态；只有 JS 下发的新 `value` 与上次 prop 不同才调用 `sync_prop_value`，避免本地编辑被受控 prop 每帧重建清空。
+* 对齐 gpui 0.3.0：`ScrollEvent` / `on_scroll`、`request_virtual_keyboard()`、`cx.read_from_clipboard()`、`&'static str` keybinding，本地实现 `word_range`。
+* `retained.rs` 中 `auto_focus` 仅由 `autoFocus` prop 控制；`input` / `textarea` 默认 `tabIndex=0` 但不默认自动抢焦点。`gpui_view.rs::sync_focus_handles` 与 Bun 对齐。
+* `input::build` 不再重复调用 `apply_interactive_styles`（宿主容器已应用样式），避免双边框；仅对圆角设置 `overflow_hidden`。
+* 依赖新增 `unicode-segmentation = "1"`、`web-time = "1"`。
+
+验证结果：`cargo test` 23/23 通过；`tsc --noEmit` 通过；release 静态库重编后 8 场景稳态回归与移植前完全一致（6 场景 0.0000，Button 0.0283，Basics 0.0656），Combobox `zz` / `Al` 交互态与 Bun 0.0000；`examples/verify-input.tsx` 受控输入实测通过（`<input>` 输入 `hello` 同步 `Controlled value: hello`；多行 `<textarea>` 同步 `Notes length: 11`）。
+
+## 7.20 替换 ScriptC 的可行性验证：TSN 与 Perry（PerryTS）
+
+按用户要求，分别实测了 **TSN 0.7.0**（Rust 编写的 TypeScript 静态子集 AOT 编译器）与 **Perry / PerryTS 0.5.1665**（SWC + LLVM 的 TypeScript AOT 编译器）能否替换 scriptc 作为 PAN 的构建后端。结论：**两者当前都不能直接替换 scriptc**，但 Perry 具备可行的适配路径。
+
+### TSN 0.7.0
+
+* 语法兼容性：以临时 `tsconfig` 放开 `allowImportingTsExtensions` 与 ES2022 lib 后，PAN 源码的 TypeScript 检查仅剩 1 个 TSN 特有错误：
+  ```text
+  TSN2099 Scheduler.ts:15:30: v2: this member of a namespace import not supported yet (Identifier) — log
+  ```
+* 静态 FFI 能力：**不支持 scriptc `--ffi` 的 manifest 符号映射**。全局 `declare function gpuix_ffi_*` 在 `tsn check` 中通过，但生成的 C 只把函数名当作字符串内部化；即使链接 `libgpuix_ffi.a`，运行仍报：
+  ```text
+  ReferenceError: gpuix_ffi_is_terminal is not defined
+  ```
+* 结论：缺少将 TS 声明直接降低为 C ABI 调用的机制，且仍有 TSN2099 语法限制，不能直接替换。
+
+### Perry / PerryTS 0.5.1665
+
+* 安装需指定官方 registry（腾讯镜像会触发 `EALLOWREMOTE`）：
+  ```bash
+  npm i -D @perryts/perry@0.5.1665 --registry=https://registry.npmjs.org
+  ```
+* `declare function panFfi*` 全局声明不会自动解析为 `gpuix_ffi_*` 符号，链接报 `undefined reference to panFfiCreate` 等；`RUSTFLAGS` 补链接参数也无法让 Perry 把全局声明映射到真实 C 符号。
+* 按 Perry 的 `perry.nativeLibrary` manifest 机制，用真实 C 符号名 `gpuix_ffi_is_terminal` / `gpuix_ffi_create` / `gpuix_ffi_destroy`、ABI descriptors 与 `prebuilt: /workspace/pan/packages/native-ffi/libgpuix_ffi.a` + `libs` 系统库列表，并设置 `PERRY_ALLOW_PERRY_FEATURES=1`，最小样例成功链接并运行：
+  ```text
+  Native library: pan-ffi (3 FFI functions)
+  Linking prebuilt native library: /workspace/pan/packages/native-ffi/libgpuix_ffi.a
+  Wrote executable: perry-manifest-smoke
+  Binary size: 8.7MB
+  terminal false handle 1
+  ```
+* 直接编译 `examples/counter.tsx` 可产出 35.4 MB 二进制，但运行报 `Cannot find native binding`：Perry 走了 Node/napi 路径，没有命中静态 FFI manifest。
+* 结论：Perry 的 AOT 与 `nativeLibrary` 静态链接能力可用，但要替换 scriptc 需要为 35 个 `gpuix_ffi_*` 符号编写完整 ABI descriptor，并处理 callback（事件 trampoline）、mutable bytes 输出参数与 retained context 句柄等 ABI 形态，属于独立适配工作，不是简单替换。scriptc 的 `--ffi` manifest 仍是目前零改动绑定静态库的路径。
+
+## 7.22 Context 传播失效的根因与 scriptc 正确写法
+
+现象：Combobox 输入 `zz` 时 `ComboboxEmpty` 重渲染并出现 `No matches`，但 `ComboboxList` 没有重渲染，旧的 5 个选项仍留在树里；交互态与 Bun 平均像素差 0.7788。
+
+### 根因：不是循环引用，也不是编译器 bug，而是 `T` 进入了对象布局
+
+scriptc **完全支持循环引用**：`context.Provider = context`、`context.Consumer = { _context: context }` 能编译且在运行时保持 `Provider === context`。用四组最小探针把「循环引用」与「跨布局复制」分开实测：
+
+| 探针 | 形状 | 编译 | `Provider === ctx` | 跨 `Ctx<any>` 写入共享 |
+|---|---|---|---|---|
+| `probe7` | 非泛型 + 循环引用 + `_currentValue` | 零警告 | `true` | `true` |
+| `probe2` | 单布局（`unknown` 值槽）+ 循环引用 + 跨 `Ctx<any>` | 零警告 | `true` | `true` |
+| `probe3` | 泛型 `_currentValue: T` + 循环引用 + 跨 `Ctx<any>` | **SC2021 报错** | 无法运行 | — |
+| `probe6` | 单布局 + 仅一个带 `T` 的 phantom 字段 `__type?: T` | **3 个 SC6001** | `false` | `false` |
+
+可见触发条件是**跨布局转换**：scriptc 要求变量的运行时字段布局在编译期固定，而 `ReactContext<T>` 的 `_currentValue: T`、`Provider: ReactContext<T> | null`、`Consumer: ReactConsumerType<T> | null` 让 `ReactContext<ComboboxContextValue>` 与 `ReactContext<any>` 成为两种布局。把前者传给声明为后者的参数时，scriptc 会新建一份目标布局的拷贝（SC2021 报错 / SC6001 警告），并连自引用一起复制：
+
+```text
+error SC2021: declaring a 'Ctx<{ n: number; }>' value as 'Ctx<any>' copies the object,
+and the program writes through it: the declared field 'Consumer' is 'Consumer<any> | null'
+and the value's field is 'Consumer<{ n: number; }> | null', so a write through the
+declared name would reach only the copy
+hint: declare the value with the declared type ('Ctx<any>') so both names are the same
+object, or make the shape a class
+```
+
+实测诊断确认：运行期 `dependency.context` 与 `contexts[0]` 的 `id` 都是 6、都满足 `Provider === 自身`，但 `dependency.context === contexts[0]` 为 `false`——同一逻辑 context 的两份拷贝。于是 `propagateContextChanges` 里的 `dependency.context === context` 一次也没命中，`ComboboxList` 的 lanes 没被标记。
+
+### 为什么不用 class：class 方案撞到另一组 scriptc 限制
+
+按 SC2021 的 hint 把 `ReactContext<T>` 改成 class 后，`ReactFiberConfig.ts` 与 `createContext` 触发 SC2009（递归泛型成员 `Consumer._context.Consumer` 不可编译）、SC2001、SC1090（`Object | null | undefined` 类字段不支持）。把字段改成 `unknown` 单布局后虽能编译，但跨 `ReactContext<any>` 调用类方法时又触发运行期类标签断言失败。因此 class 不是这个递归泛型形状的可行路径。
+
+### 最终写法：单布局运行时 + phantom unique symbol 保留 `T`
+
+`T` 只要不进入对象运行时布局，就不会发生跨布局复制。把 `ReactContextBase` 的运行时字段全部固定（值槽用 `unknown`，`Provider` / `Consumer._context` 指向 `ReactContext<any>`），`T` 仅挂在 `unique symbol` phantom 键上：
+
+```ts
+declare const REACT_CONTEXT_TYPE_TAG: unique symbol;
+export type ReactContextBase = {
+  id: number;
+  $$typeof: symbol | number;
+  Consumer: ReactConsumerType<any> | null;
+  Provider: ReactContext<any> | null;
+  _currentValue: unknown;
+  _currentValue2: unknown;
+  _threadCount: number;
+  _currentRenderer?: Object | null;
+  _currentRenderer2?: Object | null;
+  displayName?: string;
+};
+export type ReactContext<T> = ReactContextBase & {
+  readonly [REACT_CONTEXT_TYPE_TAG]?: T;
+};
+```
+
+`probe8` 实测零警告零错误：`identity true true`、`read 7`、`propagate match 1`——`===` 与 `_currentValue` 完全恢复官方 React 语义，连整数 id 值表都不需要。据此删除 `ReactContextValues.ts`（含打包副本），恢复 `pushProvider` / `popProvider` / `readContextForConsumer` / `checkIfContextChanged` 的官方 `_currentValue` / `_currentValue2` 读写，恢复 `propagateContextChanges` 的 `dependency.context === context`，并把 `HostTransitionContext` 从 `any` 改为静态 `ReactContext<any>`（避免 `any` 动态字段访问与静态槽位不一致）。两份 `vendor/react-ts` 与 `packages/react/scriptc/vendor/react-ts` 已同步。
+
+> 期间曾先用整数 id 值表（`ReactContextValues.ts` + 按 `id` 比较 / 读写）打补丁，能解决传播但绕过而非消除对象身份问题；单布局方案是更贴合 scriptc 对象模型的正式写法。
+
+
+验证：Combobox 初始 / `zz` / `Al` 三态与 Bun 平均像素差均为 **0.0000**（差异>20 像素数 0）；8 场景稳态回归与切换前完全一致（6 场景 0.0000，Button 0.0283，Basics 0.0656）；`tsc --noEmit` 通过；`scriptc coverage examples/dashboard.tsx` 静态率 99%（14257/17625），SC2021 归零、无 context 相关 SC6001；dashboard 与 counter 启动无运行时错误。
+
+## 7.23 移植 React 去 `any`：1153 处清零 + `noImplicitAny` 固化
+
+审计发现 `vendor/react-ts` 的 191 个 TS 文件中有 92 个含 `any`：769 行、1153 处（863 处类型注解、289 处 `as any`），其中 `ReactFiberConfig.ts` 单文件 462 处（自动生成 host-config 桥接层），`ReactFiberHooks.ts` 84 处。对照之下，自研的 `packages/react/src/reconciler/host-config.ts`（613 行）`any` 为 0。
+
+清理方式（非简单换皮）：
+
+* 异构槽位统一用 `unknown` + 局部精确断言（`Fiber.stateNode` / `memoizedState` / `pendingProps` / `type` 等按 tag 判别后断言为目标类型），`ReactSharedInternalsClient` 改为 `SharedStateClient`，`ReactClassUpdater`、`PanReconciler`、`JsxFactory`、`assign`、`objectIs`、`ReactNoopUpdateQueue` 均给出精确签名。
+* `ReactFiberConfig.ts` 的 46 个委派函数按 `host-config.ts` 的真实方法签名精确类型化；`configureHostConfig` 与 `activeHostConfig` 保持 `Record<string, unknown>` 动态索引，委派处用 `typeof candidate === "function"` 守卫后再断言函数签名。
+* `vendor/react-ts/tsconfig.json` 将 `noImplicitAny` 从 `false` 改为 `true`，并修掉 34 处隐式 `any`，从制度上防止回潮。
+* 同步 `packages/react/scriptc/vendor/react-ts` 副本。
+
+**关键坑**：曾把 `activeHostConfig` 声明为含 48 个函数成员的 `HostConfig` 接口（想让委派点完全类型安全），`tsc` 与 `scriptc build` 均通过，但 counter 在 `[pan] mount complete` 后稳定段错误（3/3 复现）。二分实验确认根因就是该接口：scriptc 为 `activeHostConfig` 生成静态记录布局，而运行时注入的 `hostConfig` 来自 JS 侧，跨布局读函数指针崩溃。改回 `Record<string, unknown>` 动态索引 + 局部 `typeof` 守卫后恢复稳定。
+
+验证：`vendor/react-ts` 中类型位置 `any` 归零（仅剩 1 处英文报错文本里的 "any number"）；`tsc --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` 11092/11092（100% 静态、0 blocker）；`scriptc build` counter（36 MB）与 dashboard（39 MB）通过，Xvfb 下均 `mount complete` 后持续运行无崩溃。

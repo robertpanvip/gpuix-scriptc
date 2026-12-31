@@ -3556,6 +3556,8 @@ dependencies = [
  "gpui_platform",
  "serde",
  "serde_json",
+ "unicode-segmentation",
+ "web-time",
 ]
 
 [[package]]

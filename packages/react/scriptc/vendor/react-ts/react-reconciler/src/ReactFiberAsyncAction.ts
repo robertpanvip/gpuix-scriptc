@@ -54,7 +54,7 @@ function pingEngtangledActionScope() {
     }
     if (currentEntangledListeners !== null) {
       if (currentEntangledActionThenable !== null) {
-        const fulfilledThenable: FulfilledThenable<void> = currentEntangledActionThenable as any;
+        const fulfilledThenable: FulfilledThenable<void> = currentEntangledActionThenable as unknown;
         fulfilledThenable.status = "fulfilled";
       }
       const listeners = currentEntangledListeners;
@@ -82,7 +82,7 @@ export function chainThenableValue<T>(thenable: Thenable<T>, result: T): Thenabl
     }
   };
   thenable.then((value: T) => {
-    const fulfilledThenable: FulfilledThenable<T> = thenableWithOverride as any;
+    const fulfilledThenable: FulfilledThenable<T> = thenableWithOverride as unknown;
     fulfilledThenable.status = "fulfilled";
     fulfilledThenable.value = result;
     for (let i = 0; i < listeners.length; i++) {
@@ -90,12 +90,12 @@ export function chainThenableValue<T>(thenable: Thenable<T>, result: T): Thenabl
       listener(result);
     }
   }, error => {
-    const rejectedThenable: RejectedThenable<T> = thenableWithOverride as any;
+    const rejectedThenable: RejectedThenable<T> = thenableWithOverride as unknown;
     rejectedThenable.status = "rejected";
     rejectedThenable.reason = error;
     for (let i = 0; i < listeners.length; i++) {
       const listener = listeners[i];
-      listener(undefined as any);
+      listener(undefined as unknown);
     }
   });
   return thenableWithOverride;

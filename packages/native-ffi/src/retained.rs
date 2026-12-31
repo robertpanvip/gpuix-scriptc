@@ -24,7 +24,7 @@ pub struct Element {
 
 impl Element {
     fn new(id: u64, element_type: String) -> Self {
-        let auto_focus = matches!(element_type.as_str(), "input" | "textarea");
+        let auto_focus = false;
         Self {
             id,
             element_type,
@@ -167,10 +167,10 @@ impl RetainedTree {
                         .ok_or("setCustomProp missing key")?
                         .to_string();
                     if let Some(elem) = self.elements.get_mut(&id) {
-                        elem.custom_props.insert(key, arg(3));
-                        if elem.custom_props.contains_key("tabIndex") {
-                            elem.auto_focus = true;
+                        if key == "autoFocus" {
+                            elem.auto_focus = arg(3).as_bool().unwrap_or(false);
                         }
+                        elem.custom_props.insert(key, arg(3));
                     }
                 }
                 other => return Err(format!("unknown operation: {other}")),

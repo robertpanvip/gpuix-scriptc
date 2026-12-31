@@ -88,10 +88,10 @@ export function logComponentRender(fiber: Fiber, startTime: number, endTime: num
   }
   if (supportsUserTiming) {
     const alternate = fiber.alternate;
-    let selfTime: number = fiber.actualDuration as any;
+    let selfTime: number = fiber.actualDuration as unknown;
     if (alternate === null || alternate.child !== fiber.child) {
       for (let child = fiber.child; child !== null; child = child.sibling) {
-        selfTime -= child.actualDuration as any;
+        selfTime -= child.actualDuration as unknown;
       }
     }
     const color = selfTime < 0.5 ? wasHydrated ? "tertiary-light" : "primary-light" : selfTime < 10 ? wasHydrated ? "tertiary" : "primary" : selfTime < 100 ? wasHydrated ? "tertiary-dark" : "primary-dark" : "error";

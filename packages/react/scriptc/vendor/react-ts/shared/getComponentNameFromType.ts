@@ -3,15 +3,15 @@ import type { LazyComponent } from "react/src/ReactLazy";
 import type { ReactContext, ReactConsumerType } from "shared/ReactTypes";
 import { REACT_CONTEXT_TYPE, REACT_CONSUMER_TYPE, REACT_FORWARD_REF_TYPE, REACT_FRAGMENT_TYPE, REACT_PORTAL_TYPE, REACT_MEMO_TYPE, REACT_PROFILER_TYPE, REACT_STRICT_MODE_TYPE, REACT_SUSPENSE_TYPE, REACT_SUSPENSE_LIST_TYPE, REACT_LAZY_TYPE, REACT_TRACING_MARKER_TYPE, REACT_VIEW_TRANSITION_TYPE, REACT_ACTIVITY_TYPE } from "shared/ReactSymbols";
 import { enableTransitionTracing, enableViewTransition } from "./ReactFeatureFlags";
-function getWrappedName(outerType: unknown, innerType: any, wrapperName: string): string {
-  const displayName = (outerType as any).displayName;
+function getWrappedName(outerType: unknown, innerType: unknown, wrapperName: string): string {
+  const displayName = (outerType as unknown).displayName;
   if (displayName) {
     return displayName;
   }
   const functionName = innerType.displayName || innerType.name || "";
   return functionName !== "" ? `${wrapperName}(${functionName})` : wrapperName;
 }
-function getContextName(type: ReactContext<any>) {
+function getContextName(type: ReactContext<unknown>) {
   return type.displayName || "Context";
 }
 const REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference");
@@ -20,10 +20,10 @@ export default function getComponentNameFromType(type: unknown): string | null {
     return null;
   }
   if (typeof type === "function") {
-    if ((type as any).$$typeof === REACT_CLIENT_REFERENCE) {
+    if ((type as unknown).$$typeof === REACT_CLIENT_REFERENCE) {
       return null;
     }
-    return (type as any).displayName || type.name || null;
+    return (type as unknown).displayName || type.name || null;
   }
   if (typeof type === "string") {
     return type;
@@ -56,22 +56,22 @@ export default function getComponentNameFromType(type: unknown): string | null {
       case REACT_PORTAL_TYPE:
         return "Portal";
       case REACT_CONTEXT_TYPE:
-        const context: ReactContext<any> = type as any;
+        const context: ReactContext<unknown> = type as unknown;
         return getContextName(context);
       case REACT_CONSUMER_TYPE:
-        const consumer: ReactConsumerType<any> = type as any;
+        const consumer: ReactConsumerType<unknown> = type as unknown;
         return getContextName(consumer._context) + ".Consumer";
       case REACT_FORWARD_REF_TYPE:
         return getWrappedName(type, type.render, "ForwardRef");
       case REACT_MEMO_TYPE:
-        const outerName = (type as any).displayName || null;
+        const outerName = (type as unknown).displayName || null;
         if (outerName !== null) {
           return outerName;
         }
         return getComponentNameFromType(type.type) || "Memo";
       case REACT_LAZY_TYPE:
         {
-          const lazyComponent: LazyComponent<any, any> = type as any;
+          const lazyComponent: LazyComponent<unknown, unknown> = type as unknown;
           const payload = lazyComponent._payload;
           const init = lazyComponent._init;
           try {

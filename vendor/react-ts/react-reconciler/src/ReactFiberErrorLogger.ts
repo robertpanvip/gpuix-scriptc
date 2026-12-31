@@ -30,7 +30,7 @@ export function defaultOnRecoverableError(error: unknown, errorInfo: {
 export function logUncaughtError(root: FiberRoot, errorInfo: CapturedValue<unknown>): void {
   try {
     
-    const error = errorInfo.value as any;
+    const error = errorInfo.value as unknown;
     
     const onUncaughtError = root.onUncaughtError;
     onUncaughtError(error, {
@@ -45,7 +45,7 @@ export function logUncaughtError(root: FiberRoot, errorInfo: CapturedValue<unkno
 export function logCaughtError(root: FiberRoot, boundary: Fiber, errorInfo: CapturedValue<unknown>): void {
   try {
     
-    const error = errorInfo.value as any;
+    const error = errorInfo.value as unknown;
     const onCaughtError = root.onCaughtError;
     onCaughtError(error, {
       componentStack: errorInfo.stack,

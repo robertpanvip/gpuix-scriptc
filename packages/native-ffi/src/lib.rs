@@ -11,8 +11,8 @@
 
 mod anchored;
 mod gpui_view;
+mod input;
 mod motion;
-
 mod retained;
 mod style;
 

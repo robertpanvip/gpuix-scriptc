@@ -204,7 +204,7 @@ function updateHostComponent(current: Fiber, workInProgress: Fiber, type: Type, 
       return;
     }
     const currentHostContext = getHostContext();
-    let newChildSet: any = null;
+    let newChildSet: unknown = null;
     let hasOffscreenComponentChild = false;
     if (requiresClone && passChildrenWhenCloningPersistedNodes) {
       markCloned(workInProgress);
@@ -323,7 +323,7 @@ function cutOffTailIfNeeded(renderState: SuspenseListRenderState, hasRenderedATa
     case "collapsed":
       {
         let tailNode = renderState.tail;
-        let lastTailNode: any = null;
+        let lastTailNode: unknown = null;
         while (tailNode !== null) {
           if (tailNode.alternate !== null) {
             lastTailNode = tailNode;
@@ -345,7 +345,7 @@ function cutOffTailIfNeeded(renderState: SuspenseListRenderState, hasRenderedATa
     default:
       {
         let tailNode = renderState.tail;
-        let lastTailNode: any = null;
+        let lastTailNode: unknown = null;
         while (tailNode !== null) {
           if (tailNode.alternate !== null) {
             lastTailNode = tailNode;
@@ -378,7 +378,7 @@ function bubbleProperties(completedWork: Fiber) {
   if (!didBailout) {
     if (enableProfilerTimer && (completedWork.mode & ProfileMode) !== NoMode) {
       let actualDuration = completedWork.actualDuration;
-      let treeBaseDuration = completedWork.selfBaseDuration as any as number;
+      let treeBaseDuration = completedWork.selfBaseDuration as unknown as number;
       let child = completedWork.child;
       while (child !== null) {
         newChildLanes = mergeLanes(newChildLanes, mergeLanes(child.lanes, child.childLanes));
@@ -403,7 +403,7 @@ function bubbleProperties(completedWork: Fiber) {
     completedWork.subtreeFlags |= subtreeFlags;
   } else {
     if (enableProfilerTimer && (completedWork.mode & ProfileMode) !== NoMode) {
-      let treeBaseDuration = completedWork.selfBaseDuration as any as number;
+      let treeBaseDuration = completedWork.selfBaseDuration as unknown as number;
       let child = completedWork.child;
       while (child !== null) {
         newChildLanes = mergeLanes(newChildLanes, mergeLanes(child.lanes, child.childLanes));
@@ -443,7 +443,7 @@ function completeDehydratedActivityBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as any as number;
+              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -463,7 +463,7 @@ function completeDehydratedActivityBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as any as number;
+              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -494,7 +494,7 @@ function completeDehydratedSuspenseBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as any as number;
+              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -514,7 +514,7 @@ function completeDehydratedSuspenseBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as any as number;
+              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -801,18 +801,18 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
         const prevDidTimeout = current !== null && current.memoizedState as null | SuspenseState !== null;
         if (nextDidTimeout !== prevDidTimeout) {
           if (enableTransitionTracing) {
-            const offscreenFiber: Fiber = workInProgress.child as any;
+            const offscreenFiber: Fiber = workInProgress.child as unknown;
             offscreenFiber.flags |= Passive;
           }
           if (nextDidTimeout) {
-            const offscreenFiber: Fiber = workInProgress.child as any;
+            const offscreenFiber: Fiber = workInProgress.child as unknown;
             offscreenFiber.flags |= Visibility;
           }
         }
         if (enableSuspenseThrottleConfig && prevDidTimeout && current !== null && current.memoizedState.dehydrated === null && !isCurrentTreeHidden()) {
           trackSuspenseBoundaryRetry(workInProgress, nextDidTimeout);
         }
-        const retryQueue: RetryQueue | null = workInProgress.updateQueue as any;
+        const retryQueue: RetryQueue | null = workInProgress.updateQueue as unknown;
         scheduleRetryEffect(workInProgress, retryQueue);
         if (enableSuspenseCallback && workInProgress.updateQueue !== null && workInProgress.memoizedProps.suspenseCallback != null) {
           workInProgress.flags |= Update;
@@ -823,7 +823,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             if (nextDidTimeout) {
               const primaryChildFragment = workInProgress.child;
               if (primaryChildFragment !== null) {
-                workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as any as number;
+                workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
               }
             }
           }
@@ -840,7 +840,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
       bubbleProperties(workInProgress);
       return null;
     case ContextProvider:
-      const context: ReactContext<any> = workInProgress.type;
+      const context: ReactContext<unknown> = workInProgress.type;
       popProvider(context, workInProgress);
       bubbleProperties(workInProgress);
       return null;
@@ -869,7 +869,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
                   didSuspendAlready = true;
                   workInProgress.flags |= DidCapture;
                   cutOffTailIfNeeded(renderState, false);
-                  const retryQueue: RetryQueue | null = suspended.updateQueue as any;
+                  const retryQueue: RetryQueue | null = suspended.updateQueue as unknown;
                   workInProgress.updateQueue = retryQueue;
                   scheduleRetryEffect(workInProgress, retryQueue);
                   workInProgress.subtreeFlags = NoFlags;
@@ -898,7 +898,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             if (suspended !== null) {
               workInProgress.flags |= DidCapture;
               didSuspendAlready = true;
-              const retryQueue: RetryQueue | null = suspended.updateQueue as any;
+              const retryQueue: RetryQueue | null = suspended.updateQueue as unknown;
               workInProgress.updateQueue = retryQueue;
               scheduleRetryEffect(workInProgress, retryQueue);
               cutOffTailIfNeeded(renderState, true);
@@ -1002,7 +1002,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             }
           }
         }
-        const offscreenQueue: OffscreenQueue | null = workInProgress.updateQueue as any;
+        const offscreenQueue: OffscreenQueue | null = workInProgress.updateQueue as unknown;
         if (offscreenQueue !== null) {
           const retryQueue = offscreenQueue.retryQueue;
           scheduleRetryEffect(workInProgress, retryQueue);

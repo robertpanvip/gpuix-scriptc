@@ -20,6 +20,7 @@ use gpui::{
 use serde_json::Value;
 
 use crate::anchored;
+use crate::input;
 use crate::motion::{MotionState, MotionStyle};
 use crate::retained::{NodeSnapshot, RetainedTree, TreeSnapshot};
 use crate::style::{self, StyleDesc};
@@ -173,6 +174,7 @@ fn retain_frame_state(snapshot: &TreeSnapshot) {
             .borrow_mut()
             .retain(|id, _| snapshot.get(*id).is_some());
     });
+    input::retain_editors(snapshot);
 }
 
 fn scroll_handle_for(id: u64) -> ScrollHandle {
@@ -182,6 +184,16 @@ fn scroll_handle_for(id: u64) -> ScrollHandle {
             .entry(id)
             .or_insert_with(ScrollHandle::new)
             .clone()
+    })
+}
+
+pub(crate) fn focus_handle_for(id: u64) -> FocusHandle {
+    FOCUS_HANDLES.with(|handles| {
+        handles
+            .borrow()
+            .get(&id)
+            .cloned()
+            .expect("input/textarea focus handle must be synced before build")
     })
 }
 
@@ -218,6 +230,7 @@ pub fn spawn_gpui(shared: Arc<Shared>, init: WindowInit) -> Result<(), String> {
         .name("pan-gpui".to_string())
         .spawn(move || {
             gpui_platform::application().run(move |cx: &mut App| {
+                input::init(cx);
                 let bounds = Bounds::centered(
                     None,
                     size(px(init.width as f32), px(init.height as f32)),
@@ -478,12 +491,13 @@ fn sync_focus_handles(
             if !is_focusable(node) || handles.contains_key(&node.id) {
                 continue;
             }
-            let handle = match node
+            let tab_index = node
                 .custom_props
                 .get("tabIndex")
                 .and_then(Value::as_i64)
                 .and_then(|index| isize::try_from(index).ok())
-            {
+                .or_else(|| matches!(node.element_type.as_str(), "input" | "textarea").then_some(0));
+            let handle = match tab_index {
                 Some(index) => cx
                     .focus_handle()
                     .tab_index(index)
@@ -496,9 +510,8 @@ fn sync_focus_handles(
             handles.insert(node.id, handle);
         }
         handles.retain(|id, _| {
-            snapshot
-                .get(*id)
-                .is_some_and(is_focusable)
+            let keep = snapshot.get(*id).is_some_and(is_focusable);
+            keep
         });
     });
 
@@ -649,30 +662,10 @@ pub(crate) fn attach_content<E: gpui::ParentElement>(
     if let Some(content) = &node.content {
         el = el.child(SharedString::from(content.clone()));
     }
-    // `<input>` and `<textarea>` are plain GPUI containers in the static FFI
-    // backend, so an empty editor needs its placeholder painted explicitly.
-    // Bun's `custom_elements/input.rs::layout_text` draws the placeholder in
-    // `0x8f8f8fff` whenever the editor value is empty; match that colour and
-    // condition so placeholder text is visible instead of blank.
+    // Native editors paint their own value, placeholder, caret and selection
+    // (ported from Bun's `custom_elements/input.rs`).
     if matches!(node.element_type.as_str(), "input" | "textarea") {
-        let value_empty = node
-            .custom_props
-            .get("value")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .is_empty()
-            && node.content.as_deref().unwrap_or("").is_empty();
-        if value_empty {
-            if let Some(placeholder) = node.custom_props.get("placeholder").and_then(Value::as_str) {
-                if !placeholder.is_empty() {
-                    el = el.child(
-                        div()
-                            .text_color(gpui::rgba(0x8f8f8fff))
-                            .child(SharedString::from(placeholder.to_string())),
-                    );
-                }
-            }
-        }
+        el = el.child(input::build(node, shared, window, cx));
     }
     if depth < 256 {
         for &child in &node.children {
@@ -860,7 +853,7 @@ impl Element for MotionEmitter {
     }
 }
 
-fn emit(shared: &Arc<Shared>, element_id: u64, event_type: &str, extra: Value) {
+pub(crate) fn emit(shared: &Arc<Shared>, element_id: u64, event_type: &str, extra: Value) {
     let mut payload = serde_json::Map::new();
     payload.insert("elementId".to_string(), Value::from(element_id));
     payload.insert("eventType".to_string(), Value::from(event_type.to_string()));
@@ -872,7 +865,7 @@ fn emit(shared: &Arc<Shared>, element_id: u64, event_type: &str, extra: Value) {
     shared.emit_event(Value::Object(payload).to_string().into_bytes());
 }
 
-fn key_event_payload(keystroke: &gpui::Keystroke, is_held: Option<bool>) -> Value {
+pub(crate) fn key_event_payload(keystroke: &gpui::Keystroke, is_held: Option<bool>) -> Value {
     let mut payload = serde_json::Map::new();
     payload.insert("key".to_string(), Value::from(keystroke.key.clone()));
     if let Some(key_char) = &keystroke.key_char {
@@ -901,6 +894,7 @@ pub(crate) fn wire_events(
     shared: &Arc<Shared>,
 ) -> gpui::Stateful<gpui::Div> {
     let id = node.id;
+    let is_editor = matches!(node.element_type.as_str(), "input" | "textarea");
     let has = |name: &str| node.events.iter().any(|event| event == name);
     let buttons = [
         MouseButton::Left,
@@ -1070,13 +1064,15 @@ pub(crate) fn wire_events(
             );
         });
     }
-    if has("keyDown") {
+    // Editors emit keyDown / keyUp from their own focused inner element so a
+    // keystroke is not reported twice by the host container.
+    if has("keyDown") && !is_editor {
         let shared = shared.clone();
         el = el.on_key_down(move |event: &gpui::KeyDownEvent, _, _| {
             emit(&shared, id, "keyDown", key_event_payload(&event.keystroke, Some(event.is_held)));
         });
     }
-    if has("keyUp") {
+    if has("keyUp") && !is_editor {
         let shared = shared.clone();
         el = el.on_key_up(move |event: &gpui::KeyUpEvent, _, _| {
             emit(&shared, id, "keyUp", key_event_payload(&event.keystroke, None));

@@ -535,7 +535,7 @@ export function peekLaneStorage(index: number): LaneStorage | null {
   return lane === null ? null : lane.storage;
 }
 export function getLaneStorage(index: number): LaneStorage {
-  const lane: LaneInstance = laneInstances[index] as any;
+  const lane: LaneInstance = laneInstances[index] as unknown;
   if (lane.storage === null) {
     lane.storage = new WeakMap();
     lanesWithStorage |= 1 << index;

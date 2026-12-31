@@ -14,7 +14,7 @@ import { peekEntangledActionLane, peekEntangledActionThenable } from "./ReactFib
 export type Update<State> = {
   lane: Lane;
   tag: 0 | 1 | 2 | 3;
-  payload: any;
+  payload: unknown;
   callback: (() => unknown) | null;
   next: Update<State> | null;
 };
@@ -123,8 +123,8 @@ export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpda
   if (current !== null) {
     const currentQueue: UpdateQueue<State> = current.updateQueueState;
     if (queue === currentQueue) {
-      let newFirst: any = null;
-      let newLast: any = null;
+      let newFirst: unknown = null;
+      let newLast: unknown = null;
       const firstBaseUpdate = queue.firstBaseUpdate;
       if (firstBaseUpdate !== null) {
         let update: Update<State> = firstBaseUpdate;
@@ -173,7 +173,7 @@ export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpda
   }
   queue.lastBaseUpdate = capturedUpdate;
 }
-function getStateFromUpdate<State>(workInProgress: Fiber, queue: UpdateQueue<State>, update: Update<State>, prevState: State, nextProps: any, instance: any): any {
+function getStateFromUpdate<State>(workInProgress: Fiber, queue: UpdateQueue<State>, update: Update<State>, prevState: State, nextProps: unknown, instance: unknown): unknown {
   switch (update.tag) {
     case ReplaceState:
       {
@@ -223,7 +223,7 @@ export function suspendIfUpdateReadFromEntangledAsyncAction() {
     }
   }
 }
-export function processUpdateQueue<State>(workInProgress: Fiber, props: any, instance: any, renderLanes: Lanes): void {
+export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown, instance: unknown, renderLanes: Lanes): void {
   didReadFromEntangledAsyncAction = false;
   const queue: UpdateQueue<State> = workInProgress.updateQueueState;
   hasForceUpdate = false;
@@ -259,8 +259,8 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
   if (firstBaseUpdate !== null) {
     let newState = queue.baseState;
     let newLanes: Lanes = NoLanes;
-    let newBaseState: any = null;
-    let newFirstBaseUpdate: any = null;
+    let newBaseState: unknown = null;
+    let newFirstBaseUpdate: unknown = null;
     let newLastBaseUpdate: null | Update<State> = null;
     let update: Update<State> | null = firstBaseUpdate;
     do {
@@ -319,7 +319,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
           break;
         } else {
           const lastPendingUpdate = pendingQueue;
-          const firstPendingUpdate = lastPendingUpdate.next as any as Update<State>;
+          const firstPendingUpdate = lastPendingUpdate.next as unknown as Update<State>;
           lastPendingUpdate.next = null;
           update = firstPendingUpdate;
           queue.lastBaseUpdate = lastPendingUpdate;
@@ -330,7 +330,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
     if (newLastBaseUpdate === null) {
       newBaseState = newState;
     }
-    queue.baseState = newBaseState as any as State;
+    queue.baseState = newBaseState as unknown as State;
     queue.firstBaseUpdate = newFirstBaseUpdate;
     queue.lastBaseUpdate = newLastBaseUpdate;
     if (firstBaseUpdate === null) {
@@ -342,7 +342,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: any, ins
   }
   
 }
-function callCallback(callback: (() => unknown) | null, context: any) {
+function callCallback(callback: (() => unknown) | null, context: unknown) {
   if (typeof callback !== "function") {
     throw new Error("Invalid argument passed as callback. Expected a function. Instead received: " + (callback === null ? "null" : "non-function"));
   }
@@ -365,7 +365,7 @@ export function deferHiddenCallbacks<State>(updateQueue: UpdateQueue<State>): vo
     }
   }
 }
-export function commitHiddenCallbacks<State>(updateQueue: UpdateQueue<State>, context: any): void {
+export function commitHiddenCallbacks<State>(updateQueue: UpdateQueue<State>, context: unknown): void {
   const hiddenCallbacks = updateQueue.shared.hiddenCallbacks;
   if (hiddenCallbacks !== null) {
     updateQueue.shared.hiddenCallbacks = null;
@@ -375,7 +375,7 @@ export function commitHiddenCallbacks<State>(updateQueue: UpdateQueue<State>, co
     }
   }
 }
-export function commitCallbacks<State>(updateQueue: UpdateQueue<State>, context: any): void {
+export function commitCallbacks<State>(updateQueue: UpdateQueue<State>, context: unknown): void {
   const callbacks = updateQueue.callbacks;
   if (callbacks !== null) {
     updateQueue.callbacks = null;

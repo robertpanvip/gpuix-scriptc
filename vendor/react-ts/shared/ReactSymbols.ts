@@ -22,16 +22,17 @@ export const REACT_LEDGER_TOTAL_TYPE: symbol = Symbol.for("react.ledger_total");
 export const REACT_LEDGER_DATA_TYPE: symbol = Symbol.for("react.ledger_data");
 const MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
 const FAUX_ITERATOR_SYMBOL = "@@iterator";
-export function getIteratorFn(maybeIterable: any | null | undefined): (() => Iterator<any> | null | undefined) | null | undefined {
+export function getIteratorFn(maybeIterable: unknown | null | undefined): (() => Iterator<unknown> | null | undefined) | null | undefined {
   if (maybeIterable === null || typeof maybeIterable !== "object") {
     return null;
   }
-  const maybeIterator = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable[FAUX_ITERATOR_SYMBOL];
+  const iterable = maybeIterable as Record<string | symbol, unknown>;
+  const maybeIterator = MAYBE_ITERATOR_SYMBOL && iterable[MAYBE_ITERATOR_SYMBOL] || iterable[FAUX_ITERATOR_SYMBOL];
   if (typeof maybeIterator === "function") {
-    return maybeIterator;
+    return maybeIterator as () => Iterator<unknown> | null | undefined;
   }
   return null;
 }
 export const ASYNC_ITERATOR = Symbol.asyncIterator;
-export const REACT_OPTIMISTIC_KEY: any = Symbol.for("react.optimistic_key");
-export type ReactOptimisticKey = any;
+export const REACT_OPTIMISTIC_KEY: unknown = Symbol.for("react.optimistic_key");
+export type ReactOptimisticKey = unknown;

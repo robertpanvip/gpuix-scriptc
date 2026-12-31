@@ -1,4 +1,4 @@
-var $$$config: any;
+var $$$config: Record<string, unknown> = {};
 export type Type = unknown;
 export type Props = unknown;
 export type Container = unknown;
@@ -22,8 +22,8 @@ export type ViewTransitionInstance = null | {
   name: string;
 };
 export type InstanceMeasurement = unknown;
-export type EventResponder = any;
-export type GestureTimeline = any;
+export type EventResponder = unknown;
+export type GestureTimeline = unknown;
 export type FragmentInstanceType = null;
 export const rendererVersion = $$$config.rendererVersion;
 export const rendererPackageName = $$$config.rendererPackageName;

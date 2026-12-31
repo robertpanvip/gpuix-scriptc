@@ -32,7 +32,7 @@ export function commitHostHydratedInstance(finishedWork: Fiber) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
   }
 }
-export function commitHostUpdate(finishedWork: Fiber, newProps: any, oldProps: any): void {
+export function commitHostUpdate(finishedWork: Fiber, newProps: unknown, oldProps: unknown): void {
   try {
     {
       commitUpdate(finishedWork.stateNode, finishedWork.type, oldProps, newProps, finishedWork);

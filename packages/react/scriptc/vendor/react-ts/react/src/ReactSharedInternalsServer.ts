@@ -17,7 +17,7 @@ export type RendererTask = (arg0: boolean) => RendererTask | null;
 const ReactSharedInternals: SharedStateServer = {
   H: null,
   A: null
-} as any;
+} as unknown as SharedStateServer;
 if (enableTaint) {
   ReactSharedInternals.TaintRegistryObjects = TaintRegistryObjects;
   ReactSharedInternals.TaintRegistryValues = TaintRegistryValues;

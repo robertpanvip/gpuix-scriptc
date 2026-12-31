@@ -12,7 +12,6 @@ import { NoLanes, isSubsetOfLanes, mergeLanes } from "./ReactFiberLane";
 import { NoFlags, DidPropagateContext, NeedsPropagation } from "./ReactFiberFlags";
 import is from "shared/objectIs";
 import { getHostTransitionProvider } from "./ReactFiberHostContext";
-import { getContextValue, setContextValue } from "./ReactContextValues";
 const valueCursor: StackCursor<unknown> = createCursor<unknown>(null);
 let rendererCursorDEV: StackCursor<Object | null>;
 
@@ -35,12 +34,20 @@ export function exitDisallowedContextReadInDEV(): void {
   
 }
 export function pushProvider<T>(providerFiber: Fiber, context: ReactContext<T>, nextValue: T): void {
-  push(valueCursor, getContextValue<T>(context.id, isPrimaryRenderer), providerFiber);
-  setContextValue(context.id, nextValue, isPrimaryRenderer);
+  push(valueCursor, isPrimaryRenderer ? context._currentValue : context._currentValue2, providerFiber);
+  if (isPrimaryRenderer) {
+    context._currentValue = nextValue;
+  } else {
+    context._currentValue2 = nextValue;
+  }
 }
-export function popProvider(context: ReactContext<any>, providerFiber: Fiber): void {
+export function popProvider(context: ReactContext<unknown>, providerFiber: Fiber): void {
   const currentValue = valueCursor.current;
-  setContextValue(context.id, currentValue, isPrimaryRenderer);
+  if (isPrimaryRenderer) {
+    context._currentValue = currentValue;
+  } else {
+    context._currentValue2 = currentValue;
+  }
   pop(valueCursor, providerFiber);
 }
 export function scheduleContextWorkOnParentPath(parent: Fiber | null, renderLanes: Lanes, propagationRoot: Fiber) {
@@ -62,7 +69,7 @@ export function scheduleContextWorkOnParentPath(parent: Fiber | null, renderLane
   }
   
 }
-function propagateContextChanges<T>(workInProgress: Fiber, contexts: Array<any>, renderLanes: Lanes, forcePropagateEntireTree: boolean): void {
+function propagateContextChanges<T>(workInProgress: Fiber, contexts: Array<unknown>, renderLanes: Lanes, forcePropagateEntireTree: boolean): void {
   let fiber = workInProgress.child;
   if (fiber !== null) {
     fiber.return = workInProgress;
@@ -146,7 +153,7 @@ export function propagateParentContextChangesToDeferredTree(current: Fiber, work
   propagateParentContextChanges(current, workInProgress, renderLanes, forcePropagateEntireTree);
 }
 function propagateParentContextChanges(current: Fiber, workInProgress: Fiber, renderLanes: Lanes, forcePropagateEntireTree: boolean): boolean {
-  let contexts: any = null;
+  let contexts: unknown = null;
   let parent: null | Fiber = workInProgress;
   let isInsidePropagationBailout = forcePropagateEntireTree;
   while (parent !== null) {
@@ -164,7 +171,7 @@ function propagateParentContextChanges(current: Fiber, workInProgress: Fiber, re
       }
       const oldProps = currentParent.memoizedProps;
       if (oldProps !== null) {
-        const context: ReactContext<any> = parent.type;
+        const context: ReactContext<unknown> = parent.type;
         const newProps = parent.pendingProps;
         const newValue = newProps.value;
         const oldValue = oldProps.value;
@@ -233,9 +240,9 @@ export function readContextDuringReconciliation<T>(consumer: Fiber, context: Rea
   return readContextForConsumer(consumer, context);
 }
 function readContextForConsumer<T>(consumer: Fiber | null, context: ReactContext<T>): T {
-  const value = getContextValue<T>(context.id, isPrimaryRenderer);
+  const value = (isPrimaryRenderer ? context._currentValue : context._currentValue2) as T;
   const contextItem = {
-    context: context as any as ReactContext<unknown>,
+    context: context as unknown as ReactContext<unknown>,
     memoizedValue: value,
     next: null
   };

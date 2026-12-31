@@ -98,7 +98,7 @@ function pushTopLevelContextObject(fiber: Fiber, context: Object, didChange: boo
     push(didPerformWorkStackCursor, didChange, fiber);
   }
 }
-function processChildContext(fiber: Fiber, type: any, parentContext: Object): Object {
+function processChildContext(fiber: Fiber, type: unknown, parentContext: Object): Object {
   if (disableLegacyContext) {
     return parentContext;
   } else {
@@ -132,7 +132,7 @@ function pushContextProvider(workInProgress: Fiber): boolean {
     return true;
   }
 }
-function invalidateContextProvider(workInProgress: Fiber, type: any, didChange: boolean): void {
+function invalidateContextProvider(workInProgress: Fiber, type: unknown, didChange: boolean): void {
   if (disableLegacyContext) {
     return;
   } else {

@@ -2,7 +2,7 @@ import type { Fiber } from "./ReactInternalTypes";
 export type StackCursor<T> = {
   current: T | null;
 };
-const valueStack: Array<any> = [];
+const valueStack: Array<unknown> = [];
 let fiberStack: Array<Fiber | null>;
 
 let index = -1;
@@ -17,7 +17,7 @@ function pop<T>(cursor: StackCursor<T>, fiber: Fiber): void {
     return;
   }
   
-  cursor.current = valueStack[index];
+  cursor.current = valueStack[index] as T | null;
   valueStack[index] = null;
   
   index--;

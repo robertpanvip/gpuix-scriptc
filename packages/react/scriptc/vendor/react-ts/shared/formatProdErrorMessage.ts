@@ -1,4 +1,4 @@
-function formatProdErrorMessage(code) {
+function formatProdErrorMessage(code: number | string): string {
   let url = "https://react.dev/errors/" + code;
   if (arguments.length > 1) {
     url += "?args[]=" + encodeURIComponent(arguments[1]);

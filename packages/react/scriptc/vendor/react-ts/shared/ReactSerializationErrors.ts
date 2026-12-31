@@ -3,9 +3,9 @@ import type { LazyComponent } from "react/src/ReactLazy";
 import isArray from "shared/isArray";
 import getPrototypeOf from "shared/getPrototypeOf";
 import { enableViewTransition } from "shared/ReactFeatureFlags";
-export const jsxPropsParents: WeakMap<any, any> = new WeakMap();
-export const jsxChildrenParents: WeakMap<any, any> = new WeakMap();
-function isObjectPrototype(object: any): boolean {
+export const jsxPropsParents: WeakMap<unknown, unknown> = new WeakMap();
+export const jsxChildrenParents: WeakMap<unknown, unknown> = new WeakMap();
+function isObjectPrototype(object: unknown): boolean {
   if (!object) {
     return false;
   }
@@ -24,7 +24,7 @@ function isObjectPrototype(object: any): boolean {
   }
   return true;
 }
-export function isGetter(object: any, name: string): boolean {
+export function isGetter(object: unknown, name: string): boolean {
   const ObjectPrototype = Object.prototype;
   if (object === ObjectPrototype || object === null) {
     return false;
@@ -35,7 +35,7 @@ export function isGetter(object: any, name: string): boolean {
   }
   return typeof descriptor.get === "function";
 }
-export function isSimpleObject(object: any): boolean {
+export function isSimpleObject(object: unknown): boolean {
   if (!isObjectPrototype(getPrototypeOf(object))) {
     return false;
   }
@@ -90,17 +90,17 @@ export function describeValueForErrorMessage(value: unknown): string {
       }
     case "function":
       {
-        if ((value as any).$$typeof === CLIENT_REFERENCE_TAG) {
+        if ((value as unknown).$$typeof === CLIENT_REFERENCE_TAG) {
           return describeClientReference(value);
         }
-        const name = (value as any).displayName || value.name;
+        const name = (value as unknown).displayName || value.name;
         return name ? "function " + name : "function";
       }
     default:
       return String(value);
   }
 }
-function describeElementType(type: any): string {
+function describeElementType(type: unknown): string {
   if (typeof type === "string") {
     return type;
   }
@@ -122,7 +122,7 @@ function describeElementType(type: any): string {
         return describeElementType(type.type);
       case REACT_LAZY_TYPE:
         {
-          const lazyComponent: LazyComponent<any, any> = type as any;
+          const lazyComponent: LazyComponent<unknown, unknown> = type as unknown;
           const payload = lazyComponent._payload;
           const init = lazyComponent._init;
           try {
@@ -134,7 +134,7 @@ function describeElementType(type: any): string {
   return "";
 }
 const CLIENT_REFERENCE_TAG = Symbol.for("react.client.reference");
-function describeClientReference(ref: any) {
+function describeClientReference(ref: unknown) {
   return "client";
 }
 export function describeObjectForErrorMessage(objectOrArray: {

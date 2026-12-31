@@ -2,7 +2,7 @@
 import type { ReactOptimisticKey } from "./ReactSymbols";
 export type { ReactOptimisticKey };
 export type ReactKey = null | string | ReactOptimisticKey;
-export type ReactNode = React$Element<any> | ReactPortal | ReactText | ReactFragment | ReactProvider<any> | ReactConsumer<any>;
+export type ReactNode = React$Element<unknown> | ReactPortal | ReactText | ReactFragment | ReactProvider<unknown> | ReactConsumer<unknown>;
 export type ReactEmpty = null | void | boolean;
 export type ReactFragment = ReactEmpty | Iterable<React$Node>;
 export type ReactNodeList = ReactEmpty | React$Node;
@@ -17,9 +17,34 @@ export type ReactProvider<T> = {
     children?: ReactNodeList;
   };
 };
+// Every ReactContext<T> shares one runtime layout. `T` lives only in the
+// phantom unique-symbol key below (scriptc does not materialize it as a
+// runtime field), so passing a context across `ReactContext<unknown>` boundaries
+// never triggers SC2021/SC6001 object copying. Object identity and
+// `_currentValue` therefore keep the same semantics as official React.
+declare const REACT_CONTEXT_TYPE_TAG: unique symbol;
+
+export type ReactContextBase = {
+  id: number;
+  $$typeof: symbol | number;
+  Consumer: ReactConsumerType<unknown> | null;
+  Provider: ReactContext<unknown> | null;
+  _currentValue: unknown;
+  _currentValue2: unknown;
+  _threadCount: number;
+  _currentRenderer?: Object | null;
+  _currentRenderer2?: Object | null;
+  displayName?: string;
+};
+
+export type ReactContext<T> = ReactContextBase & {
+  readonly [REACT_CONTEXT_TYPE_TAG]?: T;
+};
+
 export type ReactConsumerType<T> = {
   $$typeof: symbol | number;
-  _context: ReactContext<T>;
+  _context: ReactContext<unknown>;
+  readonly [REACT_CONTEXT_TYPE_TAG]?: T;
 };
 export type ReactConsumer<T> = {
   $$typeof: symbol | number;
@@ -30,29 +55,15 @@ export type ReactConsumer<T> = {
     children: (value: T) => ReactNodeList;
   };
 };
-export type ReactContext<T> = {
-  id: number;
-  $$typeof: symbol | number;
-  // Initialized to null and filled with self-references in createContext;
-  // union types keep the null slot legal under scriptc's object model.
-  Consumer: ReactConsumerType<T> | null;
-  Provider: ReactContext<T> | null;
-  _currentValue: T;
-  _currentValue2: T;
-  _threadCount: number;
-  _currentRenderer?: Object | null;
-  _currentRenderer2?: Object | null;
-  displayName?: string;
-};
 export type ReactPortal = {
   $$typeof: symbol | number;
   key: ReactKey;
-  containerInfo: any;
+  containerInfo: unknown;
   children: ReactNodeList;
-  implementation: any;
+  implementation: unknown;
 };
 export type RefObject = {
-  current: any;
+  current: unknown;
 };
 export type ReactScope = {
   $$typeof: symbol | number;
@@ -114,14 +125,14 @@ export type ReactCustomFormAction = {
   data?: null | FormData;
 };
 export type ReactFormState<S, ReferenceId> = [S, string, ReferenceId, number];
-export type GestureProvider = any;
+export type GestureProvider = unknown;
 export type GestureOptions = {
   rangeStart?: number;
   rangeEnd?: number;
 };
 export type Awaited<T> = T extends null | void ? T : T extends Object ? T extends {
-  then: (onfulfilled: infer F) => any;
-} ? F extends ((value: infer V) => any) ? Awaited<V> : never : T : T;
+  then: (onfulfilled: infer F) => unknown;
+} ? F extends ((value: infer V) => unknown) ? Awaited<V> : never : T : T;
 export type ReactCallSite = [string, string, number, number, number, number, boolean];
 export type ReactStackTrace = Array<ReactCallSite>;
 export type ReactFunctionLocation = [string, string, number, number];
@@ -183,7 +194,7 @@ export type ReactTimeInfo = {
 };
 export type ReactDebugInfoEntry = ReactComponentInfo | ReactEnvironmentInfo | ReactAsyncInfo | ReactTimeInfo;
 export type ReactDebugInfo = Array<ReactDebugInfoEntry>;
-export type ViewTransitionInstance = any;
+export type ViewTransitionInstance = unknown;
 export type ViewTransitionClassPerType = {
   [transitionType: "default" | string]: "none" | "auto" | string;
 };

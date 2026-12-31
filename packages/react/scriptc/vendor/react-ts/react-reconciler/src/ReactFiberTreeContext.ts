@@ -6,11 +6,11 @@ export type TreeContext = {
   id: number;
   overflow: string;
 };
-const forkStack: Array<any> = [];
+const forkStack: Array<unknown> = [];
 const stackState = { forkStackIndex: 0, idStackIndex: 0 };
 let treeForkProvider: Fiber | null = null;
 let treeForkCount: number = 0;
-const idStack: Array<any> = [];
+const idStack: Array<unknown> = [];
 let treeContextProvider: Fiber | null = null;
 let treeContextId: number = 1;
 let treeContextOverflow: string = "";
@@ -91,21 +91,21 @@ function getLeadingBit(id: number) {
 export function popTreeContext(workInProgress: Fiber) {
   while (workInProgress === treeForkProvider) {
     stackState.forkStackIndex = stackState.forkStackIndex - 1;
-    treeForkProvider = forkStack[stackState.forkStackIndex];
+    treeForkProvider = forkStack[stackState.forkStackIndex] as Fiber | null;
     forkStack[stackState.forkStackIndex] = null;
     stackState.forkStackIndex = stackState.forkStackIndex - 1;
-    treeForkCount = forkStack[stackState.forkStackIndex];
+    treeForkCount = forkStack[stackState.forkStackIndex] as number;
     forkStack[stackState.forkStackIndex] = null;
   }
   while (workInProgress === treeContextProvider) {
     stackState.idStackIndex = stackState.idStackIndex - 1;
-    treeContextProvider = idStack[stackState.idStackIndex];
+    treeContextProvider = idStack[stackState.idStackIndex] as Fiber | null;
     idStack[stackState.idStackIndex] = null;
     stackState.idStackIndex = stackState.idStackIndex - 1;
-    treeContextOverflow = idStack[stackState.idStackIndex];
+    treeContextOverflow = idStack[stackState.idStackIndex] as string;
     idStack[stackState.idStackIndex] = null;
     stackState.idStackIndex = stackState.idStackIndex - 1;
-    treeContextId = idStack[stackState.idStackIndex];
+    treeContextId = idStack[stackState.idStackIndex] as number;
     idStack[stackState.idStackIndex] = null;
   }
 }

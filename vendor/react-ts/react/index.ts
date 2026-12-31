@@ -7,6 +7,7 @@
 // wrapper functions below adapt the signatures — the implementations are the
 // ported static code.
 import * as ReactClient from "./src/ReactClient";
+import type { Thenable } from "shared/ReactTypes";
 import { createElement as createElementImpl, cloneElement as cloneElementImpl, isValidElement as isValidElementImpl } from "./src/jsx/ReactJSXElement";
 import { forwardRef as forwardRefImpl } from "./src/ReactForwardRef";
 import { Fragment } from "./src/jsx/ReactJSX";
@@ -22,11 +23,11 @@ export type RefCallback<T> = (instance: T | null) => void;
 export type RefObject<T = unknown> = { current: T | null };
 export type MutableRefObject<T> = { current: T };
 export type Ref<T = unknown> = RefCallback<T> | RefObject<T> | null;
-export type ReactElement<P = any, T = any> = {
+export type ReactElement<P = unknown, T = unknown> = {
   type: T;
   props: P;
   key: Key | null;
-  ref: Ref<any> | null;
+  ref: Ref<unknown> | null;
 };
 // scriptc maps the standard library `Iterable<T>` to an internal generator
 // arm, which has no static layout inside a union (SC9001). Declaring the
@@ -42,7 +43,7 @@ export type ReactNode = ReactElement | ReactIterable<ReactNode> | string | numbe
 export type ReactPortal = {
   $$typeof: symbol | number;
   key: Key | null;
-  containerInfo: any;
+  containerInfo: unknown;
   children: ReactNode;
 };
 // Kept a plain alias: conditional types + Omit over declaration-file
@@ -65,22 +66,22 @@ export type ForwardRefExoticComponent<P> = ExoticComponent<P>;
 // ---------------------------------------------------------------------------
 // Public API wrappers (values are the ported static implementations)
 // ---------------------------------------------------------------------------
-export function createElement(type: any, props?: any, ...children: ReactNode[]): ReactElement<any> {
-  return createElementImpl(type, props, ...children) as unknown as ReactElement<any>;
+export function createElement(type: unknown, props?: unknown, ...children: ReactNode[]): ReactElement<unknown> {
+  return createElementImpl(type, props, ...children) as unknown as ReactElement<unknown>;
 }
-export function cloneElement(element: ReactElement<any>, config?: any, ...children: ReactNode[]): ReactElement<any> {
-  return cloneElementImpl(element as any, config, ...children) as unknown as ReactElement<any>;
+export function cloneElement(element: ReactElement<unknown>, config?: unknown, ...children: ReactNode[]): ReactElement<unknown> {
+  return cloneElementImpl(element as unknown, config, ...children) as unknown as ReactElement<unknown>;
 }
-export function isValidElement<P = any>(element: unknown): element is ReactElement<P> {
+export function isValidElement<P = unknown>(element: unknown): element is ReactElement<P> {
   return isValidElementImpl(element);
 }
 export function forwardRef<T, P = {}>(
   render: (props: PropsWithoutRef<P>, ref: Ref<T>) => ReactNode,
 ): ForwardRefExoticComponent<PropsWithoutRef<P> & RefAttributes<T>> {
-  return forwardRefImpl(render as any) as unknown as ForwardRefExoticComponent<PropsWithoutRef<P> & RefAttributes<T>>;
+  return forwardRefImpl(render as unknown as (props: unknown, ref: React$RefSetter<unknown>) => unknown) as unknown as ForwardRefExoticComponent<PropsWithoutRef<P> & RefAttributes<T>>;
 }
 export function lazy<T>(factory: () => Promise<{ default: T }> | { default: T }): ExoticComponent<T> {
-  return ReactClient.lazy(factory as any) as unknown as ExoticComponent<T>;
+  return ReactClient.lazy(factory as unknown as () => Thenable<{ default: unknown }>) as unknown as ExoticComponent<T>;
 }
 
 export const Children = {
@@ -88,6 +89,6 @@ export const Children = {
   forEach: ReactClient.Children.forEach,
   count: ReactClient.Children.count,
   toArray: ReactClient.Children.toArray,
-  only: (children: any): ReactElement<any> => ReactClient.Children.only(children),
+  only: (children: unknown): ReactElement<unknown> => ReactClient.Children.only(children) as ReactElement<unknown>,
 };
 export { Fragment };

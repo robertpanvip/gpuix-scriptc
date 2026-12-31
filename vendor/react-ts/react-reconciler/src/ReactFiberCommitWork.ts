@@ -202,7 +202,7 @@ function commitBeforeMutationEffectsOnFiber(finishedWork: Fiber, isViewTransitio
 }
 function commitBeforeMutationEffectsDeletion(deletion: Fiber, isViewTransitionEligible: boolean) {
   if (enableCreateEventHandleAPI) {
-    if (doesFiberContain(deletion, focusedInstanceHandle as any as Fiber)) {
+    if (doesFiberContain(deletion, focusedInstanceHandle as unknown as Fiber)) {
       shouldFireAfterActiveInstanceBlur = true;
       beforeActiveInstanceBlur(deletion);
     }
@@ -395,7 +395,7 @@ function abortRootTransitions(root: FiberRoot, abort: TransitionAbort, deletedTr
     const rootTransitions = root.incompleteTransitions;
     deletedTransitions.forEach(transition => {
       if (rootTransitions.has(transition)) {
-        const transitionInstance: TracingMarkerInstance = rootTransitions.get(transition) as any;
+        const transitionInstance: TracingMarkerInstance = rootTransitions.get(transition) as unknown;
         if (transitionInstance.aborts === null) {
           transitionInstance.aborts = [];
         }
@@ -465,7 +465,7 @@ function commitTransitionProgress(offscreenFiber: Fiber) {
     const wasHidden = prevState !== null;
     const isHidden = nextState !== null;
     const pendingMarkers = offscreenInstance._pendingMarkers;
-    let name: any = null;
+    let name: unknown = null;
     const parent = offscreenFiber.return;
     if (parent !== null && parent.tag === SuspenseComponent && parent.memoizedProps.name) {
       name = parent.memoizedProps.name;
@@ -800,9 +800,9 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
           hostParentIsContainer = prevHostParentIsContainer;
           if (hostParent !== null) {
             if (hostParentIsContainer) {
-              commitHostRemoveChildFromContainer(deletedFiber, nearestMountedAncestor, hostParent as any as Container, deletedFiber.stateNode as Instance | TextInstance);
+              commitHostRemoveChildFromContainer(deletedFiber, nearestMountedAncestor, hostParent as unknown as Container, deletedFiber.stateNode as Instance | TextInstance);
             } else {
-              commitHostRemoveChild(deletedFiber, nearestMountedAncestor, hostParent as any as Instance, deletedFiber.stateNode as Instance | TextInstance);
+              commitHostRemoveChild(deletedFiber, nearestMountedAncestor, hostParent as unknown as Instance, deletedFiber.stateNode as Instance | TextInstance);
             }
           }
         } else {
@@ -828,9 +828,9 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
         if (supportsMutation) {
           if (hostParent !== null) {
             if (hostParentIsContainer) {
-              clearSuspenseBoundaryFromContainer(hostParent as any as Container, deletedFiber.stateNode as SuspenseInstance);
+              clearSuspenseBoundaryFromContainer(hostParent as unknown as Container, deletedFiber.stateNode as SuspenseInstance);
             } else {
-              clearSuspenseBoundary(hostParent as any as Instance, deletedFiber.stateNode as SuspenseInstance);
+              clearSuspenseBoundary(hostParent as unknown as Instance, deletedFiber.stateNode as SuspenseInstance);
             }
           }
         }
@@ -932,7 +932,7 @@ function commitSuspenseCallback(finishedWork: Fiber) {
   if (enableSuspenseCallback && newState !== null) {
     const suspenseCallback = finishedWork.memoizedProps.suspenseCallback;
     if (typeof suspenseCallback === "function") {
-      const retryQueue: RetryQueue | null = finishedWork.updateQueue as any;
+      const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
       if (retryQueue !== null) {
         suspenseCallback(new Set(retryQueue));
       }
@@ -1096,7 +1096,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
     case SimpleMemoComponent:
       {
         if (flags & Update) {
-          const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as any;
+          const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as unknown;
           const eventPayloads = updateQueue !== null ? updateQueue.events : null;
           if (eventPayloads !== null) {
             for (let ii = 0; ii < eventPayloads.length; ii++) {
@@ -1127,7 +1127,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           }
         }
         if (flags & Callback && offscreenSubtreeIsHidden) {
-          const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as any;
+          const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
           if (updateQueue !== null) {
             deferHiddenCallbacks(updateQueue);
           }
@@ -1137,7 +1137,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
     case HostHoistable:
       {
         if (supportsResources) {
-          const hoistableRoot: HoistableRoot = currentHoistableRoot as any;
+          const hoistableRoot: HoistableRoot = currentHoistableRoot as unknown;
           recursivelyTraverseMutationEffects(root, finishedWork, lanes);
           commitReconciliationEffects(finishedWork, lanes);
           if (flags & Ref) {
@@ -1340,7 +1340,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
         if (flags & Update) {
-          const retryQueue: RetryQueue | null = finishedWork.updateQueue as any;
+          const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1352,7 +1352,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
       {
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
-        const offscreenFiber: Fiber = finishedWork.child as any;
+        const offscreenFiber: Fiber = finishedWork.child as unknown;
         if (offscreenFiber.flags & Visibility) {
           const isShowingFallback = finishedWork.memoizedState as SuspenseState | null !== null;
           const wasShowingFallback = current !== null && current.memoizedState as SuspenseState | null !== null;
@@ -1375,7 +1375,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           } catch (error) {
             captureCommitPhaseError(finishedWork, finishedWork.return, error);
           }
-          const retryQueue: RetryQueue | null = finishedWork.updateQueue as any;
+          const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1439,7 +1439,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           }
         }
         if (flags & Update) {
-          const offscreenQueue: OffscreenQueue | null = finishedWork.updateQueue as any;
+          const offscreenQueue: OffscreenQueue | null = finishedWork.updateQueue as unknown;
           if (offscreenQueue !== null) {
             const retryQueue = offscreenQueue.retryQueue;
             if (retryQueue !== null) {
@@ -1455,7 +1455,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
         if (flags & Update) {
-          const retryQueue: Set<Wakeable> | null = finishedWork.updateQueue as any;
+          const retryQueue: Set<Wakeable> | null = finishedWork.updateQueue as unknown;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1601,7 +1601,7 @@ function commitAfterMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot,
           const cancelableChildren = viewTransitionCancelableChildren;
           if (cancelableChildren !== null) {
             for (let i = 0; i < cancelableChildren.length; i += 3) {
-              cancelViewTransitionName(cancelableChildren[i] as any as Instance, cancelableChildren[i + 1] as any as string, cancelableChildren[i + 2] as any as Props);
+              cancelViewTransitionName(cancelableChildren[i] as unknown as Instance, cancelableChildren[i + 1] as unknown as string, cancelableChildren[i + 2] as unknown as Props);
             }
           }
           cancelRootViewTransitionName(root.containerInfo);
@@ -1949,7 +1949,7 @@ function recursivelyTraverseReappearLayoutEffects(finishedRoot: FiberRoot, paren
 function commitOffscreenPassiveMountEffects(finishedWork: Fiber, instance: OffscreenInstance) {
   if (enableTransitionTracing) {
     const offscreenState: OffscreenState = finishedWork.memoizedState;
-    const queue: OffscreenQueue | null = finishedWork.updateQueue as any;
+    const queue: OffscreenQueue | null = finishedWork.updateQueue as unknown;
     const isHidden = offscreenState !== null;
     if (queue !== null) {
       if (isHidden) {
@@ -2015,7 +2015,7 @@ function recursivelyTraversePassiveMountEffects(root: FiberRoot, parentFiber: Fi
     while (child !== null) {
       if (enableProfilerTimer && enableComponentPerformanceTrack) {
         const nextSibling = child.sibling;
-        commitPassiveMountOnFiber(root, child, committedLanes, committedTransitions, nextSibling !== null ? nextSibling.actualStartTime as any as number : endTime);
+        commitPassiveMountOnFiber(root, child, committedLanes, committedTransitions, nextSibling !== null ? nextSibling.actualStartTime as unknown as number : endTime);
         child = nextSibling;
       } else {
         commitPassiveMountOnFiber(root, child, committedLanes, committedTransitions, 0);
@@ -2043,8 +2043,8 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
     case ForwardRef:
     case SimpleMemoComponent:
       {
-        if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as any as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
-          logComponentRender(finishedWork, finishedWork.actualStartTime as any as number, endTime, inHydratedSubtree, committedLanes);
+        if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as unknown as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
+          logComponentRender(finishedWork, finishedWork.actualStartTime as unknown as number, endTime, inHydratedSubtree, committedLanes);
         }
         recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
         if (flags & Passive) {
@@ -2054,11 +2054,11 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
       }
     case ClassComponent:
       {
-        if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as any as number > 0) {
+        if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as unknown as number > 0) {
           if ((finishedWork.flags & DidCapture) !== NoFlags) {
-            logComponentErrored(finishedWork, finishedWork.actualStartTime as any as number, endTime, []);
+            logComponentErrored(finishedWork, finishedWork.actualStartTime as unknown as number, endTime, []);
           } else if ((finishedWork.flags & PerformedWork) !== NoFlags) {
-            logComponentRender(finishedWork, finishedWork.actualStartTime as any as number, endTime, inHydratedSubtree, committedLanes);
+            logComponentRender(finishedWork, finishedWork.actualStartTime as unknown as number, endTime, inHydratedSubtree, committedLanes);
           }
         }
         recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
@@ -2134,7 +2134,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
               inHydratedSubtree = false;
               const hydrationErrors = prevState.hydrationErrors;
               if (hydrationErrors !== null) {
-                const startTime: number = finishedWork.actualStartTime as any;
+                const startTime: number = finishedWork.actualStartTime as unknown;
                 logComponentErrored(finishedWork, startTime, endTime, hydrationErrors);
               }
             } else {
@@ -2162,7 +2162,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
               inHydratedSubtree = false;
               const hydrationErrors = prevState.hydrationErrors;
               if (hydrationErrors !== null) {
-                const startTime: number = finishedWork.actualStartTime as any;
+                const startTime: number = finishedWork.actualStartTime as unknown;
                 logComponentErrored(finishedWork, startTime, endTime, hydrationErrors);
               }
             } else {
@@ -2215,7 +2215,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
             const includeWorkInProgressEffects = (finishedWork.subtreeFlags & PassiveMask) !== NoFlags || enableProfilerTimer && enableComponentPerformanceTrack && finishedWork.actualDuration !== 0 && (finishedWork.alternate === null || finishedWork.alternate.child !== finishedWork.child);
             recursivelyTraverseReconnectPassiveEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, includeWorkInProgressEffects, endTime);
             if (enableProfilerTimer && enableProfilerCommitHooks && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && !inHydratedSubtree) {
-              const startTime = finishedWork.actualStartTime as any as number;
+              const startTime = finishedWork.actualStartTime as unknown as number;
               if (startTime >= 0 && endTime - startTime > 0.05) {
                 logComponentReappeared(finishedWork, startTime, endTime);
               }
@@ -2262,7 +2262,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
   if (enableProfilerTimer && enableProfilerCommitHooks && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode) {
     const isMount = !inHydratedSubtree && finishedWork.alternate === null && finishedWork.return !== null && finishedWork.return.alternate !== null;
     if (isMount) {
-      const startTime = finishedWork.actualStartTime as any as number;
+      const startTime = finishedWork.actualStartTime as unknown as number;
       if (startTime >= 0 && endTime - startTime > 0.05) {
         logComponentMount(finishedWork, startTime, endTime);
       }
@@ -2288,7 +2288,7 @@ function recursivelyTraverseReconnectPassiveEffects(finishedRoot: FiberRoot, par
   while (child !== null) {
     if (enableProfilerTimer && enableComponentPerformanceTrack) {
       const nextSibling = child.sibling;
-      reconnectPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, childShouldIncludeWorkInProgressEffects, nextSibling !== null ? nextSibling.actualStartTime as any as number : endTime);
+      reconnectPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, childShouldIncludeWorkInProgressEffects, nextSibling !== null ? nextSibling.actualStartTime as unknown as number : endTime);
       child = nextSibling;
     } else {
       reconnectPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, childShouldIncludeWorkInProgressEffects, endTime);
@@ -2302,8 +2302,8 @@ export function reconnectPassiveEffects(finishedRoot: FiberRoot, finishedWork: F
   const prevEffectErrors = pushComponentEffectErrors();
   const prevEffectDidSpawnUpdate = pushComponentEffectDidSpawnUpdate();
   const prevDeepEquality = pushDeepEquality();
-  if (enableProfilerTimer && enableComponentPerformanceTrack && includeWorkInProgressEffects && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as any as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
-    logComponentRender(finishedWork, finishedWork.actualStartTime as any as number, endTime, inHydratedSubtree, committedLanes);
+  if (enableProfilerTimer && enableComponentPerformanceTrack && includeWorkInProgressEffects && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as unknown as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
+    logComponentRender(finishedWork, finishedWork.actualStartTime as unknown as number, endTime, inHydratedSubtree, committedLanes);
   }
   const flags = finishedWork.flags;
   switch (finishedWork.tag) {
@@ -2377,7 +2377,7 @@ function recursivelyTraverseAtomicPassiveEffects(finishedRoot: FiberRoot, parent
     while (child !== null) {
       if (enableProfilerTimer && enableComponentPerformanceTrack) {
         const nextSibling = child.sibling;
-        commitAtomicPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, nextSibling !== null ? nextSibling.actualStartTime as any as number : endTime);
+        commitAtomicPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, nextSibling !== null ? nextSibling.actualStartTime as unknown as number : endTime);
         child = nextSibling;
       } else {
         commitAtomicPassiveEffects(finishedRoot, child, committedLanes, committedTransitions, endTime);
@@ -2388,8 +2388,8 @@ function recursivelyTraverseAtomicPassiveEffects(finishedRoot: FiberRoot, parent
 }
 function commitAtomicPassiveEffects(finishedRoot: FiberRoot, finishedWork: Fiber, committedLanes: Lanes, committedTransitions: Array<Transition> | null, endTime: number) {
   const prevDeepEquality = pushDeepEquality();
-  if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as any as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
-    logComponentRender(finishedWork, finishedWork.actualStartTime as any as number, endTime, inHydratedSubtree, committedLanes);
+  if (enableProfilerTimer && enableComponentPerformanceTrack && (finishedWork.mode & ProfileMode) !== NoMode && finishedWork.actualStartTime as unknown as number > 0 && (finishedWork.flags & PerformedWork) !== NoFlags) {
+    logComponentRender(finishedWork, finishedWork.actualStartTime as unknown as number, endTime, inHydratedSubtree, committedLanes);
   }
   const flags = finishedWork.flags;
   switch (finishedWork.tag) {
@@ -2435,7 +2435,7 @@ function accumulateSuspenseyCommitOnFiber(fiber: Fiber, committedLanes: Lanes, s
         recursivelyAccumulateSuspenseyCommit(fiber, committedLanes, suspendedState);
         if (fiber.flags & suspenseyCommitFlag) {
           if (fiber.memoizedState !== null) {
-            suspendResource(suspendedState, currentHoistableRoot as any, fiber.memoizedState, fiber.memoizedProps);
+            suspendResource(suspendedState, currentHoistableRoot as unknown, fiber.memoizedState, fiber.memoizedProps);
           } else {
             const instance = fiber.stateNode;
             const type = fiber.type;
@@ -2726,7 +2726,7 @@ function commitPassiveUnmountInsideDeletedTreeOnFiber(current: Fiber, nearestMou
     case SuspenseComponent:
       {
         if (enableTransitionTracing) {
-          const offscreenFiber: Fiber = current.child as any;
+          const offscreenFiber: Fiber = current.child as unknown;
           const instance: OffscreenInstance = offscreenFiber.stateNode;
           const transitions = instance._transitions;
           if (transitions !== null) {

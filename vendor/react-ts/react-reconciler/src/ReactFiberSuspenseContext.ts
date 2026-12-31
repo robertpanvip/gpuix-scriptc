@@ -15,7 +15,7 @@ export function getShellBoundary(): Fiber | null {
 export function pushPrimaryTreeSuspenseHandler(handler: Fiber): void {
   pushHeldLaneStorage(handler);
   const current = handler.alternate;
-  const props: SuspenseProps = handler.pendingProps;
+  const props: SuspenseProps = handler.pendingProps as SuspenseProps;
   push(suspenseStackCursor, setDefaultShallowSuspenseListContext(suspenseStackCursor.current ?? 0), handler);
   if (enableSuspenseAvoidThisFallback && props.unstable_avoidThisFallback === true && (current === null || isCurrentTreeHidden())) {
     if (shellBoundary === null) {
@@ -31,7 +31,7 @@ export function pushPrimaryTreeSuspenseHandler(handler: Fiber): void {
     if (current === null || isCurrentTreeHidden()) {
       shellBoundary = handler;
     } else {
-      const prevState: SuspenseState = current.memoizedState;
+      const prevState: SuspenseState = current.memoizedState as SuspenseState;
       if (prevState !== null) {
         shellBoundary = handler;
       }

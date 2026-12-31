@@ -367,7 +367,7 @@ export function requestDeferredLane(): Lane {
   }
   return workInProgressDeferredLane;
 }
-export function scheduleViewTransitionEvent(fiber: Fiber, callback: ((instance: ViewTransitionInstance, timeline: any, options: any, types: Array<string>) => void | (() => void)) | null | undefined): void {
+export function scheduleViewTransitionEvent(fiber: Fiber, callback: ((instance: ViewTransitionInstance, timeline: unknown, options: unknown, types: Array<string>) => void | (() => void)) | null | undefined): void {
   if (enableViewTransition) {
     if (callback != null) {
       const state: ViewTransitionState = fiber.stateNode;
@@ -378,7 +378,7 @@ export function scheduleViewTransitionEvent(fiber: Fiber, callback: ((instance: 
       if (pendingViewTransitionEvents === null) {
         pendingViewTransitionEvents = [];
       }
-      pendingViewTransitionEvents.push(() => callback(instance, {} as any, {} as any, []));
+      pendingViewTransitionEvents.push(() => callback(instance, {} as unknown, {} as unknown, []));
     }
   }
 }
@@ -496,7 +496,7 @@ export function performWorkOnRoot(root: FiberRoot, lanes: Lanes, forceSync: bool
       if (enableProfilerTimer && enableComponentPerformanceTrack) {
         renderEndTime = now();
       }
-      const finishedWork: Fiber = root.current.alternate as any;
+      const finishedWork: Fiber = root.current.alternate as unknown;
       if (renderWasConcurrent && !isRenderConsistentWithExternalStores(finishedWork)) {
         if (enableProfilerTimer && enableComponentPerformanceTrack) {
           setCurrentTrackFromLanes(lanes);
@@ -695,7 +695,7 @@ function isRenderConsistentWithExternalStores(finishedWork: Fiber): boolean {
   while (true) {
     const tag = node.tag;
     if ((tag === FunctionComponent || tag === ForwardRef || tag === SimpleMemoComponent) && node.flags & StoreConsistency) {
-      const updateQueue: FunctionComponentUpdateQueue | null = node.updateQueue as any;
+      const updateQueue: FunctionComponentUpdateQueue | null = node.updateQueue as unknown;
       if (updateQueue !== null) {
         const checks = updateQueue.stores;
         if (checks !== null) {
@@ -810,8 +810,8 @@ export function discreteUpdates<A, B, C, D, R>(fn: (arg0: A, arg1: B, arg2: C, a
     }
   }
 }
-function flushSyncFromReconciler(): any;
-function flushSyncFromReconciler(): any;
+function flushSyncFromReconciler(): unknown;
+function flushSyncFromReconciler(): unknown;
 export function flushSyncFromReconciler<R>(fn: (() => R) | void): R | void {
   const prevExecutionContext = executionContext;
   executionContext |= BatchedContext;
@@ -1012,7 +1012,7 @@ function resetSuspendedWorkLoopOnUnwind(fiber: Fiber) {
   resetHooksOnUnwind(fiber);
   resetChildReconcilerOnUnwind();
 }
-function handleThrow(root: FiberRoot, thrownValue: any): void {
+function handleThrow(root: FiberRoot, thrownValue: unknown): void {
   resetHooksAfterThrow();
   
   if (thrownValue === SuspenseException || thrownValue === SuspenseActionException) {
@@ -1051,7 +1051,7 @@ function handleThrow(root: FiberRoot, thrownValue: any): void {
       case SuspendedOnDeprecatedThrowPromise:
       case SuspendedAndReadyToContinue:
         {
-          const wakeable: Wakeable = thrownValue as any;
+          const wakeable: Wakeable = thrownValue as unknown;
           markComponentSuspended(erroredWork, wakeable, workInProgressRootRenderLanes);
           break;
         }
@@ -1086,7 +1086,7 @@ export function shouldRemainOnPreviousScreen(): boolean {
   }
   return false;
 }
-function pushDispatcher(container: any) {
+function pushDispatcher(container: unknown) {
   const prevDispatcher = ReactSharedInternals.H;
   ReactSharedInternals.H = ContextOnlyDispatcher;
   if (prevDispatcher === null) {
@@ -1095,7 +1095,7 @@ function pushDispatcher(container: any) {
     return prevDispatcher;
   }
 }
-function popDispatcher(prevDispatcher: any) {
+function popDispatcher(prevDispatcher: unknown) {
   ReactSharedInternals.H = prevDispatcher;
 }
 function pushAsyncDispatcher() {
@@ -1103,7 +1103,7 @@ function pushAsyncDispatcher() {
   ReactSharedInternals.A = DefaultAsyncDispatcher;
   return prevAsyncDispatcher;
 }
-function popAsyncDispatcher(prevAsyncDispatcher: any) {
+function popAsyncDispatcher(prevAsyncDispatcher: unknown) {
   ReactSharedInternals.A = prevAsyncDispatcher;
 }
 export function markRenderDerivedCause(fiber: Fiber): void {
@@ -1283,7 +1283,7 @@ function renderRootConcurrent(root: FiberRoot, lanes: Lanes): RootExitStatus {
           case SuspendedOnData:
           case SuspendedOnAction:
             {
-              const thenable: Thenable<unknown> = thrownValue as any;
+              const thenable: Thenable<unknown> = thrownValue as unknown;
               if (isThenableResolved(thenable)) {
                 workInProgressSuspendedReason = NotSuspended;
                 workInProgressThrownValue = null;
@@ -1311,7 +1311,7 @@ function renderRootConcurrent(root: FiberRoot, lanes: Lanes): RootExitStatus {
             }
           case SuspendedAndReadyToContinue:
             {
-              const thenable: Thenable<unknown> = thrownValue as any;
+              const thenable: Thenable<unknown> = thrownValue as unknown;
               if (isThenableResolved(thenable)) {
                 workInProgressSuspendedReason = NotSuspended;
                 workInProgressThrownValue = null;
@@ -1473,7 +1473,7 @@ function replayBeginWork(unitOfWork: Fiber): null | Fiber {
     case FunctionComponent:
       {
         const Component = unitOfWork.type;
-        let context: any;
+        let context: unknown;
         if (!disableLegacyContext) {
           const unmaskedContext = getUnmaskedContext(unitOfWork, Component, true);
           context = getMaskedContext(unitOfWork, unmaskedContext);
@@ -1803,7 +1803,7 @@ function commitRoot(root: FiberRoot, finishedWork: Fiber, lanes: Lanes, entangle
     if (enableProfilerTimer && enableComponentPerformanceTrack) {
       startAnimating(lanes);
     }
-    pendingViewTransition = startViewTransition(suspendedState, root.containerInfo, pendingTransitionTypes, flushMutationEffects, flushLayoutEffects, flushAfterMutationEffects, flushSpawnedWork, flushPassiveEffects, reportViewTransitionError, enableProfilerTimer ? suspendedViewTransition : null as any, enableProfilerTimer ? () => finishedViewTransition(lanes) : null as any);
+    pendingViewTransition = startViewTransition(suspendedState, root.containerInfo, pendingTransitionTypes, flushMutationEffects, flushLayoutEffects, flushAfterMutationEffects, flushSpawnedWork, flushPassiveEffects, reportViewTransitionError, enableProfilerTimer ? suspendedViewTransition : null as unknown, enableProfilerTimer ? () => finishedViewTransition(lanes) : null as unknown);
   } else {
     flushMutationEffects();
     flushLayoutEffects();
@@ -2142,7 +2142,7 @@ function applyGestureOnRoot(root: FiberRoot, finishedWork: Fiber, recoverableErr
   }
   pendingTransitionTypes = finishedGesture.types;
   pendingEffectsStatus = PENDING_GESTURE_MUTATION_PHASE;
-  pendingViewTransition = finishedGesture.running = startGestureTransition(suspendedState, root.containerInfo, finishedGesture.provider, finishedGesture.rangeStart, finishedGesture.rangeEnd, pendingTransitionTypes, flushGestureMutations, flushGestureAnimations, reportViewTransitionError, enableProfilerTimer ? () => finishedViewTransition(pendingEffectsLanes) : null as any);
+  pendingViewTransition = finishedGesture.running = startGestureTransition(suspendedState, root.containerInfo, finishedGesture.provider, finishedGesture.rangeStart, finishedGesture.rangeEnd, pendingTransitionTypes, flushGestureMutations, flushGestureAnimations, reportViewTransitionError, enableProfilerTimer ? () => finishedViewTransition(pendingEffectsLanes) : null as unknown);
 }
 function flushGestureMutations(): void {
   if (!enableGestureTransition) {
@@ -2654,7 +2654,7 @@ export function restorePendingUpdaters(root: FiberRoot, lanes: Lanes): void {
   }
 }
 const fakeActCallbackNode = {};
-function scheduleCallback(priorityLevel: any, callback) {
+function scheduleCallback(priorityLevel: unknown, callback) {
   {
     return Scheduler_scheduleCallback(priorityLevel, callback);
   }
@@ -2670,9 +2670,9 @@ export function markBoundaryFallback(instance: OffscreenInstance): void {
   instance._mostRecentFallbackTime = now();
 }
 function getSuspenseRevealTime(boundary: Fiber): number {
-  const current: Fiber = boundary.alternate as any;
+  const current: Fiber = boundary.alternate as unknown;
   const primary = current.child;
-  const root: FiberRoot = workInProgressRoot as any;
+  const root: FiberRoot = workInProgressRoot as unknown;
   const instance: OffscreenInstance | null | undefined = primary === null ? null : primary.stateNode;
   if (instance == null || instance._mostRecentFallbackTime === undefined) {
     return 0;

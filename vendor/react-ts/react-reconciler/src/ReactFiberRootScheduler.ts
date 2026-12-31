@@ -99,7 +99,7 @@ function processRootScheduleInMicrotask() {
     }
   }
   const currentTime = now();
-  let prev: any = null;
+  let prev: unknown = null;
   let root = firstScheduledRoot;
   while (root !== null) {
     const next = root.next;

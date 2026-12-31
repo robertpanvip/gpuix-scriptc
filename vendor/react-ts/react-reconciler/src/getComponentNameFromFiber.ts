@@ -6,19 +6,19 @@ import { FunctionComponent, ClassComponent, HostRoot, HostPortal, HostComponent,
 import getComponentNameFromType from "shared/getComponentNameFromType";
 import { REACT_STRICT_MODE_TYPE } from "shared/ReactSymbols";
 import type { ReactComponentInfo } from "../../shared/ReactTypes";
-function getWrappedName(outerType: unknown, innerType: any, wrapperName: string): string {
+function getWrappedName(outerType: unknown, innerType: unknown, wrapperName: string): string {
   const functionName = innerType.displayName || innerType.name || "";
-  return (outerType as any).displayName || (functionName !== "" ? `${wrapperName}(${functionName})` : wrapperName);
+  return (outerType as unknown).displayName || (functionName !== "" ? `${wrapperName}(${functionName})` : wrapperName);
 }
-function getContextName(type: ReactContext<any>) {
+function getContextName(type: ReactContext<unknown>) {
   return type.displayName || "Context";
 }
 export function getComponentNameFromOwner(owner: Fiber | ReactComponentInfo): string | null {
-  const fiberOwner = owner as any as Fiber;
+  const fiberOwner = owner as unknown as Fiber;
   if (typeof fiberOwner.tag === "number") {
     return getComponentNameFromFiber(fiberOwner);
   }
-  const infoOwner = owner as any as ReactComponentInfo;
+  const infoOwner = owner as unknown as ReactComponentInfo;
   if (typeof infoOwner.name === "string") {
     return infoOwner.name;
   }
@@ -33,10 +33,10 @@ export default function getComponentNameFromFiber(fiber: Fiber): string | null {
     case ActivityComponent:
       return "Activity";
     case ContextConsumer:
-      const consumer: ReactConsumerType<any> = type as any;
+      const consumer: ReactConsumerType<unknown> = type as unknown;
       return getContextName(consumer._context) + ".Consumer";
     case ContextProvider:
-      const context: ReactContext<any> = type as any;
+      const context: ReactContext<unknown> = type as unknown;
       return getContextName(context);
     case DehydratedFragment:
       return "DehydratedFragment";
@@ -86,7 +86,7 @@ export default function getComponentNameFromFiber(fiber: Fiber): string | null {
     case MemoComponent:
     case SimpleMemoComponent:
       if (typeof type === "function") {
-        return (type as any).displayName || type.name || null;
+        return (type as unknown).displayName || type.name || null;
       }
       if (typeof type === "string") {
         return type;

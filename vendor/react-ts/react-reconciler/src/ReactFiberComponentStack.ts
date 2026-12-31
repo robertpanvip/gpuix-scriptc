@@ -64,7 +64,7 @@ export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
   try {
     let info = "";
     if (workInProgress.tag === HostText) {
-      workInProgress = workInProgress.return as any;
+      workInProgress = workInProgress.return as unknown;
     }
     switch (workInProgress.tag) {
       case HostHoistable:
@@ -99,11 +99,11 @@ export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
         }
         break;
     }
-    let owner: any = workInProgress;
+    let owner: unknown = workInProgress;
     while (owner) {
-      const ownerProps: Record<string, any> = owner;
+      const ownerProps: Record<string, unknown> = owner;
       if (typeof ownerProps.tag === "number") {
-        const fiber: Fiber = owner as any;
+        const fiber: Fiber = owner as unknown;
         owner = fiber._debugOwner;
         const debugStack = fiber._debugStack;
         if (owner && debugStack) {

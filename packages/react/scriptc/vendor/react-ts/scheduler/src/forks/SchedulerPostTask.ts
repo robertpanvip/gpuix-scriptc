@@ -59,7 +59,7 @@ function runTask<T>(priorityLevel: PriorityLevel, postTaskPriority: PostTaskPrio
     const didTimeout_DEPRECATED = false;
     const result = callback(didTimeout_DEPRECATED);
     if (typeof result === "function") {
-      const continuation: SchedulerCallback<T> = result as any;
+      const continuation: SchedulerCallback<T> = result as unknown;
       const continuationOptions = {
         signal: node._controller.signal
       };
@@ -78,7 +78,7 @@ function runTask<T>(priorityLevel: PriorityLevel, postTaskPriority: PostTaskPrio
     currentPriorityLevel_DEPRECATED = NormalPriority;
   }
 }
-function handleAbortError(error: any) {}
+function handleAbortError(error: unknown) {}
 export function unstable_cancelCallback(node: CallbackNode) {
   const controller = node._controller;
   controller.abort();

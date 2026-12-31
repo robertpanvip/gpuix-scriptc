@@ -34,8 +34,8 @@ var isPerformingWork = false;
 var isHostCallbackScheduled = false;
 var isHostTimeoutScheduled = false;
 var needsPaint = false;
-function localSetTimeout(fn: () => void, ms: number): number { return setTimeout(fn, ms) as any as number }
-function localClearTimeout(id: number): void { clearTimeout(id as any as ReturnType<typeof setTimeout>) }
+function localSetTimeout(fn: () => void, ms: number): number { return setTimeout(fn, ms) as unknown as number }
+function localClearTimeout(id: number): void { clearTimeout(id as unknown as ReturnType<typeof setTimeout>) }
 function localSetImmediate(fn: () => void): void { setImmediate(fn) }
 function advanceTimers(currentTime: number) {
   let timer = peek(timerQueue);
@@ -300,7 +300,7 @@ function unstable_getCurrentPriorityLevel(): PriorityLevel {
   return currentPriorityLevel;
 }
 let isMessageLoopRunning = false;
-let taskTimeoutID: TimeoutID = -1 as any;
+let taskTimeoutID: TimeoutID = -1 as unknown;
 let frameInterval: number = frameYieldMs;
 let startTime = -1;
 function shouldYieldToHost(): boolean {
@@ -371,7 +371,7 @@ function requestHostTimeout(callback: (currentTime: number) => void, ms: number)
 }
 function cancelHostTimeout() {
   localClearTimeout(taskTimeoutID);
-  taskTimeoutID = -1 as any as TimeoutID;
+  taskTimeoutID = -1 as unknown as TimeoutID;
 }
 export { ImmediatePriority as unstable_ImmediatePriority, UserBlockingPriority as unstable_UserBlockingPriority, NormalPriority as unstable_NormalPriority, IdlePriority as unstable_IdlePriority, LowPriority as unstable_LowPriority, unstable_runWithPriority, unstable_next, unstable_scheduleCallback, unstable_cancelCallback, unstable_wrapCallback, unstable_getCurrentPriorityLevel, shouldYieldToHost as unstable_shouldYield, requestPaint as unstable_requestPaint, getCurrentTime as unstable_now, forceFrameRate as unstable_forceFrameRate };
 export const unstable_Profiling: {

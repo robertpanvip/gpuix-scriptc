@@ -39,7 +39,7 @@ export function commitFragmentInstanceDeletionEffects(fiber: Fiber): void {
   }
 }
 export function getParentFragmentInstances(fiber: Fiber): null | Array<FragmentInstanceType> {
-  let parentFragmentInstances: any = null;
+  let parentFragmentInstances: unknown = null;
   let parent = fiber.return;
   while (parent !== null) {
     if (isFragmentInstanceParent(parent)) {

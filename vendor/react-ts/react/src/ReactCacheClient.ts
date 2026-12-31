@@ -4,7 +4,7 @@ import { disableClientCache } from "shared/ReactFeatureFlags";
 import ReactSharedInternals from "shared/ReactSharedInternals";
 import { setIsCallingCachedFunctionInDEV } from "./ReactHooks";
 function noopCache<A extends Iterable<unknown>, T>(fn: () => T): () => T {
-  return function (...args: Array<any>): any {
+  return function (...args: Array<unknown>): unknown {
     return fn(...args);
   };
 }
@@ -16,7 +16,7 @@ function resolveCacheCall(): CacheCall | void {
   return dispatcher === null ? ReactSharedInternals.C ?? undefined : dispatcher.cache;
 }
 function clientCache<A extends Iterable<unknown>, T>(fn: () => T): () => T {
-  return function (...args: Array<any>): any {
+  return function (...args: Array<unknown>): unknown {
     const call = resolveCacheCall();
     if (call === undefined) {
       return fn(...args);
@@ -26,14 +26,14 @@ function clientCache<A extends Iterable<unknown>, T>(fn: () => T): () => T {
     let prevIsCallingInDEV = false;
     
     try {
-      return call(fn, args) as any;
+      return call(fn, args) as unknown;
     } finally {
       ReactSharedInternals.H = prevDispatcher;
       
     }
   };
 }
-export const cache: any = disableClientCache ? noopCache : clientCache;
+export const cache: unknown = disableClientCache ? noopCache : clientCache;
 export function cacheSignal(): null | AbortSignal {
   return null;
 }

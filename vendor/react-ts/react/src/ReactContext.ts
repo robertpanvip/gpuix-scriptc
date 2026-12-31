@@ -1,13 +1,14 @@
 import { REACT_CONSUMER_TYPE, REACT_CONTEXT_TYPE } from "shared/ReactSymbols";
-import { registerContextValue } from "react-reconciler/src/ReactContextValues";
 import type { ReactContext } from "shared/ReactTypes";
+
+let nextContextId = 1;
+
 // Strict self-referential context: the runtime Provider IS the context object
 // (same contract as the official implementation). Both cyclic fields start as
 // null in a `T | null` union slot and are narrowed after assignment.
 export function createContext<T>(defaultValue: T): ReactContext<T> {
-  const id = registerContextValue(defaultValue);
   const context: ReactContext<T> = {
-    id,
+    id: nextContextId++,
     $$typeof: REACT_CONTEXT_TYPE,
     _currentValue: defaultValue,
     _currentValue2: defaultValue,
@@ -22,6 +23,5 @@ export function createContext<T>(defaultValue: T): ReactContext<T> {
     $$typeof: REACT_CONSUMER_TYPE,
     _context: context
   };
-  
   return context;
 }

@@ -20,7 +20,7 @@ ReactSharedInternals.S = function onStartTransitionFinishForReconciler(transitio
   markTransitionStarted();
   if (typeof returnValue === "object" && returnValue !== null && typeof returnValue.then === "function") {
     startAsyncTransitionTimer();
-    const thenable: Thenable<unknown> = returnValue as any;
+    const thenable: Thenable<unknown> = returnValue as unknown;
     entangleAsyncAction(transition, thenable);
   }
   if (enableViewTransition) {
@@ -60,7 +60,7 @@ function chainGestureCancellation(root: FiberRoot, scheduledGesture: ScheduledGe
 if (enableGestureTransition) {
   const prevOnStartGestureTransitionFinish = ReactSharedInternals.G;
   ReactSharedInternals.G = function onStartGestureTransitionFinishForReconciler(transition: Transition, provider: GestureProvider, options: GestureOptions | null | undefined): () => void {
-    let cancel: any = null;
+    let cancel: unknown = null;
     if (prevOnStartGestureTransitionFinish !== null) {
       cancel = prevOnStartGestureTransitionFinish(transition, provider, options);
     }

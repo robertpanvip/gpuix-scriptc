@@ -16,7 +16,7 @@ export function getViewTransitionName(props: ViewTransitionProps, instance: View
   if (instance.autoName !== null) {
     return instance.autoName;
   }
-  const root = getCommittingRoot() as any as FiberRoot;
+  const root = getCommittingRoot() as unknown as FiberRoot;
   const identifierPrefix = root.identifierPrefix;
   const globalClientId = globalClientIdCounter++;
   const name = "_" + identifierPrefix + "t_" + globalClientId.toString(32) + "_";

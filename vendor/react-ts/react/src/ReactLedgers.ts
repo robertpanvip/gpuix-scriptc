@@ -33,7 +33,7 @@ function normalizeLedgerEntry(type: Ledger<never>, entry: unknown): unknown {
     case BIT_LEDGER:
       return true;
     case MASK_LEDGER:
-      return (entry as any) >>> 0;
+      return (entry as unknown) >>> 0;
     case MIN_LEDGER:
     case MAX_LEDGER:
       if (typeof entry === "number" && isNaN(entry)) {
@@ -80,7 +80,7 @@ export function captureLedgers<T, V extends ReadonlyArray<Ledger<never>>>(input:
     input
   };
   return {
-    data: data as any,
-    ledgers: totals as any
+    data: data as unknown,
+    ledgers: totals as unknown
   };
 }

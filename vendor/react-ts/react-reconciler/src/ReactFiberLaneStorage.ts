@@ -54,14 +54,14 @@ export function pushHeldLaneStorage(fiber: Fiber): void {
       current = parent.alternate;
     }
   }
-  const state: SuspenseState | SuspenseListRenderState | ActivityState | OffscreenState | null = current !== null ? current.memoizedState : null;
+  const state: SuspenseState | SuspenseListRenderState | ActivityState | OffscreenState | null = current !== null ? (current.memoizedState as SuspenseState | SuspenseListRenderState | ActivityState | OffscreenState | null) : null;
   push(heldStorageCursor, joinHeldLaneStorage(state !== null ? state.laneStorage : null, heldStorageCursor.current), fiber);
 }
 export function pushHiddenOffscreenLaneStorage(offscreenFiber: Fiber): void {
   if (disableClientCache) {
     return;
   }
-  const state: OffscreenState = offscreenFiber.memoizedState;
+  const state: OffscreenState = offscreenFiber.memoizedState as OffscreenState;
   push(heldStorageCursor, state.laneStorage, offscreenFiber);
 }
 export function reuseHeldLaneStorageOnStack(fiber: Fiber): void {
@@ -105,7 +105,7 @@ export function getHiddenLaneStorage(offscreenFiber: Fiber): HeldLaneStorage | n
   if (disableClientCache || enableLegacyHidden && offscreenFiber.tag === LegacyHiddenComponent) {
     return null;
   }
-  const state: OffscreenState | null = offscreenFiber.memoizedState;
+  const state: OffscreenState | null = offscreenFiber.memoizedState as OffscreenState | null;
   if (state !== null && state.laneStorage !== null) {
     return state.laneStorage;
   }

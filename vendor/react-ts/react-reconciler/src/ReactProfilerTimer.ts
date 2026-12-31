@@ -15,7 +15,7 @@ const {
 // Original: `const createTask = __DEV__ ? console.createTask : null`.
 // console.createTask is not available in scriptc's static environment; a no-op
 // task keeps the dev-only debugTask path working without a console hook.
-const createTask: ((name: string) => any) | null = (_name: string): any => ({
+const createTask: ((name: string) => unknown) | null = (_name: string): unknown => ({
   run: <T>(fn: T): T => fn,
 });
 export const REGULAR_UPDATE: UpdateType = 0;
@@ -68,7 +68,7 @@ export let retryClampTime: number = -0;
 export let idleClampTime: number = -0;
 export let animatingLanes: Lanes = NoLanes;
 export let animatingTask: null | ConsoleTask = null;
-export let yieldReason: SuspendedReason = 0 as any;
+export let yieldReason: SuspendedReason = 0 as unknown;
 export let yieldStartTime: number = -1.1;
 export function startYieldTimer(reason: SuspendedReason) {
   if (!enableProfilerTimer || !enableComponentPerformanceTrack) {
@@ -427,7 +427,7 @@ export function startProfilerTimer(fiber: Fiber): void {
     return;
   }
   profilerStartTime = now();
-  if ((fiber.actualStartTime as any as number) < 0) {
+  if ((fiber.actualStartTime as unknown as number) < 0) {
     fiber.actualStartTime = profilerStartTime;
   }
 }

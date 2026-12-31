@@ -1,7 +1,7 @@
 // @ts-nocheck
 import type { Fiber, FiberRoot, SuspenseHydrationCallbacks, TransitionTracingCallbacks } from "./ReactInternalTypes";
 import type { RootTag } from "./ReactRootTags";
-import type { Container, PublicInstance, RendererInspectionConfig } from "./ReactFiberConfig";
+import type { Container, HostConfig, PublicInstance, RendererInspectionConfig } from "./ReactFiberConfig";
 import type { ReactNodeList, ReactFormState } from "shared/ReactTypes";
 import type { Lane } from "./ReactFiberLane";
 import type { ActivityState } from "./ReactFiberActivityComponent";
@@ -93,7 +93,7 @@ export function createHydrationContainer(initialChildren: ReactNodeList, callbac
   readonly errorBoundary?: React.ComponentType | null | undefined;
 }) => void, onRecoverableError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
-}) => void, onDefaultTransitionIndicator: () => void | (() => void), transitionCallbacks: null | TransitionTracingCallbacks, formState: ReactFormState<any, any> | null): OpaqueRoot {
+}) => void, onDefaultTransitionIndicator: () => void | (() => void), transitionCallbacks: null | TransitionTracingCallbacks, formState: ReactFormState<unknown, unknown> | null): OpaqueRoot {
   const hydrate = true;
   const root = createFiberRoot(containerInfo, hydrate, initialChildren, hydrationCallbacks, isStrictMode, identifierPrefix, formState, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, transitionCallbacks);
   registerDefaultIndicator(onDefaultTransitionIndicator);
@@ -239,16 +239,16 @@ let shouldSuspendImpl = (fiber: Fiber) => false;
 export function shouldSuspend(fiber: Fiber): boolean {
   return shouldSuspendImpl(fiber);
 }
-let overrideHookState: any = null;
-let overrideHookStateDeletePath: any = null;
-let overrideHookStateRenamePath: any = null;
-let overrideProps: any = null;
-let overridePropsDeletePath: any = null;
-let overridePropsRenamePath: any = null;
-let scheduleUpdate: any = null;
-let scheduleRetry: any = null;
-let setErrorHandler: any = null;
-let setSuspenseHandler: any = null;
+let overrideHookState: unknown = null;
+let overrideHookStateDeletePath: unknown = null;
+let overrideHookStateRenamePath: unknown = null;
+let overrideProps: unknown = null;
+let overridePropsDeletePath: unknown = null;
+let overridePropsRenamePath: unknown = null;
+let scheduleUpdate: unknown = null;
+let scheduleRetry: unknown = null;
+let setErrorHandler: unknown = null;
+let setSuspenseHandler: unknown = null;
 
 function getCurrentFiberForDevTools() {
   return ReactCurrentFiberCurrent;
@@ -258,7 +258,7 @@ function getLaneLabelMap(): Map<Lane, string> | null {
     const map: Map<Lane, string> = new Map();
     let lane = 1;
     for (let index = 0; index < TotalLanes; index++) {
-      const label = getLabelForLane(lane) as any as string;
+      const label = getLabelForLane(lane) as unknown as string;
       map.set(lane, label);
       lane *= 2;
     }
@@ -288,8 +288,14 @@ export function injectIntoDevTools(): boolean {
 // GPUI renderer entry: inject the @ts-pan/react hostConfig (mutation protocol
 // backed by NativeRenderer -> Rust GPUI retained tree) into the statically
 // compiled React 19 reconciler, and expose the reconciler API.
-export default function ReactReconciler(hostConfig: Record<string, any>): any {
-  configureHostConfig(hostConfig);
+export type PanReconciler = {
+  createContainer: typeof createContainer;
+  updateContainer: typeof updateContainer;
+  flushSync: typeof flushSyncFromReconciler;
+  injectIntoDevTools: typeof injectIntoDevTools;
+};
+export default function ReactReconciler(hostConfig: Record<string, unknown>): PanReconciler {
+  configureHostConfig(hostConfig as unknown as HostConfig);
   return {
     createContainer,
     updateContainer,

@@ -35,7 +35,7 @@ let didWarnAboutGenerators;
 let ownerHasKeyUseWarning;
 let ownerHasFunctionTypeWarning;
 let ownerHasSymbolTypeWarning;
-let warnForMissingKey = (returnFiber: Fiber, workInProgress: Fiber, child: any) => {};
+let warnForMissingKey = (returnFiber: Fiber, workInProgress: Fiber, child: unknown) => {};
 
 function validateFragmentProps(element: ReactElement, fiber: null | Fiber, returnFiber: Fiber) {
   
@@ -52,7 +52,7 @@ function coerceRef(workInProgress: Fiber, element: ReactElement): void {
   const refProp = element.props.ref;
   workInProgress.ref = refProp !== undefined ? refProp : null;
 }
-function throwOnInvalidObjectTypeImpl(returnFiber: Fiber, newChild: any) {
+function throwOnInvalidObjectTypeImpl(returnFiber: Fiber, newChild: unknown) {
   if (newChild.$$typeof === REACT_LEGACY_ELEMENT_TYPE) {
     throw new Error("A React Element from an older version of React was rendered. " + "This is not supported. It can happen if:\n" + "- Multiple copies of the \"react\" package is used.\n" + "- A library pre-bundled an old copy of \"react\" or \"react/jsx-runtime\".\n" + "- A compiler tries to \"inline\" JSX instead of using the runtime.");
   }
@@ -65,10 +65,10 @@ function throwOnInvalidObjectType(returnFiber: Fiber, newChild: Object) {
     throwOnInvalidObjectTypeImpl(returnFiber, newChild);
   }
 }
-function warnOnFunctionTypeImpl(returnFiber: Fiber, invalidChild: any) {
+function warnOnFunctionTypeImpl(returnFiber: Fiber, invalidChild: unknown) {
   
 }
-function warnOnFunctionType(returnFiber: Fiber, invalidChild: any) {
+function warnOnFunctionType(returnFiber: Fiber, invalidChild: unknown) {
   const debugTask = getCurrentDebugTask();
   {
     warnOnFunctionTypeImpl(returnFiber, invalidChild);
@@ -83,7 +83,7 @@ function warnOnSymbolType(returnFiber: Fiber, invalidChild: symbol) {
     warnOnSymbolTypeImpl(returnFiber, invalidChild);
   }
 }
-type ChildReconciler = (returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: any, lanes: Lanes) => Fiber | null;
+type ChildReconciler = (returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: unknown, lanes: Lanes) => Fiber | null;
 function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler {
   function deleteChild(returnFiber: Fiber, childToDelete: Fiber): void {
     if (!shouldTrackSideEffects) {
@@ -210,7 +210,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       return existing;
     }
   }
-  const updateFragment = (returnFiber: Fiber, current: Fiber | null, fragment: any, lanes: Lanes, key: ReactKey): Fiber => {
+  const updateFragment = (returnFiber: Fiber, current: Fiber | null, fragment: unknown, lanes: Lanes, key: ReactKey): Fiber => {
     if (current === null || current.tag !== Fragment) {
       const created = createFiberFromFragment(fragment, returnFiber.mode, lanes, key);
       created.return = returnFiber;
@@ -226,7 +226,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       return existing;
     }
   };
-  function createChild(returnFiber: Fiber, newChild: any, lanes: Lanes): Fiber | null {
+  function createChild(returnFiber: Fiber, newChild: unknown, lanes: Lanes): Fiber | null {
     if (typeof newChild === "string" && newChild !== "" || typeof newChild === "number" || typeof newChild === "bigint") {
       const created = createFiberFromText("" + newChild, returnFiber.mode, lanes);
       created.return = returnFiber;
@@ -253,7 +253,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         case REACT_LAZY_TYPE:
           {
             const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as any);
+            const resolvedChild = resolveLazy(newChild as unknown);
             const created = createChild(returnFiber, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return created;
@@ -266,14 +266,14 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         return created;
       }
       if (typeof newChild.then === "function") {
-        const thenable: Thenable<any> = newChild as any;
+        const thenable: Thenable<unknown> = newChild as unknown;
         const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
         const created = createChild(returnFiber, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return created;
       }
       if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as any;
+        const context: ReactContext<unknown> = newChild as unknown;
         return createChild(returnFiber, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -281,7 +281,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     
     return null;
   }
-  function updateSlot(returnFiber: Fiber, oldFiber: Fiber | null, newChild: any, lanes: Lanes): Fiber | null {
+  function updateSlot(returnFiber: Fiber, oldFiber: Fiber | null, newChild: unknown, lanes: Lanes): Fiber | null {
     const key = oldFiber !== null ? oldFiber.key : null;
     if (typeof newChild === "string" && newChild !== "" || typeof newChild === "number" || typeof newChild === "bigint") {
       if (key !== null) {
@@ -313,7 +313,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         case REACT_LAZY_TYPE:
           {
             const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as any);
+            const resolvedChild = resolveLazy(newChild as unknown);
             const updated = updateSlot(returnFiber, oldFiber, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return updated;
@@ -329,14 +329,14 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         return updated;
       }
       if (typeof newChild.then === "function") {
-        const thenable: Thenable<any> = newChild as any;
-        const prevDebugInfo = pushDebugInfo((thenable as any)._debugInfo);
+        const thenable: Thenable<unknown> = newChild as unknown;
+        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
         const updated = updateSlot(returnFiber, oldFiber, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
       if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as any;
+        const context: ReactContext<unknown> = newChild as unknown;
         return updateSlot(returnFiber, oldFiber, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -344,7 +344,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     
     return null;
   }
-  function updateFromMap(existingChildren: Map<string | number | ReactOptimisticKey, Fiber>, returnFiber: Fiber, newIdx: number, newChild: any, lanes: Lanes): Fiber | null {
+  function updateFromMap(existingChildren: Map<string | number | ReactOptimisticKey, Fiber>, returnFiber: Fiber, newIdx: number, newChild: unknown, lanes: Lanes): Fiber | null {
     if (typeof newChild === "string" && newChild !== "" || typeof newChild === "number" || typeof newChild === "bigint") {
       const matchedFiber = existingChildren.get(newIdx) || null;
       return updateTextNode(returnFiber, matchedFiber, "" + newChild, lanes);
@@ -373,7 +373,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         case REACT_LAZY_TYPE:
           {
             const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as any);
+            const resolvedChild = resolveLazy(newChild as unknown);
             const updated = updateFromMap(existingChildren, returnFiber, newIdx, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return updated;
@@ -387,14 +387,14 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         return updated;
       }
       if (typeof newChild.then === "function") {
-        const thenable: Thenable<any> = newChild as any;
-        const prevDebugInfo = pushDebugInfo((thenable as any)._debugInfo);
+        const thenable: Thenable<unknown> = newChild as unknown;
+        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
         const updated = updateFromMap(existingChildren, returnFiber, newIdx, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
       if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as any;
+        const context: ReactContext<unknown> = newChild as unknown;
         return updateFromMap(existingChildren, returnFiber, newIdx, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -402,11 +402,11 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     
     return null;
   }
-  function warnOnInvalidKey(returnFiber: Fiber, workInProgress: Fiber, child: any, knownKeys: Set<string> | null): Set<string> | null {
+  function warnOnInvalidKey(returnFiber: Fiber, workInProgress: Fiber, child: unknown, knownKeys: Set<string> | null): Set<string> | null {
     
     return knownKeys;
   }
-  function reconcileChildrenArray(returnFiber: Fiber, currentFirstChild: Fiber | null, newChildren: Array<any>, lanes: Lanes): Fiber | null {
+  function reconcileChildrenArray(returnFiber: Fiber, currentFirstChild: Fiber | null, newChildren: Array<unknown>, lanes: Lanes): Fiber | null {
     let knownKeys: Set<string> | null = null;
     let resultingFirstChild: Fiber | null = null;
     let previousNewFiber: Fiber | null = null;
@@ -505,7 +505,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     }
     return resultingFirstChild;
   }
-  function reconcileChildrenIteratable(returnFiber: Fiber, currentFirstChild: Fiber | null, newChildrenIterable: any, lanes: Lanes): Fiber | null {
+  function reconcileChildrenIteratable(returnFiber: Fiber, currentFirstChild: Fiber | null, newChildrenIterable: unknown, lanes: Lanes): Fiber | null {
     const iteratorFn = getIteratorFn(newChildrenIterable);
     if (typeof iteratorFn !== "function") {
       throw new Error("An object is not an iterable. This error is likely caused by a bug in " + "React. Please file an issue.");
@@ -723,7 +723,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     created.return = returnFiber;
     return created;
   }
-  function reconcileChildFibersImpl(returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: any, lanes: Lanes): Fiber | null {
+  function reconcileChildFibersImpl(returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: unknown, lanes: Lanes): Fiber | null {
     const isUnkeyedUnrefedTopLevelFragment = typeof newChild === "object" && newChild !== null && newChild.type === REACT_FRAGMENT_TYPE && newChild.key === null && newChild.props.ref === undefined;
     if (isUnkeyedUnrefedTopLevelFragment) {
       validateFragmentProps(newChild, null, returnFiber);
@@ -743,7 +743,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         case REACT_LAZY_TYPE:
           {
             const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const result = resolveLazy(newChild as any);
+            const result = resolveLazy(newChild as unknown);
             const firstChild = reconcileChildFibersImpl(returnFiber, currentFirstChild, result, lanes);
             currentDebugInfo = prevDebugInfo;
             return firstChild;
@@ -762,14 +762,14 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         return firstChild;
       }
       if (typeof newChild.then === "function") {
-        const thenable: Thenable<any> = newChild as any;
-        const prevDebugInfo = pushDebugInfo((thenable as any)._debugInfo);
+        const thenable: Thenable<unknown> = newChild as unknown;
+        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
         const firstChild = reconcileChildFibersImpl(returnFiber, currentFirstChild, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return firstChild;
       }
       if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as any;
+        const context: ReactContext<unknown> = newChild as unknown;
         return reconcileChildFibersImpl(returnFiber, currentFirstChild, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -780,7 +780,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     
     return deleteRemainingChildren(returnFiber, currentFirstChild);
   }
-  function reconcileChildFibers(returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: any, lanes: Lanes): Fiber | null {
+  function reconcileChildFibers(returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: unknown, lanes: Lanes): Fiber | null {
     const prevDebugInfo = currentDebugInfo;
     currentDebugInfo = null;
     try {

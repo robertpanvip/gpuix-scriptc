@@ -44,7 +44,7 @@ export type LazyComponent<T, P> = {
 // treats it the same way, and scriptc cannot lower property writes through
 // the Payload union (nor generic instantiation of this initializer with an
 // unknown element type).
-function lazyInitializer(payload: any): any {
+function lazyInitializer(payload: unknown): unknown {
   if (payload._status === Uninitialized) {
     let resolveDebugValue: ((arg0: void | T) => void) | null = null;
     let rejectDebugValue: ((arg0: unknown) => void) | null = null;

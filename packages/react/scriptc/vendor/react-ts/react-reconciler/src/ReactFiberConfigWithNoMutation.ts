@@ -1,4 +1,4 @@
-function shim(...args): never {
+function shim(...args: Array<unknown>): never {
   throw new Error("The current renderer does not support mutation. " + "This error is likely caused by a bug in React. " + "Please file an issue.");
 }
 export const supportsMutation: boolean = false;
@@ -19,5 +19,5 @@ export const hideTextInstance = shim;
 export const unhideInstance = shim;
 export const unhideTextInstance = shim;
 export const clearContainer = shim;
-export type GestureTimeline = any;
+export type GestureTimeline = unknown;
 export const getCurrentGestureOffset = shim;

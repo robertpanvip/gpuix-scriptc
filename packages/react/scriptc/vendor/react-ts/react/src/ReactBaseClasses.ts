@@ -2,32 +2,38 @@ import ReactNoopUpdateQueue from "./ReactNoopUpdateQueue";
 
 const emptyObject = {};
 
+export interface ReactClassUpdater {
+  isMounted(publicInstance: object): boolean;
+  enqueueForceUpdate(publicInstance: object, callback?: unknown, callerName?: string): void;
+  enqueueReplaceState(publicInstance: object, completeState: unknown, callback?: unknown, callerName?: string): void;
+  enqueueSetState(publicInstance: object, partialState: unknown, callback?: unknown, callerName?: string): void;
+}
 
 export class Component {
-  props: any;
-  context: any;
-  refs: any;
-  updater: any;
+  props: unknown;
+  context: unknown;
+  refs: unknown;
+  updater: ReactClassUpdater;
 
   get isReactComponent(): object {
     return {};
   }
 
-  constructor(props: any, context: any, updater: any) {
+  constructor(props: unknown, context: unknown, updater?: ReactClassUpdater) {
     this.props = props;
     this.context = context;
     this.refs = emptyObject;
-    this.updater = updater || ReactNoopUpdateQueue;
+    this.updater = updater || (ReactNoopUpdateQueue as unknown as ReactClassUpdater);
   }
 
-  setState(partialState: any, callback?: any): void {
+  setState(partialState: unknown, callback?: unknown): void {
     if (typeof partialState !== "object" && typeof partialState !== "function" && partialState != null) {
       throw new Error("takes an object of state variables to update or a " + "function which returns an object of state variables.");
     }
     this.updater.enqueueSetState(this, partialState, callback, "setState");
   }
 
-  forceUpdate(callback?: any): void {
+  forceUpdate(callback?: unknown): void {
     this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
   }
 

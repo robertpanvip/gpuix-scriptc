@@ -24,7 +24,7 @@ const userProvidedKeyEscapeRegex = /\/+/g;
 function escapeUserProvidedKey(text: string): string {
   return text.replace(userProvidedKeyEscapeRegex, "$&/");
 }
-function getElementKey(element: any, index: number): string {
+function getElementKey(element: unknown, index: number): string {
   if (typeof element === "object" && element !== null && element.key != null) {
     if (enableOptimisticKey && element.key === REACT_OPTIMISTIC_KEY) {
       
@@ -52,17 +52,17 @@ function resolveThenable<T>(thenable: Thenable<T>): T {
         if (typeof thenable.status === "string") {
           thenable.then(noop, noop);
         } else {
-          const pendingThenable: PendingThenable<T> = thenable as any;
+          const pendingThenable: PendingThenable<T> = thenable as unknown;
           pendingThenable.status = "pending";
           pendingThenable.then(fulfilledValue => {
             if (thenable.status === "pending") {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as any;
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
               fulfilledThenable.status = "fulfilled";
               fulfilledThenable.value = fulfilledValue;
             }
           }, (error: unknown) => {
             if (thenable.status === "pending") {
-              const rejectedThenable: RejectedThenable<T> = thenable as any;
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
               rejectedThenable.status = "rejected";
               rejectedThenable.reason = error;
             }
@@ -71,12 +71,12 @@ function resolveThenable<T>(thenable: Thenable<T>): T {
         switch ((thenable as Thenable<T>).status) {
           case "fulfilled":
             {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as any;
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
               return fulfilledThenable.value;
             }
           case "rejected":
             {
-              const rejectedThenable: RejectedThenable<T> = thenable as any;
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
               const rejectedError = rejectedThenable.reason;
               throw rejectedError;
             }
@@ -101,14 +101,14 @@ function mapIntoArray(children: ReactNodeList | null | undefined, array: Array<R
         invokeCallback = true;
         break;
       case "object":
-        switch ((children as any).$$typeof) {
+        switch ((children as unknown).$$typeof) {
           case REACT_ELEMENT_TYPE:
           case REACT_PORTAL_TYPE:
             invokeCallback = true;
             break;
           case REACT_LAZY_TYPE:
-            const payload = (children as any)._payload;
-            const init = (children as any)._init;
+            const payload = (children as unknown)._payload;
+            const init = (children as unknown)._init;
             return mapIntoArray(init(payload), array, escapedPrefix, nameSoFar, callback);
         }
     }
@@ -148,8 +148,8 @@ function mapIntoArray(children: ReactNodeList | null | undefined, array: Array<R
     const iteratorFn = getIteratorFn(children);
     if (typeof iteratorFn === "function") {
       const iterableChildren: Iterable<React$Node> & {
-        entries: any;
-      } = children as any;
+        entries: unknown;
+      } = children as unknown;
       
       const iterator = iteratorFn.call(iterableChildren);
       let step;
@@ -160,11 +160,11 @@ function mapIntoArray(children: ReactNodeList | null | undefined, array: Array<R
         subtreeCount += mapIntoArray(child, array, escapedPrefix, nextName, callback);
       }
     } else if (type === "object") {
-      if (typeof (children as any).then === "function") {
-        return mapIntoArray(resolveThenable(children as any), array, escapedPrefix, nameSoFar, callback);
+      if (typeof (children as unknown).then === "function") {
+        return mapIntoArray(resolveThenable(children as unknown), array, escapedPrefix, nameSoFar, callback);
       }
-      const childrenString = String(children as any);
-      throw new Error(`Objects are not valid as a React child (found: ${childrenString === "[object Object]" ? "object with keys {" + Object.keys(children as any).join(", ") + "}" : childrenString}). ` + "If you meant to render a collection of children, use an array " + "instead.");
+      const childrenString = String(children as unknown);
+      throw new Error(`Objects are not valid as a React child (found: ${childrenString === "[object Object]" ? "object with keys {" + Object.keys(children as object).join(", ") + "}" : childrenString}). ` + "If you meant to render a collection of children, use an array " + "instead.");
     }
   }
   return subtreeCount;

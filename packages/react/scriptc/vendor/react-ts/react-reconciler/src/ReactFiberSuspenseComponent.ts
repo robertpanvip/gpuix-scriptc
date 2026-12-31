@@ -30,14 +30,14 @@ export function findFirstSuspended(row: Fiber): null | Fiber {
   let node = row;
   while (node !== null) {
     if (node.tag === SuspenseComponent) {
-      const state: SuspenseState | null = node.memoizedState;
+      const state: SuspenseState | null = node.memoizedState as SuspenseState | null;
       if (state !== null) {
         const dehydrated: null | SuspenseInstance = state.dehydrated;
         if (dehydrated === null || isSuspenseInstancePending(dehydrated) || isSuspenseInstanceFallback(dehydrated)) {
           return node;
         }
       }
-    } else if (node.tag === SuspenseListComponent && node.memoizedProps.revealOrder !== "independent") {
+    } else if (node.tag === SuspenseListComponent && (node.memoizedProps as { revealOrder?: unknown }).revealOrder !== "independent") {
       const didSuspend = (node.flags & DidCapture) !== NoFlags;
       if (didSuspend) {
         return node;

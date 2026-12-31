@@ -114,7 +114,7 @@ function reenterHydrationStateFromDehydratedSuspenseInstance(fiber: Fiber, suspe
 function warnNonHydratedInstance(fiber: Fiber, rejectedCandidate: null | HydratableInstance) {
   
 }
-function tryHydrateInstance(fiber: Fiber, nextInstance: any, hostContext: HostContext) {
+function tryHydrateInstance(fiber: Fiber, nextInstance: unknown, hostContext: HostContext) {
   const instance = canHydrateInstance(nextInstance, fiber.type, fiber.pendingProps, rootOrSingletonContext);
   if (instance !== null) {
     fiber.stateNode = instance as Instance;
@@ -126,7 +126,7 @@ function tryHydrateInstance(fiber: Fiber, nextInstance: any, hostContext: HostCo
   }
   return false;
 }
-function tryHydrateText(fiber: Fiber, nextInstance: any) {
+function tryHydrateText(fiber: Fiber, nextInstance: unknown) {
   const text = fiber.pendingProps;
   const textInstance = canHydrateTextInstance(nextInstance, text, rootOrSingletonContext);
   if (textInstance !== null) {
@@ -137,7 +137,7 @@ function tryHydrateText(fiber: Fiber, nextInstance: any) {
   }
   return false;
 }
-function tryHydrateActivity(fiber: Fiber, nextInstance: any): null | ActivityInstance {
+function tryHydrateActivity(fiber: Fiber, nextInstance: unknown): null | ActivityInstance {
   const activityInstance = canHydrateActivityInstance(nextInstance, rootOrSingletonContext);
   if (activityInstance !== null) {
     const activityState: ActivityState = {
@@ -156,7 +156,7 @@ function tryHydrateActivity(fiber: Fiber, nextInstance: any): null | ActivityIns
   }
   return activityInstance;
 }
-function tryHydrateSuspense(fiber: Fiber, nextInstance: any): null | SuspenseInstance {
+function tryHydrateSuspense(fiber: Fiber, nextInstance: unknown): null | SuspenseInstance {
   const suspenseInstance = canHydrateSuspenseInstance(nextInstance, rootOrSingletonContext);
   if (suspenseInstance !== null) {
     const suspenseState: SuspenseState = {
@@ -234,7 +234,7 @@ function claimNextHydratableActivityInstance(fiber: Fiber): ActivityInstance {
   if (activityInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as any;
+    return null as unknown;
   }
   return activityInstance;
 }
@@ -244,7 +244,7 @@ function claimNextHydratableSuspenseInstance(fiber: Fiber): SuspenseInstance {
   if (suspenseInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as any;
+    return null as unknown;
   }
   return suspenseInstance;
 }
@@ -279,7 +279,7 @@ function prepareToHydrateHostTextInstance(fiber: Fiber): void {
   const textInstance: TextInstance = fiber.stateNode;
   const textContent: string = fiber.memoizedProps;
   const shouldWarnIfMismatchDev = !didSuspendOrErrorDEV;
-  let parentProps: any = null;
+  let parentProps: unknown = null;
   const returnFiber = hydrationParentFiber;
   if (returnFiber !== null) {
     switch (returnFiber.tag) {

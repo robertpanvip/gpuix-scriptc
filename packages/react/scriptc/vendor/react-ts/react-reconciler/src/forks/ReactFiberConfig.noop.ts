@@ -1,5 +1,5 @@
 export * from "react-noop-renderer/src/ReactFiberConfigNoop";
-var $$$config: any;
+var $$$config: unknown;
 export type Type = unknown;
 export type Props = unknown;
 export type ActivityInstance = unknown;
@@ -17,8 +17,8 @@ export type ViewTransitionInstance = null | {
   name: string;
 };
 export type InstanceMeasurement = unknown;
-export type EventResponder = any;
-export type GestureTimeline = any;
+export type EventResponder = unknown;
+export type GestureTimeline = unknown;
 export type FragmentInstanceType = null;
 export const rendererVersion = $$$config.rendererVersion;
 export const rendererPackageName = $$$config.rendererPackageName;

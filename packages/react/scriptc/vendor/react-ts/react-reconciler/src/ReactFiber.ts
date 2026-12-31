@@ -26,7 +26,7 @@ import getComponentNameFromType from "shared/getComponentNameFromType";
 export type { Fiber };
 let hasBadMapPolyfill;
 
-function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode) {
+function FiberNode(this: Fiber, tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode) {
   this.tag = tag;
   this.key = key;
   this.elementType = null;
@@ -62,7 +62,7 @@ function FiberNode(this: $FlowFixMe, tag: WorkTag, pendingProps: unknown, key: R
   
 }
 function createFiberImplClass(tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber {
-  return new FiberNode(tag, pendingProps, key, mode);
+  return new (FiberNode as unknown as { new (tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber })(tag, pendingProps, key, mode);
 }
 function createFiberImplObject(tag: WorkTag, pendingProps: unknown, key: ReactKey, mode: TypeOfMode): Fiber {
   const fiber: Fiber = {
@@ -107,13 +107,15 @@ function shouldConstruct(Component: Function) {
   const prototype = Component.prototype;
   return !!(prototype && prototype.isReactComponent);
 }
-export function isSimpleFunctionComponent(type: any): boolean {
-  return typeof type === "function" && !shouldConstruct(type) && type.defaultProps === undefined && type.$$typeof === undefined;
+export function isSimpleFunctionComponent(type: unknown): boolean {
+  if (typeof type !== "function" || shouldConstruct(type)) return false;
+  const fn = type as ((...args: Array<unknown>) => unknown) & { defaultProps?: unknown; $$typeof?: unknown };
+  return fn.defaultProps === undefined && fn.$$typeof === undefined;
 }
 export function isFunctionClassComponent(type: () => unknown): boolean {
   return shouldConstruct(type);
 }
-export function createWorkInProgress(current: Fiber, pendingProps: any): Fiber {
+export function createWorkInProgress(current: Fiber, pendingProps: unknown): Fiber {
   let workInProgress = current.alternate;
   if (workInProgress === null) {
     workInProgress = createFiber(current.tag, pendingProps, current.key, current.mode);
@@ -215,11 +217,11 @@ export function createHostRootFiber(isStrictMode: boolean): Fiber {
   }
   return createFiber(HostRoot, null, null, mode);
 }
-export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingProps: any, owner: null | ReactComponentInfo | Fiber, mode: TypeOfMode, lanes: Lanes): Fiber {
+export function createFiberFromTypeAndProps(type: unknown, key: ReactKey, pendingProps: unknown, owner: null | ReactComponentInfo | Fiber, mode: TypeOfMode, lanes: Lanes): Fiber {
   let fiberTag: WorkTag = FunctionComponent;
   let resolvedType = type;
   
-  if (typeof resolvedType === "function" && resolvedType.$$typeof === REACT_FORWARD_REF_TYPE) {
+  if (typeof resolvedType === "function" && (resolvedType as { $$typeof?: unknown }).$$typeof === REACT_FORWARD_REF_TYPE) {
     // A callable forwardRef carries the official $$typeof/render fields so
     // scriptc can cast it to the callable exotic component type. The official
     // tag takes precedence over the plain function component classification.
@@ -243,9 +245,9 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
   } else {
     getTag: switch (resolvedType) {
       case REACT_ACTIVITY_TYPE:
-        return createFiberFromActivity(pendingProps, mode, lanes, key);
+        return createFiberFromActivity(pendingProps as ActivityProps, mode, lanes, key);
       case REACT_FRAGMENT_TYPE:
-        return createFiberFromFragment(pendingProps.children, mode, lanes, key);
+        return createFiberFromFragment((pendingProps as { children: ReactFragment }).children, mode, lanes, key);
       case REACT_STRICT_MODE_TYPE:
         fiberTag = Mode;
         mode |= StrictLegacyMode | StrictEffectsMode;
@@ -258,15 +260,15 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
         return createFiberFromSuspenseList(pendingProps, mode, lanes, key);
       case REACT_LEGACY_HIDDEN_TYPE:
         if (enableLegacyHidden) {
-          return createFiberFromLegacyHidden(pendingProps, mode, lanes, key);
+          return createFiberFromLegacyHidden(pendingProps as LegacyHiddenProps, mode, lanes, key);
         }
       case REACT_VIEW_TRANSITION_TYPE:
         if (enableViewTransition) {
-          return createFiberFromViewTransition(pendingProps, mode, lanes, key);
+          return createFiberFromViewTransition(pendingProps as ViewTransitionProps, mode, lanes, key);
         }
       case REACT_SCOPE_TYPE:
         if (enableScopeAPI) {
-          return createFiberFromScope(type, pendingProps, mode, lanes, key);
+          return createFiberFromScope(type as ReactScope, pendingProps, mode, lanes, key);
         }
       case REACT_TRACING_MARKER_TYPE:
         if (enableTransitionTracing) {
@@ -275,7 +277,7 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
       default:
         {
           if (typeof resolvedType === "object" && resolvedType !== null) {
-            switch (resolvedType.$$typeof) {
+            switch ((resolvedType as { $$typeof?: unknown }).$$typeof) {
               case REACT_CONTEXT_TYPE:
                 fiberTag = ContextProvider;
                 break getTag;
@@ -313,7 +315,7 @@ export function createFiberFromTypeAndProps(type: any, key: ReactKey, pendingPro
   return fiber;
 }
 export function createFiberFromElement(element: ReactElement, mode: TypeOfMode, lanes: Lanes): Fiber {
-  let owner: any = null;
+  let owner: null | ReactComponentInfo | Fiber = null;
   
   const type = element.type;
   const key = element.key;
@@ -327,14 +329,14 @@ export function createFiberFromFragment(elements: ReactFragment, mode: TypeOfMod
   fiber.lanes = lanes;
   return fiber;
 }
-function createFiberFromScope(scope: ReactScope, pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey) {
+function createFiberFromScope(scope: ReactScope, pendingProps: unknown, mode: TypeOfMode, lanes: Lanes, key: ReactKey) {
   const fiber = createFiber(ScopeComponent, pendingProps, key, mode);
   fiber.type = scope;
   fiber.elementType = scope;
   fiber.lanes = lanes;
   return fiber;
 }
-function createFiberFromProfiler(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+function createFiberFromProfiler(pendingProps: unknown, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
   
   const fiber = createFiber(Profiler, pendingProps, key, mode | ProfileMode);
   fiber.elementType = REACT_PROFILER_TYPE;
@@ -347,13 +349,13 @@ function createFiberFromProfiler(pendingProps: any, mode: TypeOfMode, lanes: Lan
   }
   return fiber;
 }
-export function createFiberFromSuspense(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+export function createFiberFromSuspense(pendingProps: unknown, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
   const fiber = createFiber(SuspenseComponent, pendingProps, key, mode);
   fiber.elementType = REACT_SUSPENSE_TYPE;
   fiber.lanes = lanes;
   return fiber;
 }
-export function createFiberFromSuspenseList(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+export function createFiberFromSuspenseList(pendingProps: unknown, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
   const fiber = createFiber(SuspenseListComponent, pendingProps, key, mode);
   fiber.elementType = REACT_SUSPENSE_LIST_TYPE;
   fiber.lanes = lanes;
@@ -392,7 +394,7 @@ export function createFiberFromLegacyHidden(pendingProps: LegacyHiddenProps, mod
   fiber.lanes = lanes;
   return fiber;
 }
-export function createFiberFromTracingMarker(pendingProps: any, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
+export function createFiberFromTracingMarker(pendingProps: unknown, mode: TypeOfMode, lanes: Lanes, key: ReactKey): Fiber {
   const fiber = createFiber(TracingMarkerComponent, pendingProps, key, mode);
   fiber.elementType = REACT_TRACING_MARKER_TYPE;
   fiber.lanes = lanes;
@@ -401,7 +403,7 @@ export function createFiberFromTracingMarker(pendingProps: any, mode: TypeOfMode
     transitions: null,
     pendingBoundaries: null,
     aborts: null,
-    name: pendingProps.name
+    name: (pendingProps as { name: string }).name
   };
   fiber.stateNode = tracingMarkerInstance;
   return fiber;

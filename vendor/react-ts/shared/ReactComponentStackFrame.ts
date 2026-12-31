@@ -39,7 +39,7 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
   reentry = true;
   const previousPrepareStackTrace = Error.prepareStackTrace;
   Error.prepareStackTrace = DefaultPrepareStackTrace;
-  let previousDispatcher: any = null;
+  let previousDispatcher: unknown = null;
   
   try {
     const RunInRootFrame = {

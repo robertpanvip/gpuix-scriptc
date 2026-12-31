@@ -131,7 +131,7 @@ function markUpdateLaneFromFiberToRoot(sourceFiber: Fiber, update: ConcurrentUpd
       alternate.childLanes = mergeLanes(alternate.childLanes, lane);
     }
     if (parent.tag === OffscreenComponent) {
-      const offscreenInstance: OffscreenInstance | null = parent.stateNode;
+      const offscreenInstance: OffscreenInstance | null = parent.stateNode as OffscreenInstance | null;
       if (offscreenInstance !== null && !(offscreenInstance._visibility & OffscreenVisible)) {
         isHidden = true;
       }
@@ -140,7 +140,7 @@ function markUpdateLaneFromFiberToRoot(sourceFiber: Fiber, update: ConcurrentUpd
     parent = parent.return;
   }
   if (node.tag === HostRoot) {
-    const root: FiberRoot = node.stateNode;
+    const root: FiberRoot = node.stateNode as FiberRoot;
     if (isHidden && update !== null) {
       markHiddenUpdate(root, update, lane);
     }

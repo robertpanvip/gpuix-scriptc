@@ -20,7 +20,7 @@ import { popTreeContext } from "./ReactFiberTreeContext";
 import { popRootTransition, popTransition } from "./ReactFiberTransition";
 import { popMarkerInstance, popRootMarkerInstance } from "./ReactFiberTracingMarkerComponent";
 function transferRetryQueueToCapturingBoundary(unwoundBoundary: Fiber): void {
-  const retryQueue: RetryQueue | null = unwoundBoundary.updateQueue as any;
+  const retryQueue: RetryQueue | null = unwoundBoundary.updateQueue as RetryQueue | null;
   if (retryQueue === null) {
     return;
   }
@@ -30,7 +30,7 @@ function transferRetryQueueToCapturingBoundary(unwoundBoundary: Fiber): void {
   }
   let capturingRetryQueue: RetryQueue | null;
   if (capturingBoundary.tag === OffscreenComponent) {
-    const offscreenQueue: OffscreenQueue | null = capturingBoundary.updateQueue as any;
+    const offscreenQueue: OffscreenQueue | null = capturingBoundary.updateQueue as OffscreenQueue | null;
     if (offscreenQueue === null) {
       capturingRetryQueue = new Set();
       const newOffscreenQueue: OffscreenQueue = {
@@ -47,7 +47,7 @@ function transferRetryQueueToCapturingBoundary(unwoundBoundary: Fiber): void {
       }
     }
   } else {
-    capturingRetryQueue = capturingBoundary.updateQueue as any;
+    capturingRetryQueue = capturingBoundary.updateQueue as RetryQueue | null;
     if (capturingRetryQueue === null) {
       capturingRetryQueue = new Set();
       capturingBoundary.updateQueue = capturingRetryQueue;
@@ -64,7 +64,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
     case ClassComponent:
       {
         const Component = workInProgress.type;
-        if (isLegacyContextProvider(Component)) {
+        if (isLegacyContextProvider(Component as Function)) {
           popLegacyContext(workInProgress);
         }
         const flags = workInProgress.flags;
@@ -79,7 +79,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
       }
     case HostRoot:
       {
-        const root: FiberRoot = workInProgress.stateNode;
+        const root: FiberRoot = workInProgress.stateNode as FiberRoot;
         if (enableTransitionTracing) {
           popRootMarkerInstance(workInProgress);
         }
@@ -102,7 +102,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
       }
     case ActivityComponent:
       {
-        const activityState: null | ActivityState = workInProgress.memoizedState;
+        const activityState: null | ActivityState = workInProgress.memoizedState as ActivityState | null;
         if (activityState !== null) {
           popSuspenseHandler(workInProgress);
           if (workInProgress.alternate === null) {
@@ -123,7 +123,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
     case SuspenseComponent:
       {
         popSuspenseHandler(workInProgress);
-        const suspenseState: null | SuspenseState = workInProgress.memoizedState;
+        const suspenseState: null | SuspenseState = workInProgress.memoizedState as SuspenseState | null;
         if (suspenseState !== null && suspenseState.dehydrated !== null) {
           if (workInProgress.alternate === null) {
             throw new Error("Threw in newly mounted dehydrated component. This is likely a bug in " + "React. Please file an issue.");
@@ -147,7 +147,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
         const flags = workInProgress.flags;
         if (flags & ShouldCapture) {
           workInProgress.flags = flags & ~ShouldCapture | DidCapture;
-          const renderState: null | SuspenseListRenderState = workInProgress.memoizedState;
+          const renderState: null | SuspenseListRenderState = workInProgress.memoizedState as SuspenseListRenderState | null;
           if (renderState !== null) {
             renderState.rendering = null;
             renderState.tail = null;
@@ -161,7 +161,7 @@ function unwindWork(current: Fiber | null, workInProgress: Fiber, renderLanes: L
       popHostContainer(workInProgress);
       return null;
     case ContextProvider:
-      const context: ReactContext<any> = workInProgress.type;
+      const context: ReactContext<unknown> = workInProgress.type as ReactContext<unknown>;
       popProvider(context, workInProgress);
       return null;
     case OffscreenComponent:
@@ -196,7 +196,7 @@ function unwindInterruptedWork(current: Fiber | null, interruptedWork: Fiber, re
   switch (interruptedWork.tag) {
     case ClassComponent:
       {
-        const childContextTypes = interruptedWork.type.childContextTypes;
+        const childContextTypes = (interruptedWork.type as { childContextTypes?: unknown }).childContextTypes;
         if (childContextTypes !== null && childContextTypes !== undefined) {
           popLegacyContext(interruptedWork);
         }
@@ -204,7 +204,7 @@ function unwindInterruptedWork(current: Fiber | null, interruptedWork: Fiber, re
       }
     case HostRoot:
       {
-        const root: FiberRoot = interruptedWork.stateNode;
+        const root: FiberRoot = interruptedWork.stateNode as FiberRoot;
         if (enableTransitionTracing) {
           popRootMarkerInstance(interruptedWork);
         }
@@ -237,7 +237,7 @@ function unwindInterruptedWork(current: Fiber | null, interruptedWork: Fiber, re
       popSuspenseListContext(interruptedWork);
       break;
     case ContextProvider:
-      const context: ReactContext<any> = interruptedWork.type;
+      const context: ReactContext<unknown> = interruptedWork.type as ReactContext<unknown>;
       popProvider(context, interruptedWork);
       break;
     case OffscreenComponent:
@@ -248,7 +248,7 @@ function unwindInterruptedWork(current: Fiber | null, interruptedWork: Fiber, re
       break;
     case TracingMarkerComponent:
       if (enableTransitionTracing) {
-        const instance: TracingMarkerInstance | null = interruptedWork.stateNode;
+        const instance: TracingMarkerInstance | null = interruptedWork.stateNode as TracingMarkerInstance | null;
         if (instance !== null) {
           popMarkerInstance(interruptedWork);
         }

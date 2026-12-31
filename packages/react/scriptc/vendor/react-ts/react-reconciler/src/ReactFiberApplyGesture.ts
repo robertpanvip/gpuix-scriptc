@@ -674,7 +674,7 @@ export function applyDepartureTransitions(root: FiberRoot, finishedWork: Fiber):
     const cancelableChildren = viewTransitionCancelableChildren;
     if (cancelableChildren !== null) {
       for (let i = 0; i < cancelableChildren.length; i += 3) {
-        cancelViewTransitionName(cancelableChildren[i] as any as Instance, cancelableChildren[i + 1] as any as string, cancelableChildren[i + 2] as any as Props);
+        cancelViewTransitionName(cancelableChildren[i] as unknown as Instance, cancelableChildren[i + 1] as unknown as string, cancelableChildren[i + 2] as unknown as Props);
       }
     }
     restoreRootViewTransitionName(root.containerInfo);

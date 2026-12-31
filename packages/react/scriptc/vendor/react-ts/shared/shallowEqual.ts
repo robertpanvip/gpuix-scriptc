@@ -7,14 +7,16 @@ function shallowEqual(objA: unknown, objB: unknown): boolean {
   if (typeof objA !== "object" || objA === null || typeof objB !== "object" || objB === null) {
     return false;
   }
-  const keysA = Object.keys(objA);
-  const keysB = Object.keys(objB);
+  const a = objA as Record<string, unknown>;
+  const b = objB as Record<string, unknown>;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
   if (keysA.length !== keysB.length) {
     return false;
   }
   for (let i = 0; i < keysA.length; i++) {
     const currentKey = keysA[i];
-    if (!hasOwnProperty.call(objB, currentKey) || !is(objA[currentKey], objB[currentKey])) {
+    if (!hasOwnProperty.call(objB, currentKey) || !is(a[currentKey], b[currentKey])) {
       return false;
     }
   }

@@ -6,7 +6,7 @@ function willCoercionThrow(value: unknown): boolean {
   
 }
 function testStringCoercion(value: unknown) {
-  return "" + (value as any);
+  return "" + (value as unknown);
 }
 export function checkAttributeStringCoercion(value: unknown, attributeName: string): void | string {
   

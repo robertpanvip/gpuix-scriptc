@@ -13,7 +13,7 @@ export function setIsCallingCachedFunctionInDEV(value: boolean): boolean {
 function resolveDispatcher() {
   const dispatcher = ReactSharedInternals.H;
   
-  return dispatcher as any as Dispatcher;
+  return dispatcher as unknown as Dispatcher;
 }
 export function getCacheForType<T>(resourceType: () => T): T {
   const dispatcher = ReactSharedInternals.A;

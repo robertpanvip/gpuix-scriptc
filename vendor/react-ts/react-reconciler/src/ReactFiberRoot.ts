@@ -10,10 +10,10 @@ import { DEFAULT_SUSPENSE_THROTTLE_MS, getValidSuspenseThrottle, validateSuspens
 import { initializeUpdateQueue } from "./ReactFiberClassUpdateQueue";
 import { ConcurrentRoot } from "./ReactRootTags";
 export type RootState = {
-  element: any;
+  element: unknown;
   isDehydrated: boolean;
 };
-function FiberRootNode(this: $FlowFixMe, containerInfo: any, hydrate: any, identifierPrefix: any, onUncaughtError: any, onCaughtError: any, onRecoverableError: any, onDefaultTransitionIndicator: any, formState: ReactFormState<any, any> | null) {
+function FiberRootNode(this: $FlowFixMe, containerInfo: unknown, hydrate: unknown, identifierPrefix: unknown, onUncaughtError: unknown, onCaughtError: unknown, onRecoverableError: unknown, onDefaultTransitionIndicator: unknown, formState: ReactFormState<unknown, unknown> | null) {
   this.tag = ConcurrentRoot;
   this.containerInfo = containerInfo;
   this.pendingChildren = null;
@@ -83,7 +83,7 @@ function FiberRootNode(this: $FlowFixMe, containerInfo: any, hydrate: any, ident
   }
   
 }
-export function createFiberRoot(containerInfo: Container, hydrate: boolean, initialChildren: ReactNodeList, hydrationCallbacks: null | SuspenseHydrationCallbacks, isStrictMode: boolean, identifierPrefix: string, formState: ReactFormState<any, any> | null, onUncaughtError: (error: unknown, errorInfo: {
+export function createFiberRoot(containerInfo: Container, hydrate: boolean, initialChildren: ReactNodeList, hydrationCallbacks: null | SuspenseHydrationCallbacks, isStrictMode: boolean, identifierPrefix: string, formState: ReactFormState<unknown, unknown> | null, onUncaughtError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
 }) => void, onCaughtError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
@@ -91,7 +91,7 @@ export function createFiberRoot(containerInfo: Container, hydrate: boolean, init
 }) => void, onRecoverableError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
 }) => void, onDefaultTransitionIndicator: () => void | (() => void), transitionCallbacks: null | TransitionTracingCallbacks): FiberRoot {
-  const root: FiberRoot = new FiberRootNode(containerInfo, hydrate, identifierPrefix, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, formState) as any;
+  const root: FiberRoot = new FiberRootNode(containerInfo, hydrate, identifierPrefix, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, formState) as unknown;
   if (enableSuspenseCallback) {
     root.hydrationCallbacks = hydrationCallbacks;
   }

@@ -10,13 +10,13 @@ import noop from "shared/noop";
 import { HostRoot } from "./ReactWorkTags";
 type ThenableStateDev = {
   didWarnAboutUncachedPromise: boolean;
-  thenables: Array<Thenable<any>>;
+  thenables: Array<Thenable<unknown>>;
 };
-type ThenableStateProd = Array<Thenable<any>>;
+type ThenableStateProd = Array<Thenable<unknown>>;
 export type ThenableState = ThenableStateDev | ThenableStateProd;
-function getThenablesFromState(state: ThenableState): Array<Thenable<any>> {
+function getThenablesFromState(state: ThenableState): Array<Thenable<unknown>> {
   {
-    const prodState = state as any;
+    const prodState = state as unknown;
     return prodState;
   }
 }
@@ -84,17 +84,17 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
           if (root !== null && root.shellSuspendCounter > 100) {
             throw new Error("An unknown Component is an async Client Component. " + "Only Server Components can be async at the moment. " + "This error is often caused by accidentally " + "adding `'use client'` to a module that was originally written " + "for the server.");
           }
-          const pendingThenable: PendingThenable<T> = thenable as any;
+          const pendingThenable: PendingThenable<T> = thenable as unknown;
           pendingThenable.status = "pending";
           pendingThenable.then(fulfilledValue => {
             if (thenable.status === "pending") {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as any;
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
               fulfilledThenable.status = "fulfilled";
               fulfilledThenable.value = fulfilledValue;
             }
           }, (error: unknown) => {
             if (thenable.status === "pending") {
-              const rejectedThenable: RejectedThenable<T> = thenable as any;
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
               rejectedThenable.status = "rejected";
               rejectedThenable.reason = error;
             }
@@ -103,12 +103,12 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
         switch ((thenable as Thenable<T>).status) {
           case "fulfilled":
             {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as any;
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
               return fulfilledThenable.value;
             }
           case "rejected":
             {
-              const rejectedThenable: RejectedThenable<T> = thenable as any;
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
               const rejectedError = rejectedThenable.reason;
               checkIfUseWrappedInAsyncCatch(rejectedError);
               throw rejectedError;
@@ -124,7 +124,7 @@ export function suspendCommit(): void {
   suspendedThenable = noopSuspenseyCommitThenable;
   throw SuspenseyCommitException;
 }
-export function resolveLazy<T>(lazyType: LazyComponentType<T, any>): T {
+export function resolveLazy<T>(lazyType: LazyComponentType<T, unknown>): T {
   try {
     
     const payload = lazyType._payload;
@@ -139,7 +139,7 @@ export function resolveLazy<T>(lazyType: LazyComponentType<T, any>): T {
     throw x;
   }
 }
-let suspendedThenable: Thenable<any> | null = null;
+let suspendedThenable: Thenable<unknown> | null = null;
 let needsToResetSuspendedThenableDEV = false;
 export function getSuspendedThenable(): Thenable<unknown> {
   if (suspendedThenable === null) {
@@ -154,7 +154,7 @@ export function checkIfUseWrappedInTryCatch(): boolean {
   
   return false;
 }
-export function checkIfUseWrappedInAsyncCatch(rejectedReason: any) {
+export function checkIfUseWrappedInAsyncCatch(rejectedReason: unknown) {
   if (rejectedReason === SuspenseException || rejectedReason === SuspenseActionException) {
     throw new Error("Hooks are not supported inside an async component. This " + "error is often caused by accidentally adding `'use client'` " + "to a module that was originally written for the server.");
   }

@@ -107,7 +107,7 @@ export function createRoot(
     if (container) {
       // Must be sync. A late unmount destroy()s remounted ids and the window goes black.
       flushSync(() => {
-        reconciler.updateContainer(null, container, null, () => {})
+        reconciler.updateContainer(null, container as OpaqueRoot, null, () => {})
       })
       container = null
     }

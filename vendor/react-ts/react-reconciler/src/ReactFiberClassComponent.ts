@@ -36,22 +36,22 @@ let didWarnOnInvalidCallback;
 function warnOnInvalidCallback(callback: unknown) {
   
 }
-function warnOnUndefinedDerivedState(type: any, partialState: any) {
+function warnOnUndefinedDerivedState(type: unknown, partialState: unknown) {
   
 }
-function applyDerivedStateFromProps(workInProgress: Fiber, ctor: any, getDerivedStateFromProps: (props: any, state: any) => any, nextProps: any) {
+function applyDerivedStateFromProps(workInProgress: Fiber, ctor: unknown, getDerivedStateFromProps: (props: unknown, state: unknown) => unknown, nextProps: unknown) {
   const prevState = workInProgress.memoizedState;
   let partialState = getDerivedStateFromProps(nextProps, prevState);
   
   const memoizedState = partialState === null || partialState === undefined ? prevState : assign({}, prevState, partialState);
   workInProgress.memoizedState = memoizedState;
   if (workInProgress.lanes === NoLanes) {
-    const updateQueue: UpdateQueue<any> = workInProgress.updateQueue as any;
+    const updateQueue: UpdateQueue<unknown> = workInProgress.updateQueue as unknown;
     updateQueue.baseState = memoizedState;
   }
 }
 const classComponentUpdater = {
-  enqueueSetState(inst: any, payload: any, callback) {
+  enqueueSetState(inst: unknown, payload: unknown, callback) {
     const fiber = getInstance(inst);
     const lane = requestUpdateLane(fiber);
     const update = createUpdate(lane);
@@ -70,7 +70,7 @@ const classComponentUpdater = {
       markStateUpdateScheduled(fiber, lane);
     }
   },
-  enqueueReplaceState(inst: any, payload: any, callback: null) {
+  enqueueReplaceState(inst: unknown, payload: unknown, callback: null) {
     const fiber = getInstance(inst);
     const lane = requestUpdateLane(fiber);
     const update = createUpdate(lane);
@@ -90,7 +90,7 @@ const classComponentUpdater = {
       markStateUpdateScheduled(fiber, lane);
     }
   },
-  enqueueForceUpdate(inst: any, callback) {
+  enqueueForceUpdate(inst: unknown, callback) {
     const fiber = getInstance(inst);
     const lane = requestUpdateLane(fiber);
     const update = createUpdate(lane);
@@ -110,7 +110,7 @@ const classComponentUpdater = {
     }
   }
 };
-function checkShouldComponentUpdate(workInProgress: Fiber, ctor: any, oldProps: any, newProps: any, oldState: any, newState: any, nextContext: any) {
+function checkShouldComponentUpdate(workInProgress: Fiber, ctor: unknown, oldProps: unknown, newProps: unknown, oldState: unknown, newState: unknown, nextContext: unknown) {
   const instance = workInProgress.stateNode;
   if (typeof instance.shouldComponentUpdate === "function") {
     let shouldUpdate = instance.shouldComponentUpdate(newProps, newState, nextContext);
@@ -122,18 +122,18 @@ function checkShouldComponentUpdate(workInProgress: Fiber, ctor: any, oldProps: 
   }
   return true;
 }
-function checkClassInstance(workInProgress: Fiber, ctor: any, newProps: any) {
+function checkClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unknown) {
   const instance = workInProgress.stateNode;
   
 }
-function constructClassInstance(workInProgress: Fiber, ctor: any, props: any): any {
+function constructClassInstance(workInProgress: Fiber, ctor: unknown, props: unknown): unknown {
   let isLegacyContextConsumer = false;
   let unmaskedContext = emptyContextObject;
   let context = emptyContextObject;
   const contextType = ctor.contextType;
   
   if (typeof contextType === "object" && contextType !== null) {
-    context = readContext(contextType as any);
+    context = readContext(contextType as unknown);
   } else if (!disableLegacyContext) {
     unmaskedContext = getUnmaskedContext(workInProgress, ctor, true);
     const contextTypes = ctor.contextTypes;
@@ -153,7 +153,7 @@ function constructClassInstance(workInProgress: Fiber, ctor: any, props: any): a
   }
   return instance;
 }
-function callComponentWillMount(workInProgress: Fiber, instance: any) {
+function callComponentWillMount(workInProgress: Fiber, instance: unknown) {
   const oldState = instance.state;
   if (typeof instance.componentWillMount === "function") {
     instance.componentWillMount();
@@ -166,7 +166,7 @@ function callComponentWillMount(workInProgress: Fiber, instance: any) {
     classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
   }
 }
-function callComponentWillReceiveProps(workInProgress: Fiber, instance: any, newProps: any, nextContext: any) {
+function callComponentWillReceiveProps(workInProgress: Fiber, instance: unknown, newProps: unknown, nextContext: unknown) {
   const oldState = instance.state;
   if (typeof instance.componentWillReceiveProps === "function") {
     instance.componentWillReceiveProps(newProps, nextContext);
@@ -179,7 +179,7 @@ function callComponentWillReceiveProps(workInProgress: Fiber, instance: any, new
     classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
   }
 }
-function mountClassInstance(workInProgress: Fiber, ctor: any, newProps: any, renderLanes: Lanes): void {
+function mountClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): void {
   
   const instance = workInProgress.stateNode;
   instance.props = newProps;
@@ -213,7 +213,7 @@ function mountClassInstance(workInProgress: Fiber, ctor: any, newProps: any, ren
   }
   
 }
-function resumeMountClassInstance(workInProgress: Fiber, ctor: any, newProps: any, renderLanes: Lanes): boolean {
+function resumeMountClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): boolean {
   const instance = workInProgress.stateNode;
   const unresolvedOldProps = workInProgress.memoizedProps;
   const oldProps = resolveClassComponentProps(ctor, unresolvedOldProps);
@@ -280,7 +280,7 @@ function resumeMountClassInstance(workInProgress: Fiber, ctor: any, newProps: an
   instance.context = nextContext;
   return shouldUpdate;
 }
-function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: any, newProps: any, renderLanes: Lanes): boolean {
+function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): boolean {
   const instance = workInProgress.stateNode;
   cloneUpdateQueue(current, workInProgress);
   const unresolvedOldProps = workInProgress.memoizedProps;
@@ -361,10 +361,10 @@ function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: any, n
   instance.context = nextContext;
   return shouldUpdate;
 }
-export function resolveClassComponentProps(Component: any, baseProps: Object): Object {
+export function resolveClassComponentProps(Component: unknown, baseProps: Object): Object {
   let newProps = baseProps;
   if ("ref" in baseProps) {
-    newProps = {} as any;
+    newProps = {} as unknown;
     for (const propName in baseProps) {
       if (propName !== "ref") {
         newProps[propName] = baseProps[propName];

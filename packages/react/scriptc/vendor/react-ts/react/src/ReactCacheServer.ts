@@ -5,7 +5,7 @@ export function cache<A extends Iterable<unknown>, T>(fn: () => T): () => T {
     if (dispatcher === null || dispatcher.cache === undefined) {
       return fn.apply(null, arguments);
     }
-    return dispatcher.cache(fn, arguments) as any;
+    return dispatcher.cache(fn, arguments) as unknown;
   };
 }
 export function cacheSignal(): null | AbortSignal {

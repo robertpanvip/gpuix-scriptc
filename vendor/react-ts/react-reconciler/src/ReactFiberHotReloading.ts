@@ -10,13 +10,13 @@ import { SyncLane } from "./ReactFiberLane";
 import { ClassComponent, FunctionComponent, ForwardRef, MemoComponent, SimpleMemoComponent } from "./ReactWorkTags";
 import { REACT_FORWARD_REF_TYPE, REACT_MEMO_TYPE, REACT_LAZY_TYPE } from "shared/ReactSymbols";
 export type Family = {
-  current: any;
+  current: unknown;
 };
 export type RefreshUpdate = {
   staleFamilies: Set<Family>;
   updatedFamilies: Set<Family>;
 };
-type RefreshHandler = (arg0: any) => Family | void;
+type RefreshHandler = (arg0: unknown) => Family | void;
 export type SetRefreshHandler = (handler: RefreshHandler | null) => void;
 export type ScheduleRefresh = (root: FiberRoot, update: RefreshUpdate) => void;
 export type ScheduleRoot = (root: FiberRoot, element: ReactNodeList) => void;
@@ -25,7 +25,7 @@ let failedBoundaries: WeakSet<Fiber> | null = null;
 export const setRefreshHandler = (handler: RefreshHandler | null): void => {
   
 };
-export function resolveTypeForHotReloading(type: any): any {
+export function resolveTypeForHotReloading(type: unknown): unknown {
   {
     return type;
   }

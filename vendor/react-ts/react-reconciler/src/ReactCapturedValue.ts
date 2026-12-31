@@ -1,6 +1,6 @@
 import type { Fiber } from "./ReactInternalTypes";
 import { getStackByFiberInDevAndProd } from "./ReactFiberComponentStack";
-const CapturedStacks: WeakMap<any, CapturedValue<any>> = new WeakMap();
+const CapturedStacks: WeakMap<object, CapturedValue<unknown>> = new WeakMap();
 export type CapturedValue<T> = {
   readonly value: T;
   source: Fiber | null;
@@ -10,7 +10,7 @@ export function createCapturedValueAtFiber<T>(value: T, source: Fiber): Captured
   if (typeof value === "object" && value !== null) {
     const existing = CapturedStacks.get(value);
     if (existing !== undefined) {
-      return existing;
+      return existing as CapturedValue<T>;
     }
     const captured: CapturedValue<T> = {
       value,

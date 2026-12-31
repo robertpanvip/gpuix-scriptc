@@ -30,30 +30,30 @@ export type Dependencies = {
   _debugThenableState?: null | ThenableState;
 };
 export type MemoCache = {
-  data: Array<Array<any>>;
+  data: Array<Array<unknown>>;
   index: number;
 };
 export type Fiber = {
   tag: WorkTag;
   key: ReactKey;
-  elementType: any;
-  type: any;
-  stateNode: any;
+  elementType: unknown;
+  type: unknown;
+  stateNode: unknown;
   return: Fiber | null;
   child: Fiber | null;
   sibling: Fiber | null;
   index: number;
-  ref: null | ((handle: unknown) => any) & {
+  ref: null | ((handle: unknown) => unknown) & {
     _stringRef: string | null | undefined;
   } | RefObject;
-  refCleanup: any;
-  pendingProps: any;
-  memoizedProps: any;
+  refCleanup: unknown;
+  pendingProps: unknown;
+  memoizedProps: unknown;
   updateQueue: UpdateQueue<unknown> | OffscreenQueue | RetryQueue | null;
   updateQueueState: UpdateQueue<unknown> | null;
   updateQueueShared: SharedQueue<unknown> | null;
   functionComponentUpdateQueue: FunctionComponentUpdateQueue | null;
-  memoizedState: any;
+  memoizedState: unknown;
   dependencies: Dependencies | null;
   mode: TypeOfMode;
   flags: Flags;
@@ -66,17 +66,17 @@ export type Fiber = {
   actualStartTime?: number;
   selfBaseDuration?: number;
   treeBaseDuration?: number;
-  _debugInfo?: any;
-  _debugOwner?: any;
-  _debugStack?: any;
-  _debugTask?: any;
+  _debugInfo?: unknown;
+  _debugOwner?: unknown;
+  _debugStack?: unknown;
+  _debugTask?: unknown;
   _debugNeedsRemount?: boolean;
   _debugHookTypes?: Array<HookType> | null;
 };
 type BaseFiberRootProperties = {
   tag: RootTag;
   containerInfo: Container;
-  pendingChildren: any;
+  pendingChildren: unknown;
   current: Fiber;
   pingCache: WeakMap<Wakeable, Set<unknown>> | Map<Wakeable, Set<unknown>> | null;
   timeoutHandle: TimeoutHandle | NoTimeout;
@@ -85,7 +85,7 @@ type BaseFiberRootProperties = {
   context: Object | null;
   pendingContext: Object | null;
   next: FiberRoot | null;
-  callbackNode: any;
+  callbackNode: unknown;
   callbackPriority: Lane;
   expirationTimes: LaneMap<number>;
   hiddenUpdates: LaneMap<Array<ConcurrentUpdate> | null>;
@@ -114,7 +114,7 @@ type BaseFiberRootProperties = {
   pendingIndicator: null | (() => void);
   suspenseThrottle: number;
   pendingRevealThrottleCutoff: number;
-  formState: ReactFormState<any, any> | null;
+  formState: ReactFormState<unknown, unknown> | null;
   transitionTypes: null | TransitionTypes;
   pendingGestures: null | ScheduledGesture;
   gestureClone: null | Instance;
@@ -186,13 +186,13 @@ export type Dispatcher = {
   useTransition: () => [boolean, (callback: () => void, options?: StartTransitionOptions) => void];
   useSyncExternalStore: <T>(subscribe: (arg0: () => void) => () => void, getSnapshot: () => T, getServerSnapshot?: () => T) => T;
   useId: () => string;
-  useMemoCache: (size: number) => Array<any>;
+  useMemoCache: (size: number) => Array<unknown>;
   useHostTransitionStatus: () => TransitionStatus;
   useOptimistic: <S, A>(passthrough: S, reducer: ((arg0: S, arg1: A) => S) | null | undefined) => [S, (arg0: A) => void];
   useFormState: <S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink?: string) => [Awaited<S>, (arg0: P) => void, boolean];
   useActionState: <S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initialState: Awaited<S>, permalink?: string) => [Awaited<S>, (arg0: P) => void, boolean];
 };
-export type LaneStorage = WeakMap<Object, any>;
+export type LaneStorage = WeakMap<Object, unknown>;
 export type CacheCall = (fn: Function, args: ReadonlyArray<unknown>) => unknown;
 export type AsyncDispatcher = {
   cache?: CacheCall;

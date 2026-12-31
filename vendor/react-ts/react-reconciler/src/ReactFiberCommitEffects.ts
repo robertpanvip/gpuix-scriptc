@@ -202,7 +202,7 @@ export function commitClassDidMount(finishedWork: Fiber) {
   }
 }
 export function commitClassCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as any;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
     
@@ -216,7 +216,7 @@ export function commitClassCallbacks(finishedWork: Fiber) {
   }
 }
 export function commitClassHiddenCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as any;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
     try {
@@ -229,9 +229,9 @@ export function commitClassHiddenCallbacks(finishedWork: Fiber) {
   }
 }
 export function commitRootCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as any;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
   if (updateQueue !== null) {
-    let instance: any = null;
+    let instance: unknown = null;
     if (finishedWork.child !== null) {
       switch (finishedWork.child.tag) {
         case HostSingleton:
@@ -254,7 +254,7 @@ export function commitRootCallbacks(finishedWork: Fiber) {
 }
 let didWarnAboutUndefinedSnapshotBeforeUpdate: Set<unknown> | null = null;
 
-function callGetSnapshotBeforeUpdates(instance: any, prevProps: any, prevState: any) {
+function callGetSnapshotBeforeUpdates(instance: unknown, prevProps: unknown, prevState: unknown) {
   return instance.getSnapshotBeforeUpdate(prevProps, prevState);
 }
 export function commitClassSnapshot(finishedWork: Fiber, current: Fiber) {
@@ -273,7 +273,7 @@ export function commitClassSnapshot(finishedWork: Fiber, current: Fiber) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
   }
 }
-export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAncestor: Fiber | null, instance: any) {
+export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAncestor: Fiber | null, instance: unknown) {
   instance.props = resolveClassComponentProps(current.type, current.memoizedProps);
   instance.state = current.memoizedState;
   if (shouldProfile(current)) {
@@ -312,7 +312,7 @@ function commitAttachRef(finishedWork: Fiber) {
             const instance: ViewTransitionState = finishedWork.stateNode;
             const props: ViewTransitionProps = finishedWork.memoizedProps;
             const name = getViewTransitionName(props, instance);
-            if (instance.ref === null || (instance.ref as any).name !== name) {
+            if (instance.ref === null || (instance.ref as unknown).name !== name) {
               instance.ref = createViewTransitionInstance(name);
             }
             instanceToUse = instance.ref;
@@ -337,12 +337,12 @@ function commitAttachRef(finishedWork: Fiber) {
       if (shouldProfile(finishedWork)) {
         try {
           startEffectTimer();
-          finishedWork.refCleanup = ref(instanceToUse) as any;
+          finishedWork.refCleanup = ref(instanceToUse) as unknown;
         } finally {
           recordEffectDuration(finishedWork);
         }
       } else {
-        finishedWork.refCleanup = ref(instanceToUse) as any;
+        finishedWork.refCleanup = ref(instanceToUse) as unknown;
       }
     } else {
       

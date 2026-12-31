@@ -29,7 +29,7 @@ export function findCacheEntry(storage: CacheRoot, fn: Function, args: ReadonlyA
     const arg = args[i];
     if (isObjectKey(arg)) {
       const children = node.o;
-      node = children === null ? undefined : children.get(arg as any);
+      node = children === null ? undefined : children.get(arg as unknown);
     } else {
       const children = node.p;
       node = children === null ? undefined : children.get(arg);
@@ -52,10 +52,10 @@ export function getCacheNode(storage: CacheRoot, fn: Function, args: ReadonlyArr
     if (isObjectKey(arg)) {
       const existing = node.o;
       if (existing !== null) {
-        const found = existing.get(arg as any);
+        const found = existing.get(arg as unknown);
         if (found === undefined) {
           child = createCacheNode();
-          existing.set(arg as any, child);
+          existing.set(arg as unknown, child);
         } else {
           child = found;
         }
@@ -63,7 +63,7 @@ export function getCacheNode(storage: CacheRoot, fn: Function, args: ReadonlyArr
         const created: WeakMap<Object, CacheNode> = new WeakMap();
         node.o = created;
         child = createCacheNode();
-        created.set(arg as any, child);
+        created.set(arg as unknown, child);
       }
     } else {
       const existing = node.p;
@@ -107,7 +107,7 @@ export function cacheError(node: CacheNode, error: unknown): void {
         node.v = undefined;
       }
     };
-    const thenable: Thenable<unknown> = error as any;
+    const thenable: Thenable<unknown> = error as unknown;
     thenable.then(expire, expire);
   }
 }

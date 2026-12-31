@@ -67,7 +67,7 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
         if (readReactElementTypeof(value) === REACT_ELEMENT_TYPE) {
           const typeName = getComponentNameFromType(value.type) || "…";
           const key = value.key;
-          const props: any = value.props;
+          const props: unknown = value.props;
           const propsKeys = Object.keys(props);
           const propsLength = propsKeys.length;
           if (key == null && propsLength === 0) {
@@ -103,12 +103,12 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
         const objectToString = Object.prototype.toString.call(value);
         let objectName = objectToString.slice(8, objectToString.length - 1);
         if (ArrayBuffer.isView(value)) {
-          const length = (value as any).length;
+          const length = (value as unknown).length;
           desc = typeof length === "number" ? objectName + "(" + length + ")" : objectName;
           break;
         }
         if (objectName === "Array") {
-          const array: Array<any> = value as any;
+          const array: Array<unknown> = value as unknown;
           const didTruncate = array.length > OBJECT_WIDTH_LIMIT;
           const kind = getArrayKind(array);
           if (kind === PRIMITIVE_ARRAY || kind === EMPTY_ARRAY) {
@@ -148,7 +148,7 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
           return;
         }
         if (objectName === "Object") {
-          const proto: any = Object.getPrototypeOf(value);
+          const proto: unknown = Object.getPrototypeOf(value);
           if (proto && typeof proto.constructor === "function") {
             objectName = proto.constructor.name;
           }

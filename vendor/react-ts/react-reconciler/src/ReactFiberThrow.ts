@@ -88,7 +88,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
   }
   if (value !== null && typeof value === "object") {
     if (typeof value.then === "function") {
-      const wakeable: Wakeable = value as any;
+      const wakeable: Wakeable = value as unknown;
       
       const suspenseBoundary = getSuspenseHandler();
       if (suspenseBoundary !== null) {
@@ -111,7 +111,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
               if (isSuspenseyResource) {
                 suspenseBoundary.flags |= ScheduleRetry;
               } else {
-                const retryQueue: RetryQueue | null = suspenseBoundary.updateQueue as any;
+                const retryQueue: RetryQueue | null = suspenseBoundary.updateQueue as unknown;
                 if (retryQueue === null) {
                   suspenseBoundary.updateQueue = new Set([wakeable]);
                 } else {
@@ -128,7 +128,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
               if (isSuspenseyResource) {
                 suspenseBoundary.flags |= ScheduleRetry;
               } else {
-                const offscreenQueue: OffscreenQueue | null = suspenseBoundary.updateQueue as any;
+                const offscreenQueue: OffscreenQueue | null = suspenseBoundary.updateQueue as unknown;
                 if (offscreenQueue === null) {
                   const newOffscreenQueue: OffscreenQueue = {
                     transitions: null,
@@ -180,7 +180,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
         });
         queueHydrationError(createCapturedValueAtFiber(wrapperError, sourceFiber));
       }
-      const workInProgress: Fiber = (root.current as any).alternate;
+      const workInProgress: Fiber = (root.current as unknown).alternate;
       workInProgress.flags |= ShouldCapture;
       const lane = pickArbitraryLane(rootRenderLanes);
       workInProgress.lanes = mergeLanes(workInProgress.lanes, lane);
@@ -227,7 +227,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
         break;
       case OffscreenComponent:
         {
-          const offscreenState: OffscreenState | null = workInProgress.memoizedState as any;
+          const offscreenState: OffscreenState | null = workInProgress.memoizedState as unknown;
           if (offscreenState !== null) {
             workInProgress.flags |= ShouldCapture;
             return false;
