@@ -161,7 +161,7 @@ export function createRendererState(renderer: NativeRenderer): RendererState {
         )
       }
       generation += 1
-      const eventHandlers = handlers.eventHandlers ?? new Map()
+      const eventHandlers = handlers.eventHandlers ?? new Map<number, Map<string, HostEventHandler>>()
       const binding: ActiveRoot = {
         ids,
         handlers,

@@ -7,6 +7,8 @@
     "counter": "scriptc run counter.tsx --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
     "dashboard": "scriptc run dashboard.tsx --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
     "solid-counter": "node ../scripts/solid-scriptc.mjs solid/counter.tsx && scriptc run .scriptc/generated/counter.js --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
+    "solid2-counter": "npx tsx ../scripts/solid2-scriptc.ts solid2/counter.tsx && scriptc run solid2/generated/counter.js --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
+    "solid2-dashboard": "npx tsx ../scripts/solid2-scriptc.ts solid2/dashboard.tsx && scriptc run solid2/generated/dashboard.js --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
     "diff": "scriptc run diff.tsx --ffi ../packages/native-ffi/ffi.linux-x64-gnu.json",
     "test": "vitest run --exclude '**/*.perf.test.tsx'",
     "test:perf": "NODE_ENV=production vitest run --no-file-parallelism chat.perf.test.tsx timeline.perf.test.tsx rerender.perf.test.tsx",

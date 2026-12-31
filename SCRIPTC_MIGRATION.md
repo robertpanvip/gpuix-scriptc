@@ -728,3 +728,33 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 | `isViewTransitionEnabledInPersistenceMode` 布尔常量直用、`throwOnHydrationMismatch: never` | 前者是 PAN host flag 契约，后者是 0.6.1 自身新增 `SC2018` 所要求的修复，均非编译器绕过 |
 
 回归（0.6.1，恢复 2 项后）：`vendor/react-ts` `tsc -p tsconfig.json --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11053/11053（100% 静态、0 blocker）**；`scriptc build` counter（38.0 MB）与 dashboard（40.9 MB）均 0 error；Xvfb 下 counter 点击两次 `0 → 2`、dashboard 首帧与三次点击均 `mount complete` 无运行时异常，与恢复前基线像素差 **0**；`cargo test` 23/23 通过。
+
+## 7.27 新增 `@ts-pan/solid2`：Solid 2.0 组件库与运行时
+
+保留 `@ts-pan/solid`（Solid 1.9.15）不动，新增独立包 `packages/solid2`（`@ts-pan/solid2@0.11.0`），基于 `solid-js@2.0.6`、`@solidjs/universal@2.0.6`、`@solidjs/signals@2.0.6`、`babel-preset-solid@2.0.0-rc.2`。组件覆盖 Button、Select、Combobox、Dialog、Tooltip、FloatingLayer、Motion、AnimatePresence，并新增 `examples/solid2/counter.tsx` 与 `examples/solid2/dashboard.tsx`。
+
+### 构建脚本：TypeScript 取代 `.mjs`
+
+`scripts/solid2-scriptc.ts` 用 `tsx` 执行（不再有 `scripts/solid2-scriptc.mjs`）：用 2.0 Babel 预设以 `generate: "universal", moduleName: "@ts-pan/solid2"` 预编译 `.tsx` 到 `examples/solid2/generated/*.js`，并生成 `examples/solid2/generated/solid2-runtime.js`（与 `@ts-pan/solid2` 内嵌 vendor 共享同一 `@solidjs/signals` 实例，避免 scriptc 把裸 `solid-js` 视为 Node island `SC8005`）。`examples/package.json` 新增 `solid2-counter` / `solid2-dashboard`，根 `package.json` 新增 `build:solid2` 并把 `@ts-pan/solid2` 加入 `release` 清单。
+
+### Solid 2.0 API 迁移与 vendor 补丁
+
+* API：`Context.Provider` → `<Context value>`；`createContext<T>()` → `createContext<T | null>(null)`；`splitProps` → `omit` + 本地 `pickProps`（`src/components/props.ts`）；`mergeProps` → `merge`；`createRenderEffect` → `createEffect(compute, apply)`；`solid-js/universal` → `@solidjs/universal`；JSX 类型改由 `src/jsx-runtime.ts` 提供。
+* `packages/solid2/vendor` 内嵌 Solid 2.0 运行时与 universal 源码，scriptc 补丁：`Object.prototype.*` / `Reflect.ownKeys` → `Object.hasOwn` / `Object.getOwnPropertyDescriptor` / `Object.getOwnPropertyNames + Symbols`；`MockPromise` / `subFetch` SSR stub；`Symbol("context")` 常量描述消除 `SC2020`；`release()` void 真值判断改写；`SUPPORTS_PROXY = false` 走 `merge`/`omit` 纯对象 fallback，消除 Proxy over class instance 的 `SC1090`。
+* `createHostElement(type, staticProps?)` 应用 Babel 2.0 预设传入的静态 props，修复首帧空白。
+
+### 本次真实构建/运行暴露的 5 个 ScriptC 0.6.1 限制与修复
+
+1. **类型别名与导出函数同名破坏 import 绑定**：`export type ComboboxValue` 与 `export function ComboboxValue` 同名时，dashboard 中引用导入的 `ComboboxValue` 报 `the reference to 'ComboboxValue' (a binding form with no lowering) [SC1090]`；类型改名为 `ComboboxSelection` 后消失。
+2. **带参数 `.bind` 丢失 `this`**：`vendor/signals/map.js` 的 `updateKeyedRows.bind(this, t, e)` / `updateRepeatRows.bind(this, t, e)` 使 `this` 变为 `undefined`（`Cannot read properties of undefined (reading 'ft')`）；改为闭包显式传 `mapState` 参数（与 React `completeRoot.bind` 的既有绕过同类）。
+3. **`onSettled` 回调在静态编译下未执行**：`DismissableLayer` 的 `onSettled(() => pushDismissLayer(...))` 从不运行，导致 Escape 无法关闭 Dialog/Tooltip；改为组件体内直接 `pushDismissLayer` + `onCleanup`，`SelectItem` 同样改为直接 `onCleanup(state.register(...))`。
+4. **`StyleDesc.padding` 为 `f64`**：dashboard 示例的 `padding: "0 14"` 字符串 shorthand 使整条 `setStyle` 反序列化失败（按钮无背景/高度）；改为数字 `padding: 14`。
+5. **`ComboboxValue` 空串**：`value ?? placeholder` 在受控值为 `""` 时不回退；改为 `null | undefined | ""` 均回退 placeholder。
+
+### 回归
+
+* `packages/solid2` `npm run build` 与 `scripts/tsc --noEmit` 均 0 错误。
+* `scriptc coverage --coverage=reached --fail-on=blockers`（带 `--ffi`）：Solid 2.0 counter **6254/6255（99%，0 blocker）**、dashboard **7273/7274（99%，0 blocker）**；React counter **11053/11053（100%、0 blocker）**、React dashboard **11808/11810（99%、0 blocker）**；Solid 1.9 counter **1416/1416（100%、0 blocker）**。
+* 5 个 `scriptc build --ffi` 产物（React counter/dashboard、Solid 1.9 counter、Solid 2.0 counter/dashboard）均 0 error，Xvfb 下启动与点击全部 `CLEAN`。
+* Solid 2.0 counter 点击两次 `0 → 2`；dashboard 首帧布局正常，Button `count: 0 → 2`、Select/Combobox/Dialog/Tooltip 浮层、Escape 关闭、FloatingLayer、motion 均截图验证。
+* `cargo test` **23/23** 通过。

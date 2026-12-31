@@ -27,3 +27,6 @@ packages/native-ffi/libgpuix_ffi.lib
 packages/native-ffi/*.o
 # Generated npm publish tarballs (reproducible via npm pack)
 release/
+
+# Solid 2.0 Babel-precompiled entries and shared runtime
+examples/solid2/generated/
