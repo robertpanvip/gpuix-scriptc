@@ -10,8 +10,9 @@
     "disktree"
   ],
   "scripts": {
-    "build": "npm run build:native && npm run build:react && npm run build:solid && npm run build:solid2",
+    "build": "npm run build:native && npm run build:native-js && npm run build:react && npm run build:solid && npm run build:solid2",
     "build:native": "cd packages/native-ffi && ./build.sh",
+    "build:native-js": "cd packages/native && npm run build:js",
     "build:react": "cd packages/react && npm run build",
     "build:solid": "cd packages/solid && npm run build",
     "build:solid2": "cd packages/solid2 && npm run build",
