@@ -53,7 +53,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          for pkg in native-ffi native react solid1 solid cli; do
+          for pkg in native-ffi native react solid solid1 cli; do
             ws="@ts-pan/$pkg"
             if [ -n "$ONLY" ] && [ "$ONLY" != "$ws" ]; then continue; fi
             dir="packages/$pkg"

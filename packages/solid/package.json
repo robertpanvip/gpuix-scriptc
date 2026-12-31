@@ -1,6 +1,6 @@
 {
   "name": "@ts-pan/solid",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Solid 2.0 renderer and component kit for PAN",
   "license": "Apache-2.0",
   "type": "module",
@@ -115,12 +115,12 @@
     "tsx": "^4.19.0"
   },
   "imports": {
-    "#solid": "./vendor/solid2-core/solid.ts",
-    "#solid/internal": "./vendor/solid2-core/internal.ts",
-    "#solid-signals": "./vendor/solid2-signals/index.ts",
-    "#solid-universal": "./vendor/solid2-universal/universal.ts",
-    "#solid-store-utils": "./vendor/solid2-signals/store/utils.ts",
-    "#solid-signals-runtime": "./vendor/solid2-signals/signals.ts",
-    "#solid-universal-impl": "./vendor/solid2-universal/universal.ts"
+    "#solid": "./dist/vendor/solid2-core/solid.ts",
+    "#solid/internal": "./dist/vendor/solid2-core/internal.ts",
+    "#solid-signals": "./dist/vendor/solid2-signals/index.ts",
+    "#solid-universal": "./dist/vendor/solid2-universal/universal.ts",
+    "#solid-store-utils": "./dist/vendor/solid2-signals/store/utils.ts",
+    "#solid-signals-runtime": "./dist/vendor/solid2-signals/signals.ts",
+    "#solid-universal-impl": "./dist/vendor/solid2-universal/universal.ts"
   }
 }

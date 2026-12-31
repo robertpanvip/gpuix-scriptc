@@ -85,7 +85,7 @@ writeFileSync(
       imports: Object.fromEntries(
         Object.entries(pkgJson.imports as Record<string, string>).map(([key, value]) => [
           key,
-          "./" + relative(pkgDir, resolve(pkgDir, value)).split(sep).join("/"),
+          "./" + relative(distDir, resolve(pkgDir, value)).split(sep).join("/"),
         ])
       ),
     },
