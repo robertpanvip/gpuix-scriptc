@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "react-reconciler/src/ReactInternalTypes";
 import type { Instance } from "./ReactFiberConfig";
 import { HostComponent, HostHoistable, HostSingleton, HostText } from "react-reconciler/src/ReactWorkTags";
@@ -70,9 +69,9 @@ export function createTestNameSelector(id: string): TestNameSelector {
   };
 }
 function findFiberRootForHostRoot(hostRoot: Instance): Fiber {
-  const maybeFiber = getInstanceFromNode(hostRoot as unknown);
+  const maybeFiber = getInstanceFromNode(hostRoot as unknown as DynamicValue);
   if (maybeFiber != null) {
-    if (typeof maybeFiber.memoizedProps["data-testname"] !== "string") {
+    if (typeof (maybeFiber as { memoizedProps: Record<string, unknown> }).memoizedProps["data-testname"] !== "string") {
       throw new Error("Invalid host root specified. Should be either a React container or a node with a testname attribute.");
     }
     return maybeFiber as unknown as Fiber;
@@ -81,7 +80,7 @@ function findFiberRootForHostRoot(hostRoot: Instance): Fiber {
     if (fiberRoot === null) {
       throw new Error("Could not find React container within specified host subtree.");
     }
-    return (fiberRoot as unknown).stateNode.current as Fiber;
+    return ((fiberRoot as { stateNode: { current: Fiber } }).stateNode).current as Fiber;
   }
 }
 function matchSelector(fiber: Fiber, selector: Selector): boolean {
@@ -105,14 +104,14 @@ function matchSelector(fiber: Fiber, selector: Selector): boolean {
     case TEXT_TYPE:
       if (tag === HostComponent || tag === HostText || tag === HostHoistable || tag === HostSingleton) {
         const textContent = getTextContent(fiber);
-        if (textContent !== null && textContent.indexOf((selector as unknown as TextSelector).value) >= 0) {
+        if (textContent !== null && (textContent! as { indexOf: (s: string) => number }).indexOf((selector as unknown as TextSelector).value) >= 0) {
           return true;
         }
       }
       break;
     case TEST_NAME_TYPE:
       if (tag === HostComponent || tag === HostHoistable || tag === HostSingleton) {
-        const dataTestID = fiber.memoizedProps["data-testname"];
+        const dataTestID = (fiber.memoizedProps as Record<string, unknown>)["data-testname"];
         if (typeof dataTestID === "string" && dataTestID.toLowerCase() === (selector as unknown as TestNameSelector).value.toLowerCase()) {
           return true;
         }
@@ -123,7 +122,7 @@ function matchSelector(fiber: Fiber, selector: Selector): boolean {
   }
   return false;
 }
-function selectorToString(selector: Selector): string | null {
+function selectorToString(selector: Selector): string {
   switch (selector.$$typeof) {
     case COMPONENT_TYPE:
       const displayName = getComponentNameFromType(selector.value) || "Unknown";
@@ -213,7 +212,7 @@ export function findAllNodes(hostRoot: Instance, selectors: Array<Selector>): Ar
       if (isHiddenSubtree(node)) {
         continue;
       }
-      instanceRoots.push(node.stateNode);
+      instanceRoots.push((node.stateNode as HostNode));
     } else {
       let child = node.child;
       while (child !== null) {
@@ -230,7 +229,7 @@ export function getFindAllNodesFailureDescription(hostRoot: Instance, selectors:
   }
   const root = findFiberRootForHostRoot(hostRoot);
   let maxSelectorIndex: number = 0;
-  const matchedNames = [];
+  const matchedNames: Array<string> = [];
   const stack = [root, 0];
   let index = 0;
   while (index < stack.length) {
@@ -256,7 +255,7 @@ export function getFindAllNodesFailureDescription(hostRoot: Instance, selectors:
     }
   }
   if (maxSelectorIndex < selectors.length) {
-    const unmatchedNames = [];
+    const unmatchedNames: Array<string> = [];
     for (let i = maxSelectorIndex; i < selectors.length; i++) {
       unmatchedNames.push(selectorToString(selectors[i]));
     }
@@ -277,7 +276,7 @@ export function findBoundingRects(hostRoot: Instance, selectors: Array<Selector>
   const instanceRoots = findAllNodes(hostRoot, selectors);
   const boundingRects: Array<BoundingRect> = [];
   for (let i = 0; i < instanceRoots.length; i++) {
-    boundingRects.push(getBoundingRect(instanceRoots[i]));
+    boundingRects.push(getBoundingRect(instanceRoots[i] as unknown as BoundingRect) as BoundingRect);
   }
   for (let i = boundingRects.length - 1; i > 0; i--) {
     const targetRect = boundingRects[i];
@@ -374,17 +373,17 @@ export function observeVisibleRects(hostRoot: Instance, selectors: Array<Selecto
     disconnect,
     observe,
     unobserve
-  } = setupIntersectionObserver(instanceRoots, callback, options);
+  } = setupIntersectionObserver(instanceRoots, callback, options) as { disconnect: () => void; observe: (r: BoundingRect) => void; unobserve: (r: BoundingRect) => void };
   const commitHook = () => {
     const nextInstanceRoots = findAllNodes(hostRoot, selectors);
     instanceRoots.forEach(target => {
       if (nextInstanceRoots.indexOf(target) < 0) {
-        unobserve(target);
+        unobserve(target as unknown as BoundingRect);
       }
     });
     nextInstanceRoots.forEach(target => {
       if (instanceRoots.indexOf(target) < 0) {
-        observe(target);
+        observe(target as unknown as BoundingRect);
       }
     });
   };

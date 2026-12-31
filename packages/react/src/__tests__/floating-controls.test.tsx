@@ -1,5 +1,4 @@
 /** End-to-end tests for headless floating controls over the native GPUI pipeline. */
-// @ts-nocheck
 
 import React, { useRef, useState } from "react"
 import { beforeEach, describe, expect, it } from "vitest"

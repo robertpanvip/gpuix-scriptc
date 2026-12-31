@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Scriptc-targeted TypeScript port of the React core packages, generated from
  * facebook/react official sources via @khanacademy/flow-to-ts (103 files) and

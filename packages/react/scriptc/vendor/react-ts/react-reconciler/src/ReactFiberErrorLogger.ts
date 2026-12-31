@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { CapturedValue } from "./ReactCapturedValue";
 import getComponentNameFromFiber from "react-reconciler/src/getComponentNameFromFiber";
@@ -49,7 +48,7 @@ export function logCaughtError(root: FiberRoot, boundary: Fiber, errorInfo: Capt
     const onCaughtError = root.onCaughtError;
     onCaughtError(error, {
       componentStack: errorInfo.stack,
-      errorBoundary: boundary.tag === ClassComponent ? boundary.stateNode : null
+      errorBoundary: ((boundary.tag === ClassComponent ? boundary.stateNode : null as ComponentType | null | undefined) as ComponentType | null | undefined)
     });
   } catch (e) {
     setTimeout(() => {

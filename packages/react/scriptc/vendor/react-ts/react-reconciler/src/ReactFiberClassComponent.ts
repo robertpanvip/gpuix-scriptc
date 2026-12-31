@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { Lanes } from "./ReactFiberLane";
 import type { UpdateQueue } from "./ReactFiberClassUpdateQueue";
@@ -43,81 +42,81 @@ function applyDerivedStateFromProps(workInProgress: Fiber, ctor: unknown, getDer
   const prevState = workInProgress.memoizedState;
   let partialState = getDerivedStateFromProps(nextProps, prevState);
   
-  const memoizedState = partialState === null || partialState === undefined ? prevState : assign({}, prevState, partialState);
+  const memoizedState = partialState === null || partialState === undefined ? prevState : assign({}, (prevState as object | null | undefined), partialState);
   workInProgress.memoizedState = memoizedState;
   if (workInProgress.lanes === NoLanes) {
-    const updateQueue: UpdateQueue<unknown> = workInProgress.updateQueue as unknown;
+    const updateQueue: UpdateQueue<unknown> = workInProgress.updateQueue as UpdateQueue<unknown>;
     updateQueue.baseState = memoizedState;
   }
 }
 const classComponentUpdater = {
-  enqueueSetState(inst: unknown, payload: unknown, callback) {
-    const fiber = getInstance(inst);
-    const lane = requestUpdateLane(fiber);
+  enqueueSetState(inst: unknown, payload: unknown, callback: unknown) {
+    const fiber = getInstance((inst as { _reactInternals?: unknown; }));
+    const lane = requestUpdateLane((fiber as Fiber));
     const update = createUpdate(lane);
     update.payload = payload;
     if (callback !== undefined && callback !== null) {
       
-      update.callback = callback;
+      update.callback = callback as () => unknown;
     }
-    const root = enqueueUpdate(fiber, update, lane);
+    const root = enqueueUpdate((fiber as Fiber), update, lane);
     if (root !== null) {
-      startUpdateTimerByLane(lane, "this.setState()", fiber);
-      scheduleUpdateOnFiber(root, fiber, lane);
-      entangleTransitions(root, fiber, lane);
+      startUpdateTimerByLane(lane, "this.setState()", (fiber as Fiber | null));
+      scheduleUpdateOnFiber(root, (fiber as Fiber), lane);
+      entangleTransitions(root, (fiber as Fiber), lane);
     }
     if (enableSchedulingProfiler) {
-      markStateUpdateScheduled(fiber, lane);
+      markStateUpdateScheduled((fiber as Fiber), lane);
     }
   },
   enqueueReplaceState(inst: unknown, payload: unknown, callback: null) {
-    const fiber = getInstance(inst);
-    const lane = requestUpdateLane(fiber);
+    const fiber = getInstance((inst as { _reactInternals?: unknown; }));
+    const lane = requestUpdateLane((fiber as Fiber));
     const update = createUpdate(lane);
     update.tag = ReplaceState;
     update.payload = payload;
     if (callback !== undefined && callback !== null) {
       
-      update.callback = callback;
+      update.callback = callback as () => unknown;
     }
-    const root = enqueueUpdate(fiber, update, lane);
+    const root = enqueueUpdate((fiber as Fiber), update, lane);
     if (root !== null) {
-      startUpdateTimerByLane(lane, "this.replaceState()", fiber);
-      scheduleUpdateOnFiber(root, fiber, lane);
-      entangleTransitions(root, fiber, lane);
+      startUpdateTimerByLane(lane, "this.replaceState()", (fiber as Fiber | null));
+      scheduleUpdateOnFiber(root, (fiber as Fiber), lane);
+      entangleTransitions(root, (fiber as Fiber), lane);
     }
     if (enableSchedulingProfiler) {
-      markStateUpdateScheduled(fiber, lane);
+      markStateUpdateScheduled((fiber as Fiber), lane);
     }
   },
-  enqueueForceUpdate(inst: unknown, callback) {
-    const fiber = getInstance(inst);
-    const lane = requestUpdateLane(fiber);
+  enqueueForceUpdate(inst: unknown, callback: unknown) {
+    const fiber = getInstance((inst as { _reactInternals?: unknown; }));
+    const lane = requestUpdateLane((fiber as Fiber));
     const update = createUpdate(lane);
     update.tag = ForceUpdate;
     if (callback !== undefined && callback !== null) {
       
-      update.callback = callback;
+      update.callback = callback as () => unknown;
     }
-    const root = enqueueUpdate(fiber, update, lane);
+    const root = enqueueUpdate((fiber as Fiber), update, lane);
     if (root !== null) {
-      startUpdateTimerByLane(lane, "this.forceUpdate()", fiber);
-      scheduleUpdateOnFiber(root, fiber, lane);
-      entangleTransitions(root, fiber, lane);
+      startUpdateTimerByLane(lane, "this.forceUpdate()", (fiber as Fiber | null));
+      scheduleUpdateOnFiber(root, (fiber as Fiber), lane);
+      entangleTransitions(root, (fiber as Fiber), lane);
     }
     if (enableSchedulingProfiler) {
-      markForceUpdateScheduled(fiber, lane);
+      markForceUpdateScheduled((fiber as Fiber), lane);
     }
   }
 };
 function checkShouldComponentUpdate(workInProgress: Fiber, ctor: unknown, oldProps: unknown, newProps: unknown, oldState: unknown, newState: unknown, nextContext: unknown) {
   const instance = workInProgress.stateNode;
-  if (typeof instance.shouldComponentUpdate === "function") {
-    let shouldUpdate = instance.shouldComponentUpdate(newProps, newState, nextContext);
+  if (typeof (instance as DynamicValue).shouldComponentUpdate === "function") {
+    let shouldUpdate = (instance as { shouldComponentUpdate: (...args: Array<unknown>) => unknown }).shouldComponentUpdate(newProps, newState, nextContext);
     
     return shouldUpdate;
   }
-  if (ctor.prototype && ctor.prototype.isPureReactComponent) {
+  if ((ctor as DynamicValue).prototype && (ctor as { prototype: { isPureReactComponent?: boolean } }).prototype.isPureReactComponent) {
     return !shallowEqual(oldProps, newProps) || !shallowEqual(oldState, newState);
   }
   return true;
@@ -130,22 +129,22 @@ function constructClassInstance(workInProgress: Fiber, ctor: unknown, props: unk
   let isLegacyContextConsumer = false;
   let unmaskedContext = emptyContextObject;
   let context = emptyContextObject;
-  const contextType = ctor.contextType;
+  const contextType = (ctor as Record<string | symbol, unknown>).contextType;
   
   if (typeof contextType === "object" && contextType !== null) {
-    context = readContext(contextType as unknown);
+    context = readContext(contextType as ReactContext<{}>);
   } else if (!disableLegacyContext) {
-    unmaskedContext = getUnmaskedContext(workInProgress, ctor, true);
-    const contextTypes = ctor.contextTypes;
+    unmaskedContext = getUnmaskedContext(workInProgress, (ctor as Function), true);
+    const contextTypes = (ctor as Record<string | symbol, unknown>).contextTypes;
     isLegacyContextConsumer = contextTypes !== null && contextTypes !== undefined;
     context = isLegacyContextConsumer ? getMaskedContext(workInProgress, unmaskedContext) : emptyContextObject;
   }
-  let instance = new ctor(props, context);
+  let instance = new (ctor as new (...args: Array<unknown>) => { state: unknown; updater: unknown })(props, context);
   
   const state = workInProgress.memoizedState = instance.state !== null && instance.state !== undefined ? instance.state : null;
   instance.updater = classComponentUpdater;
   workInProgress.stateNode = instance;
-  setInstance(instance, workInProgress);
+  setInstance(instance as { _reactInternals?: unknown }, workInProgress);
   
   
   if (isLegacyContextConsumer) {
@@ -154,61 +153,61 @@ function constructClassInstance(workInProgress: Fiber, ctor: unknown, props: unk
   return instance;
 }
 function callComponentWillMount(workInProgress: Fiber, instance: unknown) {
-  const oldState = instance.state;
-  if (typeof instance.componentWillMount === "function") {
-    instance.componentWillMount();
+  const oldState = (instance as DynamicValue).state;
+  if (typeof (instance as DynamicValue).componentWillMount === "function") {
+    (instance as { componentWillMount: () => unknown }).componentWillMount();
   }
-  if (typeof instance.UNSAFE_componentWillMount === "function") {
-    instance.UNSAFE_componentWillMount();
+  if (typeof (instance as DynamicValue).UNSAFE_componentWillMount === "function") {
+    (instance as { UNSAFE_componentWillMount: (...args: Array<unknown>) => unknown }).UNSAFE_componentWillMount();
   }
-  if (oldState !== instance.state) {
+  if (oldState !== (instance as { state: unknown }).state) {
     
-    classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
+    (classComponentUpdater as unknown as { enqueueReplaceState: (i: unknown, s: unknown, c: unknown) => void }).enqueueReplaceState(instance, (instance as { state: unknown }).state, null);
   }
 }
 function callComponentWillReceiveProps(workInProgress: Fiber, instance: unknown, newProps: unknown, nextContext: unknown) {
-  const oldState = instance.state;
-  if (typeof instance.componentWillReceiveProps === "function") {
-    instance.componentWillReceiveProps(newProps, nextContext);
+  const oldState = (instance as DynamicValue).state;
+  if (typeof (instance as DynamicValue).componentWillReceiveProps === "function") {
+    (instance as { componentWillReceiveProps: (...args: Array<unknown>) => unknown }).componentWillReceiveProps(newProps, nextContext);
   }
-  if (typeof instance.UNSAFE_componentWillReceiveProps === "function") {
-    instance.UNSAFE_componentWillReceiveProps(newProps, nextContext);
+  if (typeof (instance as DynamicValue).UNSAFE_componentWillReceiveProps === "function") {
+    (instance as { UNSAFE_componentWillReceiveProps: (...args: Array<unknown>) => unknown }).UNSAFE_componentWillReceiveProps(newProps, nextContext);
   }
-  if (instance.state !== oldState) {
+  if ((instance as { state: unknown }).state !== oldState) {
     
-    classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
+    (classComponentUpdater as unknown as { enqueueReplaceState: (i: unknown, s: unknown, c: unknown) => void }).enqueueReplaceState(instance, (instance as { state: unknown }).state, null);
   }
 }
 function mountClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): void {
   
   const instance = workInProgress.stateNode;
-  instance.props = newProps;
-  instance.state = workInProgress.memoizedState;
-  instance.refs = {};
+  (instance as Record<string | symbol, unknown>).props = newProps;
+  (instance as { state: unknown }).state = workInProgress.memoizedState;
+  (instance as Record<string | symbol, unknown>).refs = {};
   initializeUpdateQueue(workInProgress);
-  const contextType = ctor.contextType;
+  const contextType = (ctor as Record<string | symbol, unknown>).contextType;
   if (typeof contextType === "object" && contextType !== null) {
-    instance.context = readContext(contextType);
+    (instance as Record<string | symbol, unknown>).context = readContext((contextType as ReactContext<unknown>));
   } else if (disableLegacyContext) {
-    instance.context = emptyContextObject;
+    (instance as Record<string | symbol, unknown>).context = emptyContextObject;
   } else {
-    const unmaskedContext = getUnmaskedContext(workInProgress, ctor, true);
-    instance.context = getMaskedContext(workInProgress, unmaskedContext);
+    const unmaskedContext = getUnmaskedContext(workInProgress, (ctor as Function), true);
+    (instance as Record<string | symbol, unknown>).context = getMaskedContext(workInProgress, unmaskedContext);
   }
   
-  instance.state = workInProgress.memoizedState;
-  const getDerivedStateFromProps = ctor.getDerivedStateFromProps;
+  (instance as { state: unknown }).state = workInProgress.memoizedState;
+  const getDerivedStateFromProps = (ctor as Record<string | symbol, unknown>).getDerivedStateFromProps;
   if (typeof getDerivedStateFromProps === "function") {
-    applyDerivedStateFromProps(workInProgress, ctor, getDerivedStateFromProps, newProps);
-    instance.state = workInProgress.memoizedState;
+    applyDerivedStateFromProps(workInProgress, ctor, (getDerivedStateFromProps as (props: unknown, state: unknown) => unknown), newProps);
+    (instance as { state: unknown }).state = workInProgress.memoizedState;
   }
-  if (typeof ctor.getDerivedStateFromProps !== "function" && typeof instance.getSnapshotBeforeUpdate !== "function" && (typeof instance.UNSAFE_componentWillMount === "function" || typeof instance.componentWillMount === "function")) {
+  if (typeof (ctor as Record<string | symbol, unknown>).getDerivedStateFromProps !== "function" && typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate !== "function" && (typeof (instance as Record<string | symbol, unknown>).UNSAFE_componentWillMount === "function" || typeof (instance as Record<string | symbol, unknown>).componentWillMount === "function")) {
     callComponentWillMount(workInProgress, instance);
     processUpdateQueue(workInProgress, newProps, instance, renderLanes);
     suspendIfUpdateReadFromEntangledAsyncAction();
-    instance.state = workInProgress.memoizedState;
+    (instance as { state: unknown }).state = workInProgress.memoizedState;
   }
-  if (typeof instance.componentDidMount === "function") {
+  if (typeof (instance as Record<string | symbol, unknown>).componentDidMount === "function") {
     workInProgress.flags |= Update | LayoutStatic;
   }
   
@@ -216,106 +215,106 @@ function mountClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unkn
 function resumeMountClassInstance(workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): boolean {
   const instance = workInProgress.stateNode;
   const unresolvedOldProps = workInProgress.memoizedProps;
-  const oldProps = resolveClassComponentProps(ctor, unresolvedOldProps);
-  instance.props = oldProps;
-  const oldContext = instance.context;
-  const contextType = ctor.contextType;
+  const oldProps = resolveClassComponentProps(ctor, (unresolvedOldProps as Object));
+  (instance as Record<string | symbol, unknown>).props = oldProps;
+  const oldContext = (instance as Record<string | symbol, unknown>).context;
+  const contextType = (ctor as Record<string | symbol, unknown>).contextType;
   let nextContext = emptyContextObject;
   if (typeof contextType === "object" && contextType !== null) {
-    nextContext = readContext(contextType);
+    nextContext = readContext((contextType as ReactContext<{}>));
   } else if (!disableLegacyContext) {
-    const nextLegacyUnmaskedContext = getUnmaskedContext(workInProgress, ctor, true);
+    const nextLegacyUnmaskedContext = getUnmaskedContext(workInProgress, (ctor as Function), true);
     nextContext = getMaskedContext(workInProgress, nextLegacyUnmaskedContext);
   }
-  const getDerivedStateFromProps = ctor.getDerivedStateFromProps;
-  const hasNewLifecycles = typeof getDerivedStateFromProps === "function" || typeof instance.getSnapshotBeforeUpdate === "function";
+  const getDerivedStateFromProps = (ctor as Record<string | symbol, unknown>).getDerivedStateFromProps;
+  const hasNewLifecycles = typeof getDerivedStateFromProps === "function" || typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate === "function";
   const unresolvedNewProps = workInProgress.pendingProps;
   const didReceiveNewProps = unresolvedNewProps !== unresolvedOldProps;
-  if (!hasNewLifecycles && (typeof instance.UNSAFE_componentWillReceiveProps === "function" || typeof instance.componentWillReceiveProps === "function")) {
+  if (!hasNewLifecycles && (typeof (instance as Record<string | symbol, unknown>).UNSAFE_componentWillReceiveProps === "function" || typeof (instance as Record<string | symbol, unknown>).componentWillReceiveProps === "function")) {
     if (didReceiveNewProps || oldContext !== nextContext) {
       callComponentWillReceiveProps(workInProgress, instance, newProps, nextContext);
     }
   }
   resetHasForceUpdateBeforeProcessing();
   const oldState = workInProgress.memoizedState;
-  let newState = instance.state = oldState;
+  let newState = (instance as { state: unknown }).state = oldState;
   processUpdateQueue(workInProgress, newProps, instance, renderLanes);
   suspendIfUpdateReadFromEntangledAsyncAction();
   newState = workInProgress.memoizedState;
   if (!didReceiveNewProps && oldState === newState && !hasContextChanged() && !checkHasForceUpdateAfterProcessing()) {
-    if (typeof instance.componentDidMount === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidMount === "function") {
       workInProgress.flags |= Update | LayoutStatic;
     }
     
     return false;
   }
   if (typeof getDerivedStateFromProps === "function") {
-    applyDerivedStateFromProps(workInProgress, ctor, getDerivedStateFromProps, newProps);
+    applyDerivedStateFromProps(workInProgress, ctor, (getDerivedStateFromProps as (props: unknown, state: unknown) => unknown), newProps);
     newState = workInProgress.memoizedState;
   }
   const shouldUpdate = checkHasForceUpdateAfterProcessing() || checkShouldComponentUpdate(workInProgress, ctor, oldProps, newProps, oldState, newState, nextContext);
   if (shouldUpdate) {
-    if (!hasNewLifecycles && (typeof instance.UNSAFE_componentWillMount === "function" || typeof instance.componentWillMount === "function")) {
-      if (typeof instance.componentWillMount === "function") {
-        instance.componentWillMount();
+    if (!hasNewLifecycles && (typeof (instance as Record<string | symbol, unknown>).UNSAFE_componentWillMount === "function" || typeof (instance as Record<string | symbol, unknown>).componentWillMount === "function")) {
+      if (typeof (instance as DynamicValue).componentWillMount === "function") {
+        (instance as { componentWillMount: (...args: Array<unknown>) => unknown }).componentWillMount();
       }
-      if (typeof instance.UNSAFE_componentWillMount === "function") {
-        instance.UNSAFE_componentWillMount();
+      if (typeof (instance as DynamicValue).UNSAFE_componentWillMount === "function") {
+        (instance as { UNSAFE_componentWillMount: (...args: Array<unknown>) => unknown }).UNSAFE_componentWillMount();
       }
     }
-    if (typeof instance.componentDidMount === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidMount === "function") {
       workInProgress.flags |= Update | LayoutStatic;
     }
     
   } else {
-    if (typeof instance.componentDidMount === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidMount === "function") {
       workInProgress.flags |= Update | LayoutStatic;
     }
     
     workInProgress.memoizedProps = newProps;
     workInProgress.memoizedState = newState;
   }
-  instance.props = newProps;
-  instance.state = newState;
-  instance.context = nextContext;
-  return shouldUpdate;
+  (instance as Record<string | symbol, unknown>).props = newProps;
+  (instance as { state: unknown }).state = newState;
+  (instance as Record<string | symbol, unknown>).context = nextContext;
+  return (shouldUpdate as boolean);
 }
 function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: unknown, newProps: unknown, renderLanes: Lanes): boolean {
   const instance = workInProgress.stateNode;
   cloneUpdateQueue(current, workInProgress);
   const unresolvedOldProps = workInProgress.memoizedProps;
-  const oldProps = resolveClassComponentProps(ctor, unresolvedOldProps);
-  instance.props = oldProps;
+  const oldProps = resolveClassComponentProps(ctor, (unresolvedOldProps as Object));
+  (instance as Record<string | symbol, unknown>).props = oldProps;
   const unresolvedNewProps = workInProgress.pendingProps;
-  const oldContext = instance.context;
-  const contextType = ctor.contextType;
+  const oldContext = (instance as Record<string | symbol, unknown>).context;
+  const contextType = (ctor as Record<string | symbol, unknown>).contextType;
   let nextContext = emptyContextObject;
   if (typeof contextType === "object" && contextType !== null) {
-    nextContext = readContext(contextType);
+    nextContext = readContext((contextType as ReactContext<{}>));
   } else if (!disableLegacyContext) {
-    const nextUnmaskedContext = getUnmaskedContext(workInProgress, ctor, true);
+    const nextUnmaskedContext = getUnmaskedContext(workInProgress, (ctor as Function), true);
     nextContext = getMaskedContext(workInProgress, nextUnmaskedContext);
   }
-  const getDerivedStateFromProps = ctor.getDerivedStateFromProps;
-  const hasNewLifecycles = typeof getDerivedStateFromProps === "function" || typeof instance.getSnapshotBeforeUpdate === "function";
-  if (!hasNewLifecycles && (typeof instance.UNSAFE_componentWillReceiveProps === "function" || typeof instance.componentWillReceiveProps === "function")) {
+  const getDerivedStateFromProps = (ctor as Record<string | symbol, unknown>).getDerivedStateFromProps;
+  const hasNewLifecycles = typeof getDerivedStateFromProps === "function" || typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate === "function";
+  if (!hasNewLifecycles && (typeof (instance as Record<string | symbol, unknown>).UNSAFE_componentWillReceiveProps === "function" || typeof (instance as Record<string | symbol, unknown>).componentWillReceiveProps === "function")) {
     if (unresolvedOldProps !== unresolvedNewProps || oldContext !== nextContext) {
       callComponentWillReceiveProps(workInProgress, instance, newProps, nextContext);
     }
   }
   resetHasForceUpdateBeforeProcessing();
   const oldState = workInProgress.memoizedState;
-  let newState = instance.state = oldState;
+  let newState = (instance as { state: unknown }).state = oldState;
   processUpdateQueue(workInProgress, newProps, instance, renderLanes);
   suspendIfUpdateReadFromEntangledAsyncAction();
   newState = workInProgress.memoizedState;
   if (unresolvedOldProps === unresolvedNewProps && oldState === newState && !hasContextChanged() && !checkHasForceUpdateAfterProcessing() && !(current !== null && current.dependencies !== null && checkIfContextChanged(current.dependencies))) {
-    if (typeof instance.componentDidUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidUpdate === "function") {
       if (unresolvedOldProps !== current.memoizedProps || oldState !== current.memoizedState) {
         workInProgress.flags |= Update;
       }
     }
-    if (typeof instance.getSnapshotBeforeUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate === "function") {
       if (unresolvedOldProps !== current.memoizedProps || oldState !== current.memoizedState) {
         workInProgress.flags |= Snapshot;
       }
@@ -323,32 +322,32 @@ function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: unknow
     return false;
   }
   if (typeof getDerivedStateFromProps === "function") {
-    applyDerivedStateFromProps(workInProgress, ctor, getDerivedStateFromProps, newProps);
+    applyDerivedStateFromProps(workInProgress, ctor, (getDerivedStateFromProps as (props: unknown, state: unknown) => unknown), newProps);
     newState = workInProgress.memoizedState;
   }
   const shouldUpdate = checkHasForceUpdateAfterProcessing() || checkShouldComponentUpdate(workInProgress, ctor, oldProps, newProps, oldState, newState, nextContext) || current !== null && current.dependencies !== null && checkIfContextChanged(current.dependencies);
   if (shouldUpdate) {
-    if (!hasNewLifecycles && (typeof instance.UNSAFE_componentWillUpdate === "function" || typeof instance.componentWillUpdate === "function")) {
-      if (typeof instance.componentWillUpdate === "function") {
-        instance.componentWillUpdate(newProps, newState, nextContext);
+    if (!hasNewLifecycles && (typeof (instance as Record<string | symbol, unknown>).UNSAFE_componentWillUpdate === "function" || typeof (instance as Record<string | symbol, unknown>).componentWillUpdate === "function")) {
+      if (typeof (instance as DynamicValue).componentWillUpdate === "function") {
+        (instance as { componentWillUpdate: (...args: Array<unknown>) => unknown }).componentWillUpdate(newProps, newState, nextContext);
       }
-      if (typeof instance.UNSAFE_componentWillUpdate === "function") {
-        instance.UNSAFE_componentWillUpdate(newProps, newState, nextContext);
+      if (typeof (instance as DynamicValue).UNSAFE_componentWillUpdate === "function") {
+        (instance as { UNSAFE_componentWillUpdate: (...args: Array<unknown>) => unknown }).UNSAFE_componentWillUpdate(newProps, newState, nextContext);
       }
     }
-    if (typeof instance.componentDidUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidUpdate === "function") {
       workInProgress.flags |= Update;
     }
-    if (typeof instance.getSnapshotBeforeUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate === "function") {
       workInProgress.flags |= Snapshot;
     }
   } else {
-    if (typeof instance.componentDidUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).componentDidUpdate === "function") {
       if (unresolvedOldProps !== current.memoizedProps || oldState !== current.memoizedState) {
         workInProgress.flags |= Update;
       }
     }
-    if (typeof instance.getSnapshotBeforeUpdate === "function") {
+    if (typeof (instance as Record<string | symbol, unknown>).getSnapshotBeforeUpdate === "function") {
       if (unresolvedOldProps !== current.memoizedProps || oldState !== current.memoizedState) {
         workInProgress.flags |= Snapshot;
       }
@@ -356,29 +355,29 @@ function updateClassInstance(current: Fiber, workInProgress: Fiber, ctor: unknow
     workInProgress.memoizedProps = newProps;
     workInProgress.memoizedState = newState;
   }
-  instance.props = newProps;
-  instance.state = newState;
-  instance.context = nextContext;
-  return shouldUpdate;
+  (instance as Record<string | symbol, unknown>).props = newProps;
+  (instance as { state: unknown }).state = newState;
+  (instance as Record<string | symbol, unknown>).context = nextContext;
+  return (shouldUpdate as boolean);
 }
 export function resolveClassComponentProps(Component: unknown, baseProps: Object): Object {
   let newProps = baseProps;
   if ("ref" in baseProps) {
-    newProps = {} as unknown;
+    newProps = {} as Object;
     for (const propName in baseProps) {
       if (propName !== "ref") {
-        newProps[propName] = baseProps[propName];
+        (newProps as Record<string | symbol, unknown>)[propName] = (baseProps as Record<string | symbol, unknown>)[propName];
       }
     }
   }
-  const defaultProps = Component.defaultProps;
+  const defaultProps = (Component as Record<string | symbol, unknown>).defaultProps;
   if (defaultProps) {
     if (newProps === baseProps) {
       newProps = assign({}, newProps);
     }
     for (const propName in defaultProps) {
-      if (newProps[propName] === undefined) {
-        newProps[propName] = defaultProps[propName];
+      if ((newProps as Record<string | symbol, unknown>)[propName] === undefined) {
+        (newProps as Record<string | symbol, unknown>)[propName] = (defaultProps as Record<string | symbol, unknown>)[propName];
       }
     }
   }

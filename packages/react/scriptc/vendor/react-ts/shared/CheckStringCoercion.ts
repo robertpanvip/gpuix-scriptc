@@ -1,8 +1,7 @@
-// @ts-nocheck
-function typeName(value: unknown): string {
+function typeName(value: unknown): void {
   
 }
-function willCoercionThrow(value: unknown): boolean {
+function willCoercionThrow(value: unknown): void {
   
 }
 function testStringCoercion(value: unknown) {

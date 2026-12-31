@@ -1,7 +1,6 @@
-// @ts-nocheck
 const reportGlobalError: (error: unknown) => void = typeof reportError === "function" ? reportError : error => {
   if (typeof window === "object" && typeof window.ErrorEvent === "function") {
-    const message = typeof error === "object" && error !== null && typeof error.message === "string" ? String(error.message) : String(error);
+    const message = typeof error === "object" && error !== null && typeof (error as Record<string | symbol, unknown>).message === "string" ? String((error as Record<string | symbol, unknown>).message) : String(error);
     const event = new window.ErrorEvent("error", {
       bubbles: true,
       cancelable: true,

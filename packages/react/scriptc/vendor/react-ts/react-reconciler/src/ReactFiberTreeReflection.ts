@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { Container, Instance, TextInstance, ActivityInstance, SuspenseInstance } from "./ReactFiberConfig";
 import type { ActivityState } from "./ReactFiberActivityComponent";
@@ -14,7 +13,7 @@ export function getNearestMountedFiber(fiber: Fiber): null | Fiber {
     if ((node.flags & (Placement | Hydrating)) !== NoFlags) {
       nearestMounted = node.return;
     }
-    nextNode = node.return;
+    nextNode = (node.return as Fiber);
   }
   while (node.return) {
     node = node.return;
@@ -26,11 +25,11 @@ export function getNearestMountedFiber(fiber: Fiber): null | Fiber {
 }
 export function getSuspenseInstanceFromFiber(fiber: Fiber): null | SuspenseInstance {
   if (fiber.tag === SuspenseComponent) {
-    let suspenseState: SuspenseState | null = fiber.memoizedState;
+    let suspenseState: SuspenseState | null = (fiber.memoizedState as SuspenseState | null);
     if (suspenseState === null) {
       const current = fiber.alternate;
       if (current !== null) {
-        suspenseState = current.memoizedState;
+        suspenseState = (current.memoizedState as SuspenseState | null);
       }
     }
     if (suspenseState !== null) {
@@ -41,11 +40,11 @@ export function getSuspenseInstanceFromFiber(fiber: Fiber): null | SuspenseInsta
 }
 export function getActivityInstanceFromFiber(fiber: Fiber): null | ActivityInstance {
   if (fiber.tag === ActivityComponent) {
-    let activityState: ActivityState | null = fiber.memoizedState;
+    let activityState: ActivityState | null = (fiber.memoizedState as ActivityState | null);
     if (activityState === null) {
       const current = fiber.alternate;
       if (current !== null) {
-        activityState = current.memoizedState;
+        activityState = (current.memoizedState as ActivityState | null);
       }
     }
     if (activityState !== null) {
@@ -55,7 +54,7 @@ export function getActivityInstanceFromFiber(fiber: Fiber): null | ActivityInsta
   return null;
 }
 export function getContainerFromFiber(fiber: Fiber): null | Container {
-  return fiber.tag === HostRoot ? fiber.stateNode.containerInfo as Container : null;
+  return fiber.tag === HostRoot ? (fiber.stateNode as { containerInfo: Container }).containerInfo as Container : null;
 }
 function assertIsMounted(fiber: Fiber) {
   if (getNearestMountedFiber(fiber) !== fiber) {
@@ -155,7 +154,7 @@ export function findCurrentFiberUsingSlowPath(fiber: Fiber): Fiber | null {
   if (a.tag !== HostRoot) {
     throw new Error("Unable to find node on an unmounted component.");
   }
-  if (a.stateNode.current === a) {
+  if ((a.stateNode as { current: unknown }).current === a) {
     return fiber;
   }
   return alternate;
@@ -202,7 +201,7 @@ function findCurrentHostFiberWithNoPortalsImpl(node: Fiber): Fiber | null {
 }
 export function isFiberSuspenseAndTimedOut(fiber: Fiber): boolean {
   const memoizedState = fiber.memoizedState;
-  return fiber.tag === SuspenseComponent && memoizedState !== null && memoizedState.dehydrated === null;
+  return fiber.tag === SuspenseComponent && memoizedState !== null && (memoizedState! as Record<string | symbol, unknown>).dehydrated === null;
 }
 export function doesFiberContain(parentFiber: Fiber, childFiber: Fiber): boolean {
   let node: null | Fiber = childFiber;
@@ -221,10 +220,10 @@ export function traverseFragmentInstancesAndTextInstances<A, B, C>(fragmentFiber
 export function traverseFragmentInstancesAndTextInstancesDeeply<A, B, C>(fragmentFiber: Fiber, fn: (arg0: Fiber, arg1: A, arg2: B, arg3: C) => boolean, a: A, b: B, c: C): void {
   traverseVisibleInstancesAndTextInstances(fragmentFiber.child, true, fn, a, b, c);
 }
-function traverseVisibleInstancesAndTextInstances<A, B, C>(child: Fiber | null, searchWithinHosts: boolean, fn: (arg0: Fiber, arg1: A, arg2: B, arg3: C) => boolean, a: A, b: B, c: C): boolean {
+function traverseVisibleInstancesAndTextInstances<A, B, C>(child: Fiber | null, searchWithinHosts: boolean, fn: (arg0: Fiber, arg1: A, arg2: B, arg3: C) => boolean, a?: A, b?: B, c?: C): boolean {
   while (child !== null) {
     const isHostNode = child.tag === HostComponent || child.tag === HostSingleton || child.tag === HostText;
-    if (isHostNode && fn(child, a, b, c)) {
+    if (isHostNode && fn(child, a as A, b as B, c as C)) {
       return true;
     } else if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else {
       if ((searchWithinHosts || child.tag !== HostComponent && child.tag !== HostSingleton) && traverseVisibleInstancesAndTextInstances(child.child, searchWithinHosts, fn, a, b, c)) {
@@ -249,7 +248,7 @@ export function getFragmentRootContainerInfo(fiber: Fiber): null | Container {
   let parent = fiber.return;
   while (parent !== null) {
     if (parent.tag === HostRoot) {
-      return parent.stateNode.containerInfo as Container;
+      return (parent.stateNode as { containerInfo: Container }).containerInfo as Container;
     }
     parent = parent.return;
   }
@@ -273,7 +272,7 @@ export function getFragmentPortalContainerInfo(fiber: Fiber): null | Container {
   let parent = fiber.return;
   while (parent !== null) {
     if (parent.tag === HostPortal) {
-      return parent.stateNode.containerInfo as Container;
+      return (parent.stateNode as { containerInfo: Container }).containerInfo as Container;
     }
     if (parent.tag === HostRoot || parent.tag === HostComponent || parent.tag === HostSingleton) {
       break;
@@ -323,9 +322,9 @@ export function getInstanceFromHostFiber<I extends Instance | TextInstance | Con
     case HostComponent:
     case HostSingleton:
     case HostText:
-      return fiber.stateNode;
+      return (fiber.stateNode as I);
     case HostRoot:
-      return fiber.stateNode.containerInfo;
+      return (fiber.stateNode as { containerInfo: Container }).containerInfo as I;
     default:
       throw new Error("Expected to find a host node. This is a bug in React.");
   }
@@ -336,13 +335,13 @@ function pushSearchTarget(target: null | Fiber): void {
   searchTarget = target;
 }
 function popSearchTarget(): null | Fiber {
-  return searchTarget;
+  return (searchTarget as Fiber | null);
 }
 function pushSearchBoundary(value: null | Fiber): void {
   searchBoundary = value;
 }
 function popSearchBoundary(): null | Fiber {
-  return searchBoundary;
+  return (searchBoundary as Fiber | null);
 }
 export function getNextSiblingInstanceOrTextInstanceFiber(fiber: Fiber): null | Fiber {
   traverseVisibleInstancesAndTextInstances(fiber.sibling, false, findNextSibling);

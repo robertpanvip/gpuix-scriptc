@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { enableViewTransition } from "shared/ReactFeatureFlags";
 import type { Fiber } from "./ReactInternalTypes";
 import type { ReactComponentInfo } from "shared/ReactTypes";
@@ -10,7 +9,7 @@ function describeFiber(fiber: Fiber, childFiber: null | Fiber): string {
     case HostHoistable:
     case HostSingleton:
     case HostComponent:
-      return describeBuiltInComponentFrame(fiber.type);
+      return describeBuiltInComponentFrame((fiber.type as string));
     case LazyComponent:
       return describeBuiltInComponentFrame("Lazy");
     case SuspenseComponent:
@@ -22,11 +21,11 @@ function describeFiber(fiber: Fiber, childFiber: null | Fiber): string {
       return describeBuiltInComponentFrame("SuspenseList");
     case FunctionComponent:
     case SimpleMemoComponent:
-      return describeFunctionComponentFrame(fiber.type);
+      return describeFunctionComponentFrame((fiber.type as Function));
     case ForwardRef:
-      return describeFunctionComponentFrame(fiber.type.render);
+      return describeFunctionComponentFrame((fiber.type as { render: Function }).render);
     case ClassComponent:
-      return describeClassComponentFrame(fiber.type);
+      return describeClassComponentFrame((fiber.type as Function));
     case ActivityComponent:
       return describeBuiltInComponentFrame("Activity");
     case ViewTransitionComponent:
@@ -46,16 +45,16 @@ export function getStackByFiberInDevAndProd(workInProgress: Fiber): string {
       info += describeFiber(node, previous);
       
       previous = node;
-      node = node.return;
+      node = (node.return as Fiber);
     } while (node);
     return info;
   } catch (x) {
-    return "\nError generating stack: " + x.message + "\n" + x.stack;
+    return "\nError generating stack: " + (x as Record<string | symbol, unknown>).message + "\n" + (x as Record<string | symbol, unknown>).stack;
   }
 }
 function describeFunctionComponentFrameWithoutLineNumber(fn: Function): string {
-  const name = fn ? fn.displayName || fn.name : "";
-  return name ? describeBuiltInComponentFrame(name) : "";
+  const name = fn ? (fn as unknown as Record<string | symbol, unknown>).displayName || fn.name : "";
+  return name ? describeBuiltInComponentFrame((name as string)) : "";
 }
 export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
   {
@@ -64,13 +63,13 @@ export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
   try {
     let info = "";
     if (workInProgress.tag === HostText) {
-      workInProgress = workInProgress.return as unknown;
+      workInProgress = workInProgress.return as Fiber;
     }
     switch (workInProgress.tag) {
       case HostHoistable:
       case HostSingleton:
       case HostComponent:
-        info += describeBuiltInComponentFrame(workInProgress.type);
+        info += describeBuiltInComponentFrame((workInProgress.type as string));
         break;
       case SuspenseComponent:
         info += describeBuiltInComponentFrame("Suspense");
@@ -90,30 +89,30 @@ export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
       case SimpleMemoComponent:
       case ClassComponent:
         if (!workInProgress._debugOwner && info === "") {
-          info += describeFunctionComponentFrameWithoutLineNumber(workInProgress.type);
+          info += describeFunctionComponentFrameWithoutLineNumber((workInProgress.type as Function));
         }
         break;
       case ForwardRef:
         if (!workInProgress._debugOwner && info === "") {
-          info += describeFunctionComponentFrameWithoutLineNumber(workInProgress.type.render);
+          info += describeFunctionComponentFrameWithoutLineNumber((workInProgress.type as { render: Function }).render);
         }
         break;
     }
     let owner: unknown = workInProgress;
     while (owner) {
-      const ownerProps: Record<string, unknown> = owner;
+      const ownerProps: Record<string, unknown> = (owner as Record<string, unknown>);
       if (typeof ownerProps.tag === "number") {
-        const fiber: Fiber = owner as unknown;
+        const fiber: Fiber = owner as Fiber;
         owner = fiber._debugOwner;
         const debugStack = fiber._debugStack;
         if (owner && debugStack) {
-          const formattedStack = formatOwnerStack(debugStack);
+          const formattedStack = formatOwnerStack((debugStack as Error));
           if (formattedStack !== "") {
             info += "\n" + formattedStack;
           }
         }
       } else if (ownerProps.debugStack != null) {
-        const ownerStack: Error = ownerProps.debugStack;
+        const ownerStack: Error = (ownerProps.debugStack as Error);
         owner = ownerProps.owner;
         if (owner && ownerStack) {
           info += "\n" + formatOwnerStack(ownerStack);
@@ -124,6 +123,6 @@ export function getOwnerStackByFiberInDev(workInProgress: Fiber): string {
     }
     return info;
   } catch (x) {
-    return "\nError generating stack: " + x.message + "\n" + x.stack;
+    return "\nError generating stack: " + (x as Record<string | symbol, unknown>).message + "\n" + (x as Record<string | symbol, unknown>).stack;
   }
 }

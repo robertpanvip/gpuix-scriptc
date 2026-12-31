@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { PriorityLevel } from "../SchedulerPriorities";
 import { enableProfiling, frameYieldMs, userBlockingPriorityTimeout, lowPriorityTimeout, normalPriorityTimeout, enableRequestPaint, enableAlwaysYieldScheduler } from "../SchedulerFeatureFlags";
 import { push, pop, peek } from "../SchedulerMinHeap";
@@ -205,15 +204,15 @@ function unstable_next<T>(eventHandler: () => T): T {
 }
 function unstable_wrapCallback<T extends () => unknown>(callback: T): T {
   var parentPriorityLevel = currentPriorityLevel;
-  return function () {
+  return (function (this: unknown) {
     var previousPriorityLevel = currentPriorityLevel;
     currentPriorityLevel = parentPriorityLevel;
     try {
-      return callback.apply(this, arguments);
+      return callback.apply(this, (arguments as unknown as []));
     } finally {
       currentPriorityLevel = previousPriorityLevel;
     }
-  };
+  } as T);
 }
 function unstable_scheduleCallback(priorityLevel: PriorityLevel, callback: Callback, options?: {
   delay: number;
@@ -300,7 +299,7 @@ function unstable_getCurrentPriorityLevel(): PriorityLevel {
   return currentPriorityLevel;
 }
 let isMessageLoopRunning = false;
-let taskTimeoutID: TimeoutID = -1 as unknown;
+let taskTimeoutID: number = -1;
 let frameInterval: number = frameYieldMs;
 let startTime = -1;
 function shouldYieldToHost(): boolean {
@@ -348,7 +347,7 @@ const performWorkUntilDeadline = () => {
     }
   }
 };
-let schedulePerformWorkUntilDeadline;
+let schedulePerformWorkUntilDeadline: () => void;
 if (typeof localSetImmediate === "function") {
   schedulePerformWorkUntilDeadline = () => {
     localSetImmediate(performWorkUntilDeadline);
@@ -371,7 +370,7 @@ function requestHostTimeout(callback: (currentTime: number) => void, ms: number)
 }
 function cancelHostTimeout() {
   localClearTimeout(taskTimeoutID);
-  taskTimeoutID = -1 as unknown as TimeoutID;
+  taskTimeoutID = -1;
 }
 export { ImmediatePriority as unstable_ImmediatePriority, UserBlockingPriority as unstable_UserBlockingPriority, NormalPriority as unstable_NormalPriority, IdlePriority as unstable_IdlePriority, LowPriority as unstable_LowPriority, unstable_runWithPriority, unstable_next, unstable_scheduleCallback, unstable_cancelCallback, unstable_wrapCallback, unstable_getCurrentPriorityLevel, shouldYieldToHost as unstable_shouldYield, requestPaint as unstable_requestPaint, getCurrentTime as unstable_now, forceFrameRate as unstable_forceFrameRate };
 export const unstable_Profiling: {

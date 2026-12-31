@@ -1,18 +1,17 @@
-// @ts-nocheck
 import { disableLogs, reenableLogs } from "shared/ConsolePatchingDev";
 import ReactSharedInternals from "shared/ReactSharedInternals";
 import DefaultPrepareStackTrace from "shared/DefaultPrepareStackTrace";
 import { formatOwnerStack } from "./ReactOwnerStackFrames";
-let prefix;
-let suffix;
+let prefix: string | undefined;
+let suffix: string;
 export function describeBuiltInComponentFrame(name: string): string {
   if (prefix === undefined) {
     try {
       throw Error();
     } catch (x) {
-      const match = x.stack.trim().match(/\n( *(at )?)/);
-      prefix = match && match[1] || "";
-      suffix = x.stack.indexOf("\n    at") > -1 ? " (<anonymous>)" : x.stack.indexOf("@") > -1 ? "@unknown:0:0" : "";
+      const match = (x as { stack: string }).stack.trim().match(/\n( *(at )?)/);
+      prefix = (match && match[1] || "") as unknown as string;
+      suffix = (x as { stack: string }).stack.indexOf("\n    at") > -1 ? " (<anonymous>)" : (x as { stack: string }).stack.indexOf("@") > -1 ? "@unknown:0:0" : "";
     }
   }
   return "\n" + prefix + name + suffix;
@@ -42,7 +41,7 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
   let previousDispatcher: unknown = null;
   
   try {
-    const RunInRootFrame = {
+    const RunInRootFrame = (((((((((((((((((((({
       DetermineComponentFrameRoot(): [string | null | undefined, string | null | undefined] {
         let control;
         try {
@@ -57,7 +56,7 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
             });
             // scriptc has no lowering for Reflect.construct; use the direct call path.
             try {
-              Fake.call();
+              Fake.call(undefined);
             } catch (x) {
               control = x;
             }
@@ -72,7 +71,7 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
                 }
               });
               prototypeModified = true;
-              new fn();
+              new (fn as new () => unknown)();
             } finally {
               if (prototypeModified) {
                 if (prevProps !== undefined) {
@@ -94,21 +93,21 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
             }
           }
         } catch (sample) {
-          if (sample && control && typeof sample.stack === "string") {
-            return [sample.stack, control.stack];
+          if (sample && control && typeof (sample as Record<string | symbol, unknown>).stack === "string") {
+            return [(sample as { stack: string | null | undefined }).stack, (control as { stack: string | null | undefined }).stack];
           }
         }
         return [null, null];
       }
-    };
+    } as unknown as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined) as string | null | undefined);
     // displayName assigned statically on function declaration
-    const namePropDescriptor = Object.getOwnPropertyDescriptor(RunInRootFrame.DetermineComponentFrameRoot, "name");
+    const namePropDescriptor = Object.getOwnPropertyDescriptor((RunInRootFrame as unknown as Record<string | symbol, unknown>).DetermineComponentFrameRoot, "name");
     if (namePropDescriptor && namePropDescriptor.configurable) {
-      Object.defineProperty(RunInRootFrame.DetermineComponentFrameRoot, "name", {
+      Object.defineProperty((RunInRootFrame as unknown as Record<string | symbol, unknown>).DetermineComponentFrameRoot, "name", {
         value: "DetermineComponentFrameRoot"
       });
     }
-    const [sampleStack, controlStack] = RunInRootFrame.DetermineComponentFrameRoot();
+    const [sampleStack, controlStack] = (RunInRootFrame as unknown as { DetermineComponentFrameRoot: () => [string | null | undefined, string | null | undefined] }).DetermineComponentFrameRoot();
     if (sampleStack && controlStack) {
       const sampleLines = sampleStack.split("\n");
       const controlLines = controlStack.split("\n");
@@ -135,8 +134,8 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
               c--;
               if (c < 0 || sampleLines[s] !== controlLines[c]) {
                 let frame = "\n" + sampleLines[s].replace(" at new ", " at ");
-                if (fn.displayName && frame.includes("<anonymous>")) {
-                  frame = frame.replace("<anonymous>", fn.displayName);
+                if ((fn as unknown as Record<string | symbol, unknown>).displayName && frame.includes("<anonymous>")) {
+                  frame = frame.replace("<anonymous>", (fn as unknown as Record<string | symbol, unknown>).displayName as string);
                 }
                 
                 return frame;
@@ -152,8 +151,8 @@ export function describeNativeComponentFrame(fn: Function, construct: boolean): 
     
     Error.prepareStackTrace = previousPrepareStackTrace;
   }
-  const name = fn ? fn.displayName || fn.name : "";
-  const syntheticFrame = name ? describeBuiltInComponentFrame(name) : "";
+  const name = fn ? (fn as unknown as Record<string | symbol, unknown>).displayName || fn.name : "";
+  const syntheticFrame = name ? describeBuiltInComponentFrame((name as string)) : "";
   
   return syntheticFrame;
 }

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import { runWithFiberInDEV } from "./ReactCurrentFiber";
 import getComponentNameFromFiber from "react-reconciler/src/getComponentNameFromFiber";

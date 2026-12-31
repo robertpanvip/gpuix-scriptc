@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { TransitionTracingCallbacks, Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Transition } from "react/src/ReactStartTransition";
 import type { OffscreenInstance } from "./ReactFiberOffscreenComponent";
@@ -83,7 +82,7 @@ export function processTransitionCallbacks(pendingTransitions: PendingTransition
           aborts
         }, markerName) => {
           transitions.forEach(transition => {
-            const filteredAborts = [];
+            const filteredAborts: Array<unknown> = [];
             aborts.forEach(abort => {
               switch (abort.reason) {
                 case "marker":
@@ -112,7 +111,7 @@ export function processTransitionCallbacks(pendingTransitions: PendingTransition
             });
             if (filteredAborts.length > 0) {
               if (transition.name != null) {
-                onMarkerIncomplete(transition.name, markerName, transition.startTime, filteredAborts);
+                onMarkerIncomplete(transition.name, markerName, transition.startTime, filteredAborts as Array<{ type: string; name?: string | null | undefined; endTime: number }>);
               }
             }
           });
@@ -143,7 +142,7 @@ const markerInstanceStack: StackCursor<Array<TracingMarkerInstance> | null> = cr
 export function pushRootMarkerInstance(workInProgress: Fiber): void {
   if (enableTransitionTracing) {
     const transitions = getWorkInProgressTransitions();
-    const root: FiberRoot = workInProgress.stateNode;
+    const root: FiberRoot = (workInProgress.stateNode as FiberRoot);
     if (transitions !== null) {
       transitions.forEach(transition => {
         if (!root.incompleteTransitions.has(transition)) {
@@ -158,7 +157,7 @@ export function pushRootMarkerInstance(workInProgress: Fiber): void {
         }
       });
     }
-    const markerInstances = [];
+    const markerInstances: Array<TracingMarkerInstance> = [];
     root.incompleteTransitions.forEach(markerInstance => {
       markerInstances.push(markerInstance);
     });

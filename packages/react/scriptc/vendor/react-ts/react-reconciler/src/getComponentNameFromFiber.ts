@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactContext, ReactConsumerType } from "shared/ReactTypes";
 import type { Fiber } from "./ReactInternalTypes";
 import { enableLegacyHidden, enableViewTransition } from "shared/ReactFeatureFlags";
@@ -7,8 +6,8 @@ import getComponentNameFromType from "shared/getComponentNameFromType";
 import { REACT_STRICT_MODE_TYPE } from "shared/ReactSymbols";
 import type { ReactComponentInfo } from "../../shared/ReactTypes";
 function getWrappedName(outerType: unknown, innerType: unknown, wrapperName: string): string {
-  const functionName = innerType.displayName || innerType.name || "";
-  return (outerType as unknown).displayName || (functionName !== "" ? `${wrapperName}(${functionName})` : wrapperName);
+  const functionName = (innerType as { displayName: string; name: string }).displayName || (innerType as { displayName: string; name: string }).name || "";
+  return (((outerType as { displayName: unknown }).displayName || (functionName !== "" ? `${wrapperName}(${functionName})` : wrapperName) as string) as string);
 }
 function getContextName(type: ReactContext<unknown>) {
   return type.displayName || "Context";
@@ -33,21 +32,21 @@ export default function getComponentNameFromFiber(fiber: Fiber): string | null {
     case ActivityComponent:
       return "Activity";
     case ContextConsumer:
-      const consumer: ReactConsumerType<unknown> = type as unknown;
+      const consumer: ReactConsumerType<unknown> = type as ReactConsumerType<unknown>;
       return getContextName(consumer._context) + ".Consumer";
     case ContextProvider:
-      const context: ReactContext<unknown> = type as unknown;
+      const context: ReactContext<unknown> = type as ReactContext<unknown>;
       return getContextName(context);
     case DehydratedFragment:
       return "DehydratedFragment";
     case ForwardRef:
-      return getWrappedName(type, type.render, "ForwardRef");
+      return getWrappedName(type, (type as Record<string | symbol, unknown>).render, "ForwardRef");
     case Fragment:
       return "Fragment";
     case HostHoistable:
     case HostSingleton:
     case HostComponent:
-      return type;
+      return (type as string | null);
     case HostPortal:
       return "Portal";
     case HostRoot:
@@ -86,7 +85,7 @@ export default function getComponentNameFromFiber(fiber: Fiber): string | null {
     case MemoComponent:
     case SimpleMemoComponent:
       if (typeof type === "function") {
-        return (type as unknown).displayName || type.name || null;
+        return (((type as unknown as { displayName: unknown }).displayName || type.name || null as string | null) as string | null);
       }
       if (typeof type === "string") {
         return type;

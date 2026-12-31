@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { ReactScopeInstance, ReactContext, ReactScopeQuery } from "shared/ReactTypes";
 import { getPublicInstance, getInstanceFromNode, getInstanceFromScope } from "./ReactFiberConfig";
@@ -17,8 +16,8 @@ function collectScopedNodes(node: Fiber, fn: ReactScopeQuery, scopedNodes: Array
         memoizedProps,
         stateNode
       } = node;
-      const instance = getPublicInstance(stateNode);
-      if (instance !== null && fn(type, memoizedProps || emptyObject, instance) === true) {
+      const instance = getPublicInstance((stateNode as HostNode));
+      if (instance !== null && fn((type as string), ((memoizedProps || emptyObject as { [key: string]: unknown; }) as { [key: string]: unknown; }), instance) === true) {
         scopedNodes.push(instance);
       }
     }
@@ -39,9 +38,9 @@ function collectFirstScopedNode(node: Fiber, fn: ReactScopeQuery): null | Object
         memoizedProps,
         stateNode
       } = node;
-      const instance = getPublicInstance(stateNode);
-      if (instance !== null && fn(type, memoizedProps, instance) === true) {
-        return instance;
+      const instance = getPublicInstance((stateNode as HostNode));
+      if (instance !== null && fn((type as string), (memoizedProps as { [key: string]: unknown; }), instance) === true) {
+        return (instance as Object | null);
       }
     }
     let child = node.child;
@@ -74,8 +73,8 @@ function collectFirstScopedNodeFromChildren(startingChild: Fiber, fn: ReactScope
 }
 function collectNearestContextValues<T>(node: Fiber, context: ReactContext<T>, childContextValues: Array<T>): void {
   if (node.tag === ContextProvider && node.type === context) {
-    const contextValue = node.memoizedProps.value;
-    childContextValues.push(contextValue);
+    const contextValue = (node.memoizedProps as { value: unknown }).value;
+    childContextValues.push(contextValue as T);
   } else {
     let child = node.child;
     if (isFiberSuspenseAndTimedOut(node)) {
@@ -102,31 +101,31 @@ function doQueryAllNodes(scopeInstance: ReactScopeInstance, fn: ReactScopeQuery)
   if (currentFiber === null) {
     return null;
   }
-  const child = currentFiber.child;
+  const child = (currentFiber! as Record<string | symbol, unknown>).child;
   const scopedNodes: Array<unknown> = [];
   if (child !== null) {
-    collectScopedNodesFromChildren(child, fn, scopedNodes);
+    collectScopedNodesFromChildren((child as Fiber), fn, scopedNodes);
   }
-  return scopedNodes.length === 0 ? null : scopedNodes;
+  return (scopedNodes.length === 0 ? null : scopedNodes as Object[]);
 }
 function doQueryFirstNode(scopeInstance: ReactScopeInstance, fn: ReactScopeQuery): null | Object {
   const currentFiber = getInstanceFromScope(scopeInstance);
   if (currentFiber === null) {
     return null;
   }
-  const child = currentFiber.child;
+  const child = (currentFiber! as Record<string | symbol, unknown>).child;
   if (child !== null) {
-    return collectFirstScopedNodeFromChildren(child, fn);
+    return collectFirstScopedNodeFromChildren((child as Fiber), fn);
   }
   return null;
 }
 function scopeContainsNode(scopeInstance: ReactScopeInstance, node: Object): boolean {
   let fiber = getInstanceFromNode(node);
   while (fiber !== null) {
-    if (fiber.tag === ScopeComponent && fiber.stateNode === scopeInstance) {
+    if ((fiber! as Record<string | symbol, unknown>).tag === ScopeComponent && (fiber! as Record<string | symbol, unknown>).stateNode === scopeInstance) {
       return true;
     }
-    fiber = fiber.return;
+    fiber = (fiber! as Record<string | symbol, unknown>).return;
   }
   return false;
 }
@@ -135,15 +134,15 @@ function getChildContextValues<T>(scopeInstance: ReactScopeInstance, context: Re
   if (currentFiber === null) {
     return [];
   }
-  const child = currentFiber.child;
+  const child = (currentFiber! as Record<string | symbol, unknown>).child;
   const childContextValues: Array<T> = [];
   if (child !== null) {
-    collectNearestChildContextValues(child, context, childContextValues);
+    collectNearestChildContextValues((child as Fiber | null), context, childContextValues);
   }
   return childContextValues;
 }
 export function createScopeInstance(): ReactScopeInstance {
-  const scopeInstance: ReactScopeInstance = {} as unknown;
+  const scopeInstance: ReactScopeInstance = {} as ReactScopeInstance;
   scopeInstance.DO_NOT_USE_queryAllNodes = (fn: ReactScopeQuery) => doQueryAllNodes(scopeInstance, fn);
   scopeInstance.DO_NOT_USE_queryFirstNode = (fn: ReactScopeQuery) => doQueryFirstNode(scopeInstance, fn);
   scopeInstance.containsNode = (node: Object) => scopeContainsNode(scopeInstance, node);

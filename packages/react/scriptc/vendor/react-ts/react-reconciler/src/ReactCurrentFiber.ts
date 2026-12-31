@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import ReactSharedInternals from "shared/ReactSharedInternals";
 import { getOwnerStackByFiberInDev } from "./ReactFiberComponentStack";

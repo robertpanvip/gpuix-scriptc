@@ -1,5 +1,4 @@
 /** End-to-end tests for the native GPUI text editor host elements. */
-// @ts-nocheck
 
 import React, { useState } from "react"
 import { beforeEach, describe, expect, it } from "vitest"

@@ -4,7 +4,6 @@
 /// text backgroundColor, and flexWrap — all through the full native GPUI
 /// pipeline with screenshots for visual validation.
 ///
-/// @ts-nocheck
 
 import fs from "fs"
 import { describe, it, expect, beforeEach } from "vitest"

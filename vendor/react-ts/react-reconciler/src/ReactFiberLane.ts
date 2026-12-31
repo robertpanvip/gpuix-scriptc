@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot, LaneStorage } from "./ReactInternalTypes";
 import type { Transition } from "react/src/ReactStartTransition";
 import type { ConcurrentUpdate } from "./ReactFiberConcurrentUpdates";
@@ -466,7 +465,7 @@ export function higherPriorityLane(a: Lane, b: Lane): Lane {
   return a !== NoLane && a < b ? a : b;
 }
 export function createLaneMap<T>(initial: T): LaneMap<T> {
-  const laneMap = [];
+  const laneMap: Array<T> = [];
   for (let i = 0; i < TotalLanes; i++) {
     laneMap.push(initial);
   }
@@ -535,7 +534,7 @@ export function peekLaneStorage(index: number): LaneStorage | null {
   return lane === null ? null : lane.storage;
 }
 export function getLaneStorage(index: number): LaneStorage {
-  const lane: LaneInstance = laneInstances[index] as unknown;
+  const lane: LaneInstance = laneInstances[index] as LaneInstance;
   if (lane.storage === null) {
     lane.storage = new WeakMap();
     lanesWithStorage |= 1 << index;
@@ -798,7 +797,7 @@ export function getTransitionsForLanes(root: FiberRoot, lanes: Lane | Lanes): Ar
   if (!enableTransitionTracing) {
     return null;
   }
-  const transitionsForLanes = [];
+  const transitionsForLanes: Array<unknown> = [];
   while (lanes > 0) {
     const index = laneToIndex(lanes);
     const lane = 1 << index;
@@ -813,7 +812,7 @@ export function getTransitionsForLanes(root: FiberRoot, lanes: Lane | Lanes): Ar
   if (transitionsForLanes.length === 0) {
     return null;
   }
-  return transitionsForLanes;
+  return transitionsForLanes as Array<Transition>;
 }
 export function clearTransitionsForLanes(root: FiberRoot, lanes: Lane | Lanes) {
   if (!enableTransitionTracing) {

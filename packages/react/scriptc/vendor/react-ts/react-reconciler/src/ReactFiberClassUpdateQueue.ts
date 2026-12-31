@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Lanes, Lane } from "./ReactFiberLane";
 import { NoLane, NoLanes, OffscreenLane, isSubsetOfLanes, mergeLanes, removeLanes, isTransitionLane, intersectLanes, markRootEntangled } from "./ReactFiberLane";
@@ -57,8 +56,8 @@ export function initializeUpdateQueue(fiber: Fiber): void {
   fiber.updateQueueShared = shared;
 }
 export function cloneUpdateQueue<State>(current: Fiber, workInProgress: Fiber): void {
-  const queue: UpdateQueue<State> = workInProgress.updateQueueState;
-  const currentQueue: UpdateQueue<State> = current.updateQueueState;
+  const queue: UpdateQueue<State> = (workInProgress.updateQueueState as UpdateQueue<State>);
+  const currentQueue: UpdateQueue<State> = (current.updateQueueState as UpdateQueue<State>);
   if (queue === currentQueue) {
     const clone: UpdateQueue<State> = {
       baseState: currentQueue.baseState,
@@ -118,10 +117,10 @@ export function entangleTransitions(root: FiberRoot, fiber: Fiber, lane: Lane) {
   }
 }
 export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpdate: Update<State>) {
-  let queue: UpdateQueue<State> = workInProgress.updateQueueState;
+  let queue: UpdateQueue<State> = (workInProgress.updateQueueState as UpdateQueue<State>);
   const current = workInProgress.alternate;
   if (current !== null) {
-    const currentQueue: UpdateQueue<State> = current.updateQueueState;
+    const currentQueue: UpdateQueue<State> = (current.updateQueueState as UpdateQueue<State>);
     if (queue === currentQueue) {
       let newFirst: unknown = null;
       let newLast: unknown = null;
@@ -139,27 +138,27 @@ export function enqueueCapturedUpdate<State>(workInProgress: Fiber, capturedUpda
           if (newLast === null) {
             newFirst = newLast = clone;
           } else {
-            newLast.next = clone;
+            (newLast! as Record<string | symbol, unknown>).next = clone;
             newLast = clone;
           }
-          update = update.next;
+          update = (update.next as Update<State>);
         } while (update !== null);
         if (newLast === null) {
           newFirst = newLast = capturedUpdate;
         } else {
-          newLast.next = capturedUpdate;
+          (newLast! as Record<string | symbol, unknown>).next = capturedUpdate;
           newLast = capturedUpdate;
         }
       } else {
         newFirst = newLast = capturedUpdate;
       }
-      queue = {
+      queue = (({
         baseState: currentQueue.baseState,
         firstBaseUpdate: newFirst,
         lastBaseUpdate: newLast,
         shared: currentQueue.shared,
         callbacks: currentQueue.callbacks
-      };
+      } as unknown as Update<State> | null) as unknown as UpdateQueue<State>);
       workInProgress.updateQueue = queue;
       workInProgress.updateQueueState = queue;
       return;
@@ -204,7 +203,7 @@ function getStateFromUpdate<State>(workInProgress: Fiber, queue: UpdateQueue<Sta
         if (partialState === null || partialState === undefined) {
           return prevState;
         }
-        return assign({}, prevState, partialState);
+        return assign({}, (prevState as object | null | undefined), partialState);
       }
     case ForceUpdate:
       {
@@ -225,7 +224,7 @@ export function suspendIfUpdateReadFromEntangledAsyncAction() {
 }
 export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown, instance: unknown, renderLanes: Lanes): void {
   didReadFromEntangledAsyncAction = false;
-  const queue: UpdateQueue<State> = workInProgress.updateQueueState;
+  const queue: UpdateQueue<State> = (workInProgress.updateQueueState as UpdateQueue<State>);
   hasForceUpdate = false;
   
   let firstBaseUpdate = queue.firstBaseUpdate;
@@ -244,7 +243,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown,
     lastBaseUpdate = lastPendingUpdate;
     const current = workInProgress.alternate;
     if (current !== null) {
-      const currentQueue: UpdateQueue<State> = current.updateQueueState;
+      const currentQueue: UpdateQueue<State> = (current.updateQueueState as UpdateQueue<State>);
       const currentLastBaseUpdate = currentQueue.lastBaseUpdate;
       if (currentLastBaseUpdate !== lastBaseUpdate) {
         if (currentLastBaseUpdate === null) {
@@ -280,7 +279,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown,
           newFirstBaseUpdate = newLastBaseUpdate = clone;
           newBaseState = newState;
         } else {
-          newLastBaseUpdate = newLastBaseUpdate.next = clone;
+          newLastBaseUpdate = newLastBaseUpdate.next = (clone as never);
         }
         newLanes = mergeLanes(newLanes, updateLane);
       } else {
@@ -295,9 +294,9 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown,
             callback: null,
             next: null
           };
-          newLastBaseUpdate = newLastBaseUpdate.next = clone;
+          newLastBaseUpdate = newLastBaseUpdate.next = (clone as never);
         }
-        newState = getStateFromUpdate(workInProgress, queue, update, newState, props, instance);
+        newState = (getStateFromUpdate(workInProgress, queue, update, newState, props, instance) as State);
         const callback = update.callback;
         if (callback !== null) {
           workInProgress.flags |= Callback;
@@ -331,7 +330,7 @@ export function processUpdateQueue<State>(workInProgress: Fiber, props: unknown,
       newBaseState = newState;
     }
     queue.baseState = newBaseState as unknown as State;
-    queue.firstBaseUpdate = newFirstBaseUpdate;
+    queue.firstBaseUpdate = (newFirstBaseUpdate as Update<State> | null);
     queue.lastBaseUpdate = newLastBaseUpdate;
     if (firstBaseUpdate === null) {
       queue.shared.lanes = NoLanes;

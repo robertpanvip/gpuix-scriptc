@@ -1,4 +1,3 @@
-// @ts-nocheck
 import * as Scheduler from "../../scheduler/src/forks/Scheduler";
 export const scheduleCallback = Scheduler.unstable_scheduleCallback;
 export const cancelCallback = Scheduler.unstable_cancelCallback;
@@ -12,5 +11,5 @@ export const NormalPriority = Scheduler.unstable_NormalPriority;
 export const LowPriority = Scheduler.unstable_LowPriority;
 export const IdlePriority = Scheduler.unstable_IdlePriority;
 export type SchedulerCallback = (isSync: boolean) => SchedulerCallback | null;
-export const log = Scheduler.log;
-export const unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue;
+export const log = (Scheduler as Record<string | symbol, unknown>).log;
+export const unstable_setDisableYieldValue = (Scheduler as Record<string | symbol, unknown>).unstable_setDisableYieldValue;

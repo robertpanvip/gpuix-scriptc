@@ -1,4 +1,3 @@
-// @ts-nocheck
 type Heap<T> = Array<T>;
 type Node = {
   id: number;
@@ -19,8 +18,8 @@ export function pop<T extends Node>(heap: Heap<T>): T | null {
   const first = heap[0];
   const last = heap.pop();
   if (last !== first) {
-    heap[0] = last;
-    siftDown(heap, last, 0);
+    heap[0] = (last as T);
+    siftDown(heap, (last as Node), 0);
   }
   return first;
 }

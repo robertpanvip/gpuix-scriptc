@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Lane, Lanes } from "./ReactFiberLane";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { ReactNodeList, Wakeable } from "shared/ReactTypes";
@@ -19,20 +18,20 @@ export function injectInternals(internals: Object): boolean {
     return false;
   }
   const hook = __REACT_DEVTOOLS_GLOBAL_HOOK__;
-  if (hook.isDisabled) {
+  if ((hook! as Record<string | symbol, unknown>).isDisabled) {
     return true;
   }
-  if (!hook.supportsFiber) {
+  if (!(hook! as DynamicValue).supportsFiber) {
     
     return true;
   }
   try {
-    rendererID = hook.inject(internals);
+    rendererID = (hook! as { inject: (...args: Array<unknown>) => unknown }).inject(internals);
     injectedHook = hook;
   } catch (err) {
     
   }
-  if (hook.checkDCE) {
+  if ((hook! as Record<string | symbol, unknown>).checkDCE) {
     return true;
   } else {
     return false;
@@ -42,7 +41,7 @@ export function onScheduleRoot(root: FiberRoot, children: ReactNodeList) {
   
 }
 export function onCommitRoot(root: FiberRoot, eventPriority: EventPriority) {
-  if (injectedHook && typeof injectedHook.onCommitFiberRoot === "function") {
+  if (injectedHook && typeof (injectedHook as Record<string | symbol, unknown>).onCommitFiberRoot === "function") {
     try {
       const didError = (root.current.flags & DidCapture) === DidCapture;
       if (enableProfilerTimer) {
@@ -64,9 +63,9 @@ export function onCommitRoot(root: FiberRoot, eventPriority: EventPriority) {
             schedulerPriority = NormalSchedulerPriority;
             break;
         }
-        injectedHook.onCommitFiberRoot(rendererID, root, schedulerPriority, didError);
+        (injectedHook as { onCommitFiberRoot: (...args: Array<unknown>) => unknown }).onCommitFiberRoot(rendererID, root, schedulerPriority, didError);
       } else {
-        injectedHook.onCommitFiberRoot(rendererID, root, undefined, didError);
+        (injectedHook as { onCommitFiberRoot: (...args: Array<unknown>) => unknown }).onCommitFiberRoot(rendererID, root, undefined, didError);
       }
     } catch (err) {
       
@@ -74,18 +73,18 @@ export function onCommitRoot(root: FiberRoot, eventPriority: EventPriority) {
   }
 }
 export function onPostCommitRoot(root: FiberRoot) {
-  if (injectedHook && typeof injectedHook.onPostCommitFiberRoot === "function") {
+  if (injectedHook && typeof (injectedHook as DynamicValue).onPostCommitFiberRoot === "function") {
     try {
-      injectedHook.onPostCommitFiberRoot(rendererID, root);
+      (injectedHook as { onPostCommitFiberRoot: (...args: Array<unknown>) => unknown }).onPostCommitFiberRoot(rendererID, root);
     } catch (err) {
       
     }
   }
 }
 export function onCommitUnmount(fiber: Fiber) {
-  if (injectedHook && typeof injectedHook.onCommitFiberUnmount === "function") {
+  if (injectedHook && typeof (injectedHook as DynamicValue).onCommitFiberUnmount === "function") {
     try {
-      injectedHook.onCommitFiberUnmount(rendererID, fiber);
+      (injectedHook as { onCommitFiberUnmount: (...args: Array<unknown>) => unknown }).onCommitFiberUnmount(rendererID, fiber);
     } catch (err) {
       
     }
@@ -93,11 +92,11 @@ export function onCommitUnmount(fiber: Fiber) {
 }
 export function setIsStrictModeForDevtools(newIsStrictMode: boolean) {
   if (typeof log === "function") {
-    unstable_setDisableYieldValue(newIsStrictMode);
+    (unstable_setDisableYieldValue as (value: boolean) => unknown)(newIsStrictMode);
   }
-  if (injectedHook && typeof injectedHook.setStrictMode === "function") {
+  if (injectedHook && typeof (injectedHook as DynamicValue).setStrictMode === "function") {
     try {
-      injectedHook.setStrictMode(rendererID, newIsStrictMode);
+      (injectedHook as { setStrictMode: (...args: Array<unknown>) => unknown }).setStrictMode(rendererID, newIsStrictMode);
     } catch (err) {
       
     }
@@ -108,169 +107,169 @@ export function injectProfilingHooks(profilingHooks: DevToolsProfilingHooks): vo
 }
 export function markCommitStarted(lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markCommitStarted === "function") {
-      injectedProfilingHooks.markCommitStarted(lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markCommitStarted === "function") {
+      (injectedProfilingHooks! as { markCommitStarted: (...args: Array<unknown>) => unknown }).markCommitStarted(lanes);
     }
   }
 }
 export function markCommitStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markCommitStopped === "function") {
-      injectedProfilingHooks.markCommitStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markCommitStopped === "function") {
+      (injectedProfilingHooks! as { markCommitStopped: (...args: Array<unknown>) => unknown }).markCommitStopped();
     }
   }
 }
 export function markComponentRenderStarted(fiber: Fiber): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentRenderStarted === "function") {
-      injectedProfilingHooks.markComponentRenderStarted(fiber);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentRenderStarted === "function") {
+      (injectedProfilingHooks! as { markComponentRenderStarted: (...args: Array<unknown>) => unknown }).markComponentRenderStarted(fiber);
     }
   }
 }
 export function markComponentRenderStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentRenderStopped === "function") {
-      injectedProfilingHooks.markComponentRenderStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentRenderStopped === "function") {
+      (injectedProfilingHooks! as { markComponentRenderStopped: (...args: Array<unknown>) => unknown }).markComponentRenderStopped();
     }
   }
 }
 export function markComponentPassiveEffectMountStarted(fiber: Fiber): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentPassiveEffectMountStarted === "function") {
-      injectedProfilingHooks.markComponentPassiveEffectMountStarted(fiber);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentPassiveEffectMountStarted === "function") {
+      (injectedProfilingHooks! as { markComponentPassiveEffectMountStarted: (...args: Array<unknown>) => unknown }).markComponentPassiveEffectMountStarted(fiber);
     }
   }
 }
 export function markComponentPassiveEffectMountStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentPassiveEffectMountStopped === "function") {
-      injectedProfilingHooks.markComponentPassiveEffectMountStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentPassiveEffectMountStopped === "function") {
+      (injectedProfilingHooks! as { markComponentPassiveEffectMountStopped: (...args: Array<unknown>) => unknown }).markComponentPassiveEffectMountStopped();
     }
   }
 }
 export function markComponentPassiveEffectUnmountStarted(fiber: Fiber): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentPassiveEffectUnmountStarted === "function") {
-      injectedProfilingHooks.markComponentPassiveEffectUnmountStarted(fiber);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentPassiveEffectUnmountStarted === "function") {
+      (injectedProfilingHooks! as { markComponentPassiveEffectUnmountStarted: (...args: Array<unknown>) => unknown }).markComponentPassiveEffectUnmountStarted(fiber);
     }
   }
 }
 export function markComponentPassiveEffectUnmountStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentPassiveEffectUnmountStopped === "function") {
-      injectedProfilingHooks.markComponentPassiveEffectUnmountStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentPassiveEffectUnmountStopped === "function") {
+      (injectedProfilingHooks! as { markComponentPassiveEffectUnmountStopped: (...args: Array<unknown>) => unknown }).markComponentPassiveEffectUnmountStopped();
     }
   }
 }
 export function markComponentLayoutEffectMountStarted(fiber: Fiber): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentLayoutEffectMountStarted === "function") {
-      injectedProfilingHooks.markComponentLayoutEffectMountStarted(fiber);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentLayoutEffectMountStarted === "function") {
+      (injectedProfilingHooks! as { markComponentLayoutEffectMountStarted: (...args: Array<unknown>) => unknown }).markComponentLayoutEffectMountStarted(fiber);
     }
   }
 }
 export function markComponentLayoutEffectMountStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentLayoutEffectMountStopped === "function") {
-      injectedProfilingHooks.markComponentLayoutEffectMountStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentLayoutEffectMountStopped === "function") {
+      (injectedProfilingHooks! as { markComponentLayoutEffectMountStopped: (...args: Array<unknown>) => unknown }).markComponentLayoutEffectMountStopped();
     }
   }
 }
 export function markComponentLayoutEffectUnmountStarted(fiber: Fiber): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentLayoutEffectUnmountStarted === "function") {
-      injectedProfilingHooks.markComponentLayoutEffectUnmountStarted(fiber);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentLayoutEffectUnmountStarted === "function") {
+      (injectedProfilingHooks! as { markComponentLayoutEffectUnmountStarted: (...args: Array<unknown>) => unknown }).markComponentLayoutEffectUnmountStarted(fiber);
     }
   }
 }
 export function markComponentLayoutEffectUnmountStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentLayoutEffectUnmountStopped === "function") {
-      injectedProfilingHooks.markComponentLayoutEffectUnmountStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentLayoutEffectUnmountStopped === "function") {
+      (injectedProfilingHooks! as { markComponentLayoutEffectUnmountStopped: (...args: Array<unknown>) => unknown }).markComponentLayoutEffectUnmountStopped();
     }
   }
 }
 export function markComponentErrored(fiber: Fiber, thrownValue: unknown, lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentErrored === "function") {
-      injectedProfilingHooks.markComponentErrored(fiber, thrownValue, lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentErrored === "function") {
+      (injectedProfilingHooks! as { markComponentErrored: (...args: Array<unknown>) => unknown }).markComponentErrored(fiber, thrownValue, lanes);
     }
   }
 }
 export function markComponentSuspended(fiber: Fiber, wakeable: Wakeable, lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markComponentSuspended === "function") {
-      injectedProfilingHooks.markComponentSuspended(fiber, wakeable, lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markComponentSuspended === "function") {
+      (injectedProfilingHooks! as { markComponentSuspended: (...args: Array<unknown>) => unknown }).markComponentSuspended(fiber, wakeable, lanes);
     }
   }
 }
 export function markLayoutEffectsStarted(lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markLayoutEffectsStarted === "function") {
-      injectedProfilingHooks.markLayoutEffectsStarted(lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markLayoutEffectsStarted === "function") {
+      (injectedProfilingHooks! as { markLayoutEffectsStarted: (...args: Array<unknown>) => unknown }).markLayoutEffectsStarted(lanes);
     }
   }
 }
 export function markLayoutEffectsStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markLayoutEffectsStopped === "function") {
-      injectedProfilingHooks.markLayoutEffectsStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markLayoutEffectsStopped === "function") {
+      (injectedProfilingHooks! as { markLayoutEffectsStopped: (...args: Array<unknown>) => unknown }).markLayoutEffectsStopped();
     }
   }
 }
 export function markPassiveEffectsStarted(lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markPassiveEffectsStarted === "function") {
-      injectedProfilingHooks.markPassiveEffectsStarted(lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markPassiveEffectsStarted === "function") {
+      (injectedProfilingHooks! as { markPassiveEffectsStarted: (...args: Array<unknown>) => unknown }).markPassiveEffectsStarted(lanes);
     }
   }
 }
 export function markPassiveEffectsStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markPassiveEffectsStopped === "function") {
-      injectedProfilingHooks.markPassiveEffectsStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markPassiveEffectsStopped === "function") {
+      (injectedProfilingHooks! as { markPassiveEffectsStopped: (...args: Array<unknown>) => unknown }).markPassiveEffectsStopped();
     }
   }
 }
 export function markRenderStarted(lanes: Lanes): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markRenderStarted === "function") {
-      injectedProfilingHooks.markRenderStarted(lanes);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markRenderStarted === "function") {
+      (injectedProfilingHooks! as { markRenderStarted: (...args: Array<unknown>) => unknown }).markRenderStarted(lanes);
     }
   }
 }
 export function markRenderYielded(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markRenderYielded === "function") {
-      injectedProfilingHooks.markRenderYielded();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markRenderYielded === "function") {
+      (injectedProfilingHooks! as { markRenderYielded: (...args: Array<unknown>) => unknown }).markRenderYielded();
     }
   }
 }
 export function markRenderStopped(): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markRenderStopped === "function") {
-      injectedProfilingHooks.markRenderStopped();
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markRenderStopped === "function") {
+      (injectedProfilingHooks! as { markRenderStopped: (...args: Array<unknown>) => unknown }).markRenderStopped();
     }
   }
 }
 export function markRenderScheduled(lane: Lane): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markRenderScheduled === "function") {
-      injectedProfilingHooks.markRenderScheduled(lane);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markRenderScheduled === "function") {
+      (injectedProfilingHooks! as { markRenderScheduled: (...args: Array<unknown>) => unknown }).markRenderScheduled(lane);
     }
   }
 }
 export function markForceUpdateScheduled(fiber: Fiber, lane: Lane): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markForceUpdateScheduled === "function") {
-      injectedProfilingHooks.markForceUpdateScheduled(fiber, lane);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markForceUpdateScheduled === "function") {
+      (injectedProfilingHooks! as { markForceUpdateScheduled: (...args: Array<unknown>) => unknown }).markForceUpdateScheduled(fiber, lane);
     }
   }
 }
 export function markStateUpdateScheduled(fiber: Fiber, lane: Lane): void {
   if (enableSchedulingProfiler) {
-    if (injectedProfilingHooks !== null && typeof injectedProfilingHooks.markStateUpdateScheduled === "function") {
-      injectedProfilingHooks.markStateUpdateScheduled(fiber, lane);
+    if (injectedProfilingHooks !== null && typeof (injectedProfilingHooks! as DynamicValue).markStateUpdateScheduled === "function") {
+      (injectedProfilingHooks! as { markStateUpdateScheduled: (...args: Array<unknown>) => unknown }).markStateUpdateScheduled(fiber, lane);
     }
   }
 }

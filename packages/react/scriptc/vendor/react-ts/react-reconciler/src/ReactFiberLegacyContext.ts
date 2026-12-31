@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { StackCursor } from "./ReactFiberStack";
 import { disableLegacyContext } from "shared/ReactFeatureFlags";
@@ -19,7 +18,7 @@ function getUnmaskedContext(workInProgress: Fiber, Component: Function, didPushO
     if (didPushOwnContextIfProvider && isContextProvider(Component)) {
       return previousContext;
     }
-    return contextStackCursor.current;
+    return (contextStackCursor.current as Object);
   }
 }
 function cacheContext(workInProgress: Fiber, unmaskedContext: Object, maskedContext: Object): void {
@@ -27,8 +26,8 @@ function cacheContext(workInProgress: Fiber, unmaskedContext: Object, maskedCont
     return;
   } else {
     const instance = workInProgress.stateNode;
-    instance.__reactInternalMemoizedUnmaskedChildContext = unmaskedContext;
-    instance.__reactInternalMemoizedMaskedChildContext = maskedContext;
+    (instance as Record<string | symbol, unknown>).__reactInternalMemoizedUnmaskedChildContext = unmaskedContext;
+    (instance as Record<string | symbol, unknown>).__reactInternalMemoizedMaskedChildContext = maskedContext;
   }
 }
 function getMaskedContext(workInProgress: Fiber, unmaskedContext: Object): Object {
@@ -36,19 +35,19 @@ function getMaskedContext(workInProgress: Fiber, unmaskedContext: Object): Objec
     return emptyContextObject;
   } else {
     const type = workInProgress.type;
-    const contextTypes = type.contextTypes;
+    const contextTypes = (type as Record<string | symbol, unknown>).contextTypes;
     if (!contextTypes) {
       return emptyContextObject;
     }
     const instance = workInProgress.stateNode;
-    if (instance && instance.__reactInternalMemoizedUnmaskedChildContext === unmaskedContext) {
-      return instance.__reactInternalMemoizedMaskedChildContext;
+    if (instance && (instance as Record<string | symbol, unknown>).__reactInternalMemoizedUnmaskedChildContext === unmaskedContext) {
+      return ((instance as Record<string | symbol, unknown>).__reactInternalMemoizedMaskedChildContext as Object);
     }
     const context: {
       [key: string]: $FlowFixMe;
     } = {};
     for (const key in contextTypes) {
-      context[key] = unmaskedContext[key];
+      context[key] = (unmaskedContext as Record<string | symbol, unknown>)[key];
     }
     if (instance) {
       cacheContext(workInProgress, unmaskedContext, context);
@@ -60,14 +59,14 @@ function hasContextChanged(): boolean {
   if (disableLegacyContext) {
     return false;
   } else {
-    return didPerformWorkStackCursor.current;
+    return (didPerformWorkStackCursor.current as boolean);
   }
 }
 function isContextProvider(type: Function): boolean {
   if (disableLegacyContext) {
     return false;
   } else {
-    const childContextTypes = type.childContextTypes;
+    const childContextTypes = (type as unknown as Record<string | symbol, unknown>).childContextTypes;
     return childContextTypes !== null && childContextTypes !== undefined;
   }
 }
@@ -103,20 +102,20 @@ function processChildContext(fiber: Fiber, type: unknown, parentContext: Object)
     return parentContext;
   } else {
     const instance = fiber.stateNode;
-    const childContextTypes = type.childContextTypes;
-    if (typeof instance.getChildContext !== "function") {
+    const childContextTypes = (type as Record<string | symbol, unknown>).childContextTypes;
+    if (typeof (instance as DynamicValue).getChildContext !== "function") {
       
       return parentContext;
     }
-    const childContext = instance.getChildContext();
-    for (const contextKey in childContext) {
-      if (!(contextKey in childContextTypes)) {
+    const childContext = (instance as { getChildContext: (...args: Array<unknown>) => unknown }).getChildContext();
+    for (const contextKey in childContext as Record<string, unknown>) {
+      if (!(contextKey in (childContextTypes as Record<string | symbol, unknown>))) {
         throw new Error(`${getComponentNameFromFiber(fiber) || "Unknown"}.getChildContext(): key "${contextKey}" is not defined in childContextTypes.`);
       }
     }
     return {
       ...parentContext,
-      ...childContext
+      ...(childContext as Record<string, unknown>)
     };
   }
 }
@@ -125,8 +124,8 @@ function pushContextProvider(workInProgress: Fiber): boolean {
     return false;
   } else {
     const instance = workInProgress.stateNode;
-    const memoizedMergedChildContext = instance && instance.__reactInternalMemoizedMergedChildContext || emptyContextObject;
-    previousContext = contextStackCursor.current;
+    const memoizedMergedChildContext = instance && (instance as Record<string | symbol, unknown>).__reactInternalMemoizedMergedChildContext || emptyContextObject;
+    previousContext = (contextStackCursor.current as Object);
     push(contextStackCursor, memoizedMergedChildContext, workInProgress);
     push(didPerformWorkStackCursor, didPerformWorkStackCursor.current, workInProgress);
     return true;
@@ -142,7 +141,7 @@ function invalidateContextProvider(workInProgress: Fiber, type: unknown, didChan
     }
     if (didChange) {
       const mergedContext = processChildContext(workInProgress, type, previousContext);
-      instance.__reactInternalMemoizedMergedChildContext = mergedContext;
+      (instance as Record<string | symbol, unknown>).__reactInternalMemoizedMergedChildContext = mergedContext;
       pop(didPerformWorkStackCursor, workInProgress);
       pop(contextStackCursor, workInProgress);
       push(contextStackCursor, mergedContext, workInProgress);
@@ -161,17 +160,17 @@ function findCurrentUnmaskedContext(fiber: Fiber): Object {
     do {
       switch (node.tag) {
         case HostRoot:
-          return node.stateNode.context;
+          return (node.stateNode as { context: Object }).context;
         case ClassComponent:
           {
             const Component = node.type;
-            if (isContextProvider(Component)) {
-              return node.stateNode.__reactInternalMemoizedMergedChildContext;
+            if (isContextProvider((Component as Function))) {
+              return (node.stateNode as { __reactInternalMemoizedMergedChildContext: Object }).__reactInternalMemoizedMergedChildContext;
             }
             break;
           }
       }
-      node = node.return;
+      node = (node.return as Fiber);
     } while (node !== null);
     throw new Error("Found unexpected detached subtree parent. " + "This error is likely caused by a bug in React. Please file an issue.");
   }

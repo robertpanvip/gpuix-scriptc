@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactContext } from "shared/ReactTypes";
 import type { Fiber, ContextDependency, Dependencies } from "./ReactInternalTypes";
 import type { StackCursor } from "./ReactFiberStack";
@@ -84,7 +83,7 @@ function propagateContextChanges<T>(workInProgress: Fiber, contexts: Array<unkno
         const dependency = dep;
         const consumer = fiber;
         findContext: for (let i = 0; i < contexts.length; i++) {
-          const context: ReactContext<T> = contexts[i];
+          const context: ReactContext<T> = (contexts[i] as ReactContext<T>);
           if (dependency.context === context) {
             consumer.lanes = mergeLanes(consumer.lanes, renderLanes);
             const alternate = consumer.alternate;
@@ -112,7 +111,7 @@ function propagateContextChanges<T>(workInProgress: Fiber, contexts: Array<unkno
       }
       scheduleContextWorkOnParentPath(parentSuspense, renderLanes, workInProgress);
       nextFiber = null;
-    } else if (fiber.tag === SuspenseComponent && fiber.memoizedState !== null && fiber.memoizedState.dehydrated === null) {
+    } else if (fiber.tag === SuspenseComponent && fiber.memoizedState !== null && (fiber.memoizedState as Record<string | symbol, unknown>).dehydrated === null) {
       fiber.lanes = mergeLanes(fiber.lanes, renderLanes);
       const alternate = fiber.alternate;
       if (alternate !== null) {
@@ -171,13 +170,13 @@ function propagateParentContextChanges(current: Fiber, workInProgress: Fiber, re
       }
       const oldProps = currentParent.memoizedProps;
       if (oldProps !== null) {
-        const context: ReactContext<unknown> = parent.type;
+        const context: ReactContext<unknown> = (parent.type as ReactContext<unknown>);
         const newProps = parent.pendingProps;
-        const newValue = newProps.value;
-        const oldValue = oldProps.value;
+        const newValue = (newProps as Record<string | symbol, unknown>).value;
+        const oldValue = (oldProps! as DynamicValue).value;
         if (!is(newValue, oldValue)) {
           if (contexts !== null) {
-            contexts.push(context);
+            (contexts! as { push: (...args: Array<unknown>) => unknown }).push(context);
           } else {
             contexts = [context];
           }
@@ -188,13 +187,13 @@ function propagateParentContextChanges(current: Fiber, workInProgress: Fiber, re
       if (currentParent === null) {
         throw new Error("Should have a current fiber. This is a bug in React.");
       }
-      const oldStateHook: Hook = currentParent.memoizedState;
-      const oldState: TransitionStatus = oldStateHook.memoizedState;
-      const newStateHook: Hook = parent.memoizedState;
-      const newState: TransitionStatus = newStateHook.memoizedState;
+      const oldStateHook: Hook = (currentParent.memoizedState as Hook);
+      const oldState: TransitionStatus = (oldStateHook.memoizedState as number);
+      const newStateHook: Hook = (parent.memoizedState as Hook);
+      const newState: TransitionStatus = (newStateHook.memoizedState as number);
       if (oldState !== newState) {
         if (contexts !== null) {
-          contexts.push(HostTransitionContext);
+          (contexts! as { push: (...args: Array<unknown>) => unknown }).push(HostTransitionContext);
         } else {
           contexts = [HostTransitionContext];
         }
@@ -203,7 +202,7 @@ function propagateParentContextChanges(current: Fiber, workInProgress: Fiber, re
     parent = parent.return;
   }
   if (contexts !== null) {
-    propagateContextChanges(workInProgress, contexts, renderLanes, forcePropagateEntireTree);
+    propagateContextChanges(workInProgress, (contexts as unknown[]), renderLanes, forcePropagateEntireTree);
   }
   workInProgress.flags |= DidPropagateContext;
   return contexts !== null;

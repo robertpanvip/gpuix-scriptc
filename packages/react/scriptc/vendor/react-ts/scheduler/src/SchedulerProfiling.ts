@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { PriorityLevel } from "./SchedulerPriorities";
 import { enableProfiling } from "./SchedulerFeatureFlags";
 let runIdCounter: number = 0;
@@ -6,8 +5,8 @@ let mainThreadIdCounter: number = 0;
 const INITIAL_EVENT_LOG_SIZE = 131072;
 const MAX_EVENT_LOG_SIZE = 524288;
 let eventLogSize = 0;
-let eventLogBuffer: unknown = null;
-let eventLog: unknown = null;
+let eventLogBuffer: ArrayBuffer | null = null;
+let eventLog: Int32Array | null = null;
 let eventLogIndex = 0;
 const TaskStartEvent = 1;
 const TaskCompleteEvent = 2;
@@ -29,11 +28,11 @@ function logEvent(entries: Array<number | PriorityLevel>) {
         return;
       }
       const newEventLog = new Int32Array(eventLogSize * 4);
-      newEventLog.set(eventLog);
+      newEventLog.set((eventLog as ArrayLike<number>));
       eventLogBuffer = newEventLog.buffer;
       eventLog = newEventLog;
     }
-    eventLog.set(entries, offset);
+    (eventLog as { set: (...args: Array<unknown>) => unknown }).set(entries, offset);
   }
 }
 export function startLoggingProfilingEvents(): void {
@@ -48,7 +47,7 @@ export function stopLoggingProfilingEvents(): ArrayBuffer | null {
   eventLogBuffer = null;
   eventLog = null;
   eventLogIndex = 0;
-  return buffer;
+  return (buffer as ArrayBuffer | null);
 }
 export function markTaskStart(task: {
   id: number;

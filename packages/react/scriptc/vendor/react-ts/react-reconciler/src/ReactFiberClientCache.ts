@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { CacheCall } from "./ReactInternalTypes";
 import type { Lanes } from "./ReactFiberLane";
 import type { HeldLaneStorage } from "./ReactFiberLaneStorage";
@@ -17,7 +16,7 @@ function findCacheEntryInLanes(lanes: Lanes, fn: Function, args: Args): CacheNod
     remaining &= ~(1 << index);
     const storage = peekLaneStorage(index);
     if (storage !== null) {
-      const entry = findCacheEntry(storage, fn, args);
+      const entry = findCacheEntry((storage as CacheRoot), fn, args);
       if (entry !== undefined) {
         return entry;
       }
@@ -27,7 +26,7 @@ function findCacheEntryInLanes(lanes: Lanes, fn: Function, args: Args): CacheNod
 }
 function findCacheEntryInHeld(held: HeldLaneStorage | null, fn: Function, args: Args): CacheNode | void {
   for (let node = held; node !== null; node = node.next) {
-    const entry = findCacheEntry(node.storage, fn, args);
+    const entry = findCacheEntry((node.storage as CacheRoot), fn, args);
     if (entry !== undefined) {
       return entry;
     }
@@ -66,16 +65,16 @@ function storeCacheEntry(ownLanes: Lanes, held: HeldLaneStorage | null, fn: Func
   while (remaining !== NoLanes) {
     const index = pickArbitraryLaneIndex(remaining);
     remaining &= ~(1 << index);
-    storeCacheEntryIfAbsent(getLaneStorage(index), fn, args, didThrow, value);
+    storeCacheEntryIfAbsent(getLaneStorage(index) as CacheRoot, fn, args, didThrow, value);
   }
   for (let node = held; node !== null; node = node.next) {
-    storeCacheEntryIfAbsent(node.storage, fn, args, didThrow, value);
+    storeCacheEntryIfAbsent((node.storage as CacheRoot), fn, args, didThrow, value);
   }
 }
 export type OutsideRenderCacheCall = (fn: Function, args: Args, hit?: CacheNode) => unknown;
 function callCached(lanes: Lanes, held: HeldLaneStorage | null, fn: Function, args: Args, previous: OutsideRenderCacheCall | null, hit?: CacheNode): unknown {
   if (hit === undefined) {
-    hit = lookupCacheEntry(lanes, held, fn, args);
+    hit = (lookupCacheEntry(lanes, held, fn, args) as CacheNode | undefined);
   } else {
     storeCacheEntry(lanes, held, fn, args, hit.s === ERRORED, hit.v);
   }

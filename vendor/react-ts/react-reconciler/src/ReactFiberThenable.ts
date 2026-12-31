@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Thenable, PendingThenable, FulfilledThenable, RejectedThenable, ReactIOInfo } from "shared/ReactTypes";
 import type { LazyComponent as LazyComponentType } from "react/src/ReactLazy";
 import type { Fiber } from "./ReactInternalTypes";
@@ -17,7 +16,7 @@ export type ThenableState = ThenableStateDev | ThenableStateProd;
 function getThenablesFromState(state: ThenableState): Array<Thenable<unknown>> {
   {
     const prodState = state as unknown;
-    return prodState;
+    return (prodState as Thenable<unknown>[]);
   }
 }
 export const SuspenseException: unknown = new Error("Suspense Exception: This is not a real error! It's an implementation " + "detail of `use` to interrupt the current render. You must either " + "rethrow it immediately, or move the `use` call outside of the " + "`try/catch` block. Capturing without rethrowing will lead to " + "unexpected behavior.\n\n" + "To handle async errors, wrap your component in an error boundary, or " + "call the promise's `.catch` method and pass the result to `use`.");
@@ -49,14 +48,14 @@ export function clearUseWarnings() {
 export function trackUsedThenable<T>(thenableState: ThenableState, thenable: Thenable<T>, index: number, fiber: null | Fiber): T {
   
   const trackedThenables = getThenablesFromState(thenableState);
-  const previous = trackedThenables[index];
+  const previous: unknown = trackedThenables[index];
   if (previous === undefined) {
     trackedThenables.push(thenable);
   } else {
-    if (previous !== thenable) {
+    if (previous !== (thenable as unknown)) {
       
-      thenable.then(noop, noop);
-      thenable = previous;
+      (thenable as { then: (...args: Array<unknown>) => unknown }).then(noop, noop);
+      thenable = (previous as Thenable<T>);
     }
   }
   
@@ -78,23 +77,23 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
     default:
       {
         if (typeof thenable.status === "string") {
-          thenable.then(noop, noop);
+          (thenable as unknown as { then: (...args: Array<unknown>) => unknown }).then(noop, noop);
         } else {
           const root = getWorkInProgressRoot();
           if (root !== null && root.shellSuspendCounter > 100) {
             throw new Error("An unknown Component is an async Client Component. " + "Only Server Components can be async at the moment. " + "This error is often caused by accidentally " + "adding `'use client'` to a module that was originally written " + "for the server.");
           }
-          const pendingThenable: PendingThenable<T> = thenable as unknown;
+          const pendingThenable: PendingThenable<T> = thenable as unknown as PendingThenable<T>;
           pendingThenable.status = "pending";
-          pendingThenable.then(fulfilledValue => {
-            if (thenable.status === "pending") {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
+          (pendingThenable as unknown as { then: (...args: Array<unknown>) => unknown }).then((fulfilledValue: unknown) => {
+            if ((thenable.status as unknown as string) === "pending") {
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown as FulfilledThenable<T>;
               fulfilledThenable.status = "fulfilled";
-              fulfilledThenable.value = fulfilledValue;
+              fulfilledThenable.value = (fulfilledValue as T);
             }
           }, (error: unknown) => {
-            if (thenable.status === "pending") {
-              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
+            if ((thenable.status as unknown as string) === "pending") {
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown as RejectedThenable<T>;
               rejectedThenable.status = "rejected";
               rejectedThenable.reason = error;
             }
@@ -103,12 +102,12 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
         switch ((thenable as Thenable<T>).status) {
           case "fulfilled":
             {
-              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown;
+              const fulfilledThenable: FulfilledThenable<T> = thenable as unknown as FulfilledThenable<T>;
               return fulfilledThenable.value;
             }
           case "rejected":
             {
-              const rejectedThenable: RejectedThenable<T> = thenable as unknown;
+              const rejectedThenable: RejectedThenable<T> = thenable as unknown as RejectedThenable<T>;
               const rejectedError = rejectedThenable.reason;
               checkIfUseWrappedInAsyncCatch(rejectedError);
               throw rejectedError;
@@ -121,7 +120,7 @@ export function trackUsedThenable<T>(thenableState: ThenableState, thenable: The
   }
 }
 export function suspendCommit(): void {
-  suspendedThenable = noopSuspenseyCommitThenable;
+  suspendedThenable = (noopSuspenseyCommitThenable as Thenable<unknown> | null);
   throw SuspenseyCommitException;
 }
 export function resolveLazy<T>(lazyType: LazyComponentType<T, unknown>): T {
@@ -131,8 +130,8 @@ export function resolveLazy<T>(lazyType: LazyComponentType<T, unknown>): T {
     const init = lazyType._init;
     return init(payload);
   } catch (x) {
-    if (x !== null && typeof x === "object" && typeof x.then === "function") {
-      suspendedThenable = x;
+    if (x !== null && typeof x === "object" && typeof (x as Record<string | symbol, unknown>).then === "function") {
+      suspendedThenable = x as Thenable<unknown>;
       
       throw SuspenseException;
     }

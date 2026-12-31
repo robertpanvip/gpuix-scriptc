@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { FragmentInstanceType } from "./ReactFiberConfig";
 import type { Fiber } from "./ReactInternalTypes";
 import { HostRoot, HostComponent, HostSingleton, HostText, Fragment } from "./ReactWorkTags";
@@ -16,7 +15,7 @@ export function commitFragmentInstanceInsertionEffects(fiber: Fiber): void {
   let parent = fiber.return;
   while (parent !== null) {
     if (isFragmentInstanceParent(parent)) {
-      const fragmentInstance: FragmentInstanceType = parent.stateNode;
+      const fragmentInstance: FragmentInstanceType = (parent.stateNode as HostNode);
       commitNewChildToFragmentInstance(fiber.stateNode, fragmentInstance);
     }
     if (isFragmentInstanceHostBoundary(parent)) {
@@ -29,7 +28,7 @@ export function commitFragmentInstanceDeletionEffects(fiber: Fiber): void {
   let parent = fiber.return;
   while (parent !== null) {
     if (isFragmentInstanceParent(parent)) {
-      const fragmentInstance: FragmentInstanceType = parent.stateNode;
+      const fragmentInstance: FragmentInstanceType = (parent.stateNode as HostNode);
       deleteChildFromFragmentInstance(fiber.stateNode, fragmentInstance);
     }
     if (isFragmentInstanceHostBoundary(parent)) {
@@ -43,11 +42,11 @@ export function getParentFragmentInstances(fiber: Fiber): null | Array<FragmentI
   let parent = fiber.return;
   while (parent !== null) {
     if (isFragmentInstanceParent(parent)) {
-      const fragmentInstance: FragmentInstanceType = parent.stateNode;
+      const fragmentInstance: FragmentInstanceType = (parent.stateNode as HostNode);
       if (parentFragmentInstances === null) {
         parentFragmentInstances = [fragmentInstance];
       } else {
-        parentFragmentInstances.push(fragmentInstance);
+        (parentFragmentInstances! as { push: (...args: Array<unknown>) => unknown }).push(fragmentInstance);
       }
     }
     if (isFragmentInstanceHostBoundary(parent)) {
@@ -55,7 +54,7 @@ export function getParentFragmentInstances(fiber: Fiber): null | Array<FragmentI
     }
     parent = parent.return;
   }
-  return parentFragmentInstances;
+  return (parentFragmentInstances as HostNode[] | null);
 }
 function isFragmentInstanceHostBoundary(fiber: Fiber): boolean {
   return fiber.tag === HostComponent || fiber.tag === HostRoot || (supportsSingletons ? fiber.tag === HostSingleton : false);

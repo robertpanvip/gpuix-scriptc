@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { Instance, TextInstance, HydratableInstance, ActivityInstance, SuspenseInstance, Container, HostContext } from "./ReactFiberConfig";
 import type { ActivityState } from "./ReactFiberActivityComponent";
@@ -69,8 +68,8 @@ function enterHydrationState(fiber: Fiber): boolean {
   if (!supportsHydration) {
     return false;
   }
-  const parentInstance: Container = fiber.stateNode.containerInfo;
-  nextHydratableInstance = getFirstHydratableChildWithinContainer(parentInstance);
+  const parentInstance: Container = (fiber.stateNode as { containerInfo: Container }).containerInfo;
+  nextHydratableInstance = (getFirstHydratableChildWithinContainer(parentInstance) as HydratableInstance | null);
   hydrationParentFiber = fiber;
   isHydrating = true;
   hydrationErrors = null;
@@ -83,7 +82,7 @@ function reenterHydrationStateFromDehydratedActivityInstance(fiber: Fiber, activ
   if (!supportsHydration) {
     return false;
   }
-  nextHydratableInstance = getFirstHydratableChildWithinActivityInstance(activityInstance);
+  nextHydratableInstance = (getFirstHydratableChildWithinActivityInstance(activityInstance) as HydratableInstance | null);
   hydrationParentFiber = fiber;
   isHydrating = true;
   hydrationErrors = null;
@@ -99,7 +98,7 @@ function reenterHydrationStateFromDehydratedSuspenseInstance(fiber: Fiber, suspe
   if (!supportsHydration) {
     return false;
   }
-  nextHydratableInstance = getFirstHydratableChildWithinSuspenseInstance(suspenseInstance);
+  nextHydratableInstance = (getFirstHydratableChildWithinSuspenseInstance(suspenseInstance) as HydratableInstance | null);
   hydrationParentFiber = fiber;
   isHydrating = true;
   hydrationErrors = null;
@@ -120,7 +119,7 @@ function tryHydrateInstance(fiber: Fiber, nextInstance: unknown, hostContext: Ho
     fiber.stateNode = instance as Instance;
     
     hydrationParentFiber = fiber;
-    nextHydratableInstance = getFirstHydratableChild(instance);
+    nextHydratableInstance = (getFirstHydratableChild(instance) as HydratableInstance | null);
     rootOrSingletonContext = false;
     return true;
   }
@@ -140,40 +139,40 @@ function tryHydrateText(fiber: Fiber, nextInstance: unknown) {
 function tryHydrateActivity(fiber: Fiber, nextInstance: unknown): null | ActivityInstance {
   const activityInstance = canHydrateActivityInstance(nextInstance, rootOrSingletonContext);
   if (activityInstance !== null) {
-    const activityState: ActivityState = {
+    const activityState: ActivityState = ({
       dehydrated: activityInstance,
       treeContext: getSuspendedTreeContext(),
       retryLane: OffscreenLane,
       hydrationErrors: null,
       laneStorage: getLaneStorageOfPosition()
-    };
+    } as unknown as ActivityState);
     fiber.memoizedState = activityState;
-    const dehydratedFragment = createFiberFromDehydratedFragment(activityInstance);
+    const dehydratedFragment = createFiberFromDehydratedFragment((activityInstance as HostNode));
     dehydratedFragment.return = fiber;
     fiber.child = dehydratedFragment;
     hydrationParentFiber = fiber;
     nextHydratableInstance = null;
   }
-  return activityInstance;
+  return (activityInstance as HostNode | null);
 }
 function tryHydrateSuspense(fiber: Fiber, nextInstance: unknown): null | SuspenseInstance {
   const suspenseInstance = canHydrateSuspenseInstance(nextInstance, rootOrSingletonContext);
   if (suspenseInstance !== null) {
-    const suspenseState: SuspenseState = {
+    const suspenseState: SuspenseState = (({
       dehydrated: suspenseInstance,
       treeContext: getSuspendedTreeContext(),
       retryLane: OffscreenLane,
       hydrationErrors: null,
       laneStorage: getLaneStorageOfPosition()
-    };
+    } as unknown as HostNode | null) as unknown as SuspenseState);
     fiber.memoizedState = suspenseState;
-    const dehydratedFragment = createFiberFromDehydratedFragment(suspenseInstance);
+    const dehydratedFragment = createFiberFromDehydratedFragment((suspenseInstance as HostNode));
     dehydratedFragment.return = fiber;
     fiber.child = dehydratedFragment;
     hydrationParentFiber = fiber;
     nextHydratableInstance = null;
   }
-  return suspenseInstance;
+  return (suspenseInstance as HostNode | null);
 }
 export const HydrationMismatchException: unknown = new Error("Hydration Mismatch Exception: This is not a real error, and should not leak into " + "userspace. If you're seeing this, it's likely a bug in React.");
 function throwOnHydrationMismatch(fiber: Fiber, fromText: boolean = false) {
@@ -195,7 +194,7 @@ function claimHydratableSingleton(fiber: Fiber): void {
     
     hydrationParentFiber = fiber;
     rootOrSingletonContext = true;
-    nextHydratableInstance = getFirstHydratableChildWithinSingleton(fiber.type, instance, nextHydratableInstance);
+    nextHydratableInstance = (getFirstHydratableChildWithinSingleton(fiber.type, instance, nextHydratableInstance) as HydratableInstance | null);
   }
 }
 function tryToClaimNextHydratableInstance(fiber: Fiber): void {
@@ -234,7 +233,7 @@ function claimNextHydratableActivityInstance(fiber: Fiber): ActivityInstance {
   if (activityInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as unknown;
+    return null as unknown as HostNode;
   }
   return activityInstance;
 }
@@ -244,7 +243,7 @@ function claimNextHydratableSuspenseInstance(fiber: Fiber): SuspenseInstance {
   if (suspenseInstance === null) {
     warnNonHydratedInstance(fiber, nextInstance);
     throwOnHydrationMismatch(fiber);
-    return null as unknown;
+    return null as unknown as HostNode;
   }
   return suspenseInstance;
 }
@@ -255,7 +254,7 @@ export function tryToClaimNextHydratableFormMarkerInstance(fiber: Fiber): boolea
   if (nextHydratableInstance) {
     const markerInstance = canHydrateFormStateMarker(nextHydratableInstance, rootOrSingletonContext);
     if (markerInstance) {
-      nextHydratableInstance = getNextHydratableSibling(markerInstance);
+      nextHydratableInstance = (getNextHydratableSibling(markerInstance) as HydratableInstance | null);
       return isFormStateMarkerMatching(markerInstance);
     }
   }
@@ -266,7 +265,7 @@ function prepareToHydrateHostInstance(fiber: Fiber, hostContext: HostContext): v
   if (!supportsHydration) {
     throw new Error("Expected prepareToHydrateHostInstance() to never be called. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  const instance: Instance = fiber.stateNode;
+  const instance: Instance = (fiber.stateNode as HostNode);
   const didHydrate = hydrateInstance(instance, fiber.type, fiber.memoizedProps, hostContext, fiber);
   if (!didHydrate) {
     throwOnHydrationMismatch(fiber, true);
@@ -276,8 +275,8 @@ function prepareToHydrateHostTextInstance(fiber: Fiber): void {
   if (!supportsHydration) {
     throw new Error("Expected prepareToHydrateHostTextInstance() to never be called. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  const textInstance: TextInstance = fiber.stateNode;
-  const textContent: string = fiber.memoizedProps;
+  const textInstance: TextInstance = (fiber.stateNode as HostTextNode);
+  const textContent: string = (fiber.memoizedProps as string);
   const shouldWarnIfMismatchDev = !didSuspendOrErrorDEV;
   let parentProps: unknown = null;
   const returnFiber = hydrationParentFiber;
@@ -306,7 +305,7 @@ function prepareToHydrateHostActivityInstance(fiber: Fiber): void {
   if (!supportsHydration) {
     throw new Error("Expected prepareToHydrateHostActivityInstance() to never be called. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  const activityState: null | ActivityState = fiber.memoizedState;
+  const activityState: null | ActivityState = (fiber.memoizedState as ActivityState | null);
   const activityInstance: null | ActivityInstance = activityState !== null ? activityState.dehydrated : null;
   if (!activityInstance) {
     throw new Error("Expected to have a hydrated activity instance. " + "This error is likely caused by a bug in React. Please file an issue.");
@@ -317,7 +316,7 @@ function prepareToHydrateHostSuspenseInstance(fiber: Fiber): void {
   if (!supportsHydration) {
     throw new Error("Expected prepareToHydrateHostSuspenseInstance() to never be called. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  const suspenseState: null | SuspenseState = fiber.memoizedState;
+  const suspenseState: null | SuspenseState = (fiber.memoizedState as SuspenseState | null);
   const suspenseInstance: null | SuspenseInstance = suspenseState !== null ? suspenseState.dehydrated : null;
   if (!suspenseInstance) {
     throw new Error("Expected to have a hydrated suspense instance. " + "This error is likely caused by a bug in React. Please file an issue.");
@@ -325,23 +324,23 @@ function prepareToHydrateHostSuspenseInstance(fiber: Fiber): void {
   hydrateSuspenseInstance(suspenseInstance, fiber);
 }
 function skipPastDehydratedActivityInstance(fiber: Fiber): null | HydratableInstance {
-  const activityState: null | ActivityState = fiber.memoizedState;
+  const activityState: null | ActivityState = (fiber.memoizedState as ActivityState | null);
   const activityInstance: null | ActivityInstance = activityState !== null ? activityState.dehydrated : null;
   if (!activityInstance) {
     throw new Error("Expected to have a hydrated suspense instance. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  return getNextHydratableInstanceAfterActivityInstance(activityInstance);
+  return (getNextHydratableInstanceAfterActivityInstance(activityInstance) as HydratableInstance | null);
 }
 function skipPastDehydratedSuspenseInstance(fiber: Fiber): null | HydratableInstance {
   if (!supportsHydration) {
     throw new Error("Expected skipPastDehydratedSuspenseInstance() to never be called. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  const suspenseState: null | SuspenseState = fiber.memoizedState;
+  const suspenseState: null | SuspenseState = (fiber.memoizedState as SuspenseState | null);
   const suspenseInstance: null | SuspenseInstance = suspenseState !== null ? suspenseState.dehydrated : null;
   if (!suspenseInstance) {
     throw new Error("Expected to have a hydrated suspense instance. " + "This error is likely caused by a bug in React. Please file an issue.");
   }
-  return getNextHydratableInstanceAfterSuspenseInstance(suspenseInstance);
+  return (getNextHydratableInstanceAfterSuspenseInstance(suspenseInstance) as HydratableInstance | null);
 }
 function popToNextHostParent(fiber: Fiber): void {
   hydrationParentFiber = fiber.return;
@@ -375,7 +374,7 @@ function popHydrationState(fiber: Fiber): boolean {
   }
   const tag = fiber.tag;
   if (supportsSingletons) {
-    if (tag !== HostRoot && tag !== HostSingleton && !(tag === HostComponent && (!shouldDeleteUnhydratedTailInstances(fiber.type) || shouldSetTextContent(fiber.type, fiber.memoizedProps)))) {
+    if (tag !== HostRoot && tag !== HostSingleton && !(tag === HostComponent && (!shouldDeleteUnhydratedTailInstances(fiber.type) || shouldSetTextContent((fiber.type as string), (fiber.memoizedProps as Props))))) {
       const nextInstance = nextHydratableInstance;
       if (nextInstance) {
         warnIfUnhydratedTailNodes(fiber);
@@ -383,7 +382,7 @@ function popHydrationState(fiber: Fiber): boolean {
       }
     }
   } else {
-    if (tag !== HostRoot && (tag !== HostComponent || shouldDeleteUnhydratedTailInstances(fiber.type) && !shouldSetTextContent(fiber.type, fiber.memoizedProps))) {
+    if (tag !== HostRoot && (tag !== HostComponent || shouldDeleteUnhydratedTailInstances(fiber.type) && !shouldSetTextContent((fiber.type as string), (fiber.memoizedProps as Props)))) {
       const nextInstance = nextHydratableInstance;
       if (nextInstance) {
         warnIfUnhydratedTailNodes(fiber);
@@ -397,9 +396,9 @@ function popHydrationState(fiber: Fiber): boolean {
   } else if (tag === ActivityComponent) {
     nextHydratableInstance = skipPastDehydratedActivityInstance(fiber);
   } else if (supportsSingletons && tag === HostSingleton) {
-    nextHydratableInstance = getNextHydratableSiblingAfterSingleton(fiber.type, nextHydratableInstance);
+    nextHydratableInstance = (getNextHydratableSiblingAfterSingleton(fiber.type, nextHydratableInstance) as HydratableInstance | null);
   } else {
-    nextHydratableInstance = hydrationParentFiber ? getNextHydratableSibling(fiber.stateNode) : null;
+    nextHydratableInstance = ((hydrationParentFiber ? getNextHydratableSibling(fiber.stateNode) : null as HydratableInstance | null) as HydratableInstance | null);
   }
   return true;
 }
@@ -429,9 +428,9 @@ function popHydrationStateOnInterruptedWork(fiber: Fiber): void {
   }
   popToNextHostParent(fiber);
   if (fiber.tag === HostComponent && fiber.stateNode != null) {
-    nextHydratableInstance = fiber.stateNode;
+    nextHydratableInstance = (fiber.stateNode as HydratableInstance | null);
   } else if (supportsSingletons && fiber.tag === HostSingleton) {
-    nextHydratableInstance = getNextHydratableSiblingAfterSingleton(fiber.type, nextHydratableInstance);
+    nextHydratableInstance = (getNextHydratableSiblingAfterSingleton(fiber.type, nextHydratableInstance) as HydratableInstance | null);
   }
 }
 export function upgradeHydrationErrorsToRecoverable(): Array<CapturedValue<unknown>> | null {

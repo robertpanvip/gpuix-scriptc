@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Thenable, FulfilledThenable, RejectedThenable } from "shared/ReactTypes";
 import type { Lane } from "./ReactFiberLane";
 import type { Transition } from "react/src/ReactStartTransition";
@@ -30,7 +29,7 @@ export function entangleAsyncAction<S>(transition: Transition, thenable: Thenabl
       then(resolve: (arg0: void) => unknown) {
         entangledListeners.push(resolve);
       }
-    };
+    } as Thenable<void>;
     currentEntangledActionThenable = entangledThenable;
     if (enableDefaultTransitionIndicator) {
       needsIsomorphicIndicator = true;
@@ -38,7 +37,7 @@ export function entangleAsyncAction<S>(transition: Transition, thenable: Thenabl
     }
   }
   currentEntangledPendingCount++;
-  thenable.then(pingEngtangledActionScope, pingEngtangledActionScope);
+  (thenable as { then: (...args: Array<unknown>) => unknown }).then(pingEngtangledActionScope, pingEngtangledActionScope);
   return thenable;
 }
 function pingEngtangledActionScope() {
@@ -54,7 +53,7 @@ function pingEngtangledActionScope() {
     }
     if (currentEntangledListeners !== null) {
       if (currentEntangledActionThenable !== null) {
-        const fulfilledThenable: FulfilledThenable<void> = currentEntangledActionThenable as unknown;
+        const fulfilledThenable: FulfilledThenable<void> = currentEntangledActionThenable as FulfilledThenable<void>;
         fulfilledThenable.status = "fulfilled";
       }
       const listeners = currentEntangledListeners;
@@ -71,9 +70,15 @@ function pingEngtangledActionScope() {
     }
   }
 }
-export function chainThenableValue<T>(thenable: Thenable<T>, result: T): Thenable<T> {
+type ChainedThenable<T> = {
+  status: "pending";
+  value: T | null;
+  reason: unknown;
+  then: (onFulfill: (value: T) => unknown, onReject: (error: unknown) => unknown) => void;
+};
+export function chainThenableValue<T>(thenable: Thenable<T>, result: T): ChainedThenable<T> {
   const listeners: Array<(arg0: T) => unknown> = [];
-  const thenableWithOverride: Thenable<T> = {
+  const thenableWithOverride: ChainedThenable<T> = {
     status: "pending",
     value: null,
     reason: null,
@@ -81,21 +86,21 @@ export function chainThenableValue<T>(thenable: Thenable<T>, result: T): Thenabl
       listeners.push(resolve);
     }
   };
-  thenable.then((value: T) => {
-    const fulfilledThenable: FulfilledThenable<T> = thenableWithOverride as unknown;
+  (thenable as { then: (...args: Array<unknown>) => unknown }).then((value: T) => {
+    const fulfilledThenable: FulfilledThenable<T> = thenableWithOverride as unknown as FulfilledThenable<T>;
     fulfilledThenable.status = "fulfilled";
     fulfilledThenable.value = result;
     for (let i = 0; i < listeners.length; i++) {
       const listener = listeners[i];
       listener(result);
     }
-  }, error => {
-    const rejectedThenable: RejectedThenable<T> = thenableWithOverride as unknown;
+  }, (error: unknown) => {
+    const rejectedThenable: RejectedThenable<T> = thenableWithOverride as unknown as RejectedThenable<T>;
     rejectedThenable.status = "rejected";
     rejectedThenable.reason = error;
     for (let i = 0; i < listeners.length; i++) {
       const listener = listeners[i];
-      listener(undefined as unknown);
+      listener(undefined as T);
     }
   });
   return thenableWithOverride;

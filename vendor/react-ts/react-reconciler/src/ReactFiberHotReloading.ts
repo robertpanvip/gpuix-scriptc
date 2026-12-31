@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactElement } from "shared/ReactElementType";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { ReactNodeList } from "shared/ReactTypes";

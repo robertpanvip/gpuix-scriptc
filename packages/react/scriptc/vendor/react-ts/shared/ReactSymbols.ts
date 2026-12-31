@@ -22,14 +22,14 @@ export const REACT_LEDGER_TOTAL_TYPE: symbol = Symbol.for("react.ledger_total");
 export const REACT_LEDGER_DATA_TYPE: symbol = Symbol.for("react.ledger_data");
 const MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
 const FAUX_ITERATOR_SYMBOL = "@@iterator";
-export function getIteratorFn(maybeIterable: unknown | null | undefined): (() => Iterator<unknown> | null | undefined) | null | undefined {
+export function getIteratorFn(maybeIterable: unknown | null | undefined): ((iterable: unknown) => Iterator<unknown> | null | undefined) | null | undefined {
   if (maybeIterable === null || typeof maybeIterable !== "object") {
     return null;
   }
   const iterable = maybeIterable as Record<string | symbol, unknown>;
   const maybeIterator = MAYBE_ITERATOR_SYMBOL && iterable[MAYBE_ITERATOR_SYMBOL] || iterable[FAUX_ITERATOR_SYMBOL];
   if (typeof maybeIterator === "function") {
-    return maybeIterator as () => Iterator<unknown> | null | undefined;
+    return maybeIterator as (iterable: unknown) => Iterator<unknown> | null | undefined;
   }
   return null;
 }

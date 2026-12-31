@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ViewTransitionProps } from "shared/ReactTypes";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Instance, TextInstance, Props } from "./ReactFiberConfig";
@@ -34,7 +33,7 @@ function applyViewTransitionToClones(name: string, className: string | null | un
   }
   if (enableProfilerTimer && enableComponentPerformanceTrack) {
     if (fiber._debugTask != null) {
-      trackAnimatingTask(fiber._debugTask);
+      trackAnimatingTask((fiber._debugTask as ConsoleTask));
     }
   }
 }
@@ -50,7 +49,7 @@ function trackDeletedPairViewTransitions(deletion: Fiber): void {
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else {
       if (child.tag === ViewTransitionComponent && (child.flags & ViewTransitionNamedStatic) !== NoFlags) {
-        const props: ViewTransitionProps = child.memoizedProps;
+        const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
         const name = props.name;
         if (name != null && name !== "auto") {
           const pair = pairs.get(name);
@@ -59,7 +58,7 @@ function trackDeletedPairViewTransitions(deletion: Fiber): void {
             const className: string | null | undefined = getViewTransitionClassName(props.default, props.share);
             if (className !== "none") {
               const oldInstance: ViewTransitionState = pair;
-              const newInstance: ViewTransitionState = child.stateNode;
+              const newInstance: ViewTransitionState = (child.stateNode as ViewTransitionState);
               oldInstance.paired = newInstance;
               newInstance.paired = oldInstance;
               const clones = oldInstance.clones;
@@ -80,8 +79,8 @@ function trackDeletedPairViewTransitions(deletion: Fiber): void {
 }
 function trackEnterViewTransitions(deletion: Fiber): void {
   if (deletion.tag === ViewTransitionComponent) {
-    const props: ViewTransitionProps = deletion.memoizedProps;
-    const name = getViewTransitionName(props, deletion.stateNode);
+    const props: ViewTransitionProps = (deletion.memoizedProps as ViewTransitionProps);
+    const name = getViewTransitionName(props, (deletion.stateNode as ViewTransitionState));
     const pair = appearingViewTransitions !== null ? appearingViewTransitions.get(name) : undefined;
     const className: string | null | undefined = getViewTransitionClassName(props.default, pair !== undefined ? props.share : props.enter);
     if (className !== "none") {
@@ -89,7 +88,7 @@ function trackEnterViewTransitions(deletion: Fiber): void {
         const _vtMap = appearingViewTransitions;
         _vtMap.delete(name);
         const oldInstance: ViewTransitionState = pair;
-        const newInstance: ViewTransitionState = deletion.stateNode;
+        const newInstance: ViewTransitionState = (deletion.stateNode as ViewTransitionState);
         oldInstance.paired = newInstance;
         newInstance.paired = oldInstance;
         const clones = oldInstance.clones;
@@ -111,9 +110,9 @@ function trackEnterViewTransitions(deletion: Fiber): void {
 }
 function applyAppearingPairViewTransition(child: Fiber): void {
   if ((child.flags & ViewTransitionNamedStatic) !== NoFlags) {
-    const state: ViewTransitionState = child.stateNode;
+    const state: ViewTransitionState = (child.stateNode as ViewTransitionState);
     if (state.paired) {
-      const props: ViewTransitionProps = child.memoizedProps;
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
       if (props.name == null || props.name === "auto") {
         throw new Error("Found a pair with an auto name. This is a bug in React.");
       }
@@ -130,8 +129,8 @@ function applyAppearingPairViewTransition(child: Fiber): void {
   }
 }
 function applyExitViewTransition(placement: Fiber): void {
-  const state: ViewTransitionState = placement.stateNode;
-  const props: ViewTransitionProps = placement.memoizedProps;
+  const state: ViewTransitionState = (placement.stateNode as ViewTransitionState);
+  const props: ViewTransitionProps = (placement.memoizedProps as ViewTransitionProps);
   const name = getViewTransitionName(props, state);
   const className: string | null | undefined = getViewTransitionClassName(props.default, state.paired ? props.share : props.exit);
   if (className !== "none") {
@@ -150,8 +149,8 @@ function applyExitViewTransition(placement: Fiber): void {
   }
 }
 function applyNestedViewTransition(child: Fiber): void {
-  const state: ViewTransitionState = child.stateNode;
-  const props: ViewTransitionProps = child.memoizedProps;
+  const state: ViewTransitionState = (child.stateNode as ViewTransitionState);
+  const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
   const name = getViewTransitionName(props, state);
   const className: string | null | undefined = getViewTransitionClassName(props.default, props.update);
   if (className !== "none") {
@@ -162,9 +161,9 @@ function applyNestedViewTransition(child: Fiber): void {
   }
 }
 function applyUpdateViewTransition(current: Fiber, finishedWork: Fiber): void {
-  const state: ViewTransitionState = finishedWork.stateNode;
-  const newProps: ViewTransitionProps = current.memoizedProps;
-  const oldProps: ViewTransitionProps = finishedWork.memoizedProps;
+  const state: ViewTransitionState = (finishedWork.stateNode as ViewTransitionState);
+  const newProps: ViewTransitionProps = (current.memoizedProps as ViewTransitionProps);
+  const oldProps: ViewTransitionProps = (finishedWork.memoizedProps as ViewTransitionProps);
   const oldName = getViewTransitionName(oldProps, state);
   const className: string | null | undefined = getViewTransitionClassName(newProps.default, newProps.update);
   if (className === "none") {
@@ -215,7 +214,7 @@ function recursivelyInsertNewFiber(finishedWork: Fiber, hostParentClone: Instanc
       }
     case HostComponent:
       {
-        const instance: Instance = finishedWork.stateNode;
+        const instance: Instance = (finishedWork.stateNode as HostNode);
         if (visitPhase !== INSERT_APPEARING_PAIR) {
           appendChild(hostParentClone, instance);
           trackHostMutation();
@@ -234,7 +233,7 @@ function recursivelyInsertNewFiber(finishedWork: Fiber, hostParentClone: Instanc
       }
     case HostText:
       {
-        const textInstance: TextInstance = finishedWork.stateNode;
+        const textInstance: TextInstance = (finishedWork.stateNode as HostTextNode);
         if (textInstance === null) {
           throw new Error("This should have a text node initialized. This error is likely " + "caused by a bug in React. Please file an issue.");
         }
@@ -250,7 +249,7 @@ function recursivelyInsertNewFiber(finishedWork: Fiber, hostParentClone: Instanc
       }
     case OffscreenComponent:
       {
-        const newState: OffscreenState | null = finishedWork.memoizedState;
+        const newState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = newState !== null;
         if (!isHidden) {
           recursivelyInsertNew(finishedWork, hostParentClone, parentViewTransition, visitPhase);
@@ -259,7 +258,7 @@ function recursivelyInsertNewFiber(finishedWork: Fiber, hostParentClone: Instanc
       }
     case ViewTransitionComponent:
       const prevMutationContext = pushMutationContext();
-      const viewTransitionState: ViewTransitionState = finishedWork.stateNode;
+      const viewTransitionState: ViewTransitionState = (finishedWork.stateNode as ViewTransitionState);
       viewTransitionState.clones = null;
       let nextPhase: VisitPhase;
       if (visitPhase === INSERT_EXIT) {
@@ -288,7 +287,7 @@ function recursivelyInsertClonesFromExistingTree(parentFiber: Fiber, hostParentC
     switch (child.tag) {
       case HostComponent:
         {
-          const instance: Instance = child.stateNode;
+          const instance: Instance = (child.stateNode as HostNode);
           let nextPhase: VisitPhase;
           switch (visitPhase) {
             case CLONE_EXIT:
@@ -301,10 +300,10 @@ function recursivelyInsertClonesFromExistingTree(parentFiber: Fiber, hostParentC
           }
           let clone: Instance;
           if (nextPhase !== CLONE_UNCHANGED) {
-            clone = cloneMutableInstance(instance, false);
+            clone = (cloneMutableInstance(instance, false) as HostNode);
             recursivelyInsertClonesFromExistingTree(child, clone, null, nextPhase);
           } else {
-            clone = cloneMutableInstance(instance, true);
+            clone = (cloneMutableInstance(instance, true) as HostNode);
           }
           appendChild(hostParentClone, clone);
           if (parentViewTransition !== null) {
@@ -315,21 +314,21 @@ function recursivelyInsertClonesFromExistingTree(parentFiber: Fiber, hostParentC
             }
           }
           if (visitPhase === CLONE_EXIT || visitPhase === CLONE_UNHIDE) {
-            unhideInstance(clone, child.memoizedProps);
+            unhideInstance(clone, (child.memoizedProps as Props));
             trackHostMutation();
           }
           break;
         }
       case HostText:
         {
-          const textInstance: TextInstance = child.stateNode;
+          const textInstance: TextInstance = (child.stateNode as HostTextNode);
           if (textInstance === null) {
             throw new Error("This should have a text node initialized. This error is likely " + "caused by a bug in React. Please file an issue.");
           }
           const clone = cloneMutableTextInstance(textInstance);
-          appendChild(hostParentClone, clone);
+          appendChild(hostParentClone, (clone as HostNode | HostTextNode));
           if (visitPhase === CLONE_EXIT || visitPhase === CLONE_UNHIDE) {
-            unhideTextInstance(clone, child.memoizedProps);
+            unhideTextInstance((clone as HostTextNode), (child.memoizedProps as string));
             trackHostMutation();
           }
           break;
@@ -340,7 +339,7 @@ function recursivelyInsertClonesFromExistingTree(parentFiber: Fiber, hostParentC
         }
       case OffscreenComponent:
         {
-          const newState: OffscreenState | null = child.memoizedState;
+          const newState: OffscreenState | null = (child.memoizedState as OffscreenState | null);
           const isHidden = newState !== null;
           if (!isHidden) {
             recursivelyInsertClonesFromExistingTree(child, hostParentClone, parentViewTransition, visitPhase);
@@ -349,7 +348,7 @@ function recursivelyInsertClonesFromExistingTree(parentFiber: Fiber, hostParentC
         }
       case ViewTransitionComponent:
         const prevMutationContext = pushMutationContext();
-        const viewTransitionState: ViewTransitionState = child.stateNode;
+        const viewTransitionState: ViewTransitionState = (child.stateNode as ViewTransitionState);
         viewTransitionState.clones = null;
         child.flags &= ~Update;
         let nextPhase: VisitPhase;
@@ -423,26 +422,26 @@ function insertDestinationClonesOfFiber(finishedWork: Fiber, hostParentClone: In
       }
     case HostComponent:
       {
-        const instance: Instance = finishedWork.stateNode;
+        const instance: Instance = (finishedWork.stateNode as HostNode);
         let clone: Instance;
         if (finishedWork.child === null) {
-          clone = cloneMutableInstance(instance, true);
+          clone = (cloneMutableInstance(instance, true) as HostNode);
           if (finishedWork.flags & ContentReset) {
             resetTextContent(clone);
             trackHostMutation();
           }
         } else {
-          clone = cloneMutableInstance(instance, false);
+          clone = (cloneMutableInstance(instance, false) as HostNode);
         }
         if (flags & Update) {
           const newProps = finishedWork.memoizedProps;
           const oldProps = current.memoizedProps;
           const type = finishedWork.type;
-          commitUpdate(clone, type, oldProps, newProps, finishedWork);
+          commitUpdate(clone, (type as string), (oldProps as Props), (newProps as Props), finishedWork);
         }
         if (visitPhase === CLONE_EXIT || visitPhase === CLONE_UNHIDE) {
           appendChild(hostParentClone, clone);
-          unhideInstance(clone, finishedWork.memoizedProps);
+          unhideInstance(clone, (finishedWork.memoizedProps as Props));
           recursivelyInsertClones(finishedWork, clone, null, CLONE_APPEARING_PAIR);
           trackHostMutation();
         } else {
@@ -460,20 +459,20 @@ function insertDestinationClonesOfFiber(finishedWork: Fiber, hostParentClone: In
       }
     case HostText:
       {
-        const textInstance: TextInstance = finishedWork.stateNode;
+        const textInstance: TextInstance = (finishedWork.stateNode as HostTextNode);
         if (textInstance === null) {
           throw new Error("This should have a text node initialized. This error is likely " + "caused by a bug in React. Please file an issue.");
         }
         const clone = cloneMutableTextInstance(textInstance);
         if (flags & Update) {
-          const newText: string = finishedWork.memoizedProps;
-          const oldText: string = current.memoizedProps;
-          commitTextUpdate(clone, newText, oldText);
+          const newText: string = (finishedWork.memoizedProps as string);
+          const oldText: string = (current.memoizedProps as string);
+          commitTextUpdate((clone as HostTextNode), newText, oldText);
           trackHostMutation();
         }
-        appendChild(hostParentClone, clone);
+        appendChild(hostParentClone, (clone as HostNode | HostTextNode));
         if (visitPhase === CLONE_EXIT || visitPhase === CLONE_UNHIDE) {
-          unhideTextInstance(clone, finishedWork.memoizedProps);
+          unhideTextInstance((clone as HostTextNode), (finishedWork.memoizedProps as string));
           trackHostMutation();
         }
         break;
@@ -484,7 +483,7 @@ function insertDestinationClonesOfFiber(finishedWork: Fiber, hostParentClone: In
       }
     case OffscreenComponent:
       {
-        const newState: OffscreenState | null = finishedWork.memoizedState;
+        const newState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = newState !== null;
         if (!isHidden) {
           let nextPhase: VisitPhase;
@@ -502,7 +501,7 @@ function insertDestinationClonesOfFiber(finishedWork: Fiber, hostParentClone: In
       }
     case ViewTransitionComponent:
       const prevMutationContext = pushMutationContext();
-      const viewTransitionState: ViewTransitionState = finishedWork.stateNode;
+      const viewTransitionState: ViewTransitionState = (finishedWork.stateNode as ViewTransitionState);
       viewTransitionState.clones = null;
       let nextPhase: VisitPhase;
       if (visitPhase === CLONE_EXIT) {
@@ -534,8 +533,8 @@ export function insertDestinationClones(root: FiberRoot, finishedWork: Fiber): v
   const needsClone = detectMutationOrInsertClones(finishedWork);
   if (needsClone) {
     const rootClone = cloneRootViewTransitionContainer(root.containerInfo);
-    root.gestureClone = rootClone;
-    recursivelyInsertClones(finishedWork, rootClone, null, CLONE_UPDATE);
+    root.gestureClone = (rootClone as HostNode | null);
+    recursivelyInsertClones(finishedWork, (rootClone as HostNode), null, CLONE_UPDATE);
   } else {
     root.gestureClone = null;
     cancelRootViewTransitionName(root.containerInfo);
@@ -543,7 +542,7 @@ export function insertDestinationClones(root: FiberRoot, finishedWork: Fiber): v
 }
 function measureExitViewTransitions(placement: Fiber): void {
   if (placement.tag === ViewTransitionComponent) {
-    const props: ViewTransitionProps = placement.memoizedProps;
+    const props: ViewTransitionProps = (placement.memoizedProps as ViewTransitionProps);
     const name = props.name;
     if (name != null && name !== "auto") {}
   } else if ((placement.subtreeFlags & ViewTransitionStatic) !== NoFlags) {
@@ -608,7 +607,7 @@ function applyViewTransitionsOnFiber(finishedWork: Fiber, current: Fiber) {
       }
     case OffscreenComponent:
       {
-        const newState: OffscreenState | null = finishedWork.memoizedState;
+        const newState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = newState !== null;
         const wasHidden = current.memoizedState !== null;
         if (!isHidden) {
@@ -637,11 +636,11 @@ function applyViewTransitionsOnFiber(finishedWork: Fiber, current: Fiber) {
         const inViewport = measureUpdateViewTransition(current, finishedWork, true);
         if ((finishedWork.flags & Update) === NoFlags || !inViewport) {
           if (prevCancelableChildren === null) {} else {
-            prevCancelableChildren.push.apply(prevCancelableChildren, viewTransitionCancelableChildren);
+            prevCancelableChildren.push.apply(prevCancelableChildren, (viewTransitionCancelableChildren as (string | HostNode | Props)[]));
             popViewTransitionCancelableScope(prevCancelableChildren);
           }
         } else {
-          const props: ViewTransitionProps = finishedWork.memoizedProps;
+          const props: ViewTransitionProps = (finishedWork.memoizedProps as ViewTransitionProps);
           scheduleGestureTransitionEvent(finishedWork, props.onGestureUpdate);
           popViewTransitionCancelableScope(prevCancelableChildren);
         }
@@ -650,7 +649,7 @@ function applyViewTransitionsOnFiber(finishedWork: Fiber, current: Fiber) {
         } else {
           viewTransitionContextChanged = prevContextChanged;
         }
-        const viewTransitionState: ViewTransitionState = finishedWork.stateNode;
+        const viewTransitionState: ViewTransitionState = (finishedWork.stateNode as ViewTransitionState);
         viewTransitionState.clones = null;
         break;
       }
@@ -715,7 +714,7 @@ function restoreViewTransitionsOnFiber(finishedWork: Fiber) {
     case OffscreenComponent:
       {
         if (flags & Visibility) {
-          const newState: OffscreenState | null = finishedWork.memoizedState;
+          const newState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
           const isHidden = newState !== null;
           if (!isHidden) {
             restoreEnterOrExitViewTransitions(finishedWork);

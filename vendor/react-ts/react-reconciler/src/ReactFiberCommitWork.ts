@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Instance, TextInstance, ActivityInstance, SuspenseInstance, Container, HoistableRoot, FormInstance, Props, SuspendedState } from "./ReactFiberConfig";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Lanes } from "./ReactFiberLane";
@@ -45,7 +44,7 @@ let offscreenSubtreeIsHidden: boolean = false;
 let offscreenSubtreeWasHidden: boolean = false;
 let offscreenDirectParentIsHidden: boolean = false;
 let needsFormReset = false;
-const PossiblyWeakSet = typeof WeakSet === "function" ? WeakSet : Set;
+const PossiblyWeakSet = (typeof WeakSet === "function" ? WeakSet : Set) as new () => Set<unknown>;
 let nextEffect: Fiber | null = null;
 let inProgressLanes: Lanes | null = null;
 let inProgressRoot: FiberRoot | null = null;
@@ -57,12 +56,12 @@ let rootViewTransitionAffected: boolean = false;
 let rootViewTransitionNameCanceled: boolean = false;
 function isHydratingParent(current: Fiber, finishedWork: Fiber): boolean {
   if (finishedWork.tag === ActivityComponent) {
-    const prevState: ActivityState | null = current.memoizedState;
-    const nextState: ActivityState | null = finishedWork.memoizedState;
+    const prevState: ActivityState | null = (current.memoizedState as ActivityState | null);
+    const nextState: ActivityState | null = (finishedWork.memoizedState as ActivityState | null);
     return prevState !== null && nextState === null;
   } else if (finishedWork.tag === SuspenseComponent) {
-    const prevState: SuspenseState | null = current.memoizedState;
-    const nextState: SuspenseState | null = finishedWork.memoizedState;
+    const prevState: SuspenseState | null = (current.memoizedState as SuspenseState | null);
+    const nextState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
     return prevState !== null && prevState.dehydrated !== null && (nextState === null || nextState.dehydrated === null);
   } else if (finishedWork.tag === HostRoot) {
     return (current.memoizedState as RootState).isDehydrated && (finishedWork.flags & ForceClientRender) === NoFlags;
@@ -71,7 +70,7 @@ function isHydratingParent(current: Fiber, finishedWork: Fiber): boolean {
   }
 }
 export function commitBeforeMutationEffects(root: FiberRoot, firstChild: Fiber, committedLanes: Lanes): void {
-  focusedInstanceHandle = prepareForCommit(root.containerInfo);
+  focusedInstanceHandle = (prepareForCommit(root.containerInfo) as Fiber | null);
   shouldFireAfterActiveInstanceBlur = false;
   const isViewTransitionEligible = enableViewTransition && includesOnlyViewTransitionEligibleLanes(committedLanes);
   nextEffect = firstChild;
@@ -168,7 +167,7 @@ function commitBeforeMutationEffectsOnFiber(finishedWork: Fiber, isViewTransitio
         if ((flags & Snapshot) !== NoFlags) {
           if (supportsMutation) {
             const root = finishedWork.stateNode;
-            clearContainer(root.containerInfo);
+            clearContainer(((root as Record<string | symbol, unknown>).containerInfo as PanContainer));
           }
         }
         break;
@@ -285,9 +284,9 @@ function commitLayoutEffectOnFiber(finishedRoot: FiberRoot, current: Fiber | nul
           recursivelyTraverseLayoutEffects(finishedRoot, finishedWork, committedLanes);
           const profilerInstance = finishedWork.stateNode;
           if (enableProfilerTimer && enableProfilerCommitHooks) {
-            profilerInstance.effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
+            (profilerInstance as { effectDuration: number }).effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
           }
-          commitProfilerUpdate(finishedWork, current, commitStartTime, profilerInstance.effectDuration);
+          commitProfilerUpdate(finishedWork, current, commitStartTime, ((profilerInstance as Record<string | symbol, unknown>).effectDuration as number));
         } else {
           recursivelyTraverseLayoutEffects(finishedRoot, finishedWork, committedLanes);
         }
@@ -308,7 +307,7 @@ function commitLayoutEffectOnFiber(finishedRoot: FiberRoot, current: Fiber | nul
           commitSuspenseHydrationCallbacks(finishedRoot, finishedWork);
         }
         if (flags & Callback) {
-          const finishedState: SuspenseState | null = finishedWork.memoizedState;
+          const finishedState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
           if (finishedState !== null) {
             const dehydrated = finishedState.dehydrated;
             if (dehydrated !== null) {
@@ -395,7 +394,7 @@ function abortRootTransitions(root: FiberRoot, abort: TransitionAbort, deletedTr
     const rootTransitions = root.incompleteTransitions;
     deletedTransitions.forEach(transition => {
       if (rootTransitions.has(transition)) {
-        const transitionInstance: TracingMarkerInstance = rootTransitions.get(transition) as unknown;
+        const transitionInstance: TracingMarkerInstance = rootTransitions.get(transition) as TracingMarkerInstance;
         if (transitionInstance.aborts === null) {
           transitionInstance.aborts = [];
         }
@@ -411,7 +410,7 @@ function abortRootTransitions(root: FiberRoot, abort: TransitionAbort, deletedTr
 }
 function abortTracingMarkerTransitions(abortedFiber: Fiber, abort: TransitionAbort, deletedTransitions: Set<Transition>, deletedOffscreenInstance: OffscreenInstance | null, isInDeletedTree: boolean) {
   if (enableTransitionTracing) {
-    const markerInstance: TracingMarkerInstance = abortedFiber.stateNode;
+    const markerInstance: TracingMarkerInstance = (abortedFiber.stateNode as TracingMarkerInstance);
     const markerTransitions = markerInstance.transitions;
     const pendingBoundaries = markerInstance.pendingBoundaries;
     if (markerTransitions !== null) {
@@ -420,13 +419,13 @@ function abortTracingMarkerTransitions(abortedFiber: Fiber, abort: TransitionAbo
           if (markerInstance.transitions !== null) {
             if (markerInstance.aborts === null) {
               markerInstance.aborts = [abort];
-              addMarkerIncompleteCallbackToPendingTransition(abortedFiber.memoizedProps.name, markerInstance.transitions, markerInstance.aborts);
+              addMarkerIncompleteCallbackToPendingTransition((abortedFiber.memoizedProps as { name: string }).name, markerInstance.transitions, markerInstance.aborts);
             } else {
               markerInstance.aborts.push(abort);
             }
             if (deletedOffscreenInstance !== null && !isInDeletedTree && pendingBoundaries !== null && pendingBoundaries.has(deletedOffscreenInstance)) {
               pendingBoundaries.delete(deletedOffscreenInstance);
-              addMarkerProgressCallbackToPendingTransition(abortedFiber.memoizedProps.name, deletedTransitions, pendingBoundaries);
+              addMarkerProgressCallbackToPendingTransition((abortedFiber.memoizedProps as { name: string }).name, deletedTransitions, pendingBoundaries);
             }
           }
         }
@@ -444,7 +443,7 @@ function abortParentMarkerTransitionsForDeletedFiber(abortedFiber: Fiber, abort:
           break;
         case HostRoot:
           const root = fiber.stateNode;
-          abortRootTransitions(root, abort, deletedTransitions, deletedOffscreenInstance, isInDeletedTree);
+          abortRootTransitions((root as FiberRoot), abort, deletedTransitions, deletedOffscreenInstance, isInDeletedTree);
           break;
         default:
           break;
@@ -455,20 +454,20 @@ function abortParentMarkerTransitionsForDeletedFiber(abortedFiber: Fiber, abort:
 }
 function commitTransitionProgress(offscreenFiber: Fiber) {
   if (enableTransitionTracing) {
-    const offscreenInstance: OffscreenInstance = offscreenFiber.stateNode;
+    const offscreenInstance: OffscreenInstance = (offscreenFiber.stateNode as OffscreenInstance);
     let prevState: SuspenseState | null = null;
     const previousFiber = offscreenFiber.alternate;
     if (previousFiber !== null && previousFiber.memoizedState !== null) {
-      prevState = previousFiber.memoizedState;
+      prevState = (previousFiber.memoizedState as SuspenseState | null);
     }
-    const nextState: SuspenseState | null = offscreenFiber.memoizedState;
+    const nextState: SuspenseState | null = (offscreenFiber.memoizedState as SuspenseState | null);
     const wasHidden = prevState !== null;
     const isHidden = nextState !== null;
     const pendingMarkers = offscreenInstance._pendingMarkers;
     let name: unknown = null;
     const parent = offscreenFiber.return;
-    if (parent !== null && parent.tag === SuspenseComponent && parent.memoizedProps.name) {
-      name = parent.memoizedProps.name;
+    if (parent !== null && parent.tag === SuspenseComponent && (parent.memoizedProps as { name: string }).name) {
+      name = (parent.memoizedProps as { name: string }).name;
     }
     if (!wasHidden && isHidden) {
       if (pendingMarkers !== null) {
@@ -478,7 +477,7 @@ function commitTransitionProgress(offscreenFiber: Fiber) {
           const markerName = markerInstance.name;
           if (pendingBoundaries !== null && !pendingBoundaries.has(offscreenInstance)) {
             pendingBoundaries.set(offscreenInstance, {
-              name
+              name: name as string
             });
             if (transitions !== null) {
               if (markerInstance.tag === TransitionTracingMarker && markerName !== null) {
@@ -558,7 +557,7 @@ function hideOrUnhideAllChildrenOnFiber(fiber: Fiber, isHidden: boolean) {
     case OffscreenComponent:
     case LegacyHiddenComponent:
       {
-        const offscreenState: OffscreenState | null = fiber.memoizedState;
+        const offscreenState: OffscreenState | null = (fiber.memoizedState as OffscreenState | null);
         if (offscreenState !== null) {} else {
           hideOrUnhideAllChildren(fiber, isHidden);
         }
@@ -570,7 +569,7 @@ function hideOrUnhideAllChildrenOnFiber(fiber: Fiber, isHidden: boolean) {
           const prevMutationContext = pushMutationContext();
           const prevUpdate = inUpdateViewTransition;
           const props = fiber.memoizedProps;
-          inUpdateViewTransition = getViewTransitionClassName(props.default, props.update) !== "none";
+          inUpdateViewTransition = getViewTransitionClassName((((props as Record<string | symbol, unknown>).default as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined), (((props as Record<string | symbol, unknown>).update as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined)) !== "none";
           hideOrUnhideAllChildren(fiber, isHidden);
           inUpdateViewTransition = prevUpdate;
           popMutationContext(prevMutationContext);
@@ -620,7 +619,7 @@ function hideOrUnhideNearestPortalsOnFiber(fiber: Fiber, isHidden: boolean) {
       }
     case OffscreenComponent:
       {
-        const offscreenState: OffscreenState | null = fiber.memoizedState;
+        const offscreenState: OffscreenState | null = (fiber.memoizedState as OffscreenState | null);
         if (offscreenState !== null) {} else {
           hideOrUnhideNearestPortals(fiber, isHidden);
         }
@@ -631,7 +630,7 @@ function hideOrUnhideNearestPortalsOnFiber(fiber: Fiber, isHidden: boolean) {
         if (enableViewTransition) {
           const prevUpdate = inUpdateViewTransition;
           const props = fiber.memoizedProps;
-          inUpdateViewTransition = getViewTransitionClassName(props.default, props.update) !== "none";
+          inUpdateViewTransition = getViewTransitionClassName((((props as Record<string | symbol, unknown>).default as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined), (((props as Record<string | symbol, unknown>).update as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined)) !== "none";
           hideOrUnhideNearestPortals(fiber, isHidden);
           inUpdateViewTransition = prevUpdate;
           return;
@@ -663,7 +662,7 @@ function detachFiberAfterEffects(fiber: Fiber) {
   fiber.deletions = null;
   fiber.sibling = null;
   if (fiber.tag === HostComponent) {
-    const hostInstance: Instance | null = fiber.stateNode;
+    const hostInstance: Instance | null = (fiber.stateNode as HostNode | null);
     if (hostInstance !== null) {
       detachDeletedInstance(hostInstance);
     }
@@ -690,7 +689,7 @@ function commitDeletionEffects(root: FiberRoot, returnFiber: Fiber, deletedFiber
           {
             if (supportsSingletons) {
               if (isSingletonScope(parent.type)) {
-                hostParent = parent.stateNode;
+                hostParent = (parent.stateNode as HostNode | PanContainer | null);
                 hostParentIsContainer = false;
                 break findParent;
               }
@@ -699,14 +698,14 @@ function commitDeletionEffects(root: FiberRoot, returnFiber: Fiber, deletedFiber
           }
         case HostComponent:
           {
-            hostParent = parent.stateNode;
+            hostParent = (parent.stateNode as HostNode | PanContainer | null);
             hostParentIsContainer = false;
             break findParent;
           }
         case HostRoot:
         case HostPortal:
           {
-            hostParent = parent.stateNode.containerInfo;
+            hostParent = (parent.stateNode as { containerInfo: Container }).containerInfo;
             hostParentIsContainer = true;
             break findParent;
           }
@@ -769,7 +768,7 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
           const prevHostParent = hostParent;
           const prevHostParentIsContainer = hostParentIsContainer;
           if (isSingletonScope(deletedFiber.type)) {
-            hostParent = deletedFiber.stateNode;
+            hostParent = (deletedFiber.stateNode as HostNode | PanContainer | null);
             hostParentIsContainer = false;
           }
           recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, deletedFiber);
@@ -841,14 +840,14 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
         if (supportsMutation) {
           const prevHostParent = hostParent;
           const prevHostParentIsContainer = hostParentIsContainer;
-          hostParent = deletedFiber.stateNode.containerInfo;
+          hostParent = (deletedFiber.stateNode as { containerInfo: Container }).containerInfo;
           hostParentIsContainer = true;
           recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, deletedFiber);
           hostParent = prevHostParent;
           hostParentIsContainer = prevHostParentIsContainer;
         } else {
           if (supportsPersistence) {
-            commitHostPortalContainerChildren(deletedFiber.stateNode, deletedFiber, createContainerChildSet());
+            commitHostPortalContainerChildren((deletedFiber.stateNode as { containerInfo: PanContainer; pendingChildren: ChildSet; }), deletedFiber, createContainerChildSet() as ChildSet);
           }
           recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, deletedFiber);
         }
@@ -871,7 +870,7 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
         if (!offscreenSubtreeWasHidden) {
           safelyDetachRef(deletedFiber, nearestMountedAncestor);
           const instance = deletedFiber.stateNode;
-          if (typeof instance.componentWillUnmount === "function") {
+          if (typeof (instance as Record<string | symbol, unknown>).componentWillUnmount === "function") {
             safelyCallComponentWillUnmount(deletedFiber, nearestMountedAncestor, instance);
           }
         }
@@ -928,11 +927,11 @@ function commitDeletionEffectsOnFiber(finishedRoot: FiberRoot, nearestMountedAnc
   popComponentEffectDidSpawnUpdate(prevEffectDidSpawnUpdate);
 }
 function commitSuspenseCallback(finishedWork: Fiber) {
-  const newState: SuspenseState | null = finishedWork.memoizedState;
+  const newState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
   if (enableSuspenseCallback && newState !== null) {
-    const suspenseCallback = finishedWork.memoizedProps.suspenseCallback;
+    const suspenseCallback = (finishedWork.memoizedProps as { suspenseCallback: unknown }).suspenseCallback;
     if (typeof suspenseCallback === "function") {
-      const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
+      const retryQueue: RetryQueue | null = finishedWork.updateQueue as RetryQueue | null;
       if (retryQueue !== null) {
         suspenseCallback(new Set(retryQueue));
       }
@@ -943,11 +942,11 @@ function commitActivityHydrationCallbacks(finishedRoot: FiberRoot, finishedWork:
   if (!supportsHydration) {
     return;
   }
-  const newState: ActivityState | null = finishedWork.memoizedState;
+  const newState: ActivityState | null = (finishedWork.memoizedState as ActivityState | null);
   if (newState === null) {
     const current = finishedWork.alternate;
     if (current !== null) {
-      const prevState: ActivityState | null = current.memoizedState;
+      const prevState: ActivityState | null = (current.memoizedState as ActivityState | null);
       if (prevState !== null) {
         const activityInstance = prevState.dehydrated;
         commitHostHydratedActivity(activityInstance, finishedWork);
@@ -972,11 +971,11 @@ function commitSuspenseHydrationCallbacks(finishedRoot: FiberRoot, finishedWork:
   if (!supportsHydration) {
     return;
   }
-  const newState: SuspenseState | null = finishedWork.memoizedState;
+  const newState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
   if (newState === null) {
     const current = finishedWork.alternate;
     if (current !== null) {
-      const prevState: SuspenseState | null = current.memoizedState;
+      const prevState: SuspenseState | null = (current.memoizedState as SuspenseState | null);
       if (prevState !== null) {
         const suspenseInstance = prevState.dehydrated;
         if (suspenseInstance !== null) {
@@ -1013,7 +1012,7 @@ function getRetryCache(finishedWork: Fiber) {
       }
     case OffscreenComponent:
       {
-        const instance: OffscreenInstance = finishedWork.stateNode;
+        const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
         let retryCache: null | Set<Wakeable> | WeakSet<Wakeable> = instance._retryCache;
         if (retryCache === null) {
           retryCache = instance._retryCache = new PossiblyWeakSet();
@@ -1029,8 +1028,8 @@ function getRetryCache(finishedWork: Fiber) {
 function attachSuspenseRetryListeners(finishedWork: Fiber, wakeables: RetryQueue) {
   const retryCache = getRetryCache(finishedWork);
   wakeables.forEach(wakeable => {
-    if (!retryCache.has(wakeable)) {
-      retryCache.add(wakeable);
+    if (!(retryCache as { has: (value: unknown) => boolean }).has(wakeable)) {
+      (retryCache as { add: (...args: Array<unknown>) => unknown }).add(wakeable);
       if (enableUpdaterTracking) {
         if (isDevToolsPresent) {
           if (inProgressLanes !== null && inProgressRoot !== null) {
@@ -1047,9 +1046,9 @@ function attachSuspenseRetryListeners(finishedWork: Fiber, wakeables: RetryQueue
 }
 function isSuspenseBoundaryBeingHidden(current: Fiber | null, finishedWork: Fiber): boolean {
   if (current !== null) {
-    const oldState: SuspenseState | null = current.memoizedState;
+    const oldState: SuspenseState | null = (current.memoizedState as SuspenseState | null);
     if (oldState === null || oldState.dehydrated !== null) {
-      const newState: SuspenseState | null = finishedWork.memoizedState;
+      const newState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
       return newState !== null && newState.dehydrated === null;
     }
   }
@@ -1096,7 +1095,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
     case SimpleMemoComponent:
       {
         if (flags & Update) {
-          const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as unknown;
+          const updateQueue: FunctionComponentUpdateQueue | null = finishedWork.updateQueue as FunctionComponentUpdateQueue | null;
           const eventPayloads = updateQueue !== null ? updateQueue.events : null;
           if (eventPayloads !== null) {
             for (let ii = 0; ii < eventPayloads.length; ii++) {
@@ -1127,7 +1126,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           }
         }
         if (flags & Callback && offscreenSubtreeIsHidden) {
-          const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
+          const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as UpdateQueue<unknown> | null;
           if (updateQueue !== null) {
             deferHiddenCallbacks(updateQueue);
           }
@@ -1137,7 +1136,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
     case HostHoistable:
       {
         if (supportsResources) {
-          const hoistableRoot: HoistableRoot = currentHoistableRoot as unknown;
+          const hoistableRoot: HoistableRoot = currentHoistableRoot as PanContainer;
           recursivelyTraverseMutationEffects(root, finishedWork, lanes);
           commitReconciliationEffects(finishedWork, lanes);
           if (flags & Ref) {
@@ -1220,7 +1219,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
             commitHostResetTextContent(finishedWork);
           }
           if (flags & Update) {
-            const instance: Instance = finishedWork.stateNode;
+            const instance: Instance = (finishedWork.stateNode as HostNode);
             if (instance != null) {
               const newProps = finishedWork.memoizedProps;
               const oldProps = current !== null ? current.memoizedProps : newProps;
@@ -1249,8 +1248,8 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
             if (finishedWork.stateNode === null) {
               throw new Error("This should have a text node initialized. This error is likely " + "caused by a bug in React. Please file an issue.");
             }
-            const newText: string = finishedWork.memoizedProps;
-            const oldText: string = current !== null ? current.memoizedProps : newText;
+            const newText: string = (finishedWork.memoizedProps as string);
+            const oldText: string = ((current !== null ? current.memoizedProps : newText as string) as string);
             commitHostTextUpdate(finishedWork, newText, oldText);
           }
         }
@@ -1263,7 +1262,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         if (supportsResources) {
           prepareToCommitHoistables();
           const previousHoistableRoot = currentHoistableRoot;
-          currentHoistableRoot = getHoistableRoot(root.containerInfo);
+          currentHoistableRoot = (getHoistableRoot(root.containerInfo) as PanContainer | null);
           recursivelyTraverseMutationEffects(root, finishedWork, lanes);
           currentHoistableRoot = previousHoistableRoot;
           commitReconciliationEffects(finishedWork, lanes);
@@ -1274,7 +1273,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         if (flags & Update) {
           if (supportsMutation && supportsHydration) {
             if (current !== null) {
-              const prevRootState: RootState = current.memoizedState;
+              const prevRootState: RootState = (current.memoizedState as RootState);
               if (prevRootState.isDehydrated) {
                 commitHostHydratedContainer(root, finishedWork);
               }
@@ -1304,7 +1303,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         const prevMutationContext = pushMutationContext();
         if (supportsResources) {
           const previousHoistableRoot = currentHoistableRoot;
-          currentHoistableRoot = getHoistableRoot(finishedWork.stateNode.containerInfo);
+          currentHoistableRoot = (getHoistableRoot((finishedWork.stateNode as { containerInfo: Container }).containerInfo) as PanContainer | null);
           recursivelyTraverseMutationEffects(root, finishedWork, lanes);
           commitReconciliationEffects(finishedWork, lanes);
           currentHoistableRoot = previousHoistableRoot;
@@ -1319,7 +1318,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden;
         if (flags & Update) {
           if (supportsPersistence) {
-            commitHostPortalContainerChildren(finishedWork.stateNode, finishedWork, finishedWork.stateNode.pendingChildren);
+            commitHostPortalContainerChildren((finishedWork.stateNode as { containerInfo: PanContainer; pendingChildren: ChildSet; }), finishedWork, (finishedWork.stateNode as { pendingChildren: ChildSet }).pendingChildren);
           }
         }
         break;
@@ -1331,7 +1330,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         commitReconciliationEffects(finishedWork, lanes);
         if (enableProfilerTimer && enableProfilerCommitHooks) {
           const profilerInstance = finishedWork.stateNode;
-          profilerInstance.effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
+          (profilerInstance as { effectDuration: number }).effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
         }
         break;
       }
@@ -1340,7 +1339,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
         if (flags & Update) {
-          const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
+          const retryQueue: RetryQueue | null = finishedWork.updateQueue as RetryQueue | null;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1352,12 +1351,12 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
       {
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
-        const offscreenFiber: Fiber = finishedWork.child as unknown;
+        const offscreenFiber: Fiber = finishedWork.child as Fiber;
         if (offscreenFiber.flags & Visibility) {
           const isShowingFallback = finishedWork.memoizedState as SuspenseState | null !== null;
           const wasShowingFallback = current !== null && current.memoizedState as SuspenseState | null !== null;
           if (enableSuspenseThrottleConfig && isShowingFallback && !wasShowingFallback) {
-            markBoundaryFallback(offscreenFiber.stateNode);
+            markBoundaryFallback((offscreenFiber.stateNode as OffscreenInstance));
           }
           if (alwaysThrottleRetries) {
             if (isShowingFallback !== wasShowingFallback) {
@@ -1375,7 +1374,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           } catch (error) {
             captureCommitPhaseError(finishedWork, finishedWork.return, error);
           }
-          const retryQueue: RetryQueue | null = finishedWork.updateQueue as unknown;
+          const retryQueue: RetryQueue | null = finishedWork.updateQueue as RetryQueue | null;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1385,7 +1384,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
       }
     case OffscreenComponent:
       {
-        const newState: OffscreenState | null = finishedWork.memoizedState;
+        const newState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = newState !== null;
         const wasHidden = current !== null && current.memoizedState !== null;
         const prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden;
@@ -1403,7 +1402,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         }
         commitReconciliationEffects(finishedWork, lanes);
         if (flags & Visibility) {
-          const offscreenInstance: OffscreenInstance = finishedWork.stateNode;
+          const offscreenInstance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
           if (isHidden) {
             offscreenInstance._visibility &= ~OffscreenVisible;
           } else {
@@ -1439,7 +1438,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           }
         }
         if (flags & Update) {
-          const offscreenQueue: OffscreenQueue | null = finishedWork.updateQueue as unknown;
+          const offscreenQueue: OffscreenQueue | null = finishedWork.updateQueue as OffscreenQueue | null;
           if (offscreenQueue !== null) {
             const retryQueue = offscreenQueue.retryQueue;
             if (retryQueue !== null) {
@@ -1455,7 +1454,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
         recursivelyTraverseMutationEffects(root, finishedWork, lanes);
         commitReconciliationEffects(finishedWork, lanes);
         if (flags & Update) {
-          const retryQueue: Set<Wakeable> | null = finishedWork.updateQueue as unknown;
+          const retryQueue: Set<Wakeable> | null = finishedWork.updateQueue as Set<Wakeable> | null;
           if (retryQueue !== null) {
             finishedWork.updateQueue = null;
             attachSuspenseRetryListeners(finishedWork, retryQueue);
@@ -1475,7 +1474,7 @@ function commitMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot, lane
           const prevUpdate = inUpdateViewTransition;
           const isViewTransitionEligible = enableViewTransition && includesOnlyViewTransitionEligibleLanes(lanes);
           const props = finishedWork.memoizedProps;
-          inUpdateViewTransition = isViewTransitionEligible && getViewTransitionClassName(props.default, props.update) !== "none";
+          inUpdateViewTransition = isViewTransitionEligible && getViewTransitionClassName((((props as Record<string | symbol, unknown>).default as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined), (((props as Record<string | symbol, unknown>).update as ViewTransitionClass | null | undefined) as import("/workspace/pan/vendor/react-ts/shared/ReactTypes").ViewTransitionClass | null | undefined)) !== "none";
           recursivelyTraverseMutationEffects(root, finishedWork, lanes);
           commitReconciliationEffects(finishedWork, lanes);
           if (isViewTransitionEligible) {
@@ -1563,7 +1562,7 @@ function recursivelyResetForms(parentFiber: Fiber) {
 function resetFormOnFiber(fiber: Fiber) {
   recursivelyResetForms(fiber);
   if (fiber.tag === HostComponent && fiber.flags & FormReset) {
-    const formInstance: FormInstance = fiber.stateNode;
+    const formInstance: FormInstance = (fiber.stateNode as HostNode);
     resetFormInstance(formInstance);
   }
 }
@@ -1651,12 +1650,12 @@ function commitAfterMutationEffectsOnFiber(finishedWork: Fiber, root: FiberRoot,
         const inViewport = measureUpdateViewTransition(current, finishedWork, false);
         if ((finishedWork.flags & Update) === NoFlags || !inViewport) {
           if (prevCancelableChildren === null) {} else {
-            prevCancelableChildren.push.apply(prevCancelableChildren, viewTransitionCancelableChildren);
+            prevCancelableChildren.push.apply(prevCancelableChildren, (viewTransitionCancelableChildren as (string | HostNode | Props)[]));
             popViewTransitionCancelableScope(prevCancelableChildren);
           }
         } else {
-          const props: ViewTransitionProps = finishedWork.memoizedProps;
-          scheduleViewTransitionEvent(finishedWork, props.onUpdate);
+          const props: ViewTransitionProps = (finishedWork.memoizedProps as ViewTransitionProps);
+          scheduleViewTransitionEvent(finishedWork, (props.onUpdate as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
           popViewTransitionCancelableScope(prevCancelableChildren);
         }
         if ((finishedWork.flags & AffectedParentLayout) !== NoFlags) {
@@ -1714,7 +1713,7 @@ function disappearLayoutEffects(finishedWork: Fiber, layoutEffectTraversalFlags:
       {
         safelyDetachRef(finishedWork, finishedWork.return);
         const instance = finishedWork.stateNode;
-        if (typeof instance.componentWillUnmount === "function") {
+        if (typeof (instance as Record<string | symbol, unknown>).componentWillUnmount === "function") {
           safelyCallComponentWillUnmount(finishedWork, finishedWork.return, instance);
         }
         recursivelyTraverseDisappearLayoutEffects(finishedWork, layoutEffectTraversalFlags);
@@ -1858,7 +1857,7 @@ function reappearLayoutEffects(finishedRoot: FiberRoot, current: Fiber | null, f
         if (supportsResources) {
           const instance = finishedWork.stateNode;
           if (finishedWork.memoizedState === null && instance !== null && !offscreenSubtreeIsHidden) {
-            mountHoistable(getHoistableRoot(instance.ownerDocument), finishedWork.type, instance);
+            mountHoistable(getHoistableRoot((instance! as Record<string | symbol, unknown>).ownerDocument), finishedWork.type, instance);
           }
         }
         recursivelyTraverseReappearLayoutEffects(finishedRoot, finishedWork, layoutEffectTraversalFlags);
@@ -1875,9 +1874,9 @@ function reappearLayoutEffects(finishedRoot: FiberRoot, current: Fiber | null, f
           recursivelyTraverseReappearLayoutEffects(finishedRoot, finishedWork, layoutEffectTraversalFlags);
           const profilerInstance = finishedWork.stateNode;
           if (enableProfilerTimer && enableProfilerCommitHooks) {
-            profilerInstance.effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
+            (profilerInstance as { effectDuration: number }).effectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
           }
-          commitProfilerUpdate(finishedWork, current, commitStartTime, profilerInstance.effectDuration);
+          commitProfilerUpdate(finishedWork, current, commitStartTime, ((profilerInstance as Record<string | symbol, unknown>).effectDuration as number));
         } else {
           recursivelyTraverseReappearLayoutEffects(finishedRoot, finishedWork, layoutEffectTraversalFlags);
         }
@@ -1901,7 +1900,7 @@ function reappearLayoutEffects(finishedRoot: FiberRoot, current: Fiber | null, f
       }
     case OffscreenComponent:
       {
-        const offscreenState: OffscreenState = finishedWork.memoizedState;
+        const offscreenState: OffscreenState = (finishedWork.memoizedState as OffscreenState);
         const isHidden = offscreenState !== null;
         if (isHidden) {} else {
           recursivelyTraverseReappearLayoutEffects(finishedRoot, finishedWork, layoutEffectTraversalFlags);
@@ -1948,8 +1947,8 @@ function recursivelyTraverseReappearLayoutEffects(finishedRoot: FiberRoot, paren
 }
 function commitOffscreenPassiveMountEffects(finishedWork: Fiber, instance: OffscreenInstance) {
   if (enableTransitionTracing) {
-    const offscreenState: OffscreenState = finishedWork.memoizedState;
-    const queue: OffscreenQueue | null = finishedWork.updateQueue as unknown;
+    const offscreenState: OffscreenState = (finishedWork.memoizedState as OffscreenState);
+    const queue: OffscreenQueue | null = finishedWork.updateQueue as OffscreenQueue | null;
     const isHidden = offscreenState !== null;
     if (queue !== null) {
       if (isHidden) {
@@ -1995,12 +1994,12 @@ function commitOffscreenPassiveMountEffects(finishedWork: Fiber, instance: Offsc
 }
 function commitTracingMarkerPassiveMountEffect(finishedWork: Fiber) {
   const instance = finishedWork.stateNode;
-  if (instance.transitions !== null && instance.pendingBoundaries === null) {
-    addMarkerCompleteCallbackToPendingTransition(finishedWork.memoizedProps.name, instance.transitions);
-    instance.transitions = null;
-    instance.pendingBoundaries = null;
-    instance.aborts = null;
-    instance.name = null;
+  if ((instance as Record<string | symbol, unknown>).transitions !== null && (instance as Record<string | symbol, unknown>).pendingBoundaries === null) {
+    addMarkerCompleteCallbackToPendingTransition((finishedWork.memoizedProps as { name: string }).name, ((instance as Record<string | symbol, unknown>).transitions as Set<Transition>));
+    (instance as Record<string | symbol, unknown>).transitions = null;
+    (instance as Record<string | symbol, unknown>).pendingBoundaries = null;
+    (instance as Record<string | symbol, unknown>).aborts = null;
+    (instance as Record<string | symbol, unknown>).name = null;
   }
 }
 export function commitPassiveMountEffects(root: FiberRoot, finishedWork: Fiber, committedLanes: Lanes, committedTransitions: Array<Transition> | null, renderEndTime: number): void {
@@ -2082,7 +2081,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
         }
         if (flags & Passive) {
           if (enableTransitionTracing) {
-            const root: FiberRoot = finishedWork.stateNode;
+            const root: FiberRoot = (finishedWork.stateNode as FiberRoot);
             const incompleteTransitions = root.incompleteTransitions;
             if (committedTransitions !== null) {
               committedTransitions.forEach(transition => {
@@ -2114,9 +2113,9 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
           recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
           const profilerInstance = finishedWork.stateNode;
           if (enableProfilerTimer && enableProfilerCommitHooks) {
-            profilerInstance.passiveEffectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
+            (profilerInstance as { passiveEffectDuration: number }).passiveEffectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
           }
-          commitProfilerPostCommit(finishedWork, finishedWork.alternate, commitStartTime, profilerInstance.passiveEffectDuration);
+          commitProfilerPostCommit(finishedWork, finishedWork.alternate, commitStartTime, ((profilerInstance as Record<string | symbol, unknown>).passiveEffectDuration as number));
         } else {
           recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
         }
@@ -2126,15 +2125,15 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
       {
         const wasInHydratedSubtree = inHydratedSubtree;
         if (enableProfilerTimer && enableComponentPerformanceTrack) {
-          const prevState: ActivityState | null = finishedWork.alternate !== null ? finishedWork.alternate.memoizedState : null;
-          const nextState: ActivityState | null = finishedWork.memoizedState;
+          const prevState: ActivityState | null = ((finishedWork.alternate !== null ? finishedWork.alternate.memoizedState : null as ActivityState | null) as ActivityState | null);
+          const nextState: ActivityState | null = (finishedWork.memoizedState as ActivityState | null);
           if (prevState !== null && nextState === null) {
             const deletions = finishedWork.deletions;
             if (deletions !== null && deletions.length > 0 && deletions[0].tag === DehydratedFragment) {
               inHydratedSubtree = false;
               const hydrationErrors = prevState.hydrationErrors;
               if (hydrationErrors !== null) {
-                const startTime: number = finishedWork.actualStartTime as unknown;
+                const startTime: number = finishedWork.actualStartTime as number;
                 logComponentErrored(finishedWork, startTime, endTime, hydrationErrors);
               }
             } else {
@@ -2154,15 +2153,15 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
       {
         const wasInHydratedSubtree = inHydratedSubtree;
         if (enableProfilerTimer && enableComponentPerformanceTrack) {
-          const prevState: SuspenseState | null = finishedWork.alternate !== null ? finishedWork.alternate.memoizedState : null;
-          const nextState: SuspenseState | null = finishedWork.memoizedState;
+          const prevState: SuspenseState | null = ((finishedWork.alternate !== null ? finishedWork.alternate.memoizedState : null as SuspenseState | null) as SuspenseState | null);
+          const nextState: SuspenseState | null = (finishedWork.memoizedState as SuspenseState | null);
           if (prevState !== null && prevState.dehydrated !== null && (nextState === null || nextState.dehydrated === null)) {
             const deletions = finishedWork.deletions;
             if (deletions !== null && deletions.length > 0 && deletions[0].tag === DehydratedFragment) {
               inHydratedSubtree = false;
               const hydrationErrors = prevState.hydrationErrors;
               if (hydrationErrors !== null) {
-                const startTime: number = finishedWork.actualStartTime as unknown;
+                const startTime: number = finishedWork.actualStartTime as number;
                 logComponentErrored(finishedWork, startTime, endTime, hydrationErrors);
               }
             } else {
@@ -2183,7 +2182,7 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
         if (enableLegacyHidden) {
           recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
           if (flags & Passive) {
-            const instance: OffscreenInstance = finishedWork.stateNode;
+            const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
             commitOffscreenPassiveMountEffects(finishedWork, instance);
           }
         }
@@ -2191,9 +2190,9 @@ function commitPassiveMountOnFiber(finishedRoot: FiberRoot, finishedWork: Fiber,
       }
     case OffscreenComponent:
       {
-        const instance: OffscreenInstance = finishedWork.stateNode;
+        const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
         const current = finishedWork.alternate;
-        const nextState: OffscreenState | null = finishedWork.memoizedState;
+        const nextState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = nextState !== null;
         if (isHidden) {
           if (isViewTransitionEligible && current !== null && current.memoizedState === null) {
@@ -2320,7 +2319,7 @@ export function reconnectPassiveEffects(finishedRoot: FiberRoot, finishedWork: F
         if (enableLegacyHidden) {
           recursivelyTraverseReconnectPassiveEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, includeWorkInProgressEffects, endTime);
           if (includeWorkInProgressEffects && flags & Passive) {
-            const instance: OffscreenInstance = finishedWork.stateNode;
+            const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
             commitOffscreenPassiveMountEffects(finishedWork, instance);
           }
         }
@@ -2328,8 +2327,8 @@ export function reconnectPassiveEffects(finishedRoot: FiberRoot, finishedWork: F
       }
     case OffscreenComponent:
       {
-        const instance: OffscreenInstance = finishedWork.stateNode;
-        const nextState: OffscreenState | null = finishedWork.memoizedState;
+        const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
+        const nextState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = nextState !== null;
         if (isHidden) {
           if (instance._visibility & OffscreenPassiveEffectsConnected) {
@@ -2397,7 +2396,7 @@ function commitAtomicPassiveEffects(finishedRoot: FiberRoot, finishedWork: Fiber
       {
         recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, endTime);
         if (flags & Passive) {
-          const instance: OffscreenInstance = finishedWork.stateNode;
+          const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
           commitOffscreenPassiveMountEffects(finishedWork, instance);
         }
         break;
@@ -2465,8 +2464,8 @@ function accumulateSuspenseyCommitOnFiber(fiber: Fiber, committedLanes: Lanes, s
       {
         if (supportsResources) {
           const previousHoistableRoot = currentHoistableRoot;
-          const container: Container = fiber.stateNode.containerInfo;
-          currentHoistableRoot = getHoistableRoot(container);
+          const container: Container = (fiber.stateNode as { containerInfo: Container }).containerInfo;
+          currentHoistableRoot = (getHoistableRoot(container) as PanContainer | null);
           recursivelyAccumulateSuspenseyCommit(fiber, committedLanes, suspendedState);
           currentHoistableRoot = previousHoistableRoot;
         } else {
@@ -2495,10 +2494,10 @@ function accumulateSuspenseyCommitOnFiber(fiber: Fiber, committedLanes: Lanes, s
       {
         if (enableViewTransition) {
           if ((fiber.flags & suspenseyCommitFlag) !== NoFlags) {
-            const props: ViewTransitionProps = fiber.memoizedProps;
+            const props: ViewTransitionProps = (fiber.memoizedProps as ViewTransitionProps);
             const name: string | null | undefined | "auto" = props.name;
             if (name != null && name !== "auto") {
-              const state: ViewTransitionState = fiber.stateNode;
+              const state: ViewTransitionState = (fiber.stateNode as ViewTransitionState);
               state.paired = null;
               trackAppearingViewTransition(name, state);
             }
@@ -2520,7 +2519,7 @@ function detachAlternateSiblings(parentFiber: Fiber) {
     if (detachedChild !== null) {
       previousFiber.child = null;
       do {
-        const detachedSibling = detachedChild.sibling;
+        const detachedSibling: Fiber | null = detachedChild.sibling;
         detachedChild.sibling = null;
         detachedChild = detachedSibling;
       } while (detachedChild !== null);
@@ -2573,7 +2572,7 @@ function commitPassiveUnmountOnFiber(finishedWork: Fiber): void {
         const prevProfilerEffectDuration = pushNestedEffectDurations();
         recursivelyTraversePassiveUnmountEffects(finishedWork);
         if (enableProfilerTimer && enableProfilerCommitHooks) {
-          const finishedRoot: FiberRoot = finishedWork.stateNode;
+          const finishedRoot: FiberRoot = (finishedWork.stateNode as FiberRoot);
           finishedRoot.passiveEffectDuration += popNestedEffectDurations(prevProfilerEffectDuration);
         }
         break;
@@ -2584,14 +2583,14 @@ function commitPassiveUnmountOnFiber(finishedWork: Fiber): void {
         recursivelyTraversePassiveUnmountEffects(finishedWork);
         if (enableProfilerTimer && enableProfilerCommitHooks) {
           const profilerInstance = finishedWork.stateNode;
-          profilerInstance.passiveEffectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
+          (profilerInstance as { passiveEffectDuration: number }).passiveEffectDuration += bubbleNestedEffectDurations(prevProfilerEffectDuration);
         }
         break;
       }
     case OffscreenComponent:
       {
-        const instance: OffscreenInstance = finishedWork.stateNode;
-        const nextState: OffscreenState | null = finishedWork.memoizedState;
+        const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
+        const nextState: OffscreenState | null = (finishedWork.memoizedState as OffscreenState | null);
         const isHidden = nextState !== null;
         if (isHidden && instance._visibility & OffscreenPassiveEffectsConnected && (finishedWork.return === null || finishedWork.return.tag !== SuspenseComponent)) {
           instance._visibility &= ~OffscreenPassiveEffectsConnected;
@@ -2658,7 +2657,7 @@ export function disconnectPassiveEffect(finishedWork: Fiber, includeWorkInProgre
       }
     case OffscreenComponent:
       {
-        const instance: OffscreenInstance = finishedWork.stateNode;
+        const instance: OffscreenInstance = (finishedWork.stateNode as OffscreenInstance);
         if (instance._visibility & OffscreenPassiveEffectsConnected) {
           instance._visibility &= ~OffscreenPassiveEffectsConnected;
           recursivelyTraverseDisconnectPassiveEffects(finishedWork, includeWorkInProgressEffects);
@@ -2726,15 +2725,15 @@ function commitPassiveUnmountInsideDeletedTreeOnFiber(current: Fiber, nearestMou
     case SuspenseComponent:
       {
         if (enableTransitionTracing) {
-          const offscreenFiber: Fiber = current.child as unknown;
-          const instance: OffscreenInstance = offscreenFiber.stateNode;
+          const offscreenFiber: Fiber = current.child as Fiber;
+          const instance: OffscreenInstance = (offscreenFiber.stateNode as OffscreenInstance);
           const transitions = instance._transitions;
           if (transitions !== null) {
             const abortReason: TransitionAbort = {
               reason: "suspense",
-              name: current.memoizedProps.name || null
+              name: (current.memoizedProps as { name: string }).name || null
             };
-            if (current.memoizedState === null || current.memoizedState.dehydrated === null) {
+            if (current.memoizedState === null || (current.memoizedState as Record<string | symbol, unknown>).dehydrated === null) {
               abortParentMarkerTransitionsForDeletedFiber(offscreenFiber, abortReason, transitions, instance, true);
               if (nearestMountedAncestor !== null) {
                 abortParentMarkerTransitionsForDeletedFiber(nearestMountedAncestor, abortReason, transitions, instance, false);
@@ -2747,12 +2746,12 @@ function commitPassiveUnmountInsideDeletedTreeOnFiber(current: Fiber, nearestMou
     case TracingMarkerComponent:
       {
         if (enableTransitionTracing) {
-          const instance: TracingMarkerInstance = current.stateNode;
+          const instance: TracingMarkerInstance = (current.stateNode as TracingMarkerInstance);
           const transitions = instance.transitions;
           if (transitions !== null) {
             const abortReason: TransitionAbort = {
               reason: "marker",
-              name: current.memoizedProps.name
+              name: (current.memoizedProps as { name: string }).name
             };
             abortParentMarkerTransitionsForDeletedFiber(current, abortReason, transitions, null, true);
             if (nearestMountedAncestor !== null) {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { SuspendedReason } from "./ReactFiberWorkLoop";
 import type { Lane, Lanes } from "./ReactFiberLane";
@@ -68,7 +67,7 @@ export let retryClampTime: number = -0;
 export let idleClampTime: number = -0;
 export let animatingLanes: Lanes = NoLanes;
 export let animatingTask: null | ConsoleTask = null;
-export let yieldReason: SuspendedReason = 0 as unknown;
+export let yieldReason: SuspendedReason = 0 as SuspendedReason;
 export let yieldStartTime: number = -1.1;
 export function startYieldTimer(reason: SuspendedReason) {
   if (!enableProfilerTimer || !enableComponentPerformanceTrack) {
@@ -84,7 +83,7 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
   if (isGestureRender(lane)) {
     if (gestureUpdateTime < 0) {
       gestureUpdateTime = now();
-      gestureUpdateTask = createTask(method);
+      gestureUpdateTask = ((createTask as (name: string) => ConsoleTask)(method) as ConsoleTask | null)!;
       gestureUpdateMethodName = method;
       
       const newEventTime = resolveEventTimeStamp();
@@ -93,12 +92,12 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
         gestureEventRepeatTime = -1.1;
       }
       gestureEventTime = newEventTime;
-      gestureEventType = newEventType;
+      gestureEventType = (newEventType as string | null);
     }
   } else if (isBlockingLane(lane)) {
     if (blockingUpdateTime < 0) {
       blockingUpdateTime = now();
-      blockingUpdateTask = createTask(method);
+      blockingUpdateTask = ((createTask as (name: string) => ConsoleTask)(method) as ConsoleTask | null)!;
       blockingUpdateMethodName = method;
       
       if (isAlreadyRendering()) {
@@ -113,12 +112,12 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
         blockingUpdateType = SPAWNED_UPDATE;
       }
       blockingEventTime = newEventTime;
-      blockingEventType = newEventType;
+      blockingEventType = (newEventType as string | null);
     }
   } else if (isTransitionLane(lane)) {
     if (transitionUpdateTime < 0) {
       transitionUpdateTime = now();
-      transitionUpdateTask = createTask(method);
+      transitionUpdateTask = ((createTask as (name: string) => ConsoleTask)(method) as ConsoleTask | null)!;
       transitionUpdateMethodName = method;
       
       if (transitionStartTime < 0) {
@@ -128,7 +127,7 @@ export function startUpdateTimerByLane(lane: Lane, method: string, fiber: Fiber 
           transitionEventRepeatTime = -1.1;
         }
         transitionEventTime = newEventTime;
-        transitionEventType = newEventType;
+        transitionEventType = (newEventType as string | null);
       }
     }
   }
@@ -151,7 +150,7 @@ export function startHostActionTimer(fiber: Fiber): void {
       blockingUpdateType = SPAWNED_UPDATE;
     }
     blockingEventTime = newEventTime;
-    blockingEventType = newEventType;
+    blockingEventType = (newEventType as string | null);
   }
   if (transitionUpdateTime < 0) {
     transitionUpdateTime = now();
@@ -163,7 +162,7 @@ export function startHostActionTimer(fiber: Fiber): void {
         transitionEventRepeatTime = -1.1;
       }
       transitionEventTime = newEventTime;
-      transitionEventType = newEventType;
+      transitionEventType = (newEventType as string | null);
     }
   }
 }
@@ -174,19 +173,19 @@ export function startPingTimerByLanes(lanes: Lanes): void {
   if (isGestureRender(lanes)) {
     if (gestureUpdateTime < 0) {
       gestureClampTime = gestureUpdateTime = now();
-      gestureUpdateTask = createTask("Promise Resolved");
+      gestureUpdateTask = ((createTask as (name: string) => ConsoleTask)("Promise Resolved") as ConsoleTask | null)!;
       gestureUpdateType = PINGED_UPDATE;
     }
   } else if (includesBlockingLane(lanes)) {
     if (blockingUpdateTime < 0) {
       blockingClampTime = blockingUpdateTime = now();
-      blockingUpdateTask = createTask("Promise Resolved");
+      blockingUpdateTask = ((createTask as (name: string) => ConsoleTask)("Promise Resolved") as ConsoleTask | null)!;
       blockingUpdateType = PINGED_UPDATE;
     }
   } else if (includesTransitionLane(lanes)) {
     if (transitionUpdateTime < 0) {
       transitionClampTime = transitionUpdateTime = now();
-      transitionUpdateTask = createTask("Promise Resolved");
+      transitionUpdateTask = ((createTask as (name: string) => ConsoleTask)("Promise Resolved") as ConsoleTask | null)!;
       transitionUpdateType = PINGED_UPDATE;
     }
   }
@@ -225,7 +224,7 @@ export function startAsyncTransitionTimer(): void {
       transitionEventRepeatTime = -1.1;
     }
     transitionEventTime = newEventTime;
-    transitionEventType = newEventType;
+    transitionEventType = (newEventType as string | null);
   }
 }
 export function hasScheduledTransitionWork(): boolean {
@@ -443,7 +442,7 @@ export function stopProfilerTimerIfRunningAndRecordDuration(fiber: Fiber): void 
   }
   if (profilerStartTime >= 0) {
     const elapsedTime = now() - profilerStartTime;
-    fiber.actualDuration += elapsedTime;
+    fiber.actualDuration! += elapsedTime;
     fiber.selfBaseDuration = elapsedTime;
     profilerStartTime = -1;
   }
@@ -454,7 +453,7 @@ export function stopProfilerTimerIfRunningAndRecordIncompleteDuration(fiber: Fib
   }
   if (profilerStartTime >= 0) {
     const elapsedTime = now() - profilerStartTime;
-    fiber.actualDuration += elapsedTime;
+    fiber.actualDuration! += elapsedTime;
     profilerStartTime = -1;
   }
 }
@@ -499,7 +498,7 @@ export function startEffectTimer(): void {
 export function transferActualDuration(fiber: Fiber): void {
   let child = fiber.child;
   while (child) {
-    fiber.actualDuration += child.actualDuration;
+    fiber.actualDuration! += child.actualDuration!;
     child = child.sibling;
   }
 }

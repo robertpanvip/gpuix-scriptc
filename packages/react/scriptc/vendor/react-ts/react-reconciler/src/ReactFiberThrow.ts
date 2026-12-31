@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Lane, Lanes } from "./ReactFiberLane";
 import type { CapturedValue } from "./ReactCapturedValue";
@@ -41,7 +40,7 @@ function createClassErrorUpdate(lane: Lane): Update<unknown> {
   return update;
 }
 function initializeClassErrorUpdate(update: Update<unknown>, root: FiberRoot, fiber: Fiber, errorInfo: CapturedValue<unknown>): void {
-  const getDerivedStateFromError = fiber.type.getDerivedStateFromError;
+  const getDerivedStateFromError = (fiber.type as { getDerivedStateFromError: unknown }).getDerivedStateFromError;
   if (typeof getDerivedStateFromError === "function") {
     const error = errorInfo.value;
     update.payload = () => {
@@ -55,7 +54,7 @@ function initializeClassErrorUpdate(update: Update<unknown>, root: FiberRoot, fi
     };
   }
   const inst = fiber.stateNode;
-  if (inst !== null && typeof inst.componentDidCatch === "function") {
+  if (inst !== null && typeof (inst! as Record<string | symbol, unknown>).componentDidCatch === "function") {
     update.callback = function callback() {
       
       {
@@ -67,7 +66,7 @@ function initializeClassErrorUpdate(update: Update<unknown>, root: FiberRoot, fi
       {
         const error = errorInfo.value;
         const stack = errorInfo.stack;
-        this.componentDidCatch(error, {
+        (this as unknown as { componentDidCatch: (...args: Array<unknown>) => unknown }).componentDidCatch(error, {
           componentStack: stack !== null ? stack : ""
         });
       }
@@ -87,8 +86,8 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
     }
   }
   if (value !== null && typeof value === "object") {
-    if (typeof value.then === "function") {
-      const wakeable: Wakeable = value as unknown;
+    if (typeof (value as Record<string | symbol, unknown>).then === "function") {
+      const wakeable: Wakeable = value as Wakeable;
       
       const suspenseBoundary = getSuspenseHandler();
       if (suspenseBoundary !== null) {
@@ -111,7 +110,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
               if (isSuspenseyResource) {
                 suspenseBoundary.flags |= ScheduleRetry;
               } else {
-                const retryQueue: RetryQueue | null = suspenseBoundary.updateQueue as unknown;
+                const retryQueue: RetryQueue | null = suspenseBoundary.updateQueue as RetryQueue | null;
                 if (retryQueue === null) {
                   suspenseBoundary.updateQueue = new Set([wakeable]);
                 } else {
@@ -128,7 +127,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
               if (isSuspenseyResource) {
                 suspenseBoundary.flags |= ScheduleRetry;
               } else {
-                const offscreenQueue: OffscreenQueue | null = suspenseBoundary.updateQueue as unknown;
+                const offscreenQueue: OffscreenQueue | null = suspenseBoundary.updateQueue as OffscreenQueue | null;
                 if (offscreenQueue === null) {
                   const newOffscreenQueue: OffscreenQueue = {
                     transitions: null,
@@ -180,12 +179,12 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
         });
         queueHydrationError(createCapturedValueAtFiber(wrapperError, sourceFiber));
       }
-      const workInProgress: Fiber = (root.current as unknown).alternate;
+      const workInProgress: Fiber = ((root.current as { alternate: unknown }).alternate as Fiber);
       workInProgress.flags |= ShouldCapture;
       const lane = pickArbitraryLane(rootRenderLanes);
       workInProgress.lanes = mergeLanes(workInProgress.lanes, lane);
       const rootErrorInfo = createCapturedValueAtFiber(value, sourceFiber);
-      const update = createRootErrorUpdate(workInProgress.stateNode, rootErrorInfo, lane);
+      const update = createRootErrorUpdate((workInProgress.stateNode as FiberRoot), rootErrorInfo, lane);
       enqueueCapturedUpdate(workInProgress, update);
       renderDidError();
       return false;
@@ -208,14 +207,14 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
           workInProgress.flags |= ShouldCapture;
           const lane = pickArbitraryLane(rootRenderLanes);
           workInProgress.lanes = mergeLanes(workInProgress.lanes, lane);
-          const update = createRootErrorUpdate(workInProgress.stateNode, errorInfo, lane);
+          const update = createRootErrorUpdate((workInProgress.stateNode as FiberRoot), errorInfo, lane);
           enqueueCapturedUpdate(workInProgress, update);
           return false;
         }
       case ClassComponent:
         const ctor = workInProgress.type;
         const instance = workInProgress.stateNode;
-        if ((workInProgress.flags & DidCapture) === NoFlags && (typeof ctor.getDerivedStateFromError === "function" || instance !== null && typeof instance.componentDidCatch === "function" && !isAlreadyFailedLegacyErrorBoundary(instance))) {
+        if ((workInProgress.flags & DidCapture) === NoFlags && (typeof (ctor as Record<string | symbol, unknown>).getDerivedStateFromError === "function" || instance !== null && typeof (instance! as Record<string | symbol, unknown>).componentDidCatch === "function" && !isAlreadyFailedLegacyErrorBoundary(instance))) {
           workInProgress.flags |= ShouldCapture;
           const lane = pickArbitraryLane(rootRenderLanes);
           workInProgress.lanes = mergeLanes(workInProgress.lanes, lane);
@@ -227,7 +226,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
         break;
       case OffscreenComponent:
         {
-          const offscreenState: OffscreenState | null = workInProgress.memoizedState as unknown;
+          const offscreenState: OffscreenState | null = workInProgress.memoizedState as OffscreenState | null;
           if (offscreenState !== null) {
             workInProgress.flags |= ShouldCapture;
             return false;
@@ -237,7 +236,7 @@ function throwException(root: FiberRoot, returnFiber: Fiber | null, sourceFiber:
       default:
         break;
     }
-    workInProgress = workInProgress.return;
+    workInProgress = (workInProgress.return as Fiber);
   } while (workInProgress !== null);
   return false;
 }

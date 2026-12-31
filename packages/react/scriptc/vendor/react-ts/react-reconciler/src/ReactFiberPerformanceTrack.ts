@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { Lanes } from "./ReactFiberLane";
 import type { CapturedValue } from "./ReactCapturedValue";
@@ -88,10 +87,10 @@ export function logComponentRender(fiber: Fiber, startTime: number, endTime: num
   }
   if (supportsUserTiming) {
     const alternate = fiber.alternate;
-    let selfTime: number = fiber.actualDuration as unknown;
+    let selfTime: number = fiber.actualDuration as number;
     if (alternate === null || alternate.child !== fiber.child) {
       for (let child = fiber.child; child !== null; child = child.sibling) {
-        selfTime -= child.actualDuration as unknown;
+        selfTime -= child.actualDuration as number;
       }
     }
     const color = selfTime < 0.5 ? wasHydrated ? "tertiary-light" : "primary-light" : selfTime < 10 ? wasHydrated ? "tertiary" : "primary" : selfTime < 100 ? wasHydrated ? "tertiary-dark" : "primary-dark" : "error";

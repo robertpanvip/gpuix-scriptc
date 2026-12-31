@@ -8,7 +8,6 @@
  * Each test renders a diff, takes a screenshot, and verifies text content.
  * Screenshots are saved to `examples/screenshots/` for manual inspection.
  *
- * @ts-nocheck
  */
 
 import fs from "fs"

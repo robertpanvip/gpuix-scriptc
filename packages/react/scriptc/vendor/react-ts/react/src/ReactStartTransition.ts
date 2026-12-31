@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "react-reconciler/src/ReactInternalTypes";
 import type { StartTransitionOptions, GestureProvider, GestureOptions } from "shared/ReactTypes";
 import type { TransitionTypes } from "./ReactTransitionType";
@@ -18,7 +17,13 @@ function releaseAsyncTransition() {
 }
 export function startTransition(scope: () => void, options?: StartTransitionOptions): void {
   const prevTransition = ReactSharedInternals.T;
-  const currentTransition: Transition = {} as unknown;
+  const currentTransition: Transition = {
+    types: null,
+    gesture: null,
+    name: null,
+    startTime: -1,
+    _updatedFibers: new Set<Fiber>()
+  };
   if (enableViewTransition) {
     currentTransition.types = prevTransition !== null ? prevTransition.types : null;
   }
@@ -65,7 +70,13 @@ export function startGestureTransition(provider: GestureProvider, scope: () => v
     throw new Error("A Timeline is required as the first argument to startGestureTransition.");
   }
   const prevTransition = ReactSharedInternals.T;
-  const currentTransition: Transition = {} as unknown;
+  const currentTransition: Transition = {
+    types: null,
+    gesture: null,
+    name: null,
+    startTime: -1,
+    _updatedFibers: new Set<Fiber>()
+  };
   if (enableViewTransition) {
     currentTransition.types = null;
   }

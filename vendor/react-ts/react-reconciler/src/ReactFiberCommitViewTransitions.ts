@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ViewTransitionProps } from "shared/ReactTypes";
 import type { Instance, InstanceMeasurement, Props } from "./ReactFiberConfig";
 import type { Fiber } from "./ReactInternalTypes";
@@ -41,17 +40,17 @@ function applyViewTransitionToHostInstances(fiber: Fiber, name: string, classNam
   const inViewport = applyViewTransitionToHostInstancesRecursive(fiber.child, name, className, collectMeasurements, stopAtNestedViewTransitions);
   if (enableProfilerTimer && enableComponentPerformanceTrack && inViewport) {
     if (fiber._debugTask != null) {
-      trackAnimatingTask(fiber._debugTask);
+      trackAnimatingTask((fiber._debugTask as ConsoleTask));
     }
   }
   return inViewport;
 }
 function applyViewTransitionToHostInstancesRecursive(child: null | Fiber, name: string, className: string | null | undefined, collectMeasurements: null | Array<InstanceMeasurement>, stopAtNestedViewTransitions: boolean): boolean {
   if (!supportsMutation) {
-    if (isViewTransitionEnabledInPersistenceMode()) {
+    if (isViewTransitionEnabledInPersistenceMode) {
       while (child !== null) {
         if (child.tag === HostComponent) {
-          const instance: Instance = child.stateNode;
+          const instance: Instance = (child.stateNode as HostNode);
           shouldStartViewTransition = true;
           applyViewTransitionName(instance, viewTransitionHostInstanceIdx === 0 ? name : name + "_" + viewTransitionHostInstanceIdx, className);
           bumpViewTransitionHostInstanceIdx();
@@ -68,10 +67,10 @@ function applyViewTransitionToHostInstancesRecursive(child: null | Fiber, name: 
   let inViewport = false;
   while (child !== null) {
     if (child.tag === HostComponent) {
-      const instance: Instance = child.stateNode;
+      const instance: Instance = (child.stateNode as HostNode);
       if (collectMeasurements !== null) {
         const measurement = measureInstance(instance);
-        collectMeasurements.push(measurement);
+        collectMeasurements.push((measurement as InstanceMeasurement));
         if (wasInstanceInViewport(measurement)) {
           inViewport = true;
         }
@@ -98,7 +97,7 @@ function restoreViewTransitionOnHostInstances(child: null | Fiber, stopAtNestedV
   }
   while (child !== null) {
     if (child.tag === HostComponent) {
-      const instance: Instance = child.stateNode;
+      const instance: Instance = (child.stateNode as HostNode);
       restoreViewTransitionName(instance, child.memoizedProps);
     } else if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else if (child.tag === ViewTransitionComponent && stopAtNestedViewTransitions) {} else {
       restoreViewTransitionOnHostInstances(child.child, stopAtNestedViewTransitions);
@@ -115,9 +114,9 @@ function commitAppearingPairViewTransitions(placement: Fiber): void {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else {
       commitAppearingPairViewTransitions(child);
       if (child.tag === ViewTransitionComponent && (child.flags & ViewTransitionNamedStatic) !== NoFlags) {
-        const instance: ViewTransitionState = child.stateNode;
+        const instance: ViewTransitionState = (child.stateNode as ViewTransitionState);
         if (instance.paired) {
-          const props: ViewTransitionProps = child.memoizedProps;
+          const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
           if (props.name == null || props.name === "auto") {
             throw new Error("Found a pair with an auto name. This is a bug in React.");
           }
@@ -139,13 +138,13 @@ export function commitParentEnterViewTransitions(parent: Fiber, gesture: boolean
   let child = parent.child;
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else if (child.tag === ViewTransitionComponent) {
-      const props: ViewTransitionProps = child.memoizedProps;
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
       const hasParentClass = props.parentEnter !== undefined;
       const hasParentHandler = gesture ? props.onGestureParentEnter != null : props.onParentEnter != null;
       if (hasParentClass || hasParentHandler) {
         let relay = true;
         if (hasParentClass) {
-          const state: ViewTransitionState = child.stateNode;
+          const state: ViewTransitionState = (child.stateNode as ViewTransitionState);
           const name = getViewTransitionName(props, state);
           const className: string | null | undefined = getViewTransitionClassName(props.default, props.parentEnter);
           if (className === "none") {
@@ -156,7 +155,7 @@ export function commitParentEnterViewTransitions(parent: Fiber, gesture: boolean
               if (gesture) {
                 scheduleGestureTransitionEvent(child, props.onGestureParentEnter);
               } else {
-                scheduleViewTransitionEvent(child, props.onParentEnter);
+                scheduleViewTransitionEvent(child, (props.onParentEnter as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
               }
             }
           }
@@ -164,7 +163,7 @@ export function commitParentEnterViewTransitions(parent: Fiber, gesture: boolean
           if (gesture) {
             scheduleGestureTransitionEvent(child, props.onGestureParentEnter);
           } else {
-            scheduleViewTransitionEvent(child, props.onParentEnter);
+            scheduleViewTransitionEvent(child, (props.onParentEnter as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
           }
         }
         if (relay) {
@@ -181,13 +180,13 @@ export function commitParentExitViewTransitions(parent: Fiber, gesture: boolean)
   let child = parent.child;
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else if (child.tag === ViewTransitionComponent) {
-      const props: ViewTransitionProps = child.memoizedProps;
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
       const hasParentClass = props.parentExit !== undefined;
       const hasParentHandler = gesture ? props.onGestureParentExit != null : props.onParentExit != null;
       if (hasParentClass || hasParentHandler) {
         let relay = true;
         if (hasParentClass) {
-          const state: ViewTransitionState = child.stateNode;
+          const state: ViewTransitionState = (child.stateNode as ViewTransitionState);
           const name = getViewTransitionName(props, state);
           const className: string | null | undefined = getViewTransitionClassName(props.default, props.parentExit);
           if (className === "none") {
@@ -198,7 +197,7 @@ export function commitParentExitViewTransitions(parent: Fiber, gesture: boolean)
               if (gesture) {
                 scheduleGestureTransitionEvent(child, props.onGestureParentExit);
               } else {
-                scheduleViewTransitionEvent(child, props.onParentExit);
+                scheduleViewTransitionEvent(child, (props.onParentExit as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
               }
             }
           }
@@ -206,7 +205,7 @@ export function commitParentExitViewTransitions(parent: Fiber, gesture: boolean)
           if (gesture) {
             scheduleGestureTransitionEvent(child, props.onGestureParentExit);
           } else {
-            scheduleViewTransitionEvent(child, props.onParentExit);
+            scheduleViewTransitionEvent(child, (props.onParentExit as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
           }
         }
         if (relay) {
@@ -223,7 +222,7 @@ function restoreParentEnterOrExitViewTransitions(parent: Fiber): void {
   let child = parent.child;
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else if (child.tag === ViewTransitionComponent) {
-      const props: ViewTransitionProps = child.memoizedProps;
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
       const hasParentClass = props.parentEnter !== undefined || props.parentExit !== undefined;
       const hasParentHandler = props.onParentEnter != null || props.onParentExit != null || props.onGestureParentEnter != null || props.onGestureParentExit != null;
       if (hasParentClass) {
@@ -240,8 +239,8 @@ function restoreParentEnterOrExitViewTransitions(parent: Fiber): void {
 }
 export function commitEnterViewTransitions(placement: Fiber, gesture: boolean): void {
   if (placement.tag === OffscreenComponent && placement.memoizedState !== null) {} else if (placement.tag === ViewTransitionComponent) {
-    const state: ViewTransitionState = placement.stateNode;
-    const props: ViewTransitionProps = placement.memoizedProps;
+    const state: ViewTransitionState = (placement.stateNode as ViewTransitionState);
+    const props: ViewTransitionProps = (placement.memoizedProps as ViewTransitionProps);
     const name = getViewTransitionName(props, state);
     const className: string | null | undefined = getViewTransitionClassName(props.default, state.paired ? props.share : props.enter);
     if (className !== "none") {
@@ -254,7 +253,7 @@ export function commitEnterViewTransitions(placement: Fiber, gesture: boolean): 
           if (gesture) {
             scheduleGestureTransitionEvent(placement, props.onGestureEnter);
           } else {
-            scheduleViewTransitionEvent(placement, props.onEnter);
+            scheduleViewTransitionEvent(placement, (props.onEnter as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
           }
           if (enableViewTransitionParentEnterExit) {
             commitParentEnterViewTransitions(placement, gesture);
@@ -286,7 +285,7 @@ function commitDeletedPairViewTransitions(deletion: Fiber): void {
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else {
       if (child.tag === ViewTransitionComponent && (child.flags & ViewTransitionNamedStatic) !== NoFlags) {
-        const props: ViewTransitionProps = child.memoizedProps;
+        const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
         const name = props.name;
         if (name != null && name !== "auto") {
           const pair = pairs.get(name);
@@ -297,11 +296,11 @@ function commitDeletedPairViewTransitions(deletion: Fiber): void {
               if (!inViewport) {
                 restoreViewTransitionOnHostInstances(child.child, false);
               } else {
-                const oldInstance: ViewTransitionState = child.stateNode;
+                const oldInstance: ViewTransitionState = (child.stateNode as ViewTransitionState);
                 const newInstance: ViewTransitionState = pair;
                 newInstance.paired = oldInstance;
                 oldInstance.paired = newInstance;
-                scheduleViewTransitionEvent(child, props.onShare);
+                scheduleViewTransitionEvent(child, (props.onShare as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
               }
             }
             pairs.delete(name);
@@ -318,8 +317,8 @@ function commitDeletedPairViewTransitions(deletion: Fiber): void {
 }
 export function commitExitViewTransitions(deletion: Fiber): void {
   if (deletion.tag === OffscreenComponent && deletion.memoizedState !== null) {} else if (deletion.tag === ViewTransitionComponent) {
-    const props: ViewTransitionProps = deletion.memoizedProps;
-    const name = getViewTransitionName(props, deletion.stateNode);
+    const props: ViewTransitionProps = (deletion.memoizedProps as ViewTransitionProps);
+    const name = getViewTransitionName(props, (deletion.stateNode as ViewTransitionState));
     const pair = appearingViewTransitions !== null ? appearingViewTransitions.get(name) : undefined;
     const className: string | null | undefined = getViewTransitionClassName(props.default, pair !== undefined ? props.share : props.exit);
     if (className !== "none") {
@@ -327,14 +326,14 @@ export function commitExitViewTransitions(deletion: Fiber): void {
       if (!inViewport) {
         restoreViewTransitionOnHostInstances(deletion.child, false);
       } else if (pair !== undefined) {
-        const oldInstance: ViewTransitionState = deletion.stateNode;
+        const oldInstance: ViewTransitionState = (deletion.stateNode as ViewTransitionState);
         const newInstance: ViewTransitionState = pair;
         newInstance.paired = oldInstance;
         oldInstance.paired = newInstance;
         appearingViewTransitions.delete(name);
-        scheduleViewTransitionEvent(deletion, props.onShare);
+        scheduleViewTransitionEvent(deletion, (props.onShare as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
       } else {
-        scheduleViewTransitionEvent(deletion, props.onExit);
+        scheduleViewTransitionEvent(deletion, (props.onExit as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
         if (enableViewTransitionParentEnterExit) {
           commitParentExitViewTransitions(deletion, false);
         }
@@ -356,9 +355,9 @@ export function commitExitViewTransitions(deletion: Fiber): void {
   }
 }
 export function commitBeforeUpdateViewTransition(current: Fiber, finishedWork: Fiber): void {
-  const oldProps: ViewTransitionProps = current.memoizedProps;
-  const oldName = getViewTransitionName(oldProps, current.stateNode);
-  const newProps: ViewTransitionProps = finishedWork.memoizedProps;
+  const oldProps: ViewTransitionProps = (current.memoizedProps as ViewTransitionProps);
+  const oldName = getViewTransitionName(oldProps, (current.stateNode as ViewTransitionState));
+  const newProps: ViewTransitionProps = (finishedWork.memoizedProps as ViewTransitionProps);
   const className: string | null | undefined = getViewTransitionClassName(newProps.default, newProps.update);
   if (className === "none") {
     return;
@@ -369,8 +368,8 @@ export function commitNestedViewTransitions(changedParent: Fiber): void {
   let child = changedParent.child;
   while (child !== null) {
     if (child.tag === ViewTransitionComponent) {
-      const props: ViewTransitionProps = child.memoizedProps;
-      const name = getViewTransitionName(props, child.stateNode);
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
+      const name = getViewTransitionName(props, (child.stateNode as ViewTransitionState));
       const className: string | null | undefined = getViewTransitionClassName(props.default, props.update);
       child.flags &= ~Update;
       if (className !== "none") {
@@ -390,7 +389,7 @@ function restorePairedViewTransitions(parent: Fiber): void {
   while (child !== null) {
     if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else {
       if (child.tag === ViewTransitionComponent && (child.flags & ViewTransitionNamedStatic) !== NoFlags) {
-        const instance: ViewTransitionState = child.stateNode;
+        const instance: ViewTransitionState = (child.stateNode as ViewTransitionState);
         if (instance.paired !== null) {
           instance.paired = null;
           restoreViewTransitionOnHostInstances(child.child, false);
@@ -403,7 +402,7 @@ function restorePairedViewTransitions(parent: Fiber): void {
 }
 export function restoreEnterOrExitViewTransitions(fiber: Fiber): void {
   if (fiber.tag === OffscreenComponent && fiber.memoizedState !== null) {} else if (fiber.tag === ViewTransitionComponent) {
-    const instance: ViewTransitionState = fiber.stateNode;
+    const instance: ViewTransitionState = (fiber.stateNode as ViewTransitionState);
     instance.paired = null;
     restoreViewTransitionOnHostInstances(fiber.child, false);
     if (enableViewTransitionParentEnterExit) {
@@ -444,10 +443,10 @@ export function measureViewTransitionHostInstances(parentViewTransition: Fiber, 
 }
 function measureViewTransitionHostInstancesRecursive(parentViewTransition: Fiber, child: null | Fiber, newName: string, oldName: string, className: string | null | undefined, previousMeasurements: null | Array<InstanceMeasurement>, stopAtNestedViewTransitions: boolean): boolean {
   if (!supportsMutation) {
-    if (isViewTransitionEnabledInPersistenceMode()) {
+    if (isViewTransitionEnabledInPersistenceMode) {
       while (child !== null) {
         if (child.tag === HostComponent) {
-          const instance: Instance = child.stateNode;
+          const instance: Instance = (child.stateNode as HostNode);
           if (previousMeasurements == null || viewTransitionHostInstanceIdx >= previousMeasurements.length) {
             parentViewTransition.flags |= AffectedParentLayout;
           }
@@ -470,7 +469,7 @@ function measureViewTransitionHostInstancesRecursive(parentViewTransition: Fiber
   let inViewport = false;
   while (child !== null) {
     if (child.tag === HostComponent) {
-      const instance: Instance = child.stateNode;
+      const instance: Instance = (child.stateNode as HostNode);
       if (previousMeasurements !== null && viewTransitionHostInstanceIdx < previousMeasurements.length) {
         const previousMeasurement = previousMeasurements[viewTransitionHostInstanceIdx];
         const nextMeasurement = measureInstance(instance);
@@ -493,7 +492,7 @@ function measureViewTransitionHostInstancesRecursive(parentViewTransition: Fiber
         if (viewTransitionCancelableChildren === null) {
           viewTransitionCancelableChildren = [];
         }
-        viewTransitionCancelableChildren.push(instance, viewTransitionHostInstanceIdx === 0 ? oldName : oldName + "_" + viewTransitionHostInstanceIdx, child.memoizedProps);
+        viewTransitionCancelableChildren.push(instance, viewTransitionHostInstanceIdx === 0 ? oldName : oldName + "_" + viewTransitionHostInstanceIdx, (child.memoizedProps as string | HostNode | Props));
       }
       bumpViewTransitionHostInstanceIdx();
     } else if (child.tag === OffscreenComponent && child.memoizedState !== null) {} else if (child.tag === ViewTransitionComponent && stopAtNestedViewTransitions) {
@@ -510,10 +509,10 @@ function measureViewTransitionHostInstancesRecursive(parentViewTransition: Fiber
 export function measureUpdateViewTransition(current: Fiber, finishedWork: Fiber, gesture: boolean): boolean {
   const oldFiber = gesture ? finishedWork : current;
   const newFiber = gesture ? current : finishedWork;
-  const props: ViewTransitionProps = newFiber.memoizedProps;
-  const state: ViewTransitionState = newFiber.stateNode;
+  const props: ViewTransitionProps = (newFiber.memoizedProps as ViewTransitionProps);
+  const state: ViewTransitionState = (newFiber.stateNode as ViewTransitionState);
   const newName = getViewTransitionName(props, state);
-  const oldName = getViewTransitionName(oldFiber.memoizedProps, state);
+  const oldName = getViewTransitionName((oldFiber.memoizedProps as ViewTransitionProps), state);
   const className: string | null | undefined = getViewTransitionClassName(props.default, props.update);
   if (className === "none") {
     return false;
@@ -524,10 +523,10 @@ export function measureUpdateViewTransition(current: Fiber, finishedWork: Fiber,
     if (clones === null) {
       previousMeasurements = null;
     } else {
-      previousMeasurements = clones.map(measureClonedInstance);
+      previousMeasurements = (clones.map(measureClonedInstance) as InstanceMeasurement[]);
     }
   } else {
-    previousMeasurements = oldFiber.memoizedState;
+    previousMeasurements = (oldFiber.memoizedState as InstanceMeasurement[] | null);
     oldFiber.memoizedState = null;
   }
   const inViewport = measureViewTransitionHostInstances(finishedWork, newFiber.child, newName, oldName, className, previousMeasurements, true);
@@ -541,8 +540,8 @@ export function measureNestedViewTransitions(changedParent: Fiber, gesture: bool
   let child = changedParent.child;
   while (child !== null) {
     if (child.tag === ViewTransitionComponent) {
-      const props: ViewTransitionProps = child.memoizedProps;
-      const state: ViewTransitionState = child.stateNode;
+      const props: ViewTransitionProps = (child.memoizedProps as ViewTransitionProps);
+      const state: ViewTransitionState = (child.stateNode as ViewTransitionState);
       const name = getViewTransitionName(props, state);
       const className: string | null | undefined = getViewTransitionClassName(props.default, props.update);
       let previousMeasurements: null | Array<InstanceMeasurement>;
@@ -551,10 +550,10 @@ export function measureNestedViewTransitions(changedParent: Fiber, gesture: bool
         if (clones === null) {
           previousMeasurements = null;
         } else {
-          previousMeasurements = clones.map(measureClonedInstance);
+          previousMeasurements = (clones.map(measureClonedInstance) as InstanceMeasurement[]);
         }
       } else {
-        previousMeasurements = child.memoizedState;
+        previousMeasurements = (child.memoizedState as InstanceMeasurement[] | null);
         child.memoizedState = null;
       }
       const inViewport = measureViewTransitionHostInstances(child, child.child, name, name, className, previousMeasurements, false);
@@ -562,7 +561,7 @@ export function measureNestedViewTransitions(changedParent: Fiber, gesture: bool
         if (gesture) {
           scheduleGestureTransitionEvent(child, props.onGestureUpdate);
         } else {
-          scheduleViewTransitionEvent(child, props.onUpdate);
+          scheduleViewTransitionEvent(child, (props.onUpdate as ((instance: HostNode, timeline: unknown, options: unknown, types: string[]) => void | (() => void)) | null | undefined));
         }
       }
     } else if ((child.subtreeFlags & ViewTransitionStatic) !== NoFlags) {

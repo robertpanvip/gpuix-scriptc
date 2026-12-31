@@ -680,3 +680,18 @@ export type ReactContext<T> = ReactContextBase & {
 **关键坑**：曾把 `activeHostConfig` 声明为含 48 个函数成员的 `HostConfig` 接口（想让委派点完全类型安全），`tsc` 与 `scriptc build` 均通过，但 counter 在 `[pan] mount complete` 后稳定段错误（3/3 复现）。二分实验确认根因就是该接口：scriptc 为 `activeHostConfig` 生成静态记录布局，而运行时注入的 `hostConfig` 来自 JS 侧，跨布局读函数指针崩溃。改回 `Record<string, unknown>` 动态索引 + 局部 `typeof` 守卫后恢复稳定。
 
 验证：`vendor/react-ts` 中类型位置 `any` 归零（仅剩 1 处英文报错文本里的 "any number"）；`tsc --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` 11092/11092（100% 静态、0 blocker）；`scriptc build` counter（36 MB）与 dashboard（39 MB）通过，Xvfb 下均 `mount complete` 后持续运行无崩溃。
+
+## 7.24 全仓去除 `@ts-nocheck`：138 处清零
+
+清理前全仓共 138 个 `@ts-nocheck`：`vendor/react-ts` 66 个、`packages/react/scriptc/vendor/react-ts` 66 个、非 vendor 6 个（4 个测试文件 + `packages/native/index.js` / `index.cjs` 两个 NAPI-RS 生成文件）。
+
+删除 `vendor/react-ts` 的 66 个后暴露 1649 个此前被类型检查旁路掩盖的真实错误。修复方式（严格类型，不新增 `any`）：
+
+* 用 TypeScript AST 诊断定位而不是按文本 receiver 批量替换，避免自动断言破坏函数参数括号与生成 800 字符括号链；逐个重写被断言链弄坏的 `ReactLazy.ts`、`ReactFiberTransition.ts`、`ReactFiberWorkLoop.ts`、`ReactFiberHooks.ts`、`ReactChildren.ts`。
+* `globals.d.ts` 补齐全局类型别名（HostNode / PanContainer / MutationRenderer / `ErrorConstructor.prepareStackTrace` 等）与 react-server stub；`DynamicValue` 从「递归索引 + 可调用交叉类型」精简为纯递归索引，消除 SC2016（类型映射超过 50 万步），剩余 7 处调用改为精确函数签名。
+* `ReactTestSelectors.ts` 中 `selectorToString` 全部分支都返回 `string`，返回类型从 `string | null` 收紧为 `string`，消除最后 2 处 SC0001。
+* scriptc 不支持的构造改为等价静态写法：`.bind` → 闭包（`ReactFiberHooks.ts` 的 `dispatchActionState`、`ReactFiberWorkLoop.ts` 的 `completeRoot`）、spread 调用 → 固定 4 参转发（`mountEvent` / `updateEvent`）；`{} as Transition` → 写全 5 个必填字段的字面量，消除 LLVM 后端 `SC3001 partialRecordAssertion:cyclic`。
+* `ReactFiberAsyncAction.ts` 的 `chainThenableValue` 返回单布局 `ChainedThenable<T>`，消除 `Thenable<T>` 五臂联合转换的 SC2003 及通过断言写入不存在字段的 SC1090。
+* 非 vendor 的 4 个测试文件直接删除 `@ts-nocheck`；`packages/native/index.js` / `index.cjs` 中 26 个 `try` 块的 `const binding` / `bindingPackageVersion` 按目标三元组改名（`binding_linux_x64_gnu` 等），解决 scriptc 把它们当作重复标识符的 26 个 SC0001（保留生成文件其余内容与版本校验逻辑不变）。
+
+验证：全仓 `@ts-nocheck` 为 **0**，`vendor/react-ts` 类型层面 `any` 为 **0**；`vendor/react-ts` `tsc -p tsconfig.json --noEmit --noImplicitAny` **0 错误**；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11094/11094（100% 静态、0 blocker）**；`scriptc build` counter（38 MB）与 dashboard（41 MB）均 **0 error**；Xvfb 下 counter 点击两次数字 `0 → 2`、dashboard 正常渲染 `mount complete` 无崩溃；`cargo test` **23/23** 通过。

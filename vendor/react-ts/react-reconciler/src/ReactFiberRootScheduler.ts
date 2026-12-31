@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { FiberRoot } from "./ReactInternalTypes";
 import type { Lane, Lanes } from "./ReactFiberLane";
 import type { PriorityLevel } from "scheduler/src/SchedulerPriorities";
@@ -109,10 +108,10 @@ function processRootScheduleInMicrotask() {
       if (prev === null) {
         firstScheduledRoot = next;
       } else {
-        prev.next = next;
+        (prev! as Record<string | symbol, unknown>).next = next;
       }
       if (next === null) {
-        lastScheduledRoot = prev;
+        lastScheduledRoot = (prev as FiberRoot | null);
       }
     } else {
       prev = root;
@@ -202,7 +201,7 @@ function scheduleTaskForRootDuringMicrotask(root: FiberRoot, currentTime: number
         schedulerPriorityLevel = NormalSchedulerPriority;
         break;
     }
-    const newCallbackNode = scheduleCallback(schedulerPriorityLevel, () => performWorkOnRootViaSchedulerTask(root, false));
+    const newCallbackNode = scheduleCallback((schedulerPriorityLevel as PriorityLevel), () => performWorkOnRootViaSchedulerTask(root, false));
     root.callbackPriority = newCallbackPriority;
     root.callbackNode = newCallbackNode;
     return newCallbackPriority;
@@ -262,7 +261,7 @@ function scheduleCallback(priorityLevel: PriorityLevel, callback: RenderTaskFn) 
 }
 function cancelCallback(callbackNode: unknown) {
   { if (callbackNode !== null) {
-    Scheduler_cancelCallback(callbackNode);
+    Scheduler_cancelCallback(((callbackNode as Task) as import("/workspace/pan/vendor/react-ts/scheduler/src/forks/Scheduler").Task));
   } }
 }
 function scheduleImmediateRootScheduleTask() {
@@ -271,13 +270,13 @@ function scheduleImmediateRootScheduleTask() {
     scheduleMicrotask(() => {
       const executionContext = getExecutionContext();
       if ((executionContext & (RenderContext | CommitContext)) !== NoContext) {
-        Scheduler_scheduleCallback(ImmediateSchedulerPriority, processRootScheduleInImmediateTask);
+        Scheduler_scheduleCallback(ImmediateSchedulerPriority, ((processRootScheduleInImmediateTask as Callback) as import("/workspace/pan/vendor/react-ts/scheduler/src/forks/Scheduler").Callback));
         return;
       }
       processRootScheduleInMicrotask();
     });
   } else {
-    Scheduler_scheduleCallback(ImmediateSchedulerPriority, processRootScheduleInImmediateTask);
+    Scheduler_scheduleCallback(ImmediateSchedulerPriority, ((processRootScheduleInImmediateTask as Callback) as import("/workspace/pan/vendor/react-ts/scheduler/src/forks/Scheduler").Callback));
   }
 }
 function getExistingTransitionLane(): Lane {

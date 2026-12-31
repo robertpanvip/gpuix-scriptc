@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot, SuspenseHydrationCallbacks, TransitionTracingCallbacks } from "./ReactInternalTypes";
 import type { RootTag } from "./ReactRootTags";
 import type { Container, HostConfig, PublicInstance, RendererInspectionConfig } from "./ReactFiberConfig";
@@ -42,12 +41,12 @@ function getContextForSubtree(parentComponent: React.ComponentType | null | unde
   if (!parentComponent) {
     return emptyContextObject;
   }
-  const fiber = getInstance(parentComponent);
-  const parentContext = findCurrentUnmaskedContext(fiber);
-  if (fiber.tag === ClassComponent) {
-    const Component = fiber.type;
-    if (isLegacyContextProvider(Component)) {
-      return processChildContext(fiber, Component, parentContext);
+  const fiber = getInstance((parentComponent as { _reactInternals?: unknown; }));
+  const parentContext = findCurrentUnmaskedContext((fiber as Fiber));
+  if ((fiber as Record<string | symbol, unknown>).tag === ClassComponent) {
+    const Component = (fiber as Record<string | symbol, unknown>).type;
+    if (isLegacyContextProvider((Component as Function))) {
+      return processChildContext((fiber as Fiber), Component, parentContext);
     }
   }
   return parentContext;
@@ -55,18 +54,18 @@ function getContextForSubtree(parentComponent: React.ComponentType | null | unde
 function findHostInstance(component: Object): PublicInstance | null {
   const fiber = getInstance(component);
   if (fiber === undefined) {
-    if (typeof component.render === "function") {
+    if (typeof (component as Record<string | symbol, unknown>).render === "function") {
       throw new Error("Unable to find node on an unmounted component.");
     } else {
       const keys = Object.keys(component).join(",");
       throw new Error(`Argument appears to not be a ReactComponent. Keys: ${keys}`);
     }
   }
-  const hostFiber = findCurrentHostFiber(fiber);
+  const hostFiber = findCurrentHostFiber((fiber as Fiber));
   if (hostFiber === null) {
     return null;
   }
-  return getPublicInstance(hostFiber.stateNode);
+  return (getPublicInstance((hostFiber.stateNode as HostNode)) as HostNode | null);
 }
 function findHostInstanceWithWarning(component: Object, methodName: string): PublicInstance | null {
   
@@ -102,7 +101,7 @@ export function createHydrationContainer(initialChildren: ReactNodeList, callbac
   let lane = requestUpdateLane(current);
   lane = getBumpedLaneForHydrationByLane(lane);
   const update = createUpdate(lane);
-  update.callback = callback !== undefined && callback !== null ? callback : null;
+  update.callback = ((callback !== undefined && callback !== null ? callback : null as (() => unknown) | null) as (() => unknown) | null);
   enqueueUpdate(current, update, lane);
   startUpdateTimerByLane(lane, "hydrateRoot()", null);
   scheduleInitialHydrationOnRoot(root, lane);
@@ -138,7 +137,7 @@ function updateContainerImpl(rootFiber: Fiber, lane: Lane, element: ReactNodeLis
   callback = callback === undefined ? null : callback;
   if (callback !== null) {
     
-    update.callback = callback;
+    update.callback = (callback as () => unknown);
   }
   const root = enqueueUpdate(rootFiber, update, lane);
   if (root !== null) {
@@ -156,16 +155,16 @@ export function getPublicRootInstance(container: OpaqueRoot): React.ComponentTyp
   switch (containerFiber.child.tag) {
     case HostSingleton:
     case HostComponent:
-      return getPublicInstance(containerFiber.child.stateNode);
+      return (getPublicInstance((containerFiber.child.stateNode as HostNode)) as HostNode | ComponentType | null);
     default:
-      return containerFiber.child.stateNode;
+      return (containerFiber.child.stateNode as HostNode | ComponentType | null);
   }
 }
 export function attemptSynchronousHydration(fiber: Fiber): void {
   switch (fiber.tag) {
     case HostRoot:
       {
-        const root: FiberRoot = fiber.stateNode;
+        const root: FiberRoot = (fiber.stateNode as FiberRoot);
         if (isRootDehydrated(root)) {
           const lanes = getHighestPriorityPendingLanes(root);
           flushRoot(root, lanes);
@@ -187,7 +186,7 @@ export function attemptSynchronousHydration(fiber: Fiber): void {
   }
 }
 function markRetryLaneImpl(fiber: Fiber, retryLane: Lane) {
-  const suspenseState: null | SuspenseState | ActivityState = fiber.memoizedState;
+  const suspenseState: null | SuspenseState | ActivityState = (fiber.memoizedState as SuspenseState | ActivityState | null);
   if (suspenseState !== null && suspenseState.dehydrated !== null) {
     suspenseState.retryLane = higherPriorityLane(suspenseState.retryLane, retryLane);
   }
@@ -229,7 +228,7 @@ export function findHostInstanceWithNoPortals(fiber: Fiber): PublicInstance | nu
   if (hostFiber === null) {
     return null;
   }
-  return getPublicInstance(hostFiber.stateNode);
+  return (getPublicInstance((hostFiber.stateNode as HostNode)) as HostNode | null);
 }
 let shouldErrorImpl: (arg0: Fiber) => boolean | null | undefined = fiber => null;
 export function shouldError(fiber: Fiber): boolean | null | undefined {
@@ -276,12 +275,12 @@ export function injectIntoDevTools(): boolean {
     reconcilerVersion: ReactVersion
   };
   if (extraDevToolsConfig !== null) {
-    internals.rendererConfig = extraDevToolsConfig as RendererInspectionConfig;
+    (internals as Record<string | symbol, unknown>).rendererConfig = extraDevToolsConfig as RendererInspectionConfig;
   }
   
   if (enableSchedulingProfiler) {
-    internals.getLaneLabelMap = getLaneLabelMap;
-    internals.injectProfilingHooks = injectProfilingHooks;
+    (internals as Record<string | symbol, unknown>).getLaneLabelMap = getLaneLabelMap;
+    (internals as Record<string | symbol, unknown>).injectProfilingHooks = injectProfilingHooks;
   }
   return injectInternals(internals);
 }
@@ -295,7 +294,7 @@ export type PanReconciler = {
   injectIntoDevTools: typeof injectIntoDevTools;
 };
 export default function ReactReconciler(hostConfig: Record<string, unknown>): PanReconciler {
-  configureHostConfig(hostConfig as unknown as HostConfig);
+  configureHostConfig((hostConfig as unknown as HostConfig as Record<string, unknown>));
   return {
     createContainer,
     updateContainer,

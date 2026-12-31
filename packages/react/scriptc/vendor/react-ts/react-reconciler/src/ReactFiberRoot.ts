@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactNodeList, ReactFormState } from "shared/ReactTypes";
 import type { FiberRoot, Fiber, SuspenseHydrationCallbacks, TransitionTracingCallbacks } from "./ReactInternalTypes";
 import type { Container } from "./ReactFiberConfig";
@@ -14,69 +13,69 @@ export type RootState = {
   isDehydrated: boolean;
 };
 function FiberRootNode(this: $FlowFixMe, containerInfo: unknown, hydrate: unknown, identifierPrefix: unknown, onUncaughtError: unknown, onCaughtError: unknown, onRecoverableError: unknown, onDefaultTransitionIndicator: unknown, formState: ReactFormState<unknown, unknown> | null) {
-  this.tag = ConcurrentRoot;
-  this.containerInfo = containerInfo;
-  this.pendingChildren = null;
-  this.current = null;
-  this.pingCache = null;
-  this.timeoutHandle = noTimeout;
-  this.cancelPendingCommit = null;
-  this.suspendedCommitLanes = NoLanes;
-  this.context = null;
-  this.pendingContext = null;
-  this.next = null;
-  this.callbackNode = null;
-  this.callbackPriority = NoLane;
-  this.expirationTimes = createLaneMap(NoTimestamp);
-  this.pendingLanes = NoLanes;
-  this.suspendedLanes = NoLanes;
-  this.pingedLanes = NoLanes;
-  this.warmLanes = NoLanes;
-  this.expiredLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).tag = ConcurrentRoot;
+  (this as Record<string | symbol, unknown>).containerInfo = containerInfo;
+  (this as Record<string | symbol, unknown>).pendingChildren = null;
+  (this as Record<string | symbol, unknown>).current = null;
+  (this as Record<string | symbol, unknown>).pingCache = null;
+  (this as Record<string | symbol, unknown>).timeoutHandle = noTimeout;
+  (this as Record<string | symbol, unknown>).cancelPendingCommit = null;
+  (this as Record<string | symbol, unknown>).suspendedCommitLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).context = null;
+  (this as Record<string | symbol, unknown>).pendingContext = null;
+  (this as Record<string | symbol, unknown>).next = null;
+  (this as Record<string | symbol, unknown>).callbackNode = null;
+  (this as Record<string | symbol, unknown>).callbackPriority = NoLane;
+  (this as Record<string | symbol, unknown>).expirationTimes = createLaneMap(NoTimestamp);
+  (this as Record<string | symbol, unknown>).pendingLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).suspendedLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).pingedLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).warmLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).expiredLanes = NoLanes;
   if (enableDefaultTransitionIndicator) {
-    this.indicatorLanes = NoLanes;
+    (this as Record<string | symbol, unknown>).indicatorLanes = NoLanes;
   }
-  this.errorRecoveryDisabledLanes = NoLanes;
-  this.shellSuspendCounter = 0;
-  this.entangledLanes = NoLanes;
-  this.entanglements = createLaneMap(NoLanes);
-  this.hiddenUpdates = createLaneMap(null);
-  this.identifierPrefix = identifierPrefix;
-  this.onUncaughtError = onUncaughtError;
-  this.onCaughtError = onCaughtError;
-  this.onRecoverableError = onRecoverableError;
+  (this as Record<string | symbol, unknown>).errorRecoveryDisabledLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).shellSuspendCounter = 0;
+  (this as Record<string | symbol, unknown>).entangledLanes = NoLanes;
+  (this as Record<string | symbol, unknown>).entanglements = createLaneMap(NoLanes);
+  (this as Record<string | symbol, unknown>).hiddenUpdates = createLaneMap(null);
+  (this as Record<string | symbol, unknown>).identifierPrefix = identifierPrefix;
+  (this as Record<string | symbol, unknown>).onUncaughtError = onUncaughtError;
+  (this as Record<string | symbol, unknown>).onCaughtError = onCaughtError;
+  (this as Record<string | symbol, unknown>).onRecoverableError = onRecoverableError;
   if (enableDefaultTransitionIndicator) {
-    this.onDefaultTransitionIndicator = onDefaultTransitionIndicator;
-    this.pendingIndicator = null;
+    (this as Record<string | symbol, unknown>).onDefaultTransitionIndicator = onDefaultTransitionIndicator;
+    (this as Record<string | symbol, unknown>).pendingIndicator = null;
   }
   if (enableSuspenseCallback) {
-    this.hydrationCallbacks = null;
+    (this as Record<string | symbol, unknown>).hydrationCallbacks = null;
   }
-  this.formState = formState;
+  (this as Record<string | symbol, unknown>).formState = formState;
   if (enableViewTransition) {
-    this.transitionTypes = null;
+    (this as Record<string | symbol, unknown>).transitionTypes = null;
   }
   if (enableSuspenseThrottleConfig) {
-    this.pendingRevealThrottleCutoff = -1;
-    this.suspenseThrottle = DEFAULT_SUSPENSE_THROTTLE_MS;
+    (this as Record<string | symbol, unknown>).pendingRevealThrottleCutoff = -1;
+    (this as Record<string | symbol, unknown>).suspenseThrottle = DEFAULT_SUSPENSE_THROTTLE_MS;
   }
   if (enableGestureTransition) {
-    this.pendingGestures = null;
-    this.gestureClone = null;
+    (this as Record<string | symbol, unknown>).pendingGestures = null;
+    (this as Record<string | symbol, unknown>).gestureClone = null;
   }
-  this.incompleteTransitions = new Map();
+  (this as Record<string | symbol, unknown>).incompleteTransitions = new Map();
   if (enableTransitionTracing) {
-    this.transitionCallbacks = null;
-    this.transitionLanes = createLaneMap(null);
+    (this as Record<string | symbol, unknown>).transitionCallbacks = null;
+    (this as Record<string | symbol, unknown>).transitionLanes = createLaneMap(null);
   }
   if (enableProfilerTimer && enableProfilerCommitHooks) {
-    this.effectDuration = -0;
-    this.passiveEffectDuration = -0;
+    (this as Record<string | symbol, unknown>).effectDuration = -0;
+    (this as Record<string | symbol, unknown>).passiveEffectDuration = -0;
   }
   if (enableUpdaterTracking) {
-    this.memoizedUpdaters = new Set();
+    (this as Record<string | symbol, unknown>).memoizedUpdaters = new Set();
     const pendingUpdatersLaneMap: Array<Set<Fiber>> = [];
-    this.pendingUpdatersLaneMap = pendingUpdatersLaneMap;
+    (this as Record<string | symbol, unknown>).pendingUpdatersLaneMap = pendingUpdatersLaneMap;
     for (let i = 0; i < TotalLanes; i++) {
       pendingUpdatersLaneMap.push(new Set());
     }
@@ -91,7 +90,7 @@ export function createFiberRoot(containerInfo: Container, hydrate: boolean, init
 }) => void, onRecoverableError: (error: unknown, errorInfo: {
   readonly componentStack?: string | null | undefined;
 }) => void, onDefaultTransitionIndicator: () => void | (() => void), transitionCallbacks: null | TransitionTracingCallbacks): FiberRoot {
-  const root: FiberRoot = new FiberRootNode(containerInfo, hydrate, identifierPrefix, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, formState) as unknown;
+  const root: FiberRoot = new (FiberRootNode as unknown as new (...args: Array<unknown>) => FiberRoot)(containerInfo, hydrate, identifierPrefix, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, formState) as FiberRoot;
   if (enableSuspenseCallback) {
     root.hydrationCallbacks = hydrationCallbacks;
   }

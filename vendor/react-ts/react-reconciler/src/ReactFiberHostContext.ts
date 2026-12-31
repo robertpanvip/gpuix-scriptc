@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import type { StackCursor } from "./ReactFiberStack";
 import type { Container, HostContext, TransitionStatus } from "./ReactFiberConfig";
@@ -11,7 +10,7 @@ const rootInstanceStackCursor: StackCursor<Container | null> = createCursor<Cont
 const hostTransitionProviderCursor: StackCursor<Fiber | null> = createCursor<Fiber | null>(null);
 function requiredContext<Value>(c: Value | null): Value {
   
-  return c as unknown;
+  return c as Value;
 }
 function getCurrentRootHostContainer(): null | Container {
   return rootInstanceStackCursor.current;
@@ -41,14 +40,14 @@ function getHostContext(): HostContext {
   return context;
 }
 function pushHostContext(fiber: Fiber): void {
-  const stateHook: Hook | null = fiber.memoizedState;
+  const stateHook: Hook | null = (fiber.memoizedState as Hook | null);
   if (stateHook !== null) {
-    const transitionStatus: TransitionStatus = stateHook.memoizedState;
+    const transitionStatus: TransitionStatus = (stateHook.memoizedState as number);
     HostTransitionContext._currentValue = transitionStatus;
     push(hostTransitionProviderCursor, fiber, fiber);
   }
   const context: HostContext = requiredContext(contextStackCursor.current);
-  const nextContext = getChildHostContext(context, fiber.type);
+  const nextContext = getChildHostContext(context, (fiber.type as string));
   if (context !== nextContext) {
     push(contextFiberStackCursor, fiber, fiber);
     push(contextStackCursor, nextContext, fiber);

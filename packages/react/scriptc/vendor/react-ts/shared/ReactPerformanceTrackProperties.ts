@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { OMITTED_PROP_ERROR } from "shared/ReactFlightPropertyAccess";
 import hasOwnProperty from "shared/hasOwnProperty";
 import isArray from "shared/isArray";
@@ -11,10 +10,10 @@ const ENTRIES_ARRAY = 3;
 const OBJECT_WIDTH_LIMIT = 100;
 function getArrayKind(array: Object): 0 | 1 | 2 | 3 {
   let kind: 0 | 1 | 2 | 3 = EMPTY_ARRAY;
-  for (let i = 0; i < array.length && i < OBJECT_WIDTH_LIMIT; i++) {
-    const value = array[i];
+  for (let i = 0; i < (array as { length: number }).length && i < OBJECT_WIDTH_LIMIT; i++) {
+    const value = (array as Record<string | symbol, unknown>)[i];
     if (typeof value === "object" && value !== null) {
-      if (isArray(value) && value.length === 2 && typeof value[0] === "string") {
+      if (isArray(value) && (value as Array<unknown>).length === 2 && typeof (value as Array<unknown>)[0] === "string") {
         if (kind !== EMPTY_ARRAY && kind !== ENTRIES_ARRAY) {
           return COMPLEX_ARRAY;
         }
@@ -44,7 +43,7 @@ export function addObjectToProperties(object: Object, properties: Array<[string,
   for (const key in object) {
     if (hasOwnProperty.call(object, key) && key[0] !== "_") {
       addedProperties++;
-      const value = object[key];
+      const value = (object as Record<string | symbol, unknown>)[key];
       addValueToProperties(key, value, properties, indent, prefix);
       if (addedProperties >= OBJECT_WIDTH_LIMIT) {
         properties.push([prefix + "\xA0\xA0".repeat(indent) + "Only " + OBJECT_WIDTH_LIMIT + " properties are shown. React will not log more properties of this object.", ""]);
@@ -65,10 +64,10 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
         break;
       } else {
         if (readReactElementTypeof(value) === REACT_ELEMENT_TYPE) {
-          const typeName = getComponentNameFromType(value.type) || "…";
-          const key = value.key;
-          const props: unknown = value.props;
-          const propsKeys = Object.keys(props);
+          const typeName = getComponentNameFromType((value as Record<string | symbol, unknown>).type) || "…";
+          const key = (value as Record<string | symbol, unknown>).key;
+          const props: unknown = (value as Record<string | symbol, unknown>).props;
+          const propsKeys = Object.keys(props as Record<string, unknown>);
           const propsLength = propsKeys.length;
           if (key == null && propsLength === 0) {
             desc = "<" + typeName + " />";
@@ -84,14 +83,14 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
           }
           let hasChildren = false;
           let addedProperties = 0;
-          for (const propKey in props) {
+          for (const propKey in props as Record<string, unknown>) {
             addedProperties++;
             if (propKey === "children") {
-              if (props.children != null && (!isArray(props.children) || props.children.length > 0)) {
+              if ((props as DynamicValue).children != null && (!isArray((props as DynamicValue).children) || (props as { children: Array<unknown> }).children.length > 0)) {
                 hasChildren = true;
               }
             } else if (hasOwnProperty.call(props, propKey) && propKey[0] !== "_") {
-              addValueToProperties(propKey, props[propKey], properties, indent + 1, prefix);
+              addValueToProperties(propKey, (props as DynamicValue)[propKey], properties, indent + 1, prefix);
             }
             if (addedProperties >= OBJECT_WIDTH_LIMIT) {
               break;
@@ -103,12 +102,12 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
         const objectToString = Object.prototype.toString.call(value);
         let objectName = objectToString.slice(8, objectToString.length - 1);
         if (ArrayBuffer.isView(value)) {
-          const length = (value as unknown).length;
+          const length = (value as unknown as { length: unknown }).length;
           desc = typeof length === "number" ? objectName + "(" + length + ")" : objectName;
           break;
         }
         if (objectName === "Array") {
-          const array: Array<unknown> = value as unknown;
+          const array: Array<unknown> = value as unknown[];
           const didTruncate = array.length > OBJECT_WIDTH_LIMIT;
           const kind = getArrayKind(array);
           if (kind === PRIMITIVE_ARRAY || kind === EMPTY_ARRAY) {
@@ -118,7 +117,7 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
             properties.push([prefix + "\xA0\xA0".repeat(indent) + propertyName, ""]);
             for (let i = 0; i < array.length && i < OBJECT_WIDTH_LIMIT; i++) {
               const entry = array[i];
-              addValueToProperties(entry[0], entry[1], properties, indent + 1, prefix);
+              addValueToProperties(((entry as DynamicValue)[0] as unknown as string), (entry as DynamicValue)[1], properties, indent + 1, prefix);
             }
             if (didTruncate) {
               addValueToProperties(OBJECT_WIDTH_LIMIT.toString(), "…", properties, indent + 1, prefix);
@@ -127,17 +126,17 @@ export function addValueToProperties(propertyName: string, value: unknown, prope
           }
         }
         if (objectName === "Promise") {
-          if (value.status === "fulfilled") {
+          if ((value as Record<string | symbol, unknown>).status === "fulfilled") {
             const idx = properties.length;
-            addValueToProperties(propertyName, value.value, properties, indent, prefix);
+            addValueToProperties(propertyName, (value as Record<string | symbol, unknown>).value, properties, indent, prefix);
             if (properties.length > idx) {
               const insertedEntry = properties[idx];
               insertedEntry[1] = "Promise<" + (insertedEntry[1] || "Object") + ">";
               return;
             }
-          } else if (value.status === "rejected") {
+          } else if ((value as Record<string | symbol, unknown>).status === "rejected") {
             const idx = properties.length;
-            addValueToProperties(propertyName, value.reason, properties, indent, prefix);
+            addValueToProperties(propertyName, (value as Record<string | symbol, unknown>).reason, properties, indent, prefix);
             if (properties.length > idx) {
               const insertedEntry = properties[idx];
               insertedEntry[1] = "Rejected Promise<" + insertedEntry[1] + ">";
@@ -211,8 +210,8 @@ export function addObjectDiffToProperties(prev: Object, next: Object, properties
       break;
     }
     if (key in prev) {
-      const prevValue = prev[key];
-      const nextValue = next[key];
+      const prevValue = (prev as Record<string | symbol, unknown>)[key];
+      const nextValue = (next as Record<string | symbol, unknown>)[key];
       if (prevValue !== nextValue) {
         if (indent === 0 && key === "children") {
           const line = "\xA0\xA0".repeat(indent) + key;
@@ -222,8 +221,8 @@ export function addObjectDiffToProperties(prev: Object, next: Object, properties
         }
         if (indent >= 3) {} else if (typeof prevValue === "object" && typeof nextValue === "object" && prevValue !== null && nextValue !== null && readReactElementTypeof(prevValue) === readReactElementTypeof(nextValue)) {
           if (readReactElementTypeof(nextValue) === REACT_ELEMENT_TYPE) {
-            if (prevValue.type === nextValue.type && prevValue.key === nextValue.key) {
-              const typeName = getComponentNameFromType(nextValue.type) || "…";
+            if ((prevValue as { type: unknown; key: unknown }).type === (nextValue as { type: unknown; key: unknown }).type && (prevValue as { type: unknown; key: unknown }).key === (nextValue as { type: unknown; key: unknown }).key) {
+              const typeName = getComponentNameFromType((nextValue as { type: unknown }).type) || "…";
               const line = "\xA0\xA0".repeat(indent) + key;
               const desc = "<" + typeName + " … />";
               properties.push([REMOVED + line, desc], [ADDED + line, desc]);

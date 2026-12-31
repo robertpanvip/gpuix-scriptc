@@ -67,10 +67,10 @@ export type ForwardRefExoticComponent<P> = ExoticComponent<P>;
 // Public API wrappers (values are the ported static implementations)
 // ---------------------------------------------------------------------------
 export function createElement(type: unknown, props?: unknown, ...children: ReactNode[]): ReactElement<unknown> {
-  return createElementImpl(type, props, ...children) as unknown as ReactElement<unknown>;
+  return createElementImpl(type, (props as Record<string, unknown>), ...children) as unknown as ReactElement<unknown>;
 }
 export function cloneElement(element: ReactElement<unknown>, config?: unknown, ...children: ReactNode[]): ReactElement<unknown> {
-  return cloneElementImpl(element as unknown, config, ...children) as unknown as ReactElement<unknown>;
+  return cloneElementImpl(element as Parameters<typeof cloneElementImpl>[0], (config as Record<string, unknown>), ...children) as unknown as ReactElement<unknown>;
 }
 export function isValidElement<P = unknown>(element: unknown): element is ReactElement<P> {
   return isValidElementImpl(element);

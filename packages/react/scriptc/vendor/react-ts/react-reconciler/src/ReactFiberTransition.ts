@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { Thenable, GestureProvider, GestureOptions } from "shared/ReactTypes";
 import { NoLane, type Lanes } from "./ReactFiberLane";
@@ -18,9 +17,9 @@ export const NoTransition = null;
 const prevOnStartTransitionFinish = ReactSharedInternals.S;
 ReactSharedInternals.S = function onStartTransitionFinishForReconciler(transition: Transition, returnValue: unknown) {
   markTransitionStarted();
-  if (typeof returnValue === "object" && returnValue !== null && typeof returnValue.then === "function") {
+  if (typeof returnValue === "object" && returnValue !== null && typeof (returnValue as Record<string | symbol, unknown>).then === "function") {
     startAsyncTransitionTimer();
-    const thenable: Thenable<unknown> = returnValue as unknown;
+    const thenable: Thenable<unknown> = returnValue as Thenable<unknown>;
     entangleAsyncAction(transition, thenable);
   }
   if (enableViewTransition) {
@@ -60,15 +59,15 @@ function chainGestureCancellation(root: FiberRoot, scheduledGesture: ScheduledGe
 if (enableGestureTransition) {
   const prevOnStartGestureTransitionFinish = ReactSharedInternals.G;
   ReactSharedInternals.G = function onStartGestureTransitionFinishForReconciler(transition: Transition, provider: GestureProvider, options: GestureOptions | null | undefined): () => void {
-    let cancel: unknown = null;
+    let cancel: (() => void) | null = null;
     if (prevOnStartGestureTransitionFinish !== null) {
-      cancel = prevOnStartGestureTransitionFinish(transition, provider, options);
+      cancel = prevOnStartGestureTransitionFinish(transition, provider, options) as unknown as (() => void) | null;
     }
     let root = firstScheduledRoot;
     while (root !== null) {
-      const scheduledGesture = startScheduledGesture(root, provider, options, transition.types);
+      const scheduledGesture = startScheduledGesture(root, provider as unknown as null, options, transition.types as unknown as null);
       if (scheduledGesture !== null) {
-        cancel = chainGestureCancellation(root, scheduledGesture, cancel);
+        cancel = chainGestureCancellation(root, scheduledGesture, cancel as (() => void) | null);
       }
       root = root.next;
     }
@@ -76,7 +75,7 @@ if (enableGestureTransition) {
       return cancel;
     }
     return function cancelGesture(): void {};
-  };
+  } as unknown as onStartGestureTransitionFinish;
 }
 export function requestCurrentTransition(): Transition | null {
   return ReactSharedInternals.T;

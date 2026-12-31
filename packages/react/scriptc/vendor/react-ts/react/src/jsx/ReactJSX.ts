@@ -3,7 +3,7 @@ import { jsxProd, jsxProdSignatureRunningInDevWithDynamicChildren, jsxProdSignat
 
 import type { ReactElement } from "../../index";
 type JsxFactory = (type: unknown, config: unknown, maybeKey?: unknown) => ReactElement;
-const jsx: JsxFactory = jsxProd;
-const jsxs: JsxFactory = jsxProd;
+const jsx: JsxFactory = (jsxProd as JsxFactory);
+const jsxs: JsxFactory = (jsxProd as JsxFactory);
 const jsxDEV: JsxFactory | undefined = undefined;
 export { REACT_FRAGMENT_TYPE as Fragment, jsx, jsxs, jsxDEV };

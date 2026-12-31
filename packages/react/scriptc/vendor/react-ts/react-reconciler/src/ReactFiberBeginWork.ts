@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactConsumerType, ReactContext, ReactNodeList, ViewTransitionProps, ActivityProps, SuspenseProps, SuspenseListProps, SuspenseListRevealOrder, SuspenseListTailMode, TracingMarkerProps, ProfilerProps, Thenable } from "shared/ReactTypes";
 import type { LazyComponent as LazyComponentType } from "react/src/ReactLazy";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
@@ -78,17 +77,17 @@ function forceUnmountCurrentAndReconcile(current: Fiber, workInProgress: Fiber, 
   workInProgress.child = reconcileChildFibers(workInProgress, null, nextChildren, renderLanes);
 }
 function updateForwardRef(current: Fiber | null, workInProgress: Fiber, Component: unknown, nextProps: unknown, renderLanes: Lanes) {
-  let render = Component.render;
+  let render = (Component as Record<string | symbol, unknown>).render;
   
   const ref = workInProgress.ref;
   let propsWithoutRef;
-  if ("ref" in nextProps) {
+  if ("ref" in (nextProps as Record<string | symbol, unknown>)) {
     propsWithoutRef = {} as {
       [key: string]: unknown;
     };
-    for (const key in nextProps) {
+    for (const key in nextProps as Record<string, unknown>) {
       if (key !== "ref") {
-        propsWithoutRef[key] = nextProps[key];
+        propsWithoutRef[key] = (nextProps as DynamicValue)[key];
       }
     }
   } else {
@@ -98,7 +97,7 @@ function updateForwardRef(current: Fiber | null, workInProgress: Fiber, Componen
   if (enableSchedulingProfiler) {
     markComponentRenderStarted(workInProgress);
   }
-  const nextChildren = renderWithHooks(current, workInProgress, render, propsWithoutRef, ref, renderLanes);
+  const nextChildren = renderWithHooks(current, workInProgress, (render as (p: unknown, arg: RefObject | (((handle: unknown) => unknown) & { _stringRef: string | null | undefined; }) | null) => unknown), propsWithoutRef, ref, renderLanes);
   const hasId = checkDidRenderIdHook();
   if (enableSchedulingProfiler) {
     markComponentRenderStopped();
@@ -116,8 +115,8 @@ function updateForwardRef(current: Fiber | null, workInProgress: Fiber, Componen
 }
 function updateMemoComponent(current: Fiber | null, workInProgress: Fiber, Component: unknown, nextProps: unknown, renderLanes: Lanes): null | Fiber {
   if (current === null) {
-    const type = Component.type;
-    if (isSimpleFunctionComponent(type) && Component.compare === null) {
+    const type = (Component as Record<string | symbol, unknown>).type;
+    if (isSimpleFunctionComponent(type) && (Component as Record<string | symbol, unknown>).compare === null) {
       let resolvedType = type;
       
       workInProgress.tag = SimpleMemoComponent;
@@ -125,7 +124,7 @@ function updateMemoComponent(current: Fiber | null, workInProgress: Fiber, Compo
       
       return updateSimpleMemoComponent(current, workInProgress, resolvedType, nextProps, renderLanes);
     }
-    const child = createFiberFromTypeAndProps(Component.type, null, nextProps, workInProgress, workInProgress.mode, renderLanes);
+    const child = createFiberFromTypeAndProps((Component as Record<string | symbol, unknown>).type, null, nextProps, workInProgress, workInProgress.mode, renderLanes);
     child.ref = workInProgress.ref;
     child.return = workInProgress;
     workInProgress.child = child;
@@ -135,9 +134,9 @@ function updateMemoComponent(current: Fiber | null, workInProgress: Fiber, Compo
   const hasScheduledUpdateOrContext = checkScheduledUpdateOrContext(current, renderLanes);
   if (!hasScheduledUpdateOrContext) {
     const prevProps = currentChild.memoizedProps;
-    let compare = Component.compare;
+    let compare = (Component as Record<string | symbol, unknown>).compare;
     compare = compare !== null ? compare : shallowEqual;
-    if (compare(prevProps, nextProps) && current.ref === workInProgress.ref) {
+    if ((compare as (a: unknown, b: unknown) => boolean)(prevProps, nextProps) && current.ref === workInProgress.ref) {
       return bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes);
     }
   }
@@ -184,7 +183,7 @@ function removeLanesExceptHiddenUpdates(pendingLanes: Lanes, lanes: Lanes): Lane
 }
 function updateOffscreenComponent(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes, nextProps: OffscreenProps) {
   const nextChildren = nextProps.children;
-  const prevState: OffscreenState | null = current !== null ? current.memoizedState : null;
+  const prevState: OffscreenState | null = ((current !== null ? current.memoizedState : null as OffscreenState | null) as OffscreenState | null);
   if (current === null && workInProgress.stateNode === null) {
     const primaryChildInstance: OffscreenInstance = {
       _visibility: OffscreenVisible,
@@ -239,12 +238,12 @@ function updateOffscreenComponent(current: Fiber | null, workInProgress: Fiber, 
     if (prevState !== null) {
       let transitions: unknown = null;
       if (enableTransitionTracing) {
-        const instance: OffscreenInstance | null = workInProgress.stateNode;
+        const instance: OffscreenInstance | null = (workInProgress.stateNode as OffscreenInstance | null);
         if (instance !== null && instance._transitions != null) {
           transitions = Array.from(instance._transitions);
         }
       }
-      pushTransition(workInProgress, transitions);
+      pushTransition(workInProgress, (transitions as Transition[] | null));
       let hiddenContext: OffscreenState = prevState;
       const deferredAction = prevState.deferredAction;
       if (deferredAction !== null && deferredAction === peekEntangledActionThenable()) {
@@ -304,7 +303,7 @@ function getDeferredAction(prevState: OffscreenState | null, renderLanes: Lanes)
 function deferHiddenOffscreenComponent(current: Fiber | null, workInProgress: Fiber, nextBaseLanes: Lanes, renderLanes: Lanes, remainingChildLanes: Lanes) {
   const nextState: OffscreenState = {
     baseLanes: nextBaseLanes,
-    deferredAction: getDeferredAction(current !== null ? current.memoizedState : null, renderLanes),
+    deferredAction: getDeferredAction(((current !== null ? current.memoizedState : null as OffscreenState | null) as OffscreenState | null), renderLanes),
     laneStorage: getHiddenLaneStorage(workInProgress)
   };
   workInProgress.memoizedState = nextState;
@@ -320,7 +319,7 @@ function deferHiddenOffscreenComponent(current: Fiber | null, workInProgress: Fi
   return null;
 }
 function updateLegacyHiddenComponent(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
-  const nextProps: LegacyHiddenProps = workInProgress.pendingProps;
+  const nextProps: LegacyHiddenProps = (workInProgress.pendingProps as LegacyHiddenProps);
   return updateOffscreenComponent(current, workInProgress, renderLanes, nextProps);
 }
 function mountActivityChildren(workInProgress: Fiber, nextProps: ActivityProps, renderLanes: Lanes) {
@@ -340,7 +339,7 @@ function mountActivityChildren(workInProgress: Fiber, nextProps: ActivityProps, 
 }
 function retryActivityComponentWithoutHydrating(current: Fiber, workInProgress: Fiber, renderLanes: Lanes) {
   reconcileChildFibers(workInProgress, current.child, null, renderLanes);
-  const nextProps: ActivityProps = workInProgress.pendingProps;
+  const nextProps: ActivityProps = (workInProgress.pendingProps as ActivityProps);
   const primaryChildFragment = mountActivityChildren(workInProgress, nextProps, renderLanes);
   primaryChildFragment.flags |= Placement;
   popSuspenseHandler(workInProgress);
@@ -398,7 +397,7 @@ function updateDehydratedActivityComponent(current: Fiber, workInProgress: Fiber
   }
 }
 function updateActivityComponent(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
-  const nextProps: ActivityProps = workInProgress.pendingProps;
+  const nextProps: ActivityProps = (workInProgress.pendingProps as ActivityProps);
   const didSuspend = (workInProgress.flags & DidCapture) !== NoFlags;
   workInProgress.flags &= ~DidCapture;
   if (current === null) {
@@ -421,12 +420,12 @@ function updateActivityComponent(current: null | Fiber, workInProgress: Fiber, r
     }
     return mountActivityChildren(workInProgress, nextProps, renderLanes);
   } else {
-    const prevState: null | ActivityState = current.memoizedState;
+    const prevState: null | ActivityState = (current.memoizedState as ActivityState | null);
     if (prevState !== null) {
       const dehydrated = prevState.dehydrated;
       return updateDehydratedActivityComponent(current, workInProgress, didSuspend, nextProps, dehydrated, prevState, renderLanes);
     }
-    const currentChild: Fiber = current.child as unknown;
+    const currentChild: Fiber = current.child as Fiber;
     const nextChildren = nextProps.children;
     const nextMode = nextProps.mode;
     const offscreenChildProps: OffscreenProps = {
@@ -447,7 +446,7 @@ function updateTracingMarkerComponent(current: Fiber | null, workInProgress: Fib
   if (!enableTransitionTracing) {
     return null;
   }
-  const nextProps: TracingMarkerProps = workInProgress.pendingProps;
+  const nextProps: TracingMarkerProps = (workInProgress.pendingProps as TracingMarkerProps);
   if (current === null) {
     const currentTransitions = getPendingTransitions();
     if (currentTransitions !== null) {
@@ -464,7 +463,7 @@ function updateTracingMarkerComponent(current: Fiber | null, workInProgress: Fib
   } else {
     
   }
-  const instance: TracingMarkerInstance | null = workInProgress.stateNode;
+  const instance: TracingMarkerInstance | null = (workInProgress.stateNode as TracingMarkerInstance | null);
   if (instance !== null) {
     pushMarkerInstance(workInProgress, instance);
   }
@@ -479,7 +478,7 @@ function updateFragment(current: Fiber | null, workInProgress: Fiber, renderLane
   return workInProgress.child;
 }
 function updateMode(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes) {
-  const nextChildren = workInProgress.pendingProps.children;
+  const nextChildren = (workInProgress.pendingProps as { children: unknown }).children;
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   return workInProgress.child;
 }
@@ -489,11 +488,11 @@ function updateProfiler(current: Fiber | null, workInProgress: Fiber, renderLane
     if (enableProfilerCommitHooks) {
       workInProgress.flags |= Passive;
       const stateNode = workInProgress.stateNode;
-      stateNode.effectDuration = -0;
-      stateNode.passiveEffectDuration = -0;
+      (stateNode as Record<string | symbol, unknown>).effectDuration = -0;
+      (stateNode as Record<string | symbol, unknown>).passiveEffectDuration = -0;
     }
   }
-  const nextProps: ProfilerProps = workInProgress.pendingProps;
+  const nextProps: ProfilerProps = (workInProgress.pendingProps as ProfilerProps);
   const nextChildren = nextProps.children;
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   return workInProgress.child;
@@ -517,7 +516,7 @@ function updateFunctionComponent(current: null | Fiber, workInProgress: Fiber, C
   
   let context;
   if (!disableLegacyContext && !disableLegacyContextForFunctionComponents) {
-    const unmaskedContext = getUnmaskedContext(workInProgress, Component, true);
+    const unmaskedContext = getUnmaskedContext(workInProgress, (Component as Function), true);
     context = getMaskedContext(workInProgress, unmaskedContext);
   }
   let nextChildren;
@@ -527,7 +526,7 @@ function updateFunctionComponent(current: null | Fiber, workInProgress: Fiber, C
     markComponentRenderStarted(workInProgress);
   }
   {
-    nextChildren = renderWithHooks(current, workInProgress, Component, nextProps, context, renderLanes);
+    nextChildren = renderWithHooks(current, workInProgress, (Component as (p: unknown, arg: Object | undefined) => unknown), nextProps, context, renderLanes);
     hasId = checkDidRenderIdHook();
   }
   if (enableSchedulingProfiler) {
@@ -549,7 +548,7 @@ export function replayFunctionComponent(current: Fiber | null, workInProgress: F
   if (enableSchedulingProfiler) {
     markComponentRenderStarted(workInProgress);
   }
-  const nextChildren = replaySuspendedComponentWithHooks(current, workInProgress, Component, nextProps, secondArg);
+  const nextChildren = replaySuspendedComponentWithHooks(current, workInProgress, (Component as (p: unknown, arg: unknown) => unknown), nextProps, secondArg);
   const hasId = checkDidRenderIdHook();
   if (enableSchedulingProfiler) {
     markComponentRenderStopped();
@@ -568,7 +567,7 @@ export function replayFunctionComponent(current: Fiber | null, workInProgress: F
 function updateClassComponent(current: Fiber | null, workInProgress: Fiber, Component: unknown, nextProps: unknown, renderLanes: Lanes) {
   
   let hasContext;
-  if (isLegacyContextProvider(Component)) {
+  if (isLegacyContextProvider((Component as Function))) {
     hasContext = true;
     pushLegacyContextProvider(workInProgress);
   } else {
@@ -602,7 +601,7 @@ function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
   const instance = workInProgress.stateNode;
   
   let nextChildren;
-  if (didCaptureError && typeof Component.getDerivedStateFromError !== "function") {
+  if (didCaptureError && typeof (Component as Record<string | symbol, unknown>).getDerivedStateFromError !== "function") {
     nextChildren = null;
     if (enableProfilerTimer) {
       stopProfilerTimerIfRunning(workInProgress);
@@ -612,7 +611,7 @@ function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
       markComponentRenderStarted(workInProgress);
     }
     {
-      nextChildren = instance.render();
+      nextChildren = (instance as { render: (...args: Array<unknown>) => unknown }).render();
     }
     if (enableSchedulingProfiler) {
       markComponentRenderStopped();
@@ -624,7 +623,7 @@ function finishClassComponent(current: Fiber | null, workInProgress: Fiber, Comp
   } else {
     reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   }
-  workInProgress.memoizedState = instance.state;
+  workInProgress.memoizedState = (instance as Record<string | symbol, unknown>).state;
   if (hasContext) {
     invalidateContextProvider(workInProgress, Component, true);
   }
@@ -645,12 +644,12 @@ function updateHostRoot(current: null | Fiber, workInProgress: Fiber, renderLane
     throw new Error("Should have a current fiber. This is a bug in React.");
   }
   const nextProps = workInProgress.pendingProps;
-  const prevState: RootState = workInProgress.memoizedState;
+  const prevState: RootState = (workInProgress.memoizedState as RootState);
   const prevChildren = prevState.element;
   cloneUpdateQueue(current, workInProgress);
   processUpdateQueue(workInProgress, nextProps, null, renderLanes);
-  const nextState: RootState = workInProgress.memoizedState;
-  const root: FiberRoot = workInProgress.stateNode;
+  const nextState: RootState = (workInProgress.memoizedState as RootState);
+  const root: FiberRoot = (workInProgress.stateNode as FiberRoot);
   pushRootTransition(workInProgress, root, renderLanes);
   if (enableTransitionTracing) {
     pushRootMarkerInstance(workInProgress);
@@ -662,7 +661,7 @@ function updateHostRoot(current: null | Fiber, workInProgress: Fiber, renderLane
       element: nextChildren,
       isDehydrated: false
     };
-    const updateQueue: UpdateQueue<RootState> = workInProgress.updateQueue as unknown;
+    const updateQueue: UpdateQueue<RootState> = workInProgress.updateQueue as UpdateQueue<RootState>;
     updateQueue.baseState = overrideState;
     workInProgress.memoizedState = overrideState;
     if (workInProgress.flags & ForceClientRender) {
@@ -704,11 +703,11 @@ function updateHostComponent(current: Fiber | null, workInProgress: Fiber, rende
   const type = workInProgress.type;
   const nextProps = workInProgress.pendingProps;
   const prevProps = current !== null ? current.memoizedProps : null;
-  let nextChildren = nextProps.children;
-  const isDirectTextChild = shouldSetTextContent(type, nextProps);
+  let nextChildren = (nextProps as Record<string | symbol, unknown>).children;
+  const isDirectTextChild = shouldSetTextContent((type as string), (nextProps as Props));
   if (isDirectTextChild) {
     nextChildren = null;
-  } else if (prevProps !== null && shouldSetTextContent(type, prevProps)) {
+  } else if (prevProps !== null && shouldSetTextContent((type as string), (prevProps as Props))) {
     workInProgress.flags |= ContentReset;
   }
   const memoizedState = workInProgress.memoizedState;
@@ -741,7 +740,7 @@ function updateHostSingleton(current: Fiber | null, workInProgress: Fiber, rende
   if (current === null) {
     claimHydratableSingleton(workInProgress);
   }
-  const nextChildren = workInProgress.pendingProps.children;
+  const nextChildren = (workInProgress.pendingProps as { children: unknown }).children;
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   markRef(current, workInProgress);
   if (current === null) {
@@ -757,13 +756,13 @@ function updateHostText(current: null | Fiber, workInProgress: Fiber) {
 }
 function mountLazyComponent(workInProgress: Fiber, elementType: unknown, renderLanes: Lanes) {
   const props = workInProgress.pendingProps;
-  const lazyComponent: LazyComponentType<unknown, unknown> = elementType;
+  const lazyComponent: LazyComponentType<unknown, unknown> = (elementType as LazyComponent<unknown, unknown>);
   let Component = resolveLazy(lazyComponent);
   
   workInProgress.type = Component;
   if (typeof Component === "function" && (Component as { $$typeof?: symbol }).$$typeof !== REACT_FORWARD_REF_TYPE) {
-    if (isFunctionClassComponent(Component)) {
-      const resolvedProps = resolveClassComponentProps(Component, props);
+    if (isFunctionClassComponent((Component as () => unknown))) {
+      const resolvedProps = resolveClassComponentProps(Component, (props as Object));
       workInProgress.tag = ClassComponent;
       return updateClassComponent(null, workInProgress, Component, resolvedProps, renderLanes);
     } else {
@@ -772,7 +771,7 @@ function mountLazyComponent(workInProgress: Fiber, elementType: unknown, renderL
       return updateFunctionComponent(null, workInProgress, Component, props, renderLanes);
     }
   } else if (Component !== undefined && Component !== null) {
-    const $$typeof = Component.$$typeof;
+    const $$typeof = (Component as Record<string | symbol, unknown>).$$typeof;
     if ($$typeof === REACT_FORWARD_REF_TYPE) {
       workInProgress.tag = ForwardRef;
       return updateForwardRef(null, workInProgress, Component, props, renderLanes);
@@ -816,12 +815,12 @@ function updateSuspenseOffscreenState(prevOffscreenState: OffscreenState, render
 }
 function shouldRemainOnFallback(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
   if (current !== null) {
-    const suspenseState: SuspenseState = current.memoizedState;
+    const suspenseState: SuspenseState = (current.memoizedState as SuspenseState);
     if (suspenseState === null) {
       return false;
     }
   }
-  const suspenseContext: SuspenseContext = suspenseStackCursor.current;
+  const suspenseContext: SuspenseContext = (suspenseStackCursor.current as number);
   return hasSuspenseListContext(suspenseContext, ForceSuspenseFallback as SuspenseContext);
 }
 function getRemainingWorkInPrimaryTree(current: Fiber | null, primaryTreeDidDefer: boolean, renderLanes: Lanes) {
@@ -832,7 +831,7 @@ function getRemainingWorkInPrimaryTree(current: Fiber | null, primaryTreeDidDefe
   return remainingLanes;
 }
 function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
-  const nextProps: SuspenseProps = workInProgress.pendingProps;
+  const nextProps: SuspenseProps = (workInProgress.pendingProps as SuspenseProps);
   
   let showFallback = false;
   const didSuspend = (workInProgress.flags & DidCapture) !== NoFlags;
@@ -857,7 +856,7 @@ function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, r
     if (showFallback) {
       pushFallbackTreeSuspenseHandler(workInProgress);
       mountSuspenseFallbackChildren(workInProgress, nextPrimaryChildren, nextFallbackChildren, renderLanes);
-      const primaryChildFragment: Fiber = workInProgress.child as unknown;
+      const primaryChildFragment: Fiber = workInProgress.child as Fiber;
       primaryChildFragment.memoizedState = mountSuspenseOffscreenState(renderLanes);
       primaryChildFragment.childLanes = getRemainingWorkInPrimaryTree(current, didPrimaryChildrenDefer, renderLanes);
       workInProgress.memoizedState = SUSPENDED_MARKER;
@@ -865,7 +864,7 @@ function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, r
         const currentTransitions = getPendingTransitions();
         if (currentTransitions !== null) {
           const parentMarkerInstances = getMarkerInstances();
-          const offscreenQueue: OffscreenQueue | null = primaryChildFragment.updateQueue as unknown;
+          const offscreenQueue: OffscreenQueue | null = primaryChildFragment.updateQueue as OffscreenQueue | null;
           if (offscreenQueue === null) {
             const newOffscreenQueue: OffscreenQueue = {
               transitions: currentTransitions,
@@ -883,7 +882,7 @@ function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, r
     } else if (enableCPUSuspense && nextProps.defer === true) {
       pushFallbackTreeSuspenseHandler(workInProgress);
       mountSuspenseFallbackChildren(workInProgress, nextPrimaryChildren, nextFallbackChildren, renderLanes);
-      const primaryChildFragment: Fiber = workInProgress.child as unknown;
+      const primaryChildFragment: Fiber = workInProgress.child as Fiber;
       primaryChildFragment.memoizedState = mountSuspenseOffscreenState(renderLanes);
       primaryChildFragment.childLanes = getRemainingWorkInPrimaryTree(current, didPrimaryChildrenDefer, renderLanes);
       workInProgress.memoizedState = SUSPENDED_MARKER;
@@ -894,7 +893,7 @@ function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, r
       return mountSuspensePrimaryChildren(workInProgress, nextPrimaryChildren, renderLanes);
     }
   } else {
-    const prevState: null | SuspenseState = current.memoizedState;
+    const prevState: null | SuspenseState = (current.memoizedState as SuspenseState | null);
     if (prevState !== null) {
       const dehydrated = prevState.dehydrated;
       if (dehydrated !== null) {
@@ -910,16 +909,16 @@ function updateSuspenseComponent(current: null | Fiber, workInProgress: Fiber, r
       const nextFallbackChildren = nextProps.fallback;
       const nextPrimaryChildren = nextProps.children;
       updateSuspenseFallbackChildren(current, workInProgress, nextPrimaryChildren, nextFallbackChildren, renderLanes);
-      const primaryChildFragment: Fiber = workInProgress.child as unknown;
-      const currentPrimaryChildFragment: Fiber = current.child as unknown;
-      const prevOffscreenState: OffscreenState | null = currentPrimaryChildFragment.memoizedState;
+      const primaryChildFragment: Fiber = workInProgress.child as Fiber;
+      const currentPrimaryChildFragment: Fiber = current.child as Fiber;
+      const prevOffscreenState: OffscreenState | null = (currentPrimaryChildFragment.memoizedState as OffscreenState | null);
       primaryChildFragment.memoizedState = prevOffscreenState === null ? mountSuspenseOffscreenState(renderLanes) : updateSuspenseOffscreenState(prevOffscreenState, renderLanes);
       if (enableTransitionTracing) {
         const currentTransitions = getPendingTransitions();
         if (currentTransitions !== null) {
           const parentMarkerInstances = getMarkerInstances();
-          const offscreenQueue: OffscreenQueue | null = primaryChildFragment.updateQueue as unknown;
-          const currentOffscreenQueue: OffscreenQueue | null = current.updateQueue as unknown;
+          const offscreenQueue: OffscreenQueue | null = primaryChildFragment.updateQueue as OffscreenQueue | null;
+          const currentOffscreenQueue: OffscreenQueue | null = current.updateQueue as OffscreenQueue | null;
           if (offscreenQueue === null) {
             const newOffscreenQueue: OffscreenQueue = {
               transitions: currentTransitions,
@@ -974,7 +973,7 @@ function mountSuspenseFallbackChildren(workInProgress: Fiber, primaryChildren: $
     children: primaryChildren
   };
   const primaryChildFragment = mountWorkInProgressOffscreenFiber(primaryChildProps, mode, NoLanes);
-  const fallbackChildFragment = createFiberFromFragment(fallbackChildren, mode, renderLanes, null);
+  const fallbackChildFragment = createFiberFromFragment((fallbackChildren as ReactFragment), mode, renderLanes, null);
   primaryChildFragment.return = workInProgress;
   fallbackChildFragment.return = workInProgress;
   primaryChildFragment.sibling = fallbackChildFragment;
@@ -988,7 +987,7 @@ function updateWorkInProgressOffscreenFiber(current: Fiber, offscreenProps: Offs
   return createWorkInProgress(current, offscreenProps);
 }
 function updateSuspensePrimaryChildren(current: Fiber, workInProgress: Fiber, primaryChildren: $FlowFixMe, renderLanes: Lanes) {
-  const currentPrimaryChildFragment: Fiber = current.child as unknown;
+  const currentPrimaryChildFragment: Fiber = current.child as Fiber;
   const currentFallbackChildFragment: Fiber | null = currentPrimaryChildFragment.sibling;
   const primaryChildFragment = updateWorkInProgressOffscreenFiber(currentPrimaryChildFragment, {
     mode: "visible",
@@ -1010,7 +1009,7 @@ function updateSuspensePrimaryChildren(current: Fiber, workInProgress: Fiber, pr
 }
 function updateSuspenseFallbackChildren(current: Fiber, workInProgress: Fiber, primaryChildren: $FlowFixMe, fallbackChildren: $FlowFixMe, renderLanes: Lanes) {
   const mode = workInProgress.mode;
-  const currentPrimaryChildFragment: Fiber = current.child as unknown;
+  const currentPrimaryChildFragment: Fiber = current.child as Fiber;
   const currentFallbackChildFragment: Fiber | null = currentPrimaryChildFragment.sibling;
   const primaryChildProps: OffscreenProps = {
     mode: "hidden",
@@ -1022,7 +1021,7 @@ function updateSuspenseFallbackChildren(current: Fiber, workInProgress: Fiber, p
   if (currentFallbackChildFragment !== null) {
     fallbackChildFragment = createWorkInProgress(currentFallbackChildFragment, fallbackChildren);
   } else {
-    fallbackChildFragment = createFiberFromFragment(fallbackChildren, mode, renderLanes, null);
+    fallbackChildFragment = createFiberFromFragment((fallbackChildren as ReactFragment), mode, renderLanes, null);
     fallbackChildFragment.flags |= Placement;
   }
   fallbackChildFragment.return = workInProgress;
@@ -1034,7 +1033,7 @@ function updateSuspenseFallbackChildren(current: Fiber, workInProgress: Fiber, p
 function retrySuspenseComponentWithoutHydrating(current: Fiber, workInProgress: Fiber, renderLanes: Lanes) {
   reconcileChildFibers(workInProgress, current.child, null, renderLanes);
   const nextProps = workInProgress.pendingProps;
-  const primaryChildren = nextProps.children;
+  const primaryChildren = (nextProps as Record<string | symbol, unknown>).children;
   const primaryChildFragment = mountSuspensePrimaryChildren(workInProgress, primaryChildren, renderLanes);
   primaryChildFragment.flags |= Placement;
   workInProgress.memoizedState = null;
@@ -1047,7 +1046,7 @@ function mountSuspenseFallbackAfterRetryWithoutHydrating(current: Fiber, workInP
     children: primaryChildren
   };
   const primaryChildFragment = mountWorkInProgressOffscreenFiber(primaryChildProps, fiberMode, NoLanes);
-  const fallbackChildFragment = createFiberFromFragment(fallbackChildren, fiberMode, renderLanes, null);
+  const fallbackChildFragment = createFiberFromFragment((fallbackChildren as ReactFragment), fiberMode, renderLanes, null);
   fallbackChildFragment.flags |= Placement;
   primaryChildFragment.return = workInProgress;
   fallbackChildFragment.return = workInProgress;
@@ -1079,7 +1078,7 @@ function updateDehydratedSuspenseComponent(current: Fiber, workInProgress: Fiber
       {
         ({
           digest
-        } = getSuspenseInstanceFallbackErrorDetails(suspenseInstance));
+        } = (getSuspenseInstanceFallbackErrorDetails(suspenseInstance) as { digest: string }));
       }
       if (digest !== REACT_RECOVERABLE_DIGEST) {
         let error: Error;
@@ -1087,8 +1086,8 @@ function updateDehydratedSuspenseComponent(current: Fiber, workInProgress: Fiber
           error = new Error("The server could not finish this Suspense boundary, likely " + "due to an error during server rendering. " + "Switched to client rendering.");
         }
         error.stack = ("");
-        (error as unknown).digest = digest;
-        const capturedValue = createCapturedValueFromError(error, componentStack === undefined ? null : componentStack);
+        (error as unknown as { digest: unknown }).digest = digest;
+        const capturedValue = createCapturedValueFromError(error, (componentStack === undefined ? null : componentStack as string | null));
         queueHydrationError(capturedValue);
       }
       return retrySuspenseComponentWithoutHydrating(current, workInProgress, renderLanes);
@@ -1141,7 +1140,7 @@ function updateDehydratedSuspenseComponent(current: Fiber, workInProgress: Fiber
       const nextPrimaryChildren = nextProps.children;
       const nextFallbackChildren = nextProps.fallback;
       mountSuspenseFallbackAfterRetryWithoutHydrating(current, workInProgress, nextPrimaryChildren, nextFallbackChildren, renderLanes);
-      const primaryChildFragment: Fiber = workInProgress.child as unknown;
+      const primaryChildFragment: Fiber = workInProgress.child as Fiber;
       primaryChildFragment.memoizedState = mountSuspenseOffscreenState(renderLanes);
       primaryChildFragment.childLanes = getRemainingWorkInPrimaryTree(current, didPrimaryChildrenDefer, renderLanes);
       workInProgress.memoizedState = SUSPENDED_MARKER;
@@ -1161,7 +1160,7 @@ function propagateSuspenseContextChange(workInProgress: Fiber, firstChild: null 
   let node = firstChild;
   while (node !== null) {
     if (node.tag === SuspenseComponent) {
-      const state: SuspenseState | null = node.memoizedState;
+      const state: SuspenseState | null = (node.memoizedState as SuspenseState | null);
       if (state !== null) {
         scheduleSuspenseWorkOnFiber(node, renderLanes, workInProgress);
       }
@@ -1204,7 +1203,7 @@ function validateTailOptions(tailMode: SuspenseListTailMode, revealOrder: Suspen
   
 }
 function initSuspenseListRenderState(workInProgress: Fiber, isBackwards: boolean, tail: null | Fiber, lastContentRow: null | Fiber, tailMode: SuspenseListTailMode, treeForkCount: number): void {
-  const renderState: null | SuspenseListRenderState = workInProgress.memoizedState;
+  const renderState: null | SuspenseListRenderState = (workInProgress.memoizedState as SuspenseListRenderState | null);
   if (renderState === null) {
     workInProgress.memoizedState = {
       laneStorage: null,
@@ -1237,11 +1236,11 @@ function reverseChildren(fiber: Fiber): void {
   }
 }
 function updateSuspenseListComponent(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes) {
-  const nextProps: SuspenseListProps = workInProgress.pendingProps;
+  const nextProps: SuspenseListProps = (workInProgress.pendingProps as SuspenseListProps);
   const revealOrder: SuspenseListRevealOrder = nextProps.revealOrder;
   const tailMode: SuspenseListTailMode = nextProps.tail;
   const newChildren = nextProps.children;
-  let suspenseContext: SuspenseContext = suspenseStackCursor.current;
+  let suspenseContext: SuspenseContext = (suspenseStackCursor.current as number);
   if (workInProgress.flags & DidCapture) {
     pushSuspenseListContext(workInProgress, suspenseContext);
     return null;
@@ -1302,11 +1301,11 @@ function updateSuspenseListComponent(current: Fiber | null, workInProgress: Fibe
             break;
           }
           const nextRow = row.sibling;
-          row.sibling = tail;
+          row.sibling = (tail as Fiber | null);
           tail = row;
           row = nextRow;
         }
-        initSuspenseListRenderState(workInProgress, true, tail, null, tailMode, treeForkCount);
+        initSuspenseListRenderState(workInProgress, true, (tail as Fiber | null), null, tailMode, treeForkCount);
         break;
       }
     case "together":
@@ -1347,7 +1346,7 @@ function updateViewTransition(current: Fiber | null, workInProgress: Fiber, rend
     };
     workInProgress.stateNode = instance;
   }
-  const pendingProps: ViewTransitionProps = workInProgress.pendingProps;
+  const pendingProps: ViewTransitionProps = (workInProgress.pendingProps as ViewTransitionProps);
   if (pendingProps.name != null && pendingProps.name !== "auto") {
     workInProgress.flags |= current === null ? ViewTransitionNamedMount | ViewTransitionNamedStatic : ViewTransitionNamedStatic;
   } else {
@@ -1356,7 +1355,7 @@ function updateViewTransition(current: Fiber | null, workInProgress: Fiber, rend
     }
   }
   
-  if (current !== null && current.memoizedProps.name !== pendingProps.name) {
+  if (current !== null && (current.memoizedProps as { name: string }).name !== pendingProps.name) {
     workInProgress.flags |= Ref | RefStatic;
   } else {
     markRef(current, workInProgress);
@@ -1366,7 +1365,7 @@ function updateViewTransition(current: Fiber | null, workInProgress: Fiber, rend
   return workInProgress.child;
 }
 function updatePortalComponent(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes) {
-  pushHostContainer(workInProgress, workInProgress.stateNode.containerInfo);
+  pushHostContainer(workInProgress, (workInProgress.stateNode as { containerInfo: Container }).containerInfo);
   const nextChildren = workInProgress.pendingProps;
   if (current === null) {
     workInProgress.child = reconcileChildFibers(workInProgress, null, nextChildren, renderLanes);
@@ -1377,20 +1376,20 @@ function updatePortalComponent(current: Fiber | null, workInProgress: Fiber, ren
 }
 let hasWarnedAboutUsingNoValuePropOnContextProvider = false;
 function updateContextProvider(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes) {
-  const context: ReactContext<unknown> = workInProgress.type;
+  const context: ReactContext<unknown> = (workInProgress.type as ReactContext<unknown>);
   const newProps = workInProgress.pendingProps;
-  const newValue = newProps.value;
+  const newValue = (newProps as Record<string | symbol, unknown>).value;
   
   pushProvider(workInProgress, context, newValue);
-  const newChildren = newProps.children;
+  const newChildren = (newProps as Record<string | symbol, unknown>).children;
   reconcileChildren(current, workInProgress, newChildren, renderLanes);
   return workInProgress.child;
 }
 function updateContextConsumer(current: Fiber | null, workInProgress: Fiber, renderLanes: Lanes) {
-  const consumerType: ReactConsumerType<unknown> = workInProgress.type;
+  const consumerType: ReactConsumerType<unknown> = (workInProgress.type as ReactConsumerType<unknown>);
   const context: ReactContext<unknown> = consumerType._context;
   const newProps = workInProgress.pendingProps;
-  const render = newProps.children;
+  const render = (newProps as Record<string | symbol, unknown>).children;
   
   prepareToReadContext(workInProgress, renderLanes);
   const newValue = readContext(context);
@@ -1399,7 +1398,7 @@ function updateContextConsumer(current: Fiber | null, workInProgress: Fiber, ren
   }
   let newChildren;
   {
-    newChildren = render(newValue);
+    newChildren = (render as (value: unknown) => unknown)(newValue);
   }
   if (enableSchedulingProfiler) {
     markComponentRenderStopped();
@@ -1410,7 +1409,7 @@ function updateContextConsumer(current: Fiber | null, workInProgress: Fiber, ren
 }
 function updateScopeComponent(current: null | Fiber, workInProgress: Fiber, renderLanes: Lanes) {
   const nextProps = workInProgress.pendingProps;
-  const nextChildren = nextProps.children;
+  const nextChildren = (nextProps as Record<string | symbol, unknown>).children;
   markRef(current, workInProgress);
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   return workInProgress.child;
@@ -1463,7 +1462,7 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
     case HostRoot:
       {
         pushHostRootContext(workInProgress);
-        const root: FiberRoot = workInProgress.stateNode;
+        const root: FiberRoot = (workInProgress.stateNode as FiberRoot);
         pushRootTransition(workInProgress, root, renderLanes);
         if (enableTransitionTracing) {
           pushRootMarkerInstance(workInProgress);
@@ -1478,18 +1477,18 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
     case ClassComponent:
       {
         const Component = workInProgress.type;
-        if (isLegacyContextProvider(Component)) {
+        if (isLegacyContextProvider((Component as Function))) {
           pushLegacyContextProvider(workInProgress);
         }
         break;
       }
     case HostPortal:
-      pushHostContainer(workInProgress, workInProgress.stateNode.containerInfo);
+      pushHostContainer(workInProgress, (workInProgress.stateNode as { containerInfo: Container }).containerInfo);
       break;
     case ContextProvider:
       {
-        const newValue = workInProgress.memoizedProps.value;
-        const context: ReactContext<unknown> = workInProgress.type;
+        const newValue = (workInProgress.memoizedProps as { value: unknown }).value;
+        const context: ReactContext<unknown> = (workInProgress.type as ReactContext<unknown>);
         pushProvider(workInProgress, context, newValue);
         break;
       }
@@ -1502,14 +1501,14 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
         if (enableProfilerCommitHooks) {
           workInProgress.flags |= Passive;
           const stateNode = workInProgress.stateNode;
-          stateNode.effectDuration = -0;
-          stateNode.passiveEffectDuration = -0;
+          (stateNode as Record<string | symbol, unknown>).effectDuration = -0;
+          (stateNode as Record<string | symbol, unknown>).passiveEffectDuration = -0;
         }
       }
       break;
     case ActivityComponent:
       {
-        const state: ActivityState | null = workInProgress.memoizedState;
+        const state: ActivityState | null = (workInProgress.memoizedState as ActivityState | null);
         if (state !== null) {
           workInProgress.flags |= DidCapture;
           pushDehydratedActivitySuspenseHandler(workInProgress);
@@ -1519,7 +1518,7 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
       }
     case SuspenseComponent:
       {
-        const state: SuspenseState | null = workInProgress.memoizedState;
+        const state: SuspenseState | null = (workInProgress.memoizedState as SuspenseState | null);
         if (state !== null) {
           if (state.dehydrated !== null) {
             pushPrimaryTreeSuspenseHandler(workInProgress);
@@ -1527,7 +1526,7 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
             return null;
           }
           const contextChanged = lazilyPropagateParentContextChanges(current, workInProgress, renderLanes);
-          const primaryChildFragment: Fiber = workInProgress.child as unknown;
+          const primaryChildFragment: Fiber = workInProgress.child as Fiber;
           const primaryChildLanes = primaryChildFragment.childLanes;
           if (contextChanged || includesSomeLane(renderLanes, primaryChildLanes)) {
             return updateSuspenseComponent(current, workInProgress, renderLanes);
@@ -1564,11 +1563,11 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
         }
         const renderState = workInProgress.memoizedState;
         if (renderState !== null) {
-          renderState.rendering = null;
-          renderState.tail = null;
-          renderState.lastEffect = null;
+          (renderState! as Record<string | symbol, unknown>).rendering = null;
+          (renderState! as Record<string | symbol, unknown>).tail = null;
+          (renderState! as Record<string | symbol, unknown>).lastEffect = null;
         }
-        pushSuspenseListContext(workInProgress, suspenseStackCursor.current);
+        pushSuspenseListContext(workInProgress, (suspenseStackCursor.current as number));
         if (hasChildWork) {
           break;
         } else {
@@ -1578,12 +1577,12 @@ function attemptEarlyBailoutIfNoScheduledUpdate(current: Fiber, workInProgress: 
     case OffscreenComponent:
       {
         workInProgress.lanes = NoLanes;
-        return updateOffscreenComponent(current, workInProgress, renderLanes, workInProgress.pendingProps);
+        return updateOffscreenComponent(current, workInProgress, renderLanes, (workInProgress.pendingProps as OffscreenProps));
       }
     case TracingMarkerComponent:
       {
         if (enableTransitionTracing) {
-          const instance: TracingMarkerInstance | null = workInProgress.stateNode;
+          const instance: TracingMarkerInstance | null = (workInProgress.stateNode as TracingMarkerInstance | null);
           if (instance !== null) {
             pushMarkerInstance(workInProgress, instance);
           }
@@ -1643,7 +1642,7 @@ function beginWork(current: Fiber | null, workInProgress: Fiber, renderLanes: La
       {
         const Component = workInProgress.type;
         const unresolvedProps = workInProgress.pendingProps;
-        const resolvedProps = resolveClassComponentProps(Component, unresolvedProps);
+        const resolvedProps = resolveClassComponentProps(Component, (unresolvedProps as Object));
         return updateClassComponent(current, workInProgress, Component, resolvedProps, renderLanes);
       }
     case HostRoot:
@@ -1703,7 +1702,7 @@ function beginWork(current: Fiber | null, workInProgress: Fiber, renderLanes: La
       }
     case OffscreenComponent:
       {
-        return updateOffscreenComponent(current, workInProgress, renderLanes, workInProgress.pendingProps);
+        return updateOffscreenComponent(current, workInProgress, renderLanes, (workInProgress.pendingProps as OffscreenProps));
       }
     case LegacyHiddenComponent:
       {

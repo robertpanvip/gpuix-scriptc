@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import type { RootState } from "./ReactFiberRoot";
 import type { Lanes, Lane } from "./ReactFiberLane";
@@ -63,7 +62,7 @@ function appendAllChildren(parent: Instance, workInProgress: Fiber, needsVisibil
     let node = workInProgress.child;
     while (node !== null) {
       if (node.tag === HostComponent || node.tag === HostText) {
-        appendInitialChild(parent, node.stateNode);
+        appendInitialChild(parent, (node.stateNode as HostNode | HostTextNode));
       } else if (node.tag === HostPortal || (supportsSingletons ? node.tag === HostSingleton : false)) {} else if (node.child !== null) {
         node.child.return = node;
         node = node.child;
@@ -91,14 +90,14 @@ function appendAllChildren(parent: Instance, workInProgress: Fiber, needsVisibil
           const type = node.type;
           instance = cloneHiddenInstance(instance, type, props);
         }
-        appendInitialChild(parent, instance);
+        appendInitialChild(parent, (instance as HostNode | HostTextNode));
       } else if (node.tag === HostText) {
         let instance = node.stateNode;
         if (needsVisibilityToggle && isHidden) {
           const text = node.memoizedProps;
           instance = cloneHiddenTextInstance(instance, text);
         }
-        appendInitialChild(parent, instance);
+        appendInitialChild(parent, (instance as HostNode | HostTextNode));
       } else if (node.tag === HostPortal) {} else if (node.tag === OffscreenComponent && node.memoizedState !== null) {
         const child = node.child;
         if (child !== null) {
@@ -178,11 +177,11 @@ function updateHostContainer(current: null | Fiber, workInProgress: Fiber) {
       const portalOrRoot: {
         containerInfo: Container;
         pendingChildren: ChildSet;
-      } = workInProgress.stateNode;
+      } = (workInProgress.stateNode as { containerInfo: PanContainer; pendingChildren: ChildSet; });
       const container = portalOrRoot.containerInfo;
       const newChildSet = createContainerChildSet();
-      appendAllChildrenToContainer(newChildSet, workInProgress, false, false);
-      portalOrRoot.pendingChildren = newChildSet;
+      appendAllChildrenToContainer((newChildSet as ChildSet), workInProgress, false, false);
+      portalOrRoot.pendingChildren = (newChildSet as ChildSet);
       markUpdate(workInProgress);
       finalizeContainerChildren(container, newChildSet);
     }
@@ -209,7 +208,7 @@ function updateHostComponent(current: Fiber, workInProgress: Fiber, type: Type, 
     if (requiresClone && passChildrenWhenCloningPersistedNodes) {
       markCloned(workInProgress);
       newChildSet = createContainerChildSet();
-      hasOffscreenComponentChild = appendAllChildrenToContainer(newChildSet, workInProgress, false, false);
+      hasOffscreenComponentChild = appendAllChildrenToContainer((newChildSet as ChildSet), workInProgress, false, false);
     }
     const newInstance = cloneInstance(currentInstance, type, oldProps, newProps, !requiresClone, !hasOffscreenComponentChild ? newChildSet : undefined);
     if (newInstance === currentInstance) {
@@ -218,12 +217,12 @@ function updateHostComponent(current: Fiber, workInProgress: Fiber, type: Type, 
     } else {
       markCloned(workInProgress);
     }
-    if (finalizeInitialChildren(newInstance, type, newProps, currentHostContext)) {
+    if (finalizeInitialChildren((newInstance as HostNode), type, newProps, currentHostContext)) {
       markUpdate(workInProgress);
     }
     workInProgress.stateNode = newInstance;
     if (requiresClone && (!passChildrenWhenCloningPersistedNodes || hasOffscreenComponentChild)) {
-      appendAllChildren(newInstance, workInProgress, false, false);
+      appendAllChildren((newInstance as HostNode), workInProgress, false, false);
     }
   }
 }
@@ -337,7 +336,7 @@ function cutOffTailIfNeeded(renderState: SuspenseListRenderState, hasRenderedATa
             renderState.tail = null;
           }
         } else {
-          lastTailNode.sibling = null;
+          (lastTailNode! as Record<string | symbol, unknown>).sibling = null;
         }
         break;
       }
@@ -355,7 +354,7 @@ function cutOffTailIfNeeded(renderState: SuspenseListRenderState, hasRenderedATa
         if (lastTailNode === null) {
           renderState.tail = null;
         } else {
-          lastTailNode.sibling = null;
+          (lastTailNode! as Record<string | symbol, unknown>).sibling = null;
         }
         break;
       }
@@ -384,8 +383,8 @@ function bubbleProperties(completedWork: Fiber) {
         newChildLanes = mergeLanes(newChildLanes, mergeLanes(child.lanes, child.childLanes));
         subtreeFlags |= child.subtreeFlags;
         subtreeFlags |= child.flags;
-        actualDuration += child.actualDuration;
-        treeBaseDuration += child.treeBaseDuration;
+        actualDuration! += child.actualDuration!;
+        treeBaseDuration += child.treeBaseDuration!;
         child = child.sibling;
       }
       completedWork.actualDuration = actualDuration;
@@ -409,7 +408,7 @@ function bubbleProperties(completedWork: Fiber) {
         newChildLanes = mergeLanes(newChildLanes, mergeLanes(child.lanes, child.childLanes));
         subtreeFlags |= child.subtreeFlags & StaticMask;
         subtreeFlags |= child.flags & StaticMask;
-        treeBaseDuration += child.treeBaseDuration;
+        treeBaseDuration += child.treeBaseDuration!;
         child = child.sibling;
       }
       completedWork.treeBaseDuration = treeBaseDuration;
@@ -443,7 +442,7 @@ function completeDehydratedActivityBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
+              workInProgress.treeBaseDuration! -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -463,7 +462,7 @@ function completeDehydratedActivityBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
+              workInProgress.treeBaseDuration! -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -473,7 +472,7 @@ function completeDehydratedActivityBoundary(current: Fiber | null, workInProgres
   } else {
     const hydrationErrors = upgradeHydrationErrorsToRecoverable();
     if (current !== null && current.memoizedState !== null) {
-      const prevState: ActivityState = current.memoizedState;
+      const prevState: ActivityState = (current.memoizedState as ActivityState);
       prevState.hydrationErrors = hydrationErrors;
     }
     return true;
@@ -494,7 +493,7 @@ function completeDehydratedSuspenseBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
+              workInProgress.treeBaseDuration! -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -514,7 +513,7 @@ function completeDehydratedSuspenseBoundary(current: Fiber | null, workInProgres
           if (isTimedOutSuspense) {
             const primaryChildFragment = workInProgress.child;
             if (primaryChildFragment !== null) {
-              workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
+              workInProgress.treeBaseDuration! -= primaryChildFragment.treeBaseDuration as unknown as number;
             }
           }
         }
@@ -524,7 +523,7 @@ function completeDehydratedSuspenseBoundary(current: Fiber | null, workInProgres
   } else {
     const hydrationErrors = upgradeHydrationErrorsToRecoverable();
     if (current !== null && current.memoizedState !== null) {
-      const prevState: SuspenseState = current.memoizedState;
+      const prevState: SuspenseState = (current.memoizedState as SuspenseState);
       prevState.hydrationErrors = hydrationErrors;
     }
     return true;
@@ -548,7 +547,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
     case ClassComponent:
       {
         const Component = workInProgress.type;
-        if (isLegacyContextProvider(Component)) {
+        if (isLegacyContextProvider((Component as Function))) {
           popLegacyContext(workInProgress);
         }
         bubbleProperties(workInProgress);
@@ -580,7 +579,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             markUpdate(workInProgress);
           } else {
             if (current !== null) {
-              const prevState: RootState = current.memoizedState;
+              const prevState: RootState = (current.memoizedState as RootState);
               if (!prevState.isDehydrated || (workInProgress.flags & ForceClientRender) !== NoFlags) {
                 workInProgress.flags |= Snapshot;
                 upgradeHydrationErrorsToRecoverable();
@@ -606,11 +605,11 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             markUpdate(workInProgress);
             if (nextResource !== null) {
               bubbleProperties(workInProgress);
-              preloadResourceAndSuspendIfNeeded(workInProgress, nextResource, type, newProps, renderLanes);
+              preloadResourceAndSuspendIfNeeded(workInProgress, nextResource, (type as string), (newProps as Props), renderLanes);
               return null;
             } else {
               bubbleProperties(workInProgress);
-              preloadInstanceAndSuspendIfNeeded(workInProgress, type, null, newProps, renderLanes);
+              preloadInstanceAndSuspendIfNeeded(workInProgress, (type as string), null, (newProps as Props), renderLanes);
               return null;
             }
           } else {
@@ -618,7 +617,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
               if (nextResource !== current.memoizedState) {
                 markUpdate(workInProgress);
                 bubbleProperties(workInProgress);
-                preloadResourceAndSuspendIfNeeded(workInProgress, nextResource, type, newProps, renderLanes);
+                preloadResourceAndSuspendIfNeeded(workInProgress, nextResource, (type as string), (newProps as Props), renderLanes);
                 return null;
               } else {
                 bubbleProperties(workInProgress);
@@ -632,10 +631,10 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
                   markUpdate(workInProgress);
                 }
               } else {
-                updateHostComponent(current, workInProgress, type, newProps, renderLanes);
+                updateHostComponent(current, workInProgress, (type as string), (newProps as Props), renderLanes);
               }
               bubbleProperties(workInProgress);
-              preloadInstanceAndSuspendIfNeeded(workInProgress, type, oldProps, newProps, renderLanes);
+              preloadInstanceAndSuspendIfNeeded(workInProgress, (type as string), (oldProps as Props | null), (newProps as Props), renderLanes);
               return null;
             }
           }
@@ -654,7 +653,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
                 markUpdate(workInProgress);
               }
             } else {
-              updateHostComponent(current, workInProgress, type, newProps, renderLanes);
+              updateHostComponent(current, workInProgress, (type as string), (newProps as Props), renderLanes);
             }
           } else {
             if (!newProps) {
@@ -672,9 +671,9 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             let instance: Instance;
             if (wasHydrated) {
               prepareToHydrateHostInstance(workInProgress, currentHostContext);
-              instance = workInProgress.stateNode;
+              instance = (workInProgress.stateNode as HostNode);
             } else {
-              instance = resolveSingletonInstance(type, newProps, rootContainerInstance, currentHostContext, true);
+              instance = (resolveSingletonInstance(type, newProps, rootContainerInstance, currentHostContext, true) as HostNode);
               workInProgress.stateNode = instance;
               markUpdate(workInProgress);
             }
@@ -691,7 +690,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
         popHostContext(workInProgress);
         const type = workInProgress.type;
         if (current !== null && workInProgress.stateNode != null) {
-          updateHostComponent(current, workInProgress, type, newProps, renderLanes);
+          updateHostComponent(current, workInProgress, (type as string), (newProps as Props), renderLanes);
         } else {
           if (!newProps) {
             if (workInProgress.stateNode === null) {
@@ -712,11 +711,11 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             }
           } else {
             const rootContainerInstance = getRootHostContainer();
-            const instance = createInstance(type, newProps, rootContainerInstance, currentHostContext, workInProgress);
+            const instance = createInstance((type as string), (newProps as Props), rootContainerInstance, currentHostContext, workInProgress);
             markCloned(workInProgress);
             appendAllChildren(instance, workInProgress, false, false);
             workInProgress.stateNode = instance;
-            if (finalizeInitialChildren(instance, type, newProps, currentHostContext)) {
+            if (finalizeInitialChildren(instance, (type as string), (newProps as Props), currentHostContext)) {
               markUpdate(workInProgress);
             }
           }
@@ -725,7 +724,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
         if (enableViewTransition) {
           workInProgress.subtreeFlags &= ~ViewTransitionStatic;
         }
-        preloadInstanceAndSuspendIfNeeded(workInProgress, workInProgress.type, current === null ? null : current.memoizedProps, workInProgress.pendingProps, renderLanes);
+        preloadInstanceAndSuspendIfNeeded(workInProgress, (workInProgress.type as string), (current === null ? null : current.memoizedProps as Props | null), (workInProgress.pendingProps as Props), renderLanes);
         return null;
       }
     case HostText:
@@ -733,7 +732,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
         const newText = newProps;
         if (current && workInProgress.stateNode != null) {
           const oldText = current.memoizedProps;
-          updateHostText(current, workInProgress, oldText, newText);
+          updateHostText(current, workInProgress, (oldText as string), (newText as string));
         } else {
           if (typeof newText !== "string") {
             if (workInProgress.stateNode === null) {
@@ -747,7 +746,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             prepareToHydrateHostTextInstance(workInProgress);
           } else {
             markCloned(workInProgress);
-            workInProgress.stateNode = createTextInstance(newText, rootContainerInstance, currentHostContext, workInProgress);
+            workInProgress.stateNode = createTextInstance((newText as string), rootContainerInstance, currentHostContext, workInProgress);
           }
         }
         bubbleProperties(workInProgress);
@@ -755,7 +754,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
       }
     case ActivityComponent:
       {
-        const nextState: null | ActivityState = workInProgress.memoizedState;
+        const nextState: null | ActivityState = (workInProgress.memoizedState as ActivityState | null);
         if (current === null || current.memoizedState !== null) {
           const fallthroughToNormalOffscreenPath = completeDehydratedActivityBoundary(current, workInProgress, nextState);
           if (!fallthroughToNormalOffscreenPath) {
@@ -776,8 +775,8 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
       }
     case SuspenseComponent:
       {
-        const nextState: null | SuspenseState = workInProgress.memoizedState;
-        if (current === null || current.memoizedState !== null && current.memoizedState.dehydrated !== null) {
+        const nextState: null | SuspenseState = (workInProgress.memoizedState as SuspenseState | null);
+        if (current === null || current.memoizedState !== null && (current.memoizedState as Record<string | symbol, unknown>).dehydrated !== null) {
           const fallthroughToNormalSuspensePath = completeDehydratedSuspenseBoundary(current, workInProgress, nextState);
           if (!fallthroughToNormalSuspensePath) {
             if (workInProgress.flags & ForceClientRender) {
@@ -801,20 +800,20 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
         const prevDidTimeout = current !== null && current.memoizedState as null | SuspenseState !== null;
         if (nextDidTimeout !== prevDidTimeout) {
           if (enableTransitionTracing) {
-            const offscreenFiber: Fiber = workInProgress.child as unknown;
+            const offscreenFiber: Fiber = workInProgress.child as Fiber;
             offscreenFiber.flags |= Passive;
           }
           if (nextDidTimeout) {
-            const offscreenFiber: Fiber = workInProgress.child as unknown;
+            const offscreenFiber: Fiber = workInProgress.child as Fiber;
             offscreenFiber.flags |= Visibility;
           }
         }
-        if (enableSuspenseThrottleConfig && prevDidTimeout && current !== null && current.memoizedState.dehydrated === null && !isCurrentTreeHidden()) {
+        if (enableSuspenseThrottleConfig && prevDidTimeout && current !== null && (current.memoizedState as { dehydrated: unknown }).dehydrated === null && !isCurrentTreeHidden()) {
           trackSuspenseBoundaryRetry(workInProgress, nextDidTimeout);
         }
-        const retryQueue: RetryQueue | null = workInProgress.updateQueue as unknown;
+        const retryQueue: RetryQueue | null = workInProgress.updateQueue as RetryQueue | null;
         scheduleRetryEffect(workInProgress, retryQueue);
-        if (enableSuspenseCallback && workInProgress.updateQueue !== null && workInProgress.memoizedProps.suspenseCallback != null) {
+        if (enableSuspenseCallback && workInProgress.updateQueue !== null && (workInProgress.memoizedProps as { suspenseCallback: unknown }).suspenseCallback != null) {
           workInProgress.flags |= Update;
         }
         bubbleProperties(workInProgress);
@@ -823,7 +822,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             if (nextDidTimeout) {
               const primaryChildFragment = workInProgress.child;
               if (primaryChildFragment !== null) {
-                workInProgress.treeBaseDuration -= primaryChildFragment.treeBaseDuration as unknown as number;
+                workInProgress.treeBaseDuration! -= primaryChildFragment.treeBaseDuration as unknown as number;
               }
             }
           }
@@ -834,20 +833,20 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
       popHostContainer(workInProgress);
       updateHostContainer(current, workInProgress);
       if (current === null) {
-        preparePortalMount(workInProgress.stateNode.containerInfo);
+        preparePortalMount((workInProgress.stateNode as { containerInfo: Container }).containerInfo);
       }
       workInProgress.flags |= PortalStatic;
       bubbleProperties(workInProgress);
       return null;
     case ContextProvider:
-      const context: ReactContext<unknown> = workInProgress.type;
+      const context: ReactContext<unknown> = (workInProgress.type as ReactContext<unknown>);
       popProvider(context, workInProgress);
       bubbleProperties(workInProgress);
       return null;
     case SuspenseListComponent:
       {
         popSuspenseListContext(workInProgress);
-        const renderState: null | SuspenseListRenderState = workInProgress.memoizedState;
+        const renderState: null | SuspenseListRenderState = (workInProgress.memoizedState as SuspenseListRenderState | null);
         if (renderState === null) {
           bubbleProperties(workInProgress);
           return null;
@@ -869,12 +868,12 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
                   didSuspendAlready = true;
                   workInProgress.flags |= DidCapture;
                   cutOffTailIfNeeded(renderState, false);
-                  const retryQueue: RetryQueue | null = suspended.updateQueue as unknown;
+                  const retryQueue: RetryQueue | null = suspended.updateQueue as RetryQueue | null;
                   workInProgress.updateQueue = retryQueue;
                   scheduleRetryEffect(workInProgress, retryQueue);
                   workInProgress.subtreeFlags = NoFlags;
                   resetChildFibers(workInProgress, renderLanes);
-                  pushSuspenseListContext(workInProgress, setShallowSuspenseListContext(suspenseStackCursor.current, ForceSuspenseFallback));
+                  pushSuspenseListContext(workInProgress, setShallowSuspenseListContext((suspenseStackCursor.current as number), ForceSuspenseFallback));
                   if (getIsHydrating()) {
                     pushTreeFork(workInProgress, renderState.treeForkCount);
                   }
@@ -898,7 +897,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             if (suspended !== null) {
               workInProgress.flags |= DidCapture;
               didSuspendAlready = true;
-              const retryQueue: RetryQueue | null = suspended.updateQueue as unknown;
+              const retryQueue: RetryQueue | null = suspended.updateQueue as RetryQueue | null;
               workInProgress.updateQueue = retryQueue;
               scheduleRetryEffect(workInProgress, retryQueue);
               cutOffTailIfNeeded(renderState, true);
@@ -935,9 +934,9 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
           next.sibling = null;
           let suspenseContext = suspenseStackCursor.current;
           if (didSuspendAlready) {
-            suspenseContext = setShallowSuspenseListContext(suspenseContext, ForceSuspenseFallback);
+            suspenseContext = setShallowSuspenseListContext((suspenseContext as number), ForceSuspenseFallback);
           } else {
-            suspenseContext = setDefaultShallowSuspenseListContext(suspenseContext);
+            suspenseContext = setDefaultShallowSuspenseListContext((suspenseContext as number));
           }
           if (renderState.tailMode === "visible" || renderState.tailMode === "collapsed" || !onlyNewMounts || getIsHydrating()) {
             pushSuspenseListContext(workInProgress, suspenseContext);
@@ -977,11 +976,11 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
       {
         popSuspenseHandler(workInProgress);
         popHiddenContext(workInProgress);
-        const nextState: OffscreenState | null = workInProgress.memoizedState;
+        const nextState: OffscreenState | null = (workInProgress.memoizedState as OffscreenState | null);
         const nextIsHidden = nextState !== null;
         if (enableLegacyHidden && workInProgress.tag === LegacyHiddenComponent) {} else {
           if (current !== null) {
-            const prevState: OffscreenState | null = current.memoizedState;
+            const prevState: OffscreenState | null = (current.memoizedState as OffscreenState | null);
             const prevIsHidden = prevState !== null;
             if (prevIsHidden !== nextIsHidden) {
               workInProgress.flags |= Visibility;
@@ -1002,7 +1001,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
             }
           }
         }
-        const offscreenQueue: OffscreenQueue | null = workInProgress.updateQueue as unknown;
+        const offscreenQueue: OffscreenQueue | null = workInProgress.updateQueue as OffscreenQueue | null;
         if (offscreenQueue !== null) {
           const retryQueue = offscreenQueue.retryQueue;
           scheduleRetryEffect(workInProgress, retryQueue);
@@ -1013,7 +1012,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
     case TracingMarkerComponent:
       {
         if (enableTransitionTracing) {
-          const instance: TracingMarkerInstance | null = workInProgress.stateNode;
+          const instance: TracingMarkerInstance | null = (workInProgress.stateNode as TracingMarkerInstance | null);
           if (instance !== null) {
             popMarkerInstance(workInProgress);
           }
@@ -1027,7 +1026,7 @@ function completeWork(current: Fiber | null, workInProgress: Fiber, renderLanes:
           workInProgress.flags |= ViewTransitionStatic;
           if (enableViewTransitionParentEnterExit) {
             const props = workInProgress.pendingProps;
-            if (props.parentEnter !== undefined || props.parentExit !== undefined || props.onParentEnter != null || props.onParentExit != null || props.onGestureParentEnter != null || props.onGestureParentExit != null) {
+            if ((props as Record<string | symbol, unknown>).parentEnter !== undefined || (props as Record<string | symbol, unknown>).parentExit !== undefined || (props as Record<string | symbol, unknown>).onParentEnter != null || (props as Record<string | symbol, unknown>).onParentExit != null || (props as Record<string | symbol, unknown>).onGestureParentEnter != null || (props as Record<string | symbol, unknown>).onGestureParentExit != null) {
               workInProgress.flags |= ViewTransitionStaticParent;
             } else {
               workInProgress.flags &= ~ViewTransitionStaticParent;

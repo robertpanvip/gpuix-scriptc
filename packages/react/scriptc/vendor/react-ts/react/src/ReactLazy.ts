@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Wakeable, Thenable, FulfilledThenable, RejectedThenable, ReactDebugInfo, ReactIOInfo } from "shared/ReactTypes";
 import { REACT_LAZY_TYPE } from "shared/ReactSymbols";
 import noop from "shared/noop";
@@ -44,47 +43,46 @@ export type LazyComponent<T, P> = {
 // treats it the same way, and scriptc cannot lower property writes through
 // the Payload union (nor generic instantiation of this initializer with an
 // unknown element type).
+type LazyThenable = {
+  then: (onFulfilled: (moduleObject: unknown) => void, onRejected: (error: unknown) => void) => void;
+  status?: string;
+  value?: unknown;
+  reason?: unknown;
+};
 function lazyInitializer(payload: unknown): unknown {
-  if (payload._status === Uninitialized) {
-    let resolveDebugValue: ((arg0: void | T) => void) | null = null;
-    let rejectDebugValue: ((arg0: unknown) => void) | null = null;
-    
-    const ctor = payload._result;
+  const p = payload as Record<string | symbol, unknown>;
+  if (p._status === Uninitialized) {
+    const ctor = p._result as () => LazyThenable;
     const thenable = ctor();
-    thenable.then(moduleObject => {
-      if (payload._status === Pending || payload._status === Uninitialized) {
-        payload._status = Resolved;
-        payload._result = moduleObject;
-        
+    thenable.then((moduleObject: unknown) => {
+      if (p._status === Pending || p._status === Uninitialized) {
+        p._status = Resolved;
+        p._result = moduleObject;
         if (thenable.status === undefined) {
           thenable.status = "fulfilled";
           thenable.value = moduleObject;
         }
       }
-    }, error => {
-      if (payload._status === Pending || payload._status === Uninitialized) {
-        payload._status = Rejected;
-        payload._result = error;
-        
+    }, (error: unknown) => {
+      if (p._status === Pending || p._status === Uninitialized) {
+        p._status = Rejected;
+        p._result = error;
         if (thenable.status === undefined) {
           thenable.status = "rejected";
           thenable.reason = error;
         }
       }
     });
-    
-    if (payload._status === Uninitialized) {
-      payload._status = Pending;
-      payload._result = thenable;
+    if (p._status === Uninitialized) {
+      p._status = Pending;
+      p._result = thenable;
     }
   }
-  if (payload._status === Resolved) {
-    const moduleObject = payload._result;
-    
-    
+  if (p._status === Resolved) {
+    const moduleObject = p._result as Record<string | symbol, unknown>;
     return moduleObject.default;
   } else {
-    throw payload._result;
+    throw p._result;
   }
 }
 export function lazy<T>(ctor: () => Thenable<{
@@ -94,11 +92,11 @@ export function lazy<T>(ctor: () => Thenable<{
     _status: Uninitialized,
     _result: ctor
   };
-  const lazyType: LazyComponent<T, Payload<T>> = {
+  const lazyType: LazyComponent<T, Payload<T>> = (({
     $$typeof: REACT_LAZY_TYPE,
     _payload: payload,
     _init: lazyInitializer
-  };
+  } as unknown as (payload: Payload<T>) => T) as unknown as LazyComponent<T, Payload<T>>);
   
   return lazyType;
 }

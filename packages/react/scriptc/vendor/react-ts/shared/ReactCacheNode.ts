@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Thenable } from "./ReactTypes";
 export const UNTERMINATED = 0;
 export const TERMINATED = 1;
@@ -29,7 +28,7 @@ export function findCacheEntry(storage: CacheRoot, fn: Function, args: ReadonlyA
     const arg = args[i];
     if (isObjectKey(arg)) {
       const children = node.o;
-      node = children === null ? undefined : children.get(arg as unknown);
+      node = children === null ? undefined : children.get(arg as Object);
     } else {
       const children = node.p;
       node = children === null ? undefined : children.get(arg);
@@ -52,10 +51,10 @@ export function getCacheNode(storage: CacheRoot, fn: Function, args: ReadonlyArr
     if (isObjectKey(arg)) {
       const existing = node.o;
       if (existing !== null) {
-        const found = existing.get(arg as unknown);
+        const found = existing.get(arg as Object);
         if (found === undefined) {
           child = createCacheNode();
-          existing.set(arg as unknown, child);
+          existing.set(arg as Object, child);
         } else {
           child = found;
         }
@@ -63,7 +62,7 @@ export function getCacheNode(storage: CacheRoot, fn: Function, args: ReadonlyArr
         const created: WeakMap<Object, CacheNode> = new WeakMap();
         node.o = created;
         child = createCacheNode();
-        created.set(arg as unknown, child);
+        created.set(arg as Object, child);
       }
     } else {
       const existing = node.p;
@@ -100,14 +99,14 @@ export function cacheValue(node: CacheNode, value: unknown): unknown {
 export function cacheError(node: CacheNode, error: unknown): void {
   node.s = ERRORED;
   node.v = error;
-  if (error !== null && (typeof error === "object" || typeof error === "function") && typeof error.then === "function") {
+  if (error !== null && (typeof error === "object" || typeof error === "function") && typeof (error as Record<string | symbol, unknown>).then === "function") {
     const expire = () => {
       if (node.s === ERRORED && node.v === error) {
         node.s = UNTERMINATED;
         node.v = undefined;
       }
     };
-    const thenable: Thenable<unknown> = error as unknown;
-    thenable.then(expire, expire);
+    const thenable: Thenable<unknown> = error as Thenable<unknown>;
+    (thenable as { then: (...args: Array<unknown>) => unknown }).then(expire, expire);
   }
 }

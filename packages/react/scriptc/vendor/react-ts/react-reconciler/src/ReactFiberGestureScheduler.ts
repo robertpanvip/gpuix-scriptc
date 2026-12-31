@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { FiberRoot } from "./ReactInternalTypes";
 import type { GestureOptions } from "shared/ReactTypes";
 import type { GestureTimeline, RunningViewTransition } from "./ReactFiberConfig";

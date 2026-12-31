@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Instance, TextInstance, ActivityInstance, SuspenseInstance, Container, ChildSet, FragmentInstanceType } from "./ReactFiberConfig";
 import type { Fiber, FiberRoot } from "./ReactInternalTypes";
 import { HostRoot, HostComponent, HostHoistable, HostSingleton, HostText, HostPortal, DehydratedFragment } from "./ReactWorkTags";
@@ -11,10 +10,10 @@ import { commitNewChildToFragmentInstances, getParentFragmentInstances } from ".
 export function commitHostMount(finishedWork: Fiber) {
   const type = finishedWork.type;
   const props = finishedWork.memoizedProps;
-  const instance: Instance = finishedWork.stateNode;
+  const instance: Instance = (finishedWork.stateNode as HostNode);
   try {
     {
-      commitMount(instance, type, props, finishedWork);
+      commitMount(instance, (type as string), (props as Props), finishedWork);
     }
   } catch (error) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
@@ -23,7 +22,7 @@ export function commitHostMount(finishedWork: Fiber) {
 export function commitHostHydratedInstance(finishedWork: Fiber) {
   const type = finishedWork.type;
   const props = finishedWork.memoizedProps;
-  const instance: Instance = finishedWork.stateNode;
+  const instance: Instance = (finishedWork.stateNode as HostNode);
   try {
     {
       commitHydratedInstance(instance, type, props, finishedWork);
@@ -35,14 +34,14 @@ export function commitHostHydratedInstance(finishedWork: Fiber) {
 export function commitHostUpdate(finishedWork: Fiber, newProps: unknown, oldProps: unknown): void {
   try {
     {
-      commitUpdate(finishedWork.stateNode, finishedWork.type, oldProps, newProps, finishedWork);
+      commitUpdate((finishedWork.stateNode as HostNode), (finishedWork.type as string), (oldProps as Props), (newProps as Props), finishedWork);
     }
   } catch (error) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
   }
 }
 export function commitHostTextUpdate(finishedWork: Fiber, newText: string, oldText: string) {
-  const textInstance: TextInstance = finishedWork.stateNode;
+  const textInstance: TextInstance = (finishedWork.stateNode as HostTextNode);
   try {
     {
       commitTextUpdate(textInstance, oldText, newText);
@@ -53,7 +52,7 @@ export function commitHostTextUpdate(finishedWork: Fiber, newText: string, oldTe
   }
 }
 export function commitHostResetTextContent(finishedWork: Fiber) {
-  const instance: Instance = finishedWork.stateNode;
+  const instance: Instance = (finishedWork.stateNode as HostNode);
   try {
     {
       resetTextContent(instance);
@@ -85,11 +84,11 @@ export function commitShowHideHostInstance(node: Fiber, isHidden: boolean) {
     const instance = node.stateNode;
     if (isHidden) {
       {
-        hideInstance(instance);
+        hideInstance((instance as HostNode));
       }
     } else {
       {
-        unhideInstance(node.stateNode, node.memoizedProps);
+        unhideInstance((node.stateNode as HostNode), (node.memoizedProps as Props));
       }
     }
     trackHostMutation();
@@ -102,11 +101,11 @@ export function commitShowHideHostTextInstance(node: Fiber, isHidden: boolean) {
     const instance = node.stateNode;
     if (isHidden) {
       {
-        hideTextInstance(instance);
+        hideTextInstance((instance as HostTextNode));
       }
     } else {
       {
-        unhideTextInstance(instance, node.memoizedProps);
+        unhideTextInstance((instance as HostTextNode), (node.memoizedProps as string));
       }
     }
     trackHostMutation();
@@ -143,7 +142,7 @@ function getHostSibling(fiber: Fiber): Instance | null | undefined {
       }
     }
     if (!(node.flags & Placement)) {
-      return node.stateNode;
+      return (node.stateNode as HostNode | null | undefined);
     }
   }
 }
@@ -155,9 +154,9 @@ function insertOrAppendPlacementNodeIntoContainer(node: Fiber, before: Instance 
   if (isHost) {
     const stateNode = node.stateNode;
     if (before) {
-      insertInContainerBefore(parent, stateNode, before);
+      insertInContainerBefore(parent, (stateNode as HostNode | HostTextNode), before);
     } else {
-      appendChildToContainer(parent, stateNode);
+      appendChildToContainer(parent, (stateNode as HostNode | HostTextNode));
     }
     commitNewChildToFragmentInstances(node, parentFragmentInstances);
     trackHostMutation();
@@ -169,7 +168,7 @@ function insertOrAppendPlacementNodeIntoContainer(node: Fiber, before: Instance 
     commitNewChildToFragmentInstances(node, parentFragmentInstances);
     parentFragmentInstances = null;
     if (isSingletonScope(node.type)) {
-      parent = node.stateNode;
+      parent = (node.stateNode as PanContainer);
       before = null;
     }
   }
@@ -191,9 +190,9 @@ function insertOrAppendPlacementNode(node: Fiber, before: Instance | null | unde
   if (isHost) {
     const stateNode = node.stateNode;
     if (before) {
-      insertBefore(parent, stateNode, before);
+      insertBefore(parent, (stateNode as HostNode | HostTextNode), before);
     } else {
-      appendChild(parent, stateNode);
+      appendChild(parent, (stateNode as HostNode | HostTextNode));
     }
     commitNewChildToFragmentInstances(node, parentFragmentInstances);
     trackHostMutation();
@@ -205,7 +204,7 @@ function insertOrAppendPlacementNode(node: Fiber, before: Instance | null | unde
     commitNewChildToFragmentInstances(node, parentFragmentInstances);
     parentFragmentInstances = null;
     if (isSingletonScope(node.type)) {
-      parent = node.stateNode;
+      parent = (node.stateNode as HostNode);
     }
   }
   const child = node.child;
@@ -240,7 +239,7 @@ function commitPlacement(finishedWork: Fiber): void {
     case HostSingleton:
       {
         if (supportsSingletons) {
-          const parent: Instance = hostParentFiber.stateNode;
+          const parent: Instance = (hostParentFiber.stateNode as HostNode);
           const before = getHostSibling(finishedWork);
           insertOrAppendPlacementNode(finishedWork, before, parent, parentFragmentInstances);
           break;
@@ -248,7 +247,7 @@ function commitPlacement(finishedWork: Fiber): void {
       }
     case HostComponent:
       {
-        const parent: Instance = hostParentFiber.stateNode;
+        const parent: Instance = (hostParentFiber.stateNode as HostNode);
         if (hostParentFiber.flags & ContentReset) {
           resetTextContent(parent);
           hostParentFiber.flags &= ~ContentReset;
@@ -260,7 +259,7 @@ function commitPlacement(finishedWork: Fiber): void {
     case HostRoot:
     case HostPortal:
       {
-        const parent: Container = hostParentFiber.stateNode.containerInfo;
+        const parent: Container = (hostParentFiber.stateNode as { containerInfo: Container }).containerInfo;
         const before = getHostSibling(finishedWork);
         insertOrAppendPlacementNodeIntoContainer(finishedWork, before, parent, parentFragmentInstances);
         break;

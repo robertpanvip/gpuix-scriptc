@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { SharedQueue, UpdateQueue } from "./ReactFiberClassUpdateQueue";
 import type { OffscreenQueue } from "./ReactFiberOffscreenComponent";
 import type { RetryQueue } from "./ReactFiberSuspenseComponent";

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ViewTransitionProps, ProfilerProps, ProfilerPhase } from "shared/ReactTypes";
 import type { Fiber } from "./ReactInternalTypes";
 import type { UpdateQueue } from "./ReactFiberClassUpdateQueue";
@@ -149,7 +148,7 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
       startEffectTimer();
       {
         try {
-          instance.componentDidMount();
+          (instance as { componentDidMount: (...args: Array<unknown>) => unknown }).componentDidMount();
         } catch (error) {
           captureCommitPhaseError(finishedWork, finishedWork.return, error);
         }
@@ -158,21 +157,21 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
     } else {
       {
         try {
-          instance.componentDidMount();
+          (instance as { componentDidMount: (...args: Array<unknown>) => unknown }).componentDidMount();
         } catch (error) {
           captureCommitPhaseError(finishedWork, finishedWork.return, error);
         }
       }
     }
   } else {
-    const prevProps = resolveClassComponentProps(finishedWork.type, current.memoizedProps);
+    const prevProps = resolveClassComponentProps(finishedWork.type, (current.memoizedProps as Object));
     const prevState = current.memoizedState;
     
     if (shouldProfile(finishedWork)) {
       startEffectTimer();
       {
         try {
-          instance.componentDidUpdate(prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
+          (instance as { componentDidUpdate: (...args: Array<unknown>) => unknown }).componentDidUpdate(prevProps, prevState, (instance as Record<string | symbol, unknown>).__reactInternalSnapshotBeforeUpdate);
         } catch (error) {
           captureCommitPhaseError(finishedWork, finishedWork.return, error);
         }
@@ -181,7 +180,7 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
     } else {
       {
         try {
-          instance.componentDidUpdate(prevProps, prevState, instance.__reactInternalSnapshotBeforeUpdate);
+          (instance as { componentDidUpdate: (...args: Array<unknown>) => unknown }).componentDidUpdate(prevProps, prevState, (instance as Record<string | symbol, unknown>).__reactInternalSnapshotBeforeUpdate);
         } catch (error) {
           captureCommitPhaseError(finishedWork, finishedWork.return, error);
         }
@@ -191,10 +190,10 @@ export function commitClassLayoutLifecycles(finishedWork: Fiber, current: Fiber 
 }
 export function commitClassDidMount(finishedWork: Fiber) {
   const instance = finishedWork.stateNode;
-  if (typeof instance.componentDidMount === "function") {
+  if (typeof (instance as DynamicValue).componentDidMount === "function") {
     {
       try {
-        instance.componentDidMount();
+        (instance as { componentDidMount: (...args: Array<unknown>) => unknown }).componentDidMount();
       } catch (error) {
         captureCommitPhaseError(finishedWork, finishedWork.return, error);
       }
@@ -202,7 +201,7 @@ export function commitClassDidMount(finishedWork: Fiber) {
   }
 }
 export function commitClassCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as UpdateQueue<unknown> | null;
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
     
@@ -216,7 +215,7 @@ export function commitClassCallbacks(finishedWork: Fiber) {
   }
 }
 export function commitClassHiddenCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as UpdateQueue<unknown> | null;
   if (updateQueue !== null) {
     const instance = finishedWork.stateNode;
     try {
@@ -229,14 +228,14 @@ export function commitClassHiddenCallbacks(finishedWork: Fiber) {
   }
 }
 export function commitRootCallbacks(finishedWork: Fiber) {
-  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as unknown;
+  const updateQueue: UpdateQueue<unknown> | null = finishedWork.updateQueue as UpdateQueue<unknown> | null;
   if (updateQueue !== null) {
     let instance: unknown = null;
     if (finishedWork.child !== null) {
       switch (finishedWork.child.tag) {
         case HostSingleton:
         case HostComponent:
-          instance = getPublicInstance(finishedWork.child.stateNode);
+          instance = getPublicInstance((finishedWork.child.stateNode as HostNode));
           break;
         case ClassComponent:
           instance = finishedWork.child.stateNode;
@@ -255,7 +254,7 @@ export function commitRootCallbacks(finishedWork: Fiber) {
 let didWarnAboutUndefinedSnapshotBeforeUpdate: Set<unknown> | null = null;
 
 function callGetSnapshotBeforeUpdates(instance: unknown, prevProps: unknown, prevState: unknown) {
-  return instance.getSnapshotBeforeUpdate(prevProps, prevState);
+  return (instance as { getSnapshotBeforeUpdate: (...args: Array<unknown>) => unknown }).getSnapshotBeforeUpdate(prevProps, prevState);
 }
 export function commitClassSnapshot(finishedWork: Fiber, current: Fiber) {
   const prevProps = current.memoizedProps;
@@ -263,24 +262,24 @@ export function commitClassSnapshot(finishedWork: Fiber, current: Fiber) {
   const instance = finishedWork.stateNode;
   
   try {
-    const resolvedPrevProps = resolveClassComponentProps(finishedWork.type, prevProps);
+    const resolvedPrevProps = resolveClassComponentProps(finishedWork.type, (prevProps as Object));
     let snapshot;
     {
       snapshot = callGetSnapshotBeforeUpdates(instance, resolvedPrevProps, prevState);
     }
-    instance.__reactInternalSnapshotBeforeUpdate = snapshot;
+    (instance as Record<string | symbol, unknown>).__reactInternalSnapshotBeforeUpdate = snapshot;
   } catch (error) {
     captureCommitPhaseError(finishedWork, finishedWork.return, error);
   }
 }
 export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAncestor: Fiber | null, instance: unknown) {
-  instance.props = resolveClassComponentProps(current.type, current.memoizedProps);
-  instance.state = current.memoizedState;
+  (instance as Record<string | symbol, unknown>).props = resolveClassComponentProps(current.type, (current.memoizedProps as Object));
+  (instance as DynamicValue).state = (current.memoizedState as DynamicValue);
   if (shouldProfile(current)) {
     startEffectTimer();
     {
       try {
-        instance.componentWillUnmount();
+        (instance as { componentWillUnmount: (...args: Array<unknown>) => unknown }).componentWillUnmount();
       } catch (error) {
         captureCommitPhaseError(current, nearestMountedAncestor, error);
       }
@@ -289,7 +288,7 @@ export function safelyCallComponentWillUnmount(current: Fiber, nearestMountedAnc
   } else {
     {
       try {
-        instance.componentWillUnmount();
+        (instance as { componentWillUnmount: (...args: Array<unknown>) => unknown }).componentWillUnmount();
       } catch (error) {
         captureCommitPhaseError(current, nearestMountedAncestor, error);
       }
@@ -304,16 +303,16 @@ function commitAttachRef(finishedWork: Fiber) {
       case HostHoistable:
       case HostSingleton:
       case HostComponent:
-        instanceToUse = getPublicInstance(finishedWork.stateNode);
+        instanceToUse = getPublicInstance((finishedWork.stateNode as HostNode));
         break;
       case ViewTransitionComponent:
         {
           if (enableViewTransition) {
-            const instance: ViewTransitionState = finishedWork.stateNode;
-            const props: ViewTransitionProps = finishedWork.memoizedProps;
+            const instance: ViewTransitionState = (finishedWork.stateNode as ViewTransitionState);
+            const props: ViewTransitionProps = (finishedWork.memoizedProps as ViewTransitionProps);
             const name = getViewTransitionName(props, instance);
-            if (instance.ref === null || (instance.ref as unknown).name !== name) {
-              instance.ref = createViewTransitionInstance(name);
+            if (instance.ref === null || (instance.ref as { name: unknown }).name !== name) {
+              instance.ref = (createViewTransitionInstance(name) as HostNode | null);
             }
             instanceToUse = instance.ref;
             break;
@@ -323,7 +322,7 @@ function commitAttachRef(finishedWork: Fiber) {
         }
       case Fragment:
         {
-          const instance: null | FragmentInstanceType = finishedWork.stateNode;
+          const instance: null | FragmentInstanceType = (finishedWork.stateNode as HostNode | null);
           if (instance === null) {
             finishedWork.stateNode = createFragmentInstance(finishedWork);
           }
@@ -413,7 +412,7 @@ export function safelyDetachRef(current: Fiber, nearestMountedAncestor: Fiber | 
   }
 }
 function safelyCallDestroy(current: Fiber, nearestMountedAncestor: Fiber | null, destroy: (() => void) | ((arg0: {}) => void), resource?: {} | void | null) {
-  const destroy_ = resource == null ? destroy : () => destroy(resource);
+  const destroy_: () => void = resource == null ? (destroy as () => void) : () => (destroy as (r: {}) => void)(resource);
   {
     try {
       destroy_();
@@ -435,7 +434,7 @@ function commitProfiler(finishedWork: Fiber, current: Fiber | null, commitStartT
     }
   }
   if (typeof onRender === "function") {
-    onRender(id, phase, finishedWork.actualDuration, finishedWork.treeBaseDuration, finishedWork.actualStartTime, commitStartTime);
+    onRender(id, phase, (finishedWork.actualDuration as number), (finishedWork.treeBaseDuration as number), (finishedWork.actualStartTime as number), commitStartTime);
   }
   if (enableProfilerCommitHooks) {
     if (typeof onCommit === "function") {
@@ -458,7 +457,7 @@ function commitProfilerPostCommitImpl(finishedWork: Fiber, current: Fiber | null
   const {
     id,
     onPostCommit
-  } = finishedWork.memoizedProps;
+  } = (finishedWork.memoizedProps as { id: number; onPostCommit: unknown });
   let phase = current === null ? "mount" : "update";
   if (enableProfilerNestedUpdatePhase) {
     if (isCurrentUpdateNested()) {

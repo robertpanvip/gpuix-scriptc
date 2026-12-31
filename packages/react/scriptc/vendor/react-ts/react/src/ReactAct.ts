@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Thenable } from "shared/ReactTypes";
 import type { RendererTask } from "./ReactSharedInternalsClient";
 import ReactSharedInternals from "./ReactSharedInternalsClient";

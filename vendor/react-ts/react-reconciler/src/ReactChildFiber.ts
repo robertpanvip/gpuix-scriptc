@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactElement } from "shared/ReactElementType";
 import type { ReactPortal, Thenable, ReactContext, ReactDebugInfo, ReactComponentInfo, SuspenseListRevealOrder, ReactKey, ReactOptimisticKey } from "shared/ReactTypes";
 import type { Fiber } from "./ReactInternalTypes";
@@ -49,15 +48,15 @@ function unwrapThenable<T>(thenable: Thenable<T>): T {
   return trackUsedThenable(thenableState, thenable, index, null);
 }
 function coerceRef(workInProgress: Fiber, element: ReactElement): void {
-  const refProp = element.props.ref;
-  workInProgress.ref = refProp !== undefined ? refProp : null;
+  const refProp = (element.props as { ref: unknown }).ref;
+  workInProgress.ref = (refProp !== undefined ? refProp : null) as Fiber["ref"];
 }
 function throwOnInvalidObjectTypeImpl(returnFiber: Fiber, newChild: unknown) {
-  if (newChild.$$typeof === REACT_LEGACY_ELEMENT_TYPE) {
+  if ((newChild as Record<string | symbol, unknown>).$$typeof === REACT_LEGACY_ELEMENT_TYPE) {
     throw new Error("A React Element from an older version of React was rendered. " + "This is not supported. It can happen if:\n" + "- Multiple copies of the \"react\" package is used.\n" + "- A library pre-bundled an old copy of \"react\" or \"react/jsx-runtime\".\n" + "- A compiler tries to \"inline\" JSX instead of using the runtime.");
   }
   const childString = Object.prototype.toString.call(newChild);
-  throw new Error(`Objects are not valid as a React child (found: ${childString === "[object Object]" ? "object with keys {" + Object.keys(newChild).join(", ") + "}" : childString}). ` + "If you meant to render a collection of children, use an array " + "instead.");
+  throw new Error(`Objects are not valid as a React child (found: ${childString === "[object Object]" ? "object with keys {" + Object.keys(newChild as object).join(", ") + "}" : childString}). ` + "If you meant to render a collection of children, use an array " + "instead.");
 }
 function throwOnInvalidObjectType(returnFiber: Fiber, newChild: Object) {
   const debugTask = getCurrentDebugTask();
@@ -171,13 +170,13 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
   function updateElement(returnFiber: Fiber, current: Fiber | null, element: ReactElement, lanes: Lanes): Fiber {
     const elementType = element.type;
     if (elementType === REACT_FRAGMENT_TYPE) {
-      const updated = updateFragment(returnFiber, current, element.props.children, lanes, element.key);
+      const updated = updateFragment(returnFiber, current, (element.props as { children: unknown }).children, lanes, element.key);
       coerceRef(updated, element);
       validateFragmentProps(element, updated, returnFiber);
       return updated;
     }
     if (current !== null) {
-      if (current.elementType === elementType || ((false)) || typeof elementType === "object" && elementType !== null && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type) {
+      if (current.elementType === elementType || ((false)) || typeof elementType === "object" && elementType !== null && (elementType as Record<string | symbol, unknown>).$$typeof === REACT_LAZY_TYPE && resolveLazy((elementType as LazyComponent<unknown, unknown>)) === current.type) {
         const existing = useFiber(current, element.props);
         if (enableOptimisticKey) {
           existing.key = element.key;
@@ -195,7 +194,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     return created;
   }
   function updatePortal(returnFiber: Fiber, current: Fiber | null, portal: ReactPortal, lanes: Lanes): Fiber {
-    if (current === null || current.tag !== HostPortal || current.stateNode.containerInfo !== portal.containerInfo || current.stateNode.implementation !== portal.implementation) {
+    if (current === null || current.tag !== HostPortal || (current.stateNode as { containerInfo: Container }).containerInfo !== portal.containerInfo || (current.stateNode as { implementation: unknown }).implementation !== portal.implementation) {
       const created = createFiberFromPortal(portal, returnFiber.mode, lanes);
       created.return = returnFiber;
       
@@ -212,7 +211,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
   }
   const updateFragment = (returnFiber: Fiber, current: Fiber | null, fragment: unknown, lanes: Lanes, key: ReactKey): Fiber => {
     if (current === null || current.tag !== Fragment) {
-      const created = createFiberFromFragment(fragment, returnFiber.mode, lanes, key);
+      const created = createFiberFromFragment((fragment as ReactFragment), returnFiber.mode, lanes, key);
       created.return = returnFiber;
       
       return created;
@@ -234,46 +233,46 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       return created;
     }
     if (typeof newChild === "object" && newChild !== null) {
-      switch (newChild.$$typeof) {
+      switch ((newChild as Record<string | symbol, unknown>).$$typeof) {
         case REACT_ELEMENT_TYPE:
           {
-            const created = createFiberFromElement(newChild, returnFiber.mode, lanes);
-            coerceRef(created, newChild);
+            const created = createFiberFromElement((newChild as ReactElement), returnFiber.mode, lanes);
+            coerceRef(created, (newChild as ReactElement));
             created.return = returnFiber;
             
             return created;
           }
         case REACT_PORTAL_TYPE:
           {
-            const created = createFiberFromPortal(newChild, returnFiber.mode, lanes);
+            const created = createFiberFromPortal((newChild as ReactPortal), returnFiber.mode, lanes);
             created.return = returnFiber;
             
             return created;
           }
         case REACT_LAZY_TYPE:
           {
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as unknown);
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const resolvedChild = resolveLazy(newChild as LazyComponent<unknown, unknown>);
             const created = createChild(returnFiber, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return created;
           }
       }
-      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof newChild[ASYNC_ITERATOR] === "function") {
-        const created = createFiberFromFragment(newChild, returnFiber.mode, lanes, null);
+      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof (newChild as Record<string | symbol, unknown>)[ASYNC_ITERATOR] === "function") {
+        const created = createFiberFromFragment((newChild as ReactFragment), returnFiber.mode, lanes, null);
         created.return = returnFiber;
         
         return created;
       }
-      if (typeof newChild.then === "function") {
-        const thenable: Thenable<unknown> = newChild as unknown;
-        const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
+      if (typeof (newChild as Record<string | symbol, unknown>).then === "function") {
+        const thenable: Thenable<unknown> = newChild as Thenable<unknown>;
+        const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
         const created = createChild(returnFiber, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return created;
       }
-      if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as unknown;
+      if ((newChild as Record<string | symbol, unknown>).$$typeof === REACT_CONTEXT_TYPE) {
+        const context: ReactContext<unknown> = newChild as ReactContext<unknown>;
         return createChild(returnFiber, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -290,12 +289,12 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       return updateTextNode(returnFiber, oldFiber, "" + newChild, lanes);
     }
     if (typeof newChild === "object" && newChild !== null) {
-      switch (newChild.$$typeof) {
+      switch ((newChild as Record<string | symbol, unknown>).$$typeof) {
         case REACT_ELEMENT_TYPE:
           {
-            if (newChild.key === key) {
-              const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-              const updated = updateElement(returnFiber, oldFiber, newChild, lanes);
+            if ((newChild as Record<string | symbol, unknown>).key === key) {
+              const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+              const updated = updateElement(returnFiber, oldFiber, (newChild as ReactElement), lanes);
               currentDebugInfo = prevDebugInfo;
               return updated;
             } else {
@@ -304,39 +303,39 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
           }
         case REACT_PORTAL_TYPE:
           {
-            if (newChild.key === key) {
-              return updatePortal(returnFiber, oldFiber, newChild, lanes);
+            if ((newChild as Record<string | symbol, unknown>).key === key) {
+              return updatePortal(returnFiber, oldFiber, (newChild as ReactPortal), lanes);
             } else {
               return null;
             }
           }
         case REACT_LAZY_TYPE:
           {
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as unknown);
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const resolvedChild = resolveLazy(newChild as LazyComponent<unknown, unknown>);
             const updated = updateSlot(returnFiber, oldFiber, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return updated;
           }
       }
-      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof newChild[ASYNC_ITERATOR] === "function") {
+      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof (newChild as Record<string | symbol, unknown>)[ASYNC_ITERATOR] === "function") {
         if (key !== null) {
           return null;
         }
-        const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
+        const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
         const updated = updateFragment(returnFiber, oldFiber, newChild, lanes, null);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
-      if (typeof newChild.then === "function") {
-        const thenable: Thenable<unknown> = newChild as unknown;
-        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
+      if (typeof (newChild as Record<string | symbol, unknown>).then === "function") {
+        const thenable: Thenable<unknown> = newChild as Thenable<unknown>;
+        const prevDebugInfo = pushDebugInfo(((thenable as { _debugInfo: unknown })._debugInfo as ReactDebugInfo | null | undefined));
         const updated = updateSlot(returnFiber, oldFiber, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
-      if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as unknown;
+      if ((newChild as Record<string | symbol, unknown>).$$typeof === REACT_CONTEXT_TYPE) {
+        const context: ReactContext<unknown> = newChild as ReactContext<unknown>;
         return updateSlot(returnFiber, oldFiber, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -350,51 +349,51 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       return updateTextNode(returnFiber, matchedFiber, "" + newChild, lanes);
     }
     if (typeof newChild === "object" && newChild !== null) {
-      switch (newChild.$$typeof) {
+      switch ((newChild as Record<string | symbol, unknown>).$$typeof) {
         case REACT_ELEMENT_TYPE:
           {
-            let matchedFiber: Fiber | null = existingChildren.get(newChild.key === null ? newIdx : newChild.key) || null;
+            let matchedFiber: Fiber | null = existingChildren.get((newChild as Record<string | symbol, unknown>).key === null ? newIdx : (newChild as Record<string | symbol, unknown>).key) || null;
             if (matchedFiber === null && enableOptimisticKey) {
               matchedFiber = existingChildren.get(-newIdx - 1) || null;
             }
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const updated = updateElement(returnFiber, matchedFiber, newChild, lanes);
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const updated = updateElement(returnFiber, matchedFiber, (newChild as ReactElement), lanes);
             currentDebugInfo = prevDebugInfo;
             return updated;
           }
         case REACT_PORTAL_TYPE:
           {
-            let matchedFiber: Fiber | null = existingChildren.get(newChild.key === null ? newIdx : newChild.key) || null;
+            let matchedFiber: Fiber | null = existingChildren.get((newChild as Record<string | symbol, unknown>).key === null ? newIdx : (newChild as Record<string | symbol, unknown>).key) || null;
             if (matchedFiber === null && enableOptimisticKey) {
               matchedFiber = existingChildren.get(-newIdx - 1) || null;
             }
-            return updatePortal(returnFiber, matchedFiber, newChild, lanes);
+            return updatePortal(returnFiber, matchedFiber, (newChild as ReactPortal), lanes);
           }
         case REACT_LAZY_TYPE:
           {
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const resolvedChild = resolveLazy(newChild as unknown);
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const resolvedChild = resolveLazy(newChild as LazyComponent<unknown, unknown>);
             const updated = updateFromMap(existingChildren, returnFiber, newIdx, resolvedChild, lanes);
             currentDebugInfo = prevDebugInfo;
             return updated;
           }
       }
-      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof newChild[ASYNC_ITERATOR] === "function") {
+      if (isArray(newChild) || getIteratorFn(newChild) || enableAsyncIterableChildren && typeof (newChild as Record<string | symbol, unknown>)[ASYNC_ITERATOR] === "function") {
         const matchedFiber = existingChildren.get(newIdx) || null;
-        const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
+        const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
         const updated = updateFragment(returnFiber, matchedFiber, newChild, lanes, null);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
-      if (typeof newChild.then === "function") {
-        const thenable: Thenable<unknown> = newChild as unknown;
-        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
+      if (typeof (newChild as Record<string | symbol, unknown>).then === "function") {
+        const thenable: Thenable<unknown> = newChild as Thenable<unknown>;
+        const prevDebugInfo = pushDebugInfo(((thenable as { _debugInfo: unknown })._debugInfo as ReactDebugInfo | null | undefined));
         const updated = updateFromMap(existingChildren, returnFiber, newIdx, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return updated;
       }
-      if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as unknown;
+      if ((newChild as Record<string | symbol, unknown>).$$typeof === REACT_CONTEXT_TYPE) {
+        const context: ReactContext<unknown> = newChild as ReactContext<unknown>;
         return updateFromMap(existingChildren, returnFiber, newIdx, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);
@@ -512,17 +511,17 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     }
     const newChildren = iteratorFn(newChildrenIterable);
     
-    return reconcileChildrenIterator(returnFiber, currentFirstChild, newChildren, lanes);
+    return reconcileChildrenIterator(returnFiber, currentFirstChild, (newChildren as SimpleIterator | null | undefined), lanes);
   }
   function reconcileChildrenAsyncIteratable(returnFiber: Fiber, currentFirstChild: Fiber | null, newChildrenIterable: AsyncIterable<unknown>, lanes: Lanes): Fiber | null {
-    const newChildren = newChildrenIterable[ASYNC_ITERATOR]();
+    const newChildren = ((newChildrenIterable as unknown as Record<string | symbol, unknown>)[ASYNC_ITERATOR] as () => unknown)();
     
     if (newChildren == null) {
       throw new Error("An iterable object provided no iterator.");
     }
     const iterator: SimpleIterator = {
       next(): { done: boolean; value: unknown } {
-        return unwrapThenable(newChildren.next());
+        return unwrapThenable((newChildren as { next: () => Thenable<{ done: boolean; value: unknown }> }).next());
       }
     };
     return reconcileChildrenIterator(returnFiber, currentFirstChild, iterator, lanes);
@@ -652,7 +651,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
         if (elementType === REACT_FRAGMENT_TYPE) {
           if (child.tag === Fragment) {
             deleteRemainingChildren(returnFiber, child.sibling);
-            const existing = useFiber(child, element.props.children);
+            const existing = useFiber(child, (element.props as { children: unknown }).children);
             if (enableOptimisticKey) {
               existing.key = key;
             }
@@ -663,7 +662,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
             return existing;
           }
         } else {
-          if (child.elementType === elementType || ((false)) || typeof elementType === "object" && elementType !== null && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === child.type) {
+          if (child.elementType === elementType || ((false)) || typeof elementType === "object" && elementType !== null && (elementType as Record<string | symbol, unknown>).$$typeof === REACT_LAZY_TYPE && resolveLazy((elementType as LazyComponent<unknown, unknown>)) === child.type) {
             deleteRemainingChildren(returnFiber, child.sibling);
             const existing = useFiber(child, element.props);
             if (enableOptimisticKey) {
@@ -683,7 +682,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
       child = child.sibling;
     }
     if (element.type === REACT_FRAGMENT_TYPE) {
-      const created = createFiberFromFragment(element.props.children, returnFiber.mode, lanes, element.key);
+      const created = createFiberFromFragment((element.props as { children: ReactFragment }).children, returnFiber.mode, lanes, element.key);
       coerceRef(created, element);
       created.return = returnFiber;
       
@@ -702,7 +701,7 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     let child = currentFirstChild;
     while (child !== null) {
       if (child.key === key || enableOptimisticKey && child.key === REACT_OPTIMISTIC_KEY) {
-        if (child.tag === HostPortal && child.stateNode.containerInfo === portal.containerInfo && child.stateNode.implementation === portal.implementation) {
+        if (child.tag === HostPortal && (child.stateNode as { containerInfo: Container }).containerInfo === portal.containerInfo && (child.stateNode as { implementation: unknown }).implementation === portal.implementation) {
           deleteRemainingChildren(returnFiber, child.sibling);
           const existing = useFiber(child, portal.children || []);
           if (enableOptimisticKey) {
@@ -724,52 +723,52 @@ function createChildReconciler(shouldTrackSideEffects: boolean): ChildReconciler
     return created;
   }
   function reconcileChildFibersImpl(returnFiber: Fiber, currentFirstChild: Fiber | null, newChild: unknown, lanes: Lanes): Fiber | null {
-    const isUnkeyedUnrefedTopLevelFragment = typeof newChild === "object" && newChild !== null && newChild.type === REACT_FRAGMENT_TYPE && newChild.key === null && newChild.props.ref === undefined;
+    const isUnkeyedUnrefedTopLevelFragment = typeof newChild === "object" && newChild !== null && (newChild as { type: unknown }).type === REACT_FRAGMENT_TYPE && (newChild as { key: unknown }).key === null && (newChild as { props: { ref: unknown } }).props.ref === undefined;
     if (isUnkeyedUnrefedTopLevelFragment) {
-      validateFragmentProps(newChild, null, returnFiber);
-      newChild = newChild.props.children;
+      validateFragmentProps((newChild as ReactElement), null, returnFiber);
+      newChild = (newChild as { props: { children: unknown } }).props.children;
     }
     if (typeof newChild === "object" && newChild !== null) {
-      switch (newChild.$$typeof) {
+      switch ((newChild as Record<string | symbol, unknown>).$$typeof) {
         case REACT_ELEMENT_TYPE:
           {
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const firstChild = placeSingleChild(reconcileSingleElement(returnFiber, currentFirstChild, newChild, lanes));
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const firstChild = placeSingleChild(reconcileSingleElement(returnFiber, currentFirstChild, (newChild as ReactElement), lanes));
             currentDebugInfo = prevDebugInfo;
             return firstChild;
           }
         case REACT_PORTAL_TYPE:
-          return placeSingleChild(reconcileSinglePortal(returnFiber, currentFirstChild, newChild, lanes));
+          return placeSingleChild(reconcileSinglePortal(returnFiber, currentFirstChild, (newChild as ReactPortal), lanes));
         case REACT_LAZY_TYPE:
           {
-            const prevDebugInfo = pushDebugInfo(newChild._debugInfo);
-            const result = resolveLazy(newChild as unknown);
+            const prevDebugInfo = pushDebugInfo(((newChild as Record<string | symbol, unknown>)._debugInfo as ReactDebugInfo | null | undefined));
+            const result = resolveLazy(newChild as LazyComponent<unknown, unknown>);
             const firstChild = reconcileChildFibersImpl(returnFiber, currentFirstChild, result, lanes);
             currentDebugInfo = prevDebugInfo;
             return firstChild;
           }
       }
       if (isArray(newChild)) {
-        const firstChild = reconcileChildrenArray(returnFiber, currentFirstChild, newChild, lanes);
+        const firstChild = reconcileChildrenArray(returnFiber, currentFirstChild, (newChild as unknown[]), lanes);
         return firstChild;
       }
       if (getIteratorFn(newChild)) {
         const firstChild = reconcileChildrenIteratable(returnFiber, currentFirstChild, newChild, lanes);
         return firstChild;
       }
-      if (enableAsyncIterableChildren && typeof newChild[ASYNC_ITERATOR] === "function") {
-        const firstChild = reconcileChildrenAsyncIteratable(returnFiber, currentFirstChild, newChild, lanes);
+      if (enableAsyncIterableChildren && typeof (newChild as Record<string | symbol, unknown>)[ASYNC_ITERATOR] === "function") {
+        const firstChild = reconcileChildrenAsyncIteratable(returnFiber, currentFirstChild, (newChild as AsyncIterable<unknown>), lanes);
         return firstChild;
       }
-      if (typeof newChild.then === "function") {
-        const thenable: Thenable<unknown> = newChild as unknown;
-        const prevDebugInfo = pushDebugInfo((thenable as unknown)._debugInfo);
+      if (typeof (newChild as Record<string | symbol, unknown>).then === "function") {
+        const thenable: Thenable<unknown> = newChild as Thenable<unknown>;
+        const prevDebugInfo = pushDebugInfo(((thenable as { _debugInfo: unknown })._debugInfo as ReactDebugInfo | null | undefined));
         const firstChild = reconcileChildFibersImpl(returnFiber, currentFirstChild, unwrapThenable(thenable), lanes);
         currentDebugInfo = prevDebugInfo;
         return firstChild;
       }
-      if (newChild.$$typeof === REACT_CONTEXT_TYPE) {
-        const context: ReactContext<unknown> = newChild as unknown;
+      if ((newChild as Record<string | symbol, unknown>).$$typeof === REACT_CONTEXT_TYPE) {
+        const context: ReactContext<unknown> = newChild as ReactContext<unknown>;
         return reconcileChildFibersImpl(returnFiber, currentFirstChild, readContextDuringReconciliation(returnFiber, context, lanes), lanes);
       }
       throwOnInvalidObjectType(returnFiber, newChild);

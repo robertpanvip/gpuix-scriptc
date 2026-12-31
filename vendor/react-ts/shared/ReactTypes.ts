@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { ReactOptimisticKey } from "./ReactSymbols";
 export type { ReactOptimisticKey };
 export type ReactKey = null | string | ReactOptimisticKey;
@@ -84,24 +83,24 @@ interface ThenableImpl<T> {
   then: (onFulfill: (value: T) => unknown, onReject: (error: unknown) => unknown) => void | Wakeable;
   displayName?: string;
 }
-interface UntrackedThenable<T> extends ThenableImpl {
+interface UntrackedThenable<T> extends ThenableImpl<T> {
   status?: void;
   _debugInfo?: null | ReactDebugInfo;
 }
-export interface PendingThenable<T> extends ThenableImpl {
+export interface PendingThenable<T> extends ThenableImpl<T> {
   status: "pending";
   _debugInfo?: null | ReactDebugInfo;
 }
-export interface WeakPendingThenable<T> extends ThenableImpl {
+export interface WeakPendingThenable<T> extends ThenableImpl<T> {
   status: "pending_weak";
   _debugInfo?: null | ReactDebugInfo;
 }
-export interface FulfilledThenable<T> extends ThenableImpl {
+export interface FulfilledThenable<T> extends ThenableImpl<T> {
   status: "fulfilled";
   value: T;
   _debugInfo?: null | ReactDebugInfo;
 }
-export interface RejectedThenable<T> extends ThenableImpl {
+export interface RejectedThenable<T> extends ThenableImpl<T> {
   status: "rejected";
   reason: unknown;
   _debugInfo?: null | ReactDebugInfo;

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Fiber } from "./ReactInternalTypes";
 import { HostComponent, HostHoistable, HostSingleton, LazyComponent, ActivityComponent, SuspenseComponent, SuspenseListComponent, FunctionComponent, ForwardRef, SimpleMemoComponent, ClassComponent, HostText } from "./ReactWorkTags";
 import { enableSrcObject } from "shared/ReactFeatureFlags";
@@ -43,7 +42,7 @@ function describeFiberType(fiber: Fiber): null | string {
     case HostHoistable:
     case HostSingleton:
     case HostComponent:
-      return fiber.type;
+      return (fiber.type as string | null);
     case LazyComponent:
       return "Lazy";
     case ActivityComponent:
@@ -55,13 +54,13 @@ function describeFiberType(fiber: Fiber): null | string {
     case FunctionComponent:
     case SimpleMemoComponent:
       const fn = fiber.type;
-      return fn.displayName || fn.name || null;
+      return (((fn as Record<string | symbol, unknown>).displayName || (fn as Record<string | symbol, unknown>).name || null as string | null) as string | null);
     case ForwardRef:
-      const render = fiber.type.render;
+      const render = (fiber.type as { render: unknown }).render as { displayName: string; name: string };
       return render.displayName || render.name || null;
     case ClassComponent:
       const ctr = fiber.type;
-      return ctr.displayName || ctr.name || null;
+      return (((ctr as Record<string | symbol, unknown>).displayName || (ctr as Record<string | symbol, unknown>).name || null as string | null) as string | null);
     default:
       return null;
   }
@@ -135,8 +134,8 @@ function describeValue(value: unknown, maxLength: number): string {
         if (isArray(value)) {
           return "[...]";
         }
-        if ((value as unknown).$$typeof === REACT_ELEMENT_TYPE) {
-          const type = getComponentNameFromType((value as unknown).type);
+        if ((value as { $$typeof: unknown }).$$typeof === REACT_ELEMENT_TYPE) {
+          const type = getComponentNameFromType((value as { type: unknown }).type);
           return type ? "<" + type + ">" : "<...>";
         }
         const name = objectName(value);
@@ -152,7 +151,7 @@ function describeValue(value: unknown, maxLength: number): string {
               propName = jsonPropName;
             }
             maxLength -= propName.length - 2;
-            const propValue = describeValue(value[propName], maxLength < 15 ? maxLength : 15);
+            const propValue = describeValue((value as Record<string | symbol, unknown>)[propName], maxLength < 15 ? maxLength : 15);
             maxLength -= propValue.length;
             if (maxLength < 0) {
               properties += properties === "" ? "..." : ", ...";
@@ -162,13 +161,13 @@ function describeValue(value: unknown, maxLength: number): string {
           }
           return "{" + properties + "}";
         } else if (enableSrcObject && (name === "Blob" || name === "File")) {
-          return name + ":" + (value as unknown).type;
+          return name + ":" + (value as DynamicValue).type;
         }
         return name;
       }
     case "function":
       {
-        const name = (value as unknown).displayName || value.name;
+        const name = (value as unknown as { displayName: unknown }).displayName || value.name;
         return name ? "function " + name : "function";
       }
     default:
@@ -213,7 +212,7 @@ function describeExpandedElement(type: string, props: {
   [propName: string]: unknown;
 }, rowPrefix: string): string {
   let remainingRowLength = maxRowLength - rowPrefix.length - type.length;
-  const properties = [];
+  const properties: Array<string> = [];
   for (const propName in props) {
     if (!props.hasOwnProperty(propName)) {
       continue;
@@ -245,7 +244,7 @@ function describePropertiesDiff(clientObject: {
     if (!clientObject.hasOwnProperty(propName)) {
       continue;
     }
-    delete remainingServerProperties[propName];
+    delete (remainingServerProperties as Record<string | symbol, unknown>)[propName];
     const maxLength = maxRowLength - indent * 2 - propName.length - 2;
     const clientValue = clientObject[propName];
     const clientPropValue = describeValue(clientValue, maxLength);
@@ -263,7 +262,7 @@ function describePropertiesDiff(clientObject: {
       continue;
     }
     const maxLength = maxRowLength - indent * 2 - propName.length - 2;
-    const serverValue = remainingServerProperties[propName];
+    const serverValue = (remainingServerProperties as Record<string | symbol, unknown>)[propName];
     const serverPropValue = describeValue(serverValue, maxLength);
     properties += removed(indent) + propName + ": " + serverPropValue + "\n";
   }
@@ -301,7 +300,7 @@ function describeElementDiff(type: string, clientProps: {
         const clientPropValue = describePropValue(clientValue, maxLength);
         const serverPropValue = describePropValue(serverValue, maxLength);
         if (typeof clientValue === "object" && clientValue !== null && typeof serverValue === "object" && serverValue !== null && objectName(clientValue) === "Object" && objectName(serverValue) === "Object" && (Object.keys(clientValue).length > 2 || Object.keys(serverValue).length > 2 || clientPropValue.indexOf("...") > -1 || serverPropValue.indexOf("...") > -1)) {
-          content += indentation(indent + 1) + propName + "={{\n" + describePropertiesDiff(clientValue, serverValue, indent + 2) + indentation(indent + 1) + "}}\n";
+          content += indentation(indent + 1) + propName + "={{\n" + describePropertiesDiff((clientValue as { [propName: string]: unknown; }), (serverValue as { [propName: string]: unknown; }), indent + 2) + indentation(indent + 1) + "}}\n";
         } else {
           content += added(indent + 1) + propName + "=" + clientPropValue + "\n";
           content += removed(indent + 1) + propName + "=" + serverPropValue + "\n";
@@ -362,8 +361,8 @@ function describeNode(node: HydrationDiffNode, indent: number): string {
   let parentContent = "";
   const debugInfo = node.fiber._debugInfo;
   if (debugInfo) {
-    for (let i = 0; i < debugInfo.length; i++) {
-      const serverComponentName = debugInfo[i].name;
+    for (let i = 0; i < (debugInfo as { length: number }).length; i++) {
+      const serverComponentName = ((debugInfo as Record<string | symbol, unknown>)[i] as { name: unknown }).name;
       if (typeof serverComponentName === "string") {
         parentContent += indentation(indent) + "<" + serverComponentName + ">" + "\n";
         indent++;
@@ -373,21 +372,21 @@ function describeNode(node: HydrationDiffNode, indent: number): string {
   let selfContent = "";
   const clientProps = node.fiber.pendingProps;
   if (node.fiber.tag === HostText) {
-    selfContent = describeTextDiff(clientProps, node.serverProps, indent);
+    selfContent = describeTextDiff((clientProps as string), node.serverProps, indent);
     indent++;
   } else {
     const type = describeFiberType(node.fiber);
     if (type !== null) {
       if (node.serverProps === undefined) {
-        selfContent = describeCollapsedElement(type, clientProps, indent);
+        selfContent = describeCollapsedElement(type, (clientProps as { [propName: string]: unknown; }), indent);
         indent++;
       } else if (node.serverProps === null) {
-        selfContent = describeExpandedElement(type, clientProps, added(indent));
+        selfContent = describeExpandedElement(type, (clientProps as { [propName: string]: unknown; }), added(indent));
         indent++;
       } else if (typeof node.serverProps === "string") {
         
       } else {
-        selfContent = describeElementDiff(type, clientProps, node.serverProps, indent);
+        selfContent = describeElementDiff(type, (clientProps as { [propName: string]: unknown; }), node.serverProps, indent);
         indent++;
       }
     }

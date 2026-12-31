@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { Dispatcher, AsyncDispatcher } from "react-reconciler/src/ReactInternalTypes";
 import type { OutsideRenderCacheCall } from "react-reconciler/src/ReactFiberClientCache";
 import type { FizzAsyncContext } from "react-server/src/ReactFizzServer";
