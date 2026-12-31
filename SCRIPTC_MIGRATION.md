@@ -781,7 +781,7 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 
 * 首次 `Publish to npm`（run `52908092572`）在 `npm run build` 的 `build:react` 阶段失败：干净 checkout 上 `packages/native/dist` 未生成（被 `.gitignore` 忽略），`@ts-pan/native/automation`、`@ts-pan/native/host` 类型声明缺失，导致 `packages/react` 的 `tsc` 级联报错。根 `package.json` 新增 `build:native-js`（`cd packages/native && npm run build:js`），插入 `build:native` 与 `build:react` 之间；本地清空全部 `dist` 后 `npm run build` 验证 0 错误（提交 `0809af7`）。
 * 重跑 `Publish to npm`（run `52908830608`）全部步骤成功，6 个 `@ts-pan/*@0.11.0` 包（`native-ffi`、`native`、`react`、`solid`、`solid2`、`cli`）均已提交至 npm registry，日志逐一确认 `+ @ts-pan/<pkg>@0.11.0`。
-* 账号 `tspan` 的 npm 启用了 Staged publishing：registry 上暂显示 `0.0.0-stage` 占位包或 404，需在 npmjs.com 的 **Staged Packages** 标签页（或 `npm stage approve <stage-id>`）用 2FA 批准后 `0.11.0` 才会正式公开。
+* 曾把 registry 上的 `0.0.0-stage` 与短暂 404 误判为 Staged publishing 待审批队列；实测所有包无需人工批准即正式上线，`0.0.0-stage` 只是首次创建包名时生成的占位版本，404 是 npm 新包名/新版本的处理延迟（约 1–5 分钟）。
 
 ## 7.30 命名对齐与 JSX runtime 去原生 React
 
@@ -798,3 +798,18 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 * 全量 `npm run build`、`scripts/tsc --noEmit` 0 错误；`cargo test` 23/23。
 * coverage（带 `--ffi --coverage=reached --fail-on=blockers`）：React counter **11104/11104（100%）**、React dashboard **11859/11861（99%）**、Solid 2.0 counter **6254/6255（99%）**、dashboard **7273/7274（99%）**、Solid 1.9 counter **419/420（99%）**。
 * 5 个 `scriptc build --ffi` 产物 Xvfb 启动与点击全部 `CLEAN`。
+
+## 7.31 最终 npm 发布核验
+
+官方 registry 实时核验六个包全部正式上线（无 staged 待审批）：
+
+| 包 | 版本 | unpacked |
+|---|---|---|
+| `@ts-pan/native-ffi` | `0.11.0` | 60,034,576 B |
+| `@ts-pan/native` | `0.11.0` | 615,138 B |
+| `@ts-pan/react` | `0.11.1` | 2,162,476 B |
+| `@ts-pan/solid` | `0.12.0`（Solid 2.0） | 1,449,590 B |
+| `@ts-pan/solid1` | `0.11.0`（Solid 1.9） | 200,900 B |
+| `@ts-pan/cli` | `0.11.0` | 37,169 B |
+
+隔离 `npm install` 验证：`@ts-pan/solid@0.12.0` 描述为 Solid 2.0 renderer/component kit，`@ts-pan/solid1@0.11.0` 为 Solid 1.9；`@ts-pan/react@0.11.1` 的 `jsx-runtime.js` / `jsx-dev-runtime.js` 仅导出本地 `./vendor-jsx.js`（3004 B），不导入原生 `react`。注意 `@ts-pan/solid` 与 `@ts-pan/solid1` 的 `solid-js` peer 范围互斥，需分别安装；Node 直接 `import` 两个 Solid 包会因缺少 NAPI `.node` 报 `Cannot find native binding`，属既有环境限制，ScriptC 静态 FFI 产物不依赖该模块。
