@@ -14,7 +14,7 @@
   "dependencies": {
     "@ts-pan/cli": "0.11.0",
     "@ts-pan/native": "0.11.0",
-    "@ts-pan/react": "0.11.0",
+    "@ts-pan/react": "0.11.1",
     "react": "^19.2.4"
   },
   "devDependencies": {
