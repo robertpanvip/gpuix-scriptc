@@ -776,3 +776,9 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 * `packages/solid2` 与 `packages/solid` 的 `npm test` 在本地均因缺少 NAPI 原生模块（`pan-native.linux-x64-gnu.node` / `@ts-pan/native-linux-x64-gnu`）在 import 阶段失败，属既有环境限制；ScriptC 静态 FFI 产物不依赖该模块。
 * `scripts/solid-scriptc.mjs`（Solid 1.9 构建脚本）与 `packages/native/browser.mjs`（NAPI loader）仍为 `.mjs`；Solid 2.0 新脚本已全量使用 TypeScript。
 * `packages/react`、`packages/solid`、`packages/solid2` 的 `repository.url` 仍为历史 `remorses/gpuix`，`native-ffi`/`native`/`cli` 为 `robertpanvip/gpuix-scriptc`；未在本轮改名。
+
+## 7.29 修复 CI 发布构建顺序与 npm 分阶段发布状态
+
+* 首次 `Publish to npm`（run `52908092572`）在 `npm run build` 的 `build:react` 阶段失败：干净 checkout 上 `packages/native/dist` 未生成（被 `.gitignore` 忽略），`@ts-pan/native/automation`、`@ts-pan/native/host` 类型声明缺失，导致 `packages/react` 的 `tsc` 级联报错。根 `package.json` 新增 `build:native-js`（`cd packages/native && npm run build:js`），插入 `build:native` 与 `build:react` 之间；本地清空全部 `dist` 后 `npm run build` 验证 0 错误（提交 `0809af7`）。
+* 重跑 `Publish to npm`（run `52908830608`）全部步骤成功，6 个 `@ts-pan/*@0.11.0` 包（`native-ffi`、`native`、`react`、`solid`、`solid2`、`cli`）均已提交至 npm registry，日志逐一确认 `+ @ts-pan/<pkg>@0.11.0`。
+* 账号 `tspan` 的 npm 启用了 Staged publishing：registry 上暂显示 `0.0.0-stage` 占位包或 404，需在 npmjs.com 的 **Staged Packages** 标签页（或 `npm stage approve <stage-id>`）用 2FA 批准后 `0.11.0` 才会正式公开。
