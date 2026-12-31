@@ -54,10 +54,10 @@ describe("Solid package consumer", () => {
 
   it.skipIf(!hasNativeTestRenderer)("runs the build plugin from installed tarballs", () => {
     const nativeTarball = "pan-native.tgz"
-    const solidTarball = "pan-solid.tgz"
+    const solidTarball = "pan-solid2.tgz"
     for (const [packageDirectory, filename] of [
       [join(workspace, "packages/native"), nativeTarball],
-      [join(workspace, "packages/solid"), solidTarball],
+      [join(workspace, "packages/solid2"), solidTarball],
     ]) {
       const packed = run([
         "npm", "pack", "--pack-destination", temp, "--ignore-scripts", "--silent",
@@ -72,8 +72,8 @@ describe("Solid package consumer", () => {
       type: "module",
       dependencies: {
         "@ts-pan/native": `file:./${nativeTarball}`,
-        "@ts-pan/solid": `file:./${solidTarball}`,
-        "solid-js": "1.9.15",
+        "@ts-pan/solid2": `file:./${solidTarball}`,
+        "solid-js": "2.0.6",
       },
       overrides: {
         "@ts-pan/native": `file:./${nativeTarball}`,

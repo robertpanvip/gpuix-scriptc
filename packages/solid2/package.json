@@ -109,7 +109,6 @@
     "typescript": "^7.1.2",
     "vitest": "^4.0.18",
     "esbuild": "^0.25.0",
-    "tsx": "^4.19.0",
-    "@solidjs/universal": "2.0.6"
+    "tsx": "^4.19.0"
   }
 }

@@ -62,6 +62,11 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --workspace=@ts-pan/solid --access public ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      - name: Publish @ts-pan/solid2
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --workspace=@ts-pan/solid2 --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+
       - name: Publish @ts-pan/cli
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

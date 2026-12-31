@@ -758,3 +758,21 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 * 5 个 `scriptc build --ffi` 产物（React counter/dashboard、Solid 1.9 counter、Solid 2.0 counter/dashboard）均 0 error，Xvfb 下启动与点击全部 `CLEAN`。
 * Solid 2.0 counter 点击两次 `0 → 2`；dashboard 首帧布局正常，Button `count: 0 → 2`、Select/Combobox/Dialog/Tooltip 浮层、Escape 关闭、FloatingLayer、motion 均截图验证。
 * `cargo test` **23/23** 通过。
+
+## 7.28 自检修复：Solid 2.0 发布与测试一致性
+
+对 `90f2988` 做全量自检后修复 5 处遗漏：
+
+1. `.github/workflows/publish.yml` 增加 `Publish @ts-pan/solid2` 步骤，与根 `package.json` 的 `release` 清单对齐（此前 tag 触发的 CI 只发布 5 个包，漏掉 solid2）。
+2. `packages/solid2/package.json` 删除 `devDependencies` 中与 `dependencies` 重复的 `@solidjs/universal`，同步 `package-lock.json`。
+3. `examples/package.json` 补齐 `"@ts-pan/solid2": "file:../packages/solid2"` 依赖声明，与 `@ts-pan/solid` 对齐。
+4. 补齐 `packages/solid2/fixtures/consumer` 5 个文件（`consumer.test.ts` 引用该目录但此前不存在），包路径对齐 `@ts-pan/solid2`。
+5. `packages/solid2/src/__tests__/consumer.test.ts` 的 tarball 测试此前打包 `packages/solid` 并声明 `solid-js: 1.9.15`，改为 `packages/solid2` 与 `solid-js: 2.0.6`；断言强度不变。
+
+复验：`packages/solid2` `npm run build`、`scripts/tsc --noEmit` 0 错误；Solid 2.0 counter/dashboard coverage 6254/6255、7273/7274（99%，0 blocker），`scriptc build --ffi` 与 Xvfb 启动/点击 `CLEAN`；`cargo test` 23/23。
+
+### 已知环境限制（未改动）
+
+* `packages/solid2` 与 `packages/solid` 的 `npm test` 在本地均因缺少 NAPI 原生模块（`pan-native.linux-x64-gnu.node` / `@ts-pan/native-linux-x64-gnu`）在 import 阶段失败，属既有环境限制；ScriptC 静态 FFI 产物不依赖该模块。
+* `scripts/solid-scriptc.mjs`（Solid 1.9 构建脚本）与 `packages/native/browser.mjs`（NAPI loader）仍为 `.mjs`；Solid 2.0 新脚本已全量使用 TypeScript。
+* `packages/react`、`packages/solid`、`packages/solid2` 的 `repository.url` 仍为历史 `remorses/gpuix`，`native-ffi`/`native`/`cli` 为 `robertpanvip/gpuix-scriptc`；未在本轮改名。

@@ -24,6 +24,7 @@
   "dependencies": {
     "@ts-pan/react": "file:../packages/react",
     "@ts-pan/solid": "file:../packages/solid",
+    "@ts-pan/solid2": "file:../packages/solid2",
     "@kmamal/sdl": "^0.11.12",
     "@napi-rs/webcodecs": "1.5.0",
     "diff": "^7.0.0",
