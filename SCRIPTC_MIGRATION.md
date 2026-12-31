@@ -703,3 +703,28 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 **新诊断与修复**：0.6.1 新增 `SC2018` blocker，拒绝 `null as unknown as HostNode` 这种把 `null` 塞进不可空槽位的双重断言（Node 会擦除断言并保留 `null`，直到使用时才失败）。`ReactFiberHydrationContext.ts:236` / `:246` 的 `claimNextHydratableActivityInstance` 与 `claimNextHydratableSuspenseInstance` 在 `throwOnHydrationMismatch(fiber)` 之后原有不可达的 `return null as unknown as HostNode`。将 `throwOnHydrationMismatch` 返回类型标为 `never`，并把死返回改为 `throw HydrationMismatchException`（与前一行抛出的异常完全相同），语义不变且无 `null` 进入不可空槽位；同步 `packages/react/scriptc/vendor/react-ts`。
 
 验证（0.6.1）：`vendor/react-ts` `tsc --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11094/11094（100% 静态、0 blocker）**；`scriptc build` counter（38.1 MB）与 dashboard（41.0 MB）均 0 error；Xvfb 下 counter 点击两次 `0 → 2`、dashboard `mount complete` 无崩溃，与 0.6.0 构建产物截图 **像素差 0**（counter 点击后与 dashboard 首帧均逐字节一致）；`cargo test` 23/23 通过。
+
+## 7.26 在 0.6.1 下重测历史绕过：2 项可恢复，其余仍需保留
+
+升级 0.6.1 后，对 §7.2–§7.25 中为绕过编译器限制而做的妥协逐项做最小探针 + 真实构建/运行对照，结论如下。
+
+### 可恢复并已落地
+
+1. **`activeHostConfig` 精确 `HostConfig | null` 接口 + 去掉 47 处 `unknown`/`typeof`/断言守卫**（`ReactFiberConfig.ts`）。0.6.0 下该精确接口会在 `[pan] mount complete` 后稳定段错误（3/3，§7.23）；0.6.1 下 3/3 稳定运行，委派函数改为 `const fn = activeHostConfig.<name>; if (fn !== undefined) fn(...)`，两份 vendor 副本合计净减 184 行。counter 点击 `0 → 2` 与 0.6.1 基线像素差 0。
+2. **恢复官方 `dispatchActionState.bind(null, ...)`**（`ReactFiberHooks.ts`，对应 0.6.0 `bind/call/apply work on dynamic function values`）。最小探针证实 `.bind` 绑定的对象参数按引用共享（`BOUND_RESULT 2 ORIGINAL 2`，未被跨布局复制）；同时消除了此前闭包捕获模块级 `currentlyRenderingFiber` 变量而非 mount 时 fiber 快照的语义偏差。TypeScript 侧需对泛型函数做局部具体化断言以通过 `TS2345`。
+
+### 实测 0.6.1 仍未修复，必须保留
+
+| 绕过 | 0.6.1 实测证据 |
+|---|---|
+| Context 单布局运行时 + phantom unique symbol（`ReactTypes.ts`） | 恢复官方 `_currentValue: T` / `Provider: ReactContext<T> \| null` 并移除 phantom 后，`tsc`、coverage、build 与 dashboard 首帧均通过，但点击触发 `TooltipTrigger must be used inside Tooltip`（context 值在重渲染时跨布局复制丢失）；带 phantom 版同样点击全程无异常 |
+| `{} as Transition` → 写全 5 个必填字段（`ReactStartTransition.ts` / `ReactFiberHooks.ts`） | coverage 阶段通过，LLVM 后端仍报 2 处 `SC3001 partialRecordAssertion:cyclic`（`Transition._updatedFibers: Set<Fiber>` 与 Fiber 构成引用环） |
+| `mountEvent` / `updateEvent` 固定 4 参转发 | 泛型 rest spread 报 `SC1090: spread arguments are not supported yet (instantiating 'updateEvent' with <unknown, unknown, unknown>)`（非泛型的固定 tuple spread 探针可通过，说明限制仅在泛型实例） |
+| `completeRoot` 闭包替代 `.bind` | 16 参 `completeRoot.bind(null, ...)` 报 `SC1090: variadic function values stored as '() => void' ... can call it with more than the 0 arguments`（4 参 `dispatchActionState.bind` 无此问题） |
+| 自定义 `ReactIterable` 替代标准 `Iterable` | 标准 `Iterable<number>` 进联合不再报 `SC9001`，降为 `warning SC6104`（`Iterable<number> arms have no home in a compiled union yet`），静态布局仍不可用，保留自定义协议以维持静态 tier |
+| 函数式 `forwardRef`（函数挂 `$$typeof`/`render` 属性） | 对象字面量断言为 callable 仍报 `SC2002: record shapes must match exactly or width-coerce` |
+| `DynamicValue` 去掉可调用交叉类型 | 递归索引 + 可调用交叉仍报 `SC2016: mapping the types it reaches takes more than 500000 steps` |
+| `Effect.next` + `effectCount` 计数遍历、NAPI 生成文件 `binding` 按三元组改名 | checked-dynamic 跨函数复制未修；原始 `packages/native/index.js` 在 counter 编译图中仍报 26 处 `SC0001: Duplicate identifier 'binding'` |
+| `isViewTransitionEnabledInPersistenceMode` 布尔常量直用、`throwOnHydrationMismatch: never` | 前者是 PAN host flag 契约，后者是 0.6.1 自身新增 `SC2018` 所要求的修复，均非编译器绕过 |
+
+回归（0.6.1，恢复 2 项后）：`vendor/react-ts` `tsc -p tsconfig.json --noEmit --noImplicitAny` 0 错误；`scriptc coverage examples/counter.tsx --coverage=reached --fail-on=blockers` **11053/11053（100% 静态、0 blocker）**；`scriptc build` counter（38.0 MB）与 dashboard（40.9 MB）均 0 error；Xvfb 下 counter 点击两次 `0 → 2`、dashboard 首帧与三次点击均 `mount complete` 无运行时异常，与恢复前基线像素差 **0**；`cargo test` 23/23 通过。

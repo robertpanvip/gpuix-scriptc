@@ -49,7 +49,7 @@ function nextId(container: PanContainer): number {
 }
 
 let currentUpdatePriority = 0
-let activeHostConfig: Record<string, unknown> | null = null
+let activeHostConfig: HostConfig | null = null
 
 export type ActivityInstance = HostNode
 export type ChildSet = Array<HostNode | HostTextNode>
@@ -138,19 +138,15 @@ export function acquireResource(_a0: unknown, _a1: unknown, _a2: unknown): unkno
 export function acquireSingletonInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function addViewTransitionFinishedListener(_a0: unknown, _a1: unknown): unknown { return null; }
 export function afterActiveInstanceBlur(): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.afterActiveInstanceBlur;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.afterActiveInstanceBlur;
+    if (fn !== undefined) {
       return fn();
     }
   }
  return null; }
 export function appendChild(parent: HostNode, child: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.appendChild;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.appendChild;
+    if (fn !== undefined) {
       fn(parent, child);
       return;
     }
@@ -160,10 +156,8 @@ export function appendChild(parent: HostNode, child: HostNode | HostTextNode): v
 }
 export function appendChildToContainer(container: PanContainer, child: HostNode | HostTextNode): void {
   if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.appendChildToContainer;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.appendChildToContainer;
+    if (fn !== undefined) {
       fn(container, child);
       return;
     }
@@ -174,10 +168,8 @@ export function appendChildToContainer(container: PanContainer, child: HostNode 
 }
 export function appendChildToContainerChildSet(_a0: unknown, _a1: unknown): unknown { return null; }
 export function appendInitialChild(parent: HostNode, child: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.appendInitialChild;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.appendInitialChild;
+    if (fn !== undefined) {
       fn(parent, child);
       return;
     }
@@ -187,10 +179,8 @@ export function appendInitialChild(parent: HostNode, child: HostNode | HostTextN
 }
 export function applyViewTransitionName(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export function beforeActiveInstanceBlur(_a0: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.beforeActiveInstanceBlur;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.beforeActiveInstanceBlur;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -203,10 +193,8 @@ export function canHydrateSuspenseInstance(_a0: unknown, _a1: unknown): unknown 
 export function canHydrateTextInstance(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export function cancelRootViewTransitionName(_a0: unknown): unknown { return null; }
 export function cancelTimeout(id: number): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.cancelTimeout;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.cancelTimeout;
+    if (fn !== undefined) {
       fn(id);
       return;
     }
@@ -214,10 +202,8 @@ export function cancelTimeout(id: number): void {  if (activeHostConfig !== null
 }
 export function cancelViewTransitionName(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export function clearContainer(_a0: PanContainer): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.clearContainer;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.clearContainer;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -236,29 +222,23 @@ export function commitHydratedContainer(_a0: unknown): unknown { return null; }
 export function commitHydratedInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function commitHydratedSuspenseInstance(_a0: unknown): unknown { return null; }
 export function commitMount(_a0: HostNode, _a1: Type, _a2: Props, _a3: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.commitMount;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.commitMount;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2, _a3);
     }
   }
  return null; }
 export function commitNewChildToFragmentInstance(_a0: unknown, _a1: unknown): unknown { return null; }
 export function commitTextUpdate(_a0: HostTextNode, _a1: string, _a2: string): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.commitTextUpdate;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.commitTextUpdate;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2);
     }
   }
  return null; }
 export function commitUpdate(_a0: HostNode, _a1: Type, _a2: Props, _a3: Props, _a4: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.commitUpdate;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.commitUpdate;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2, _a3, _a4);
     }
   }
@@ -267,10 +247,8 @@ export function createContainerChildSet(): unknown { return null; }
 export function createFragmentInstance(_a0: unknown): unknown { return null; }
 export function createHoistableInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function createInstance(type: Type, props: Props, rootContainer: PanContainer, _a3?: HostContext, _a4?: unknown): HostNode {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.createInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.createInstance;
+    if (fn !== undefined) {
       return fn(type, props, rootContainer, _a3, _a4) as HostNode;
     }
   }
@@ -280,10 +258,8 @@ export function createInstance(type: Type, props: Props, rootContainer: PanConta
   return instance;
 }
 export function createTextInstance(text: string, rootContainer: PanContainer, _a2?: HostContext, _a3?: unknown, _a4?: unknown): HostTextNode {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.createTextInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.createTextInstance;
+    if (fn !== undefined) {
       return fn(text, rootContainer, _a2, _a3, _a4) as HostTextNode;
     }
   }
@@ -296,10 +272,8 @@ export function createViewTransitionInstance(_a0: unknown): unknown { return nul
 export function deleteChildFromFragmentInstance(_a0: unknown, _a1: unknown): unknown { return null; }
 export function describeHydratableInstanceForDevWarnings(_a0: unknown): unknown { return null; }
 export function detachDeletedInstance(_a0: HostNode): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.detachDeletedInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.detachDeletedInstance;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -310,10 +284,8 @@ export const extraDevToolsConfig = null;
 export function finalizeContainerChildren(_a0: unknown, _a1: unknown): unknown { return null; }
 export function finalizeHydratedChildren(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function finalizeInitialChildren(_a0: HostNode, _a1: Type, _a2: Props, _a3: HostContext): boolean {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.finalizeInitialChildren;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.finalizeInitialChildren;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2, _a3) as boolean;
     }
   }
@@ -322,20 +294,16 @@ export function findFiberRoot(_a0: unknown): unknown { return null; }
 export function flushHydrationEvents(): unknown { return null; }
 export function getBoundingRect(_a0: unknown): unknown { return null; }
 export function getChildHostContext(_a0: HostContext, _a1: Type): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getChildHostContext;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getChildHostContext;
+    if (fn !== undefined) {
       return fn(_a0, _a1);
     }
   }
  return null; }
 export function getCurrentGestureOffset(_a0: unknown): number { return 0; }
 export function getCurrentUpdatePriority(): number {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getCurrentUpdatePriority;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getCurrentUpdatePriority;
+    if (fn !== undefined) {
       return fn() as number;
     }
   }
@@ -347,19 +315,15 @@ export function getFirstHydratableChildWithinSingleton(_a0: unknown, _a1: unknow
 export function getFirstHydratableChildWithinSuspenseInstance(_a0: unknown): unknown { return null; }
 export function getHoistableRoot(_a0: unknown): unknown { return null; }
 export function getInstanceFromNode(_a0: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getInstanceFromNode;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getInstanceFromNode;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function getInstanceFromScope(_a0: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getInstanceFromScope;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getInstanceFromScope;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -369,20 +333,16 @@ export function getNextHydratableInstanceAfterSuspenseInstance(_a0: unknown): un
 export function getNextHydratableSibling(_a0: unknown): unknown { return null; }
 export function getNextHydratableSiblingAfterSingleton(_a0: unknown, _a1: unknown): unknown { return null; }
 export function getPublicInstance(instance: HostNode): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getPublicInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getPublicInstance;
+    if (fn !== undefined) {
       return fn(instance);
     }
   }
  return instance; }
 export function getResource(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function getRootHostContext(_a0: PanContainer): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.getRootHostContext;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.getRootHostContext;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -394,19 +354,15 @@ export function hasInstanceAffectedParent(_a0: unknown, _a1: unknown): unknown {
 export function hasInstanceChanged(_a0: unknown, _a1: unknown): unknown { return null; }
 export function hideDehydratedBoundary(_a0: unknown): unknown { return null; }
 export function hideInstance(_a0: HostNode): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.hideInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.hideInstance;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function hideTextInstance(_a0: HostTextNode): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.hideTextInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.hideTextInstance;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
@@ -417,10 +373,8 @@ export function hydrateInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: u
 export function hydrateSuspenseInstance(_a0: unknown, _a1: unknown): unknown { return null; }
 export function hydrateTextInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function insertBefore(parent: HostNode, child: HostNode | HostTextNode, beforeChild: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.insertBefore;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.insertBefore;
+    if (fn !== undefined) {
       fn(parent, child, beforeChild);
       return;
     }
@@ -429,10 +383,8 @@ export function insertBefore(parent: HostNode, child: HostNode | HostTextNode, b
   containerFor(parent).renderer.insertBefore(parent.id, child.id, beforeChild.id);
 }
 export function insertInContainerBefore(container: PanContainer, child: HostNode | HostTextNode, beforeChild: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.insertInContainerBefore;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.insertInContainerBefore;
+    if (fn !== undefined) {
       fn(container, child, beforeChild);
       return;
     }
@@ -453,10 +405,8 @@ export const isViewTransitionEnabledInPersistenceMode = false;
 export function matchAccessibilityRole(_a0: unknown, _a1: unknown): boolean { return false; }
 export function mayResourceSuspendCommit(_a0: unknown): boolean { return false; }
 export function maySuspendCommit(_a0: unknown, _a1: unknown): boolean {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.maySuspendCommit;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.maySuspendCommit;
+    if (fn !== undefined) {
       return fn(_a0, _a1) as boolean;
     }
   }
@@ -468,38 +418,30 @@ export function measureInstance(_a0: unknown): unknown { return null; }
 export function mountHoistable(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export const noTimeout = -1;
 export function preloadInstance(_a0: unknown, _a1: unknown, _a2: unknown): boolean {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.preloadInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.preloadInstance;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2) as boolean;
     }
   }
  return false; }
 export function preloadResource(_a0: unknown): unknown { return null; }
 export function prepareForCommit(_a0: PanContainer): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.prepareForCommit;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.prepareForCommit;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function preparePortalMount(_a0: PanContainer): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.preparePortalMount;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.preparePortalMount;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function prepareScopeUpdate(_a0: unknown, _a1: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.prepareScopeUpdate;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.prepareScopeUpdate;
+    if (fn !== undefined) {
       return fn(_a0, _a1);
     }
   }
@@ -509,10 +451,8 @@ export function registerSuspenseInstanceRetry(_a0: unknown, _a1: unknown): unkno
 export function releaseResource(_a0: unknown): unknown { return null; }
 export function releaseSingletonInstance(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export function removeChild(parent: HostNode, child: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.removeChild;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.removeChild;
+    if (fn !== undefined) {
       fn(parent, child);
       return;
     }
@@ -521,10 +461,8 @@ export function removeChild(parent: HostNode, child: HostNode | HostTextNode): v
   containerFor(parent).renderer.destroyElement(child.id);
 }
 export function removeChildFromContainer(container: PanContainer, child: HostNode | HostTextNode): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.removeChildFromContainer;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.removeChildFromContainer;
+    if (fn !== undefined) {
       fn(container, child);
       return;
     }
@@ -537,58 +475,46 @@ export const rendererPackageName = "@ts-pan/react";
 export const rendererVersion = "0.11.0";
 export function replaceContainerChildren(_a0: unknown, _a1: unknown): unknown { return null; }
 export function requestPostPaintCallback(_a0: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.requestPostPaintCallback;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.requestPostPaintCallback;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function resetAfterCommit(container: PanContainer): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.resetAfterCommit;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.resetAfterCommit;
+    if (fn !== undefined) {
       fn(container);
       return;
     }
   }
  container.renderer.flushMutations(); }
 export function resetFormInstance(_a0: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.resetFormInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.resetFormInstance;
+    if (fn !== undefined) {
       return fn(_a0);
     }
   }
  return null; }
 export function resetTextContent(_a0: unknown): unknown { return null; }
 export function resolveEventTimeStamp(): number {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.resolveEventTimeStamp;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.resolveEventTimeStamp;
+    if (fn !== undefined) {
       return fn() as number;
     }
   }
  return Date.now(); }
 export function resolveEventType(): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.resolveEventType;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.resolveEventType;
+    if (fn !== undefined) {
       return fn();
     }
   }
  return null; }
 export function resolveSingletonInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown, _a4: unknown): unknown { return null; }
 export function resolveUpdatePriority(): number {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.resolveUpdatePriority;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.resolveUpdatePriority;
+    if (fn !== undefined) {
       return fn() as number;
     }
   }
@@ -598,20 +524,16 @@ export function restoreViewTransitionName(_a0: unknown, _a1: unknown): unknown {
 export function scheduleMicrotask(fn: () => void): void { queueMicrotask(fn); }
 export function scheduleTimeout(fn: () => void, delay?: number): unknown {
   if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.scheduleTimeout;
-    const fn2: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn2 !== null) {
-      return fn2(fn, delay);
+    const schedule = activeHostConfig.scheduleTimeout;
+    if (schedule !== undefined) {
+      return schedule(fn, delay);
     }
   }
   return setTimeout(fn, delay);
 }
 export function setCurrentUpdatePriority(priority: number): void {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.setCurrentUpdatePriority;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.setCurrentUpdatePriority;
+    if (fn !== undefined) {
       fn(priority);
       return;
     }
@@ -620,30 +542,24 @@ export function setCurrentUpdatePriority(priority: number): void {  if (activeHo
 export function setFocusIfFocusable(_a0: unknown): unknown { return null; }
 export function setupIntersectionObserver(_a0: unknown, _a1: unknown, _a2: unknown): unknown { return null; }
 export function shouldAttemptEagerTransition(): boolean {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.shouldAttemptEagerTransition;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.shouldAttemptEagerTransition;
+    if (fn !== undefined) {
       return fn() as boolean;
     }
   }
  return false; }
 export function shouldDeleteUnhydratedTailInstances(_a0: unknown): boolean { return false; }
 export function shouldSetTextContent(_a0: Type, _a1: Props): boolean {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.shouldSetTextContent;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.shouldSetTextContent;
+    if (fn !== undefined) {
       return fn(_a0, _a1) as boolean;
     }
   }
  return false; }
 export function startGestureTransition(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown, _a4: unknown, _a5: unknown, _a6: unknown, _a7: unknown, _a8: unknown, _a9: unknown): unknown { return null; }
 export function startSuspendingCommit(): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.startSuspendingCommit;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.startSuspendingCommit;
+    if (fn !== undefined) {
       return fn();
     }
   }
@@ -658,10 +574,8 @@ export const supportsResources = false;
 export const supportsSingletons = false;
 export const supportsTestSelectors = false;
 export function suspendInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.suspendInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.suspendInstance;
+    if (fn !== undefined) {
       return fn(_a0, _a1, _a2, _a3);
     }
   }
@@ -669,29 +583,23 @@ export function suspendInstance(_a0: unknown, _a1: unknown, _a2: unknown, _a3: u
 export function suspendOnActiveViewTransition(_a0: unknown, _a1: unknown): unknown { return null; }
 export function suspendResource(_a0: unknown, _a1: unknown, _a2: unknown, _a3: unknown): unknown { return null; }
 export function trackSchedulerEvent(): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.trackSchedulerEvent;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.trackSchedulerEvent;
+    if (fn !== undefined) {
       return fn();
     }
   }
  return null; }
 export function unhideDehydratedBoundary(_a0: unknown): unknown { return null; }
 export function unhideInstance(_a0: HostNode, _a1: Props): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.unhideInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.unhideInstance;
+    if (fn !== undefined) {
       return fn(_a0, _a1);
     }
   }
  return null; }
 export function unhideTextInstance(_a0: HostTextNode, _a1: string): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.unhideTextInstance;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.unhideTextInstance;
+    if (fn !== undefined) {
       return fn(_a0, _a1);
     }
   }
@@ -701,10 +609,8 @@ export function updateFragmentInstanceFiber(_a0: unknown, _a1: unknown): unknown
 export function validateHydratableInstance(_a0: unknown, _a1: unknown, _a2: unknown): boolean { return false; }
 export function validateHydratableTextInstance(_a0: unknown, _a1: unknown): boolean { return false; }
 export function waitForCommitToBeReady(_a0: unknown, _a1: unknown): unknown {  if (activeHostConfig !== null) {
-    const candidate: unknown = activeHostConfig.waitForCommitToBeReady;
-    const fn: ((...args: Array<unknown>) => unknown) | null =
-      typeof candidate === "function" ? (candidate as (...args: Array<unknown>) => unknown) : null;
-    if (fn !== null) {
+    const fn = activeHostConfig.waitForCommitToBeReady;
+    if (fn !== undefined) {
       return fn(_a0, _a1);
     }
   }

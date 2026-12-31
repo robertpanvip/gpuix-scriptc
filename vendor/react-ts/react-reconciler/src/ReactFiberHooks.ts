@@ -1120,11 +1120,13 @@ function mountActionState<S, P>(action: (arg0: Awaited<S>, arg1: P) => S, initia
     pending: null
   };
   actionQueueHook.queue = actionQueue;
-  const dispatch = (payload: P): void => {
-    (dispatchActionState as (...args: Array<unknown>) => void)(
-      currentlyRenderingFiber, actionQueue, setPendingState, setState, payload
-    );
-  };
+  const dispatch = (dispatchActionState as (
+    fiber: Fiber,
+    actionQueue: ActionStateQueue<S, P>,
+    setPendingState: (arg0: boolean) => void,
+    setState: Dispatch<S | Awaited<S>>,
+    payload: P
+  ) => void).bind(null, currentlyRenderingFiber as Fiber, actionQueue, setPendingState, setState) as Dispatch<P>;
   actionQueue.dispatch = dispatch;
   actionQueueHook.memoizedState = action;
   return [initialState, dispatch, false];
