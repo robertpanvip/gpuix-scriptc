@@ -1,4 +1,4 @@
-import type { JSX as SolidJSX } from "solid-js"
+import type { Element as SolidElement } from "../vendor/solid-js/solid.js"
 import type {
   AnchoredProps,
   CodeProps,
@@ -16,7 +16,7 @@ import { createComponent, createElement, spread } from "./universal.js"
 import type { HostElement } from "./host.js"
 
 export type SolidHostProps<Props = HostProps> = Props & {
-  children?: SolidJSX.Element
+  children?: SolidElement
   ref?: ((element: HostElement) => void) | HostElement
 }
 
@@ -31,7 +31,7 @@ function normalizeProps(props: Record<string, unknown> | null | undefined) {
 export function jsx(
   type: string | Component,
   props?: Record<string, unknown> | null
-): SolidJSX.Element {
+): SolidElement {
   const normalized = normalizeProps(props)
   if (typeof type === "function") {
     return createComponent(type as never, normalized) as never
@@ -43,12 +43,12 @@ export function jsx(
 
 export const jsxs = jsx
 export const jsxDEV = jsx
-export function Fragment(props: { children?: unknown }): SolidJSX.Element {
-  return (props.children ?? null) as SolidJSX.Element
+export function Fragment(props: { children?: unknown }): SolidElement {
+  return (props.children ?? null) as SolidElement
 }
 
 export namespace JSX {
-  export type Element = SolidJSX.Element
+  export type Element = SolidElement
   export interface ElementChildrenAttribute { children: {} }
   export interface IntrinsicElements {
     div: SolidHostProps

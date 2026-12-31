@@ -1,6 +1,8 @@
 /** Headless Base UI-shaped Button: a focusable `div` that acts like `<button>`. */
 
-import { splitProps, type JSX } from "solid-js"
+import { omit } from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
+import { pickProps } from "./props.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps, KeyEvent } from "@ts-pan/native/host"
 import { renderSlot, resolveStyle, type StateStyle } from "./floating.js"
@@ -60,22 +62,21 @@ export interface ButtonProps
 }
 
 export function Button(allProps: ButtonProps): JSX.Element {
-  const [behavior, local, props] = splitProps(
-    allProps,
-    ["disabled", "focusableWhenDisabled", "onClick", "onKeyDown", "onKeyUp", "tabIndex"],
-    ["asChild", "children", "style"]
-  )
+  const behaviorKeys = ["disabled", "focusableWhenDisabled", "onClick", "onKeyDown", "onKeyUp", "tabIndex"] as const
+  const localKeys = ["asChild", "children", "style"] as const
+  const behavior = pickProps(allProps, behaviorKeys)
+  const props = omit(allProps, ...behaviorKeys, ...localKeys)
   const button = buttonProps(behavior)
   return renderSlot({
-    asChild: local.asChild,
-    children: local.children,
+    asChild: allProps.asChild,
+    children: allProps.children,
     props: Object.defineProperties(
       { ...props },
       {
         ...Object.getOwnPropertyDescriptors(button),
         style: {
           enumerable: true,
-          get: () => resolveStyle(local.style, { disabled: behavior.disabled ?? false }),
+          get: () => resolveStyle(allProps.style, { disabled: behavior.disabled ?? false }),
         },
       }
     ),

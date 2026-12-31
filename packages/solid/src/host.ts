@@ -108,9 +108,20 @@ export class HostText {
   constructor(public text: string) {}
 }
 
-export function createHostElement(type: string): HostElement {
+export function createHostElement(
+  type: string,
+  staticProps?: Record<string, unknown>
+): HostElement {
   if (!isElementType(type)) throw new Error(`Unsupported PAN element <${type}>`)
-  return new HostElement(type)
+  const element = new HostElement(type)
+  if (staticProps) {
+    for (const key of Object.keys(staticProps)) {
+      if (key === "children" || key === "ref" || key === "key") continue
+      const value = staticProps[key]
+      if (isHostPropertyValue(value)) setHostProperty(element, key, value)
+    }
+  }
+  return element
 }
 
 function isElementType(type: string): type is ElementType {

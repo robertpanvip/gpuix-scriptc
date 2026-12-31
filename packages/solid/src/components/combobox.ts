@@ -6,8 +6,8 @@ import {
   onCleanup,
   Show,
   useContext,
-  type JSX,
-} from "solid-js"
+} from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps, InputProps, KeyEvent } from "@ts-pan/native/host"
 import type { HostElement } from "../host.js"
@@ -23,10 +23,10 @@ import {
   DismissableLayer,
 } from "./floating.js"
 
-export type ComboboxValue = string | string[] | null
+export type ComboboxSelection = string | string[] | null
 interface ComboContext {
   open(): boolean
-  value(): ComboboxValue
+  value(): ComboboxSelection
   input(): string
   active(): number | null
   filtered(): string[]
@@ -40,7 +40,7 @@ interface ComboContext {
   select(value: string): void
   registerDisabled(value: string, disabled: boolean): () => void
 }
-const ComboboxContext = createContext<ComboContext>()
+const ComboboxContext = createContext<ComboContext | null>(null)
 function context(name: string): ComboContext {
   const value = useContext(ComboboxContext)
   if (!value) throw new Error(`${name} must be used inside Combobox`)
@@ -50,9 +50,9 @@ function context(name: string): ComboContext {
 export interface ComboboxProps extends HostProps {
   children?: JSX.Element
   items?: readonly string[]
-  value?: ComboboxValue
-  defaultValue?: ComboboxValue
-  onValueChange?: (value: ComboboxValue) => void
+  value?: ComboboxSelection
+  defaultValue?: ComboboxSelection
+  onValueChange?: (value: ComboboxSelection) => void
   inputValue?: string
   defaultInputValue?: string
   onInputValueChange?: (value: string) => void
@@ -68,7 +68,7 @@ export interface ComboboxProps extends HostProps {
 
 export function Combobox(props: ComboboxProps): JSX.Element {
   const renderer = usePanRequired()
-  const [internalValue, setInternalValue] = createSignal<ComboboxValue>(props.defaultValue ?? null)
+  const [internalValue, setInternalValue] = createSignal<ComboboxSelection>(props.defaultValue ?? null)
   const [internalInput, setInternalInput] = createSignal(props.defaultInputValue ?? "")
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false)
   const [active, setActive] = createSignal<number | null>(null)
@@ -102,7 +102,7 @@ export function Combobox(props: ComboboxProps): JSX.Element {
     const firstEnabled = nextItems.findIndex((item) => !disabledItems.has(item))
     setActive(props.autoHighlight && firstEnabled >= 0 ? firstEnabled : null)
   }
-  const setValue = (next: ComboboxValue) => {
+  const setValue = (next: ComboboxSelection) => {
     const previous = value()
     if (props.value === undefined) setInternalValue(next)
     if (!Object.is(previous, next)) props.onValueChange?.(next)
@@ -151,7 +151,7 @@ export function Combobox(props: ComboboxProps): JSX.Element {
       return () => disabledItems.delete(item)
     },
   }
-  return createComponent(ComboboxContext.Provider, {
+  return createComponent(ComboboxContext, {
     value: state,
     get children() {
       return jsx("div", {
@@ -234,7 +234,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps): JSX.Element {
 }
 
 export interface ComboboxValueProps extends HostProps {
-  children?: JSX.Element | ((value: ComboboxValue) => JSX.Element)
+  children?: JSX.Element | ((value: ComboboxSelection) => JSX.Element)
   placeholder?: JSX.Element
 }
 export function ComboboxValue(props: ComboboxValueProps): JSX.Element {
@@ -245,14 +245,15 @@ export function ComboboxValue(props: ComboboxValueProps): JSX.Element {
       if (typeof props.children === "function") return props.children(state.value())
       if (props.children !== undefined) return props.children
       const value = state.value()
-      return Array.isArray(value) ? value.join(", ") : (value ?? props.placeholder)
+      const text = Array.isArray(value) ? value.join(", ") : value
+      return text === null || text === undefined || text === "" ? props.placeholder : text
     },
   })
 }
 
 export function ComboboxContent(props: FloatingContentProps): JSX.Element {
   const state = context("ComboboxContent")
-  return createComponent(Show, {
+  return Show({
     get when() { return state.open() },
     keyed: true,
     get children() {
@@ -279,7 +280,7 @@ export function ComboboxList(props: ComboboxListProps): JSX.Element {
     ...props,
     get children() {
       if (typeof props.children !== "function") return props.children
-      return createComponent(For, { get each() { return state.filtered() }, children: props.children })
+      return For({ get each() { return state.filtered() }, children: props.children as (item: string) => JSX.Element })
     },
   })
 }
@@ -323,7 +324,7 @@ export function ComboboxItem(props: ComboboxItemProps): JSX.Element {
 
 export function ComboboxEmpty(props: HostProps & { children?: JSX.Element }): JSX.Element {
   const state = context("ComboboxEmpty")
-  return createComponent(Show, {
+  return Show({
     get when() { return state.filtered().length === 0 },
     keyed: true,
     get children() { return jsx("div", props as Record<string, unknown>) },

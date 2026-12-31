@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js"
+import type { Element as SolidElement } from "../vendor/solid-js/solid.js"
 import {
   TestRenderer,
   hasNativeTestRenderer,
@@ -11,7 +11,7 @@ export * from "@ts-pan/native/testing"
 export interface TestRoot {
   root: Root
   renderer: TestRenderer
-  render(code: () => JSX.Element): void
+  render(code: () => SolidElement): void
   flushSync<Value>(fn: () => Value): Value
   unmount(): void
 }

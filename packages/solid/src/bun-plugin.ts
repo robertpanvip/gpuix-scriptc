@@ -38,13 +38,6 @@ export function createSolidPlugin(): Plugin {
         })
       )
       build.onLoad(
-        { filter: /[/\\]node_modules[/\\]solid-js[/\\]store[/\\]dist[/\\]server\.js(?:[?#].*)?$/ },
-        async ({ path }) => ({
-          contents: await readFile(stripQuery(path).replace("server.js", "store.js"), "utf8"),
-          loader: "js",
-        })
-      )
-      build.onLoad(
         { filter: /^(?!.*[/\\]node_modules[/\\]).*\.[cm]?[jt]sx(?:[?#].*)?$/ },
         async ({ path }) => ({
           contents: await transformSource(await readFile(stripQuery(path), "utf8"), stripQuery(path)),

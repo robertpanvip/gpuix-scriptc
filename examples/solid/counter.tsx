@@ -20,4 +20,4 @@ function App() {
   )
 }
 
-render(() => <App />, { title: "Solid Counter", width: 800, height: 600 })
+render(() => <App />, { title: "Solid 2 Counter", width: 800, height: 600 })

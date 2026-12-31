@@ -1,5 +1,5 @@
-import { createRoot as createSolidRoot, type JSX } from "solid-js"
-import { createRenderer } from "solid-js/universal"
+import { createRoot, type Element as SolidElement } from "../vendor/solid-js/solid.js"
+import { createRenderer } from "../vendor/universal/universal.js"
 import {
   createHostElement,
   createHostText,
@@ -56,9 +56,9 @@ const runtime = createRenderer<HostNode | HostParent>({
   },
 })
 
-export function universalRender(code: () => JSX.Element, root: HostParent): () => void {
-  return createSolidRoot((dispose) => {
-    runtime.insert(root, code())
+export function universalRender(code: () => SolidElement, root: HostParent): () => void {
+  return createRoot((dispose) => {
+    runtime.insert(root, code() as HostNode | HostParent)
     return dispose
   })
 }
@@ -73,4 +73,5 @@ export const insert = runtime.insert
 export const spread = runtime.spread
 export const setProp = runtime.setProp
 export const mergeProps = runtime.mergeProps
-export const use = runtime.use
+export const applyRef = runtime.applyRef
+export const ref = runtime.ref

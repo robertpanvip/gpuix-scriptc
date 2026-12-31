@@ -2,15 +2,15 @@ import {
   children,
   createComponent,
   createContext,
-  createRenderEffect,
+  createEffect,
   createSignal,
   For,
   untrack,
   useContext,
   type Accessor,
-  type JSX,
   type Signal,
-} from "solid-js"
+} from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { MotionProps } from "@ts-pan/native/host"
 import { HostElement, setHostProperty } from "../host.js"
@@ -21,7 +21,7 @@ export interface PresenceContextValue {
   safeToRemove(): void
 }
 
-export const PresenceContext = createContext<PresenceContextValue>()
+export const PresenceContext = createContext<PresenceContextValue | null>(null)
 
 export function usePresence(): [Accessor<boolean>, () => void] {
   const context = useContext(PresenceContext)
@@ -65,72 +65,77 @@ export function AnimatePresence(props: AnimatePresenceProps): JSX.Element {
     }
   }
 
-  createRenderEffect(() => {
-    const current = normalize(resolved())
-    const previous = untrack(rendered)
-    const exiting = previous.filter((item) => !current.includes(item))
-    for (const item of current) {
-      const entry = presence.get(item)
-      if (entry) entry[1](true)
-      else presence.set(item, createSignal(true))
-      if (initial && props.initial === false && item instanceof HostElement) {
-        const motion = item.props.get("motion") as MotionProps | undefined
-        if (motion) setHostProperty(item, "motion", { ...motion, initial: false }, motion)
+  createEffect(
+    () => {
+      const current = normalize(resolved())
+      const previous = untrack(rendered)
+      return { current, previous }
+    },
+    ({ current, previous }) => {
+      const exiting = previous.filter((item) => !current.includes(item))
+      for (const item of current) {
+        const entry = presence.get(item)
+        if (entry) entry[1](true)
+        else presence.set(item, createSignal(true))
+        if (initial && props.initial === false && item instanceof HostElement) {
+          const motion = item.props.get("motion") as MotionProps | undefined
+          if (motion) setHostProperty(item, "motion", { ...motion, initial: false }, motion)
+        }
       }
-    }
-    for (const item of exiting) {
-      const entry = presence.get(item)
-      if (!entry) continue
-      entry[1](false)
-      if (!(item instanceof HostElement)) {
-        remove(item, entry)
-        continue
-      }
-      const motion = item.props.get("motion") as NativeMotionProps | undefined
-      if (!motion?.exit) {
-        remove(item, entry)
-        continue
-      }
-      const previous = item.props.get("onMotionComplete") as
-        | ((event: EventPayload) => void)
-        | undefined
-      setHostProperty(item, "motion", {
-        ...motion,
-        generation: (motion.generation ?? 0) + 1,
-        isExit: true,
-        animate: motion.exit,
-      }, motion)
-      setHostProperty(
-        item,
-        "onMotionComplete",
-        (event: EventPayload) => {
-          const active = item.props.get("motion") as NativeMotionProps | undefined
-          if (
-            active?.generation !== undefined &&
-            event.motionGeneration !== active.generation
-          ) return
-          previous?.(event)
+      for (const item of exiting) {
+        const entry = presence.get(item)
+        if (!entry) continue
+        entry[1](false)
+        if (!(item instanceof HostElement)) {
           remove(item, entry)
-        },
-        previous
-      )
+          continue
+        }
+        const motion = item.props.get("motion") as NativeMotionProps | undefined
+        if (!motion?.exit) {
+          remove(item, entry)
+          continue
+        }
+        const previous = item.props.get("onMotionComplete") as
+          | ((event: EventPayload) => void)
+          | undefined
+        setHostProperty(item, "motion", {
+          ...motion,
+          generation: (motion.generation ?? 0) + 1,
+          isExit: true,
+          animate: motion.exit,
+        }, motion)
+        setHostProperty(
+          item,
+          "onMotionComplete",
+          (event: EventPayload) => {
+            const active = item.props.get("motion") as NativeMotionProps | undefined
+            if (
+              active?.generation !== undefined &&
+              event.motionGeneration !== active.generation
+            ) return
+            previous?.(event)
+            remove(item, entry)
+          },
+          previous
+        )
+      }
+      const next = [...current, ...exiting]
+      if (
+        next.length !== previous.length ||
+        next.some((item, index) => item !== previous[index])
+      ) {
+        setRendered(next)
+      }
+      initial = false
     }
-    const next = [...current, ...exiting]
-    if (
-      next.length !== previous.length ||
-      next.some((item, index) => item !== previous[index])
-    ) {
-      setRendered(next)
-    }
-    initial = false
-  })
+  )
 
-  return createComponent(For as any, {
+  return For({
     get each() { return rendered() },
     children(item: JSX.Element) {
       const entry = presence.get(item) ?? createSignal(true)
       presence.set(item, entry)
-      return createComponent(PresenceContext.Provider, {
+      return createComponent(PresenceContext, {
         value: {
           isPresent: entry[0],
           initial: initial && props.initial === false ? false : undefined,

@@ -782,3 +782,19 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 * 首次 `Publish to npm`（run `52908092572`）在 `npm run build` 的 `build:react` 阶段失败：干净 checkout 上 `packages/native/dist` 未生成（被 `.gitignore` 忽略），`@ts-pan/native/automation`、`@ts-pan/native/host` 类型声明缺失，导致 `packages/react` 的 `tsc` 级联报错。根 `package.json` 新增 `build:native-js`（`cd packages/native && npm run build:js`），插入 `build:native` 与 `build:react` 之间；本地清空全部 `dist` 后 `npm run build` 验证 0 错误（提交 `0809af7`）。
 * 重跑 `Publish to npm`（run `52908830608`）全部步骤成功，6 个 `@ts-pan/*@0.11.0` 包（`native-ffi`、`native`、`react`、`solid`、`solid2`、`cli`）均已提交至 npm registry，日志逐一确认 `+ @ts-pan/<pkg>@0.11.0`。
 * 账号 `tspan` 的 npm 启用了 Staged publishing：registry 上暂显示 `0.0.0-stage` 占位包或 404，需在 npmjs.com 的 **Staged Packages** 标签页（或 `npm stage approve <stage-id>`）用 2FA 批准后 `0.11.0` 才会正式公开。
+
+## 7.30 命名对齐与 JSX runtime 去原生 React
+
+按最终包约定对齐 Solid 版本命名：`@ts-pan/solid` 默认对应 Solid 2.0，`@ts-pan/solid1` 对应 Solid 1.9。
+
+* 目录迁移：`packages/solid2` → `packages/solid`（`@ts-pan/solid@0.12.0`，因 npm 上 `0.11.0` 已是旧 1.9 内容）；原 `packages/solid` → `packages/solid1`（`@ts-pan/solid1@0.11.0`）；`examples/solid2` → `examples/solid`，原 `examples/solid` → `examples/solid1`。
+* 构建脚本全量 TypeScript：`scripts/solid-scriptc.ts`（2.0）、`scripts/solid1-scriptc.ts`（1.9，由原 `.mjs` 转为严格 TS），`examples/package.json` 的 `solid-counter` / `solid-dashboard` 指向 2.0，`solid1-counter` / `chat-solid1` 指向 1.9。全仓构建脚本不再有 `.mjs`（仅剩 NAPI loader `packages/native/browser.mjs`）。
+* 根 `package.json`：`build` 顺序 `build:native` → `build:native-js` → `build:react` → `build:solid` → `build:solid1`；`release` 清单更新为 6 包（含 `solid1`，移除 `solid2`）。
+* `@ts-pan/react` JSX runtime 去原生 React：`jsx-runtime.js`、`jsx-dev-runtime.js` 与对应 `.d.ts` 不再 re-export `react/jsx-runtime` / `react/jsx-dev-runtime`，改为 `vendor-jsx.js`（由 `esbuild` 从 `vendor/react-ts/react/jsx-runtime.ts` 打包生成的 2.9 KB 静态实现，零外部导入）与本地 `vendor-jsx.d.ts` / `JSX` 类型声明；`packages/react/package.json` 的 `build` 与 `files` 同步。全仓 JSX runtime 不再导入 npm `react`。
+* `.github/workflows/publish.yml` 改为幂等单循环发布：支持 `only` 输入单包发布，发布前检查目标版本是否已存在，跳过已上线版本（解决 `@ts-pan/native-ffi@0.11.0` 未上线且重跑全量会与已发布版本冲突的问题）。
+
+### 回归
+
+* 全量 `npm run build`、`scripts/tsc --noEmit` 0 错误；`cargo test` 23/23。
+* coverage（带 `--ffi --coverage=reached --fail-on=blockers`）：React counter **11104/11104（100%）**、React dashboard **11859/11861（99%）**、Solid 2.0 counter **6254/6255（99%）**、dashboard **7273/7274（99%）**、Solid 1.9 counter **419/420（99%）**。
+* 5 个 `scriptc build --ffi` 产物 Xvfb 启动与点击全部 `CLEAN`。

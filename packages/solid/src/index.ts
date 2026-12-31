@@ -9,7 +9,6 @@ export {
   mergeProps,
   setProp,
   spread,
-  use,
 } from "./universal.js"
 export { createRoot, PanContext, usePan, usePanRequired } from "./root.js"
 export type { HostElement } from "./host.js"

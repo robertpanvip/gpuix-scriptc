@@ -5,10 +5,10 @@ import {
   createContext,
   createSignal,
   Show,
-  splitProps,
+  omit,
   useContext,
-  type JSX,
-} from "solid-js"
+} from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import { resolveFocusTarget } from "@ts-pan/native/host"
 import type { FocusTarget, HostProps, KeyEvent } from "@ts-pan/native/host"
@@ -16,6 +16,7 @@ import type { HostElement } from "../host.js"
 import { jsx } from "../jsx-runtime.js"
 import { usePanRequired } from "../root.js"
 import { buttonProps } from "./button.js"
+import { pickProps } from "./props.js"
 import { DismissableLayer, renderSlot } from "./floating.js"
 
 interface DialogState {
@@ -26,7 +27,7 @@ interface DialogState {
   trigger: { current: HostElement | null }
 }
 
-const DialogContext = createContext<DialogState>()
+const DialogContext = createContext<DialogState | null>(null)
 function context(name: string): DialogState {
   const value = useContext(DialogContext)
   if (!value) throw new Error(`${name} must be used inside Dialog`)
@@ -59,7 +60,7 @@ export function Dialog(props: DialogProps): JSX.Element {
       props.onOpenChange?.(next)
     },
   }
-  return createComponent(DialogContext.Provider, {
+  return createComponent(DialogContext, {
     value: state,
     get children() { return props.children },
   })
@@ -109,7 +110,7 @@ export interface DialogPortalProps extends HostProps {
  */
 export function DialogPortal(props: DialogPortalProps): JSX.Element {
   const state = context("DialogPortal")
-  return createComponent(Show, {
+  return Show({
     get when() { return state.open() },
     keyed: true,
     get children() {
@@ -170,11 +171,12 @@ export interface DialogPopupProps extends HostProps {
 
 /** The dialog surface. Moves focus in on open and back out on close. */
 export function DialogPopup(allProps: DialogPopupProps): JSX.Element {
-  const [focus, props] = splitProps(allProps, ["initialFocus", "finalFocus"])
+  const focus = pickProps(allProps, ["initialFocus", "finalFocus"] as const)
+  const props = omit(allProps, "initialFocus", "finalFocus")
   const state = context("DialogPopup")
   const renderer = usePanRequired()
   let popup: HostElement | null = null
-  return createComponent(Show, {
+  return Show({
     get when() { return state.open() },
     keyed: true,
     get children() {

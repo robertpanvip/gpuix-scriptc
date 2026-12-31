@@ -1,4 +1,5 @@
-import { createComponent, createContext, onCleanup, onMount, useContext, type JSX } from "solid-js"
+import { createComponent, createContext, onCleanup, useContext } from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import { pushDismissLayer } from "@ts-pan/native/host"
 import type { DismissLayer, HostProps, KeyEvent, StyleDesc } from "@ts-pan/native/host"
@@ -40,7 +41,7 @@ export function floatingRootStyle(style?: StyleDesc): StyleDesc {
   return { display: "flex", position: "relative", alignItems: "start", ...style }
 }
 
-const DismissLayerContext = createContext<DismissLayer>()
+const DismissLayerContext = createContext<DismissLayer | null>(null)
 
 export interface DismissableLayerProps {
   children?: JSX.Element
@@ -62,18 +63,16 @@ export function DismissableLayer(props: DismissableLayerProps): JSX.Element {
   // Read now: Solid has not created this layer's elements yet.
   const previousFocus = renderer.getFocusedElementId?.() ?? null
   const layer: DismissLayer = {
-    parent: useContext(DismissLayerContext),
+    parent: useContext(DismissLayerContext) ?? undefined,
     onEscapeKeyDown: (event) => props.onEscapeKeyDown(event),
     initialFocus: () => props.initialFocus?.() ?? null,
     finalFocus: (previous) => props.finalFocus?.(previous) ?? null,
   }
-  let pop: (() => void) | undefined
-  // After the children exist, so initialFocus can name one of them.
-  onMount(() => {
-    pop = pushDismissLayer(renderer, layer, { previousFocus })
-  })
-  onCleanup(() => pop?.())
-  return createComponent(DismissLayerContext.Provider, {
+  // Register during render, before children mount: `initialFocus` is only
+  // invoked once the layer lands on top, so its target element already exists.
+  const pop = pushDismissLayer(renderer, layer, { previousFocus })
+  onCleanup(() => pop())
+  return createComponent(DismissLayerContext, {
     value: layer,
     get children() { return props.children },
   })

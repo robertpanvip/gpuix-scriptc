@@ -73,7 +73,7 @@ describe("Solid package consumer", () => {
       dependencies: {
         "@ts-pan/native": `file:./${nativeTarball}`,
         "@ts-pan/solid": `file:./${solidTarball}`,
-        "solid-js": "1.9.15",
+        "solid-js": "2.0.6",
       },
       overrides: {
         "@ts-pan/native": `file:./${nativeTarball}`,

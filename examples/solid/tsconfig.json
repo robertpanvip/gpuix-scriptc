@@ -8,9 +8,18 @@
     "strict": true,
     "noImplicitAny": false,
     "skipLibCheck": true,
-    "verbatimModuleSyntax": true,
+    "noEmit": true,
     "types": ["node"],
-    "noEmit": true
+    "paths": {
+      "solid-js": ["./generated/solid-runtime.js"],
+      "solid-js/internal": ["../../packages/solid/vendor/solid-js/internal.js"],
+      "@solidjs/signals": ["../../packages/solid/vendor/signals/index.js"],
+      "@solidjs/universal": ["../../packages/solid/vendor/universal/universal.js"],
+      "@ts-pan/solid": ["../../packages/solid/dist/index.js"],
+      "@ts-pan/native": ["../../packages/native/js/ffi.ts"],
+      "@ts-pan/native/host": ["../../packages/native/js/host.ts"],
+      "@ts-pan/native/runtime": ["../../packages/native/js/scriptc-runtime.ts"]
+    }
   },
-  "include": ["./*.tsx", "./*.ts"]
+  "include": ["./*.tsx", "./generated/*.js"]
 }

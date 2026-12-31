@@ -1,3 +1,3 @@
-// React 19's jsx-dev-runtime only exports jsxDEV (not jsx/jsxs).
-// Re-export all variants so both prod and dev transforms work.
-export { jsxDEV, jsxDEV as jsx, jsxDEV as jsxs, Fragment } from "react/jsx-dev-runtime"
+// The static vendor runtime exports jsx/jsxs; alias jsxDEV so both prod and
+// dev JSX transforms resolve to the same PAN implementation without npm React.
+export { jsx as jsxDEV, jsx, jsxs, Fragment } from "./vendor-jsx.js"

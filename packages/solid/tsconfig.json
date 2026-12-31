@@ -15,7 +15,13 @@
     "jsx": "preserve",
     "jsxImportSource": "@ts-pan/solid",
     "lib": ["ES2022", "DOM"],
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "solid-js": ["./vendor/solid-js/solid.js"],
+      "solid-js/internal": ["./vendor/solid-js/internal.js"],
+      "@solidjs/signals": ["./vendor/signals/index.js"],
+      "@solidjs/universal": ["./vendor/universal/universal.js"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["src/__tests__", "dist"]

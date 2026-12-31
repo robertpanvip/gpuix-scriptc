@@ -3,11 +3,10 @@ import {
   createContext,
   createSignal,
   onCleanup,
-  onMount,
   Show,
   useContext,
-  type JSX,
-} from "solid-js"
+} from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps, KeyEvent } from "@ts-pan/native/host"
 import type { HostElement } from "../host.js"
@@ -46,7 +45,7 @@ interface SelectContextValue {
   register(item: ItemRecord): () => void
 }
 
-const SelectContext = createContext<SelectContextValue>()
+const SelectContext = createContext<SelectContextValue | null>(null)
 function context(name: string): SelectContextValue {
   const value = useContext(SelectContext)
   if (!value) throw new Error(`${name} must be used inside Select`)
@@ -119,7 +118,7 @@ export function Select(props: SelectProps): JSX.Element {
       }
     },
   }
-  return createComponent(SelectContext.Provider, {
+  return createComponent(SelectContext, {
     value: valueContext,
     get children() {
       return jsx("div", {
@@ -193,7 +192,7 @@ export interface SelectContentProps extends FloatingContentProps {
 }
 export function SelectContent(props: SelectContentProps): JSX.Element {
   const state = context("SelectContent")
-  return createComponent(Show, {
+  return Show({
     get when() { return state.open() },
     keyed: true,
     get children() {
@@ -241,7 +240,7 @@ export interface SelectItemProps extends Omit<HostProps, "style"> {
 }
 export function SelectItem(props: SelectItemProps): JSX.Element {
   const state = context("SelectItem")
-  onMount(() => onCleanup(state.register({ value: props.value, disabled: props.disabled ?? false })))
+  onCleanup(state.register({ value: props.value, disabled: props.disabled ?? false }))
   const itemState = () => ({
     selected: state.value() === props.value,
     highlighted: state.active() === props.value,

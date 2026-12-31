@@ -7,6 +7,10 @@ on:
         description: 'Run npm publish --dry-run without publishing'
         type: boolean
         default: false
+      only:
+        description: 'Publish only one workspace (e.g. @ts-pan/native-ffi); empty publishes all'
+        type: string
+        default: ''
   push:
     tags:
       - 'v*'
@@ -42,32 +46,24 @@ jobs:
       - name: Build static FFI archive and publishable packages
         run: npm run build
 
-      - name: Publish @ts-pan/native-ffi
+      - name: Publish @ts-pan packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/native-ffi --access public ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Publish @ts-pan/native
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/native --access public ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Publish @ts-pan/react
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/react --access public ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Publish @ts-pan/solid
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/solid --access public ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Publish @ts-pan/solid2
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/solid2 --access public ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Publish @ts-pan/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace=@ts-pan/cli --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+          ONLY: ${{ inputs.only }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          for pkg in native-ffi native react solid1 solid cli; do
+            ws="@ts-pan/$pkg"
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$ws" ]; then continue; fi
+            dir="packages/$pkg"
+            if [ "$pkg" = "cli" ]; then dir="cli"; fi
+            version=$(node -p "require('./$dir/package.json').version")
+            if [ "$DRY_RUN" != "true" ] && npm view "$ws@$version" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+              echo "Already published: $ws@$version"
+              continue
+            fi
+            extra=""
+            if [ "$DRY_RUN" = "true" ]; then extra="--dry-run"; fi
+            npm publish --workspace="$ws" --access public $extra
+          done

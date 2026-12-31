@@ -72,6 +72,8 @@
     "jsx-runtime.d.ts",
     "jsx-dev-runtime.js",
     "jsx-dev-runtime.d.ts",
+    "vendor-jsx.js",
+    "vendor-jsx.d.ts",
     "LICENSE"
   ],
   "repository": {
@@ -84,7 +86,7 @@
   },
   "scripts": {
     "prepublishOnly": "npm run build",
-    "build": "tsc",
+    "build": "tsc && esbuild ../../vendor/react-ts/react/jsx-runtime.ts --bundle --format=esm --platform=neutral --outfile=vendor-jsx.js",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "dev": "tsc --watch",
     "test": "vitest run",

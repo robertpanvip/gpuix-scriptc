@@ -1,28 +1,30 @@
-import { createRenderEffect, mergeProps, splitProps, type JSX } from "solid-js"
+import { createEffect, merge, omit, useContext } from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { MotionProps, SolidHostProps } from "../jsx-runtime.js"
 import { createElement, spread } from "../universal.js"
-import { useContext } from "solid-js"
 import { PresenceContext } from "./animate-presence.js"
+import { pickProps } from "./props.js"
 
 export interface MotionDivProps extends SolidHostProps, MotionProps {}
 
 function MotionDiv(props: MotionDivProps): JSX.Element {
-  const [motionProps, hostProps] = splitProps(props, [
-    "initial",
-    "animate",
-    "exit",
-    "transition",
-  ])
+  const keys = ["initial", "animate", "exit", "transition"] as const
+  const motionProps = pickProps(props, keys)
+  const hostProps = omit(props, ...keys)
   const presence = useContext(PresenceContext)
-  createRenderEffect(() => {
-    if (presence && !presence.isPresent() && !motionProps.exit) {
-      presence.safeToRemove()
+  createEffect(
+    () => ({
+      isPresent: presence?.isPresent() ?? true,
+      exit: motionProps.exit,
+    }),
+    ({ isPresent, exit }) => {
+      if (presence && !isPresent && !exit) presence.safeToRemove()
     }
-  })
+  )
   const element = createElement("div")
   let generation = 0
   let targetKey: string | undefined
-  spread(element, mergeProps(hostProps, {
+  spread(element, merge(hostProps, {
     get motion() {
       const isExit = Boolean(presence && !presence.isPresent() && motionProps.exit)
       const initial = presence?.initial === false ? false : motionProps.initial

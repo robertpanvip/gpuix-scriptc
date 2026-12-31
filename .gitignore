@@ -29,4 +29,4 @@ packages/native-ffi/*.o
 release/
 
 # Solid 2.0 Babel-precompiled entries and shared runtime
-examples/solid2/generated/
+examples/solid/generated/

@@ -1,7 +1,8 @@
-import { createComponent, createContext, useContext, type JSX } from "solid-js"
+import { createComponent, createContext, useContext, type Element as SolidElement } from "../vendor/solid-js/solid.js"
 import type { EventPayload } from "@ts-pan/native"
 import {
   createMutationQueue,
+  type EventHandlerMap,
   createRendererState,
   unregisterEventHandlers,
 } from "@ts-pan/native/host"
@@ -18,10 +19,10 @@ export interface PanContextValue {
   subscribeSelection(callback: (text: string | null) => void): () => void
 }
 
-export const PanContext = createContext<PanContextValue>()
+export const PanContext = createContext<PanContextValue | null>(null)
 
 export function usePan(): PanContextValue | undefined {
-  return useContext(PanContext)
+  return useContext(PanContext) ?? undefined
 }
 
 export function usePanRequired(): NativeRenderer {
@@ -31,7 +32,7 @@ export function usePanRequired(): NativeRenderer {
 }
 
 export interface Root {
-  render(code: () => JSX.Element): void
+  render(code: () => SolidElement): void
   flush(): void
   flushSync<Value>(fn: () => Value): Value
   dispatch(event: EventPayload): boolean
@@ -43,9 +44,10 @@ export function createRoot(
   rootHandlers: RootEventHandlers = {}
 ): Root {
   const state = createRendererState(renderer)
-  const eventHandlers = new Map()
+  let eventHandlers: EventHandlerMap | undefined
+  let container: HostRoot
   const mutations = createMutationQueue(renderer, (ids) => {
-    for (const id of ids) unregisterEventHandlers(eventHandlers, id)
+    if (eventHandlers) for (const id of ids) unregisterEventHandlers(eventHandlers, id)
   }, (flush) => {
     queueMicrotask(() => {
       try {
@@ -57,12 +59,6 @@ export function createRoot(
         )
       }
     })
-  })
-  const container = new HostRoot({
-    mutations,
-    nativeRenderer: renderer,
-    eventHandlers,
-    allocateId: () => ++state.ids.nextElementId,
   })
   let binding: RendererRootBinding | undefined
   let dispose: (() => void) | undefined
@@ -81,12 +77,18 @@ export function createRoot(
 
   const attach = () => {
     binding = state.attach({
-      eventHandlers,
       onWindowKeyDown: rootHandlers.onKeyDown,
       onWindowKeyUp: rootHandlers.onKeyUp,
       onSelectionChange,
       tabNavigation: rootHandlers.tabNavigation,
       onEvent: rootHandlers.onEvent,
+    })
+    eventHandlers = binding.eventHandlers
+    container = new HostRoot({
+      mutations,
+      nativeRenderer: renderer,
+      eventHandlers,
+      allocateId: () => ++state.ids.nextElementId,
     })
     renderer.setWindowKeyEvents?.(
       // Always on: the Tab and Escape defaults run on the window event.
@@ -114,7 +116,7 @@ export function createRoot(
     const mounted = container.children.at(0)
     if (mounted) removeHostNode(container, mounted)
     flush()
-    eventHandlers.clear()
+    eventHandlers?.clear()
   }
 
   return {
@@ -125,7 +127,7 @@ export function createRoot(
         attach()
       }
       dispose = universalRender(
-        () => createComponent(PanContext.Provider, {
+        () => createComponent(PanContext, {
           value: {
             renderer,
             subscribeSelection(callback) {

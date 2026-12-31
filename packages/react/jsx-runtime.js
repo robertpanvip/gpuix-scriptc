@@ -1,1 +1,1 @@
-export { jsx, jsxs, Fragment } from "react/jsx-runtime"
+export { jsx, jsxs, jsxDEV, Fragment } from "./vendor-jsx.js"

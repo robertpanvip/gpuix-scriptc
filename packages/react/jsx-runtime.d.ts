@@ -1,10 +1,10 @@
 /// PAN JSX runtime types — maps intrinsic elements to PAN Props
 /// instead of DOM types. Activated via "jsxImportSource": "@ts-pan/react".
 ///
-/// `key` is declared on `Props`, not on `IntrinsicAttributes` below.
-/// TypeScript 5 ignores `IntrinsicAttributes` for intrinsic elements.
+/// Runtime exports come from the statically compiled vendor JSX runtime,
+/// with no dependency on npm `react`.
 
-import type * as React from "react"
+import type { JsxReactElement } from "./vendor-jsx"
 import type {
   AnchoredProps,
   CodeProps,
@@ -18,16 +18,21 @@ import type {
   VirtualListProps,
 } from "./dist/types/host"
 
-export { jsx, jsxs, Fragment } from "react/jsx-runtime"
+export { jsx, jsxs, jsxDEV, Fragment } from "./vendor-jsx"
 
 export namespace JSX {
-  type ElementType = React.JSX.ElementType
-  type Element = React.JSX.Element
-  type ElementClass = React.JSX.ElementClass
-  type ElementAttributesProperty = React.JSX.ElementAttributesProperty
-  type ElementChildrenAttribute = React.JSX.ElementChildrenAttribute
-  type IntrinsicAttributes = React.JSX.IntrinsicAttributes
-  type IntrinsicClassAttributes<T> = React.JSX.IntrinsicClassAttributes<T>
+  type ElementType =
+    | keyof IntrinsicElements
+    | ((props: never) => unknown)
+    | { new (...args: never[]): ElementClass }
+  type Element = JsxReactElement
+  type ElementClass = { render(): JsxReactElement | null }
+  type ElementAttributesProperty = { props: {} }
+  type ElementChildrenAttribute = { children: {} }
+  type IntrinsicAttributes = { key?: string | number | bigint | null }
+  type IntrinsicClassAttributes<T> = {
+    ref?: T | ((instance: T | null) => void) | null
+  }
 
   interface IntrinsicElements {
     div: Props

@@ -1,15 +1,23 @@
-import type { JSX } from "solid-js"
+import type { Element as SolidElement } from "../vendor/solid-js/solid.js"
 import { PanRenderer, type WindowOptions } from "@ts-pan/native"
 import type { NativeRenderer, RootEventHandlers } from "@ts-pan/native/host"
 import {
   createNativeRenderer,
   installBrowserAutomation,
   startFrameLoop,
-  type FrameLoop,
 } from "@ts-pan/native/runtime"
 import { createRoot, type Root } from "./root.js"
 
 const RENDER_HOST = Symbol.for("@ts-pan/solid/render-host")
+
+/** Local FrameLoop shape: the scriptc FFI runtime does not export the type. */
+export interface FrameLoop {
+  stop: () => void
+}
+
+type DebugOverlayRenderer = NativeRenderer & {
+  setDebugFrameOverlay?: (mode: "hidden" | "minimal" | "full") => void
+}
 
 interface RenderSlot {
   renderer?: NativeRenderer
@@ -37,7 +45,7 @@ function slot(): RenderSlot {
 }
 
 /** Mount Solid. Later calls under `bun --hot` remount on the same window. */
-export function render(code: () => JSX.Element, options: RenderOptions = {}): Root {
+export function render(code: () => SolidElement, options: RenderOptions = {}): Root {
   const {
     renderer: injected,
     debugFrameOverlay,
@@ -60,8 +68,9 @@ export function render(code: () => JSX.Element, options: RenderOptions = {}): Ro
         )
       },
     })
-    if (!injected && host.renderer instanceof PanRenderer) {
-      host.renderer.init(windowOptions)
+    if (!injected) {
+      (host.renderer as NativeRenderer & { init: (options: WindowOptions) => void })
+        .init(windowOptions)
     }
   }
   host.root?.unmount()
@@ -74,8 +83,8 @@ export function render(code: () => JSX.Element, options: RenderOptions = {}): Ro
     keyboardFocusDim,
     onUncaughtError,
   })
-  if (!injected && host.renderer instanceof PanRenderer && !host.loop) {
-    host.loop = startFrameLoop(host.renderer, {
+  if (!injected && !host.loop) {
+    host.loop = startFrameLoop(host.renderer as unknown as Parameters<typeof startFrameLoop>[0], {
       onTerminated: () => {
         if (typeof process !== "undefined") process.exit(0)
       },
@@ -84,12 +93,14 @@ export function render(code: () => JSX.Element, options: RenderOptions = {}): Ro
   }
   if (
     typeof window !== "undefined" &&
-    host.renderer instanceof PanRenderer &&
-    !Reflect.has(globalThis, "pan")
+    !("pan" in globalThis)
   ) {
-    Reflect.set(globalThis, "pan", installBrowserAutomation(host.renderer))
+    (globalThis as typeof globalThis & { pan?: unknown }).pan =
+      installBrowserAutomation(host.renderer as unknown as Parameters<typeof installBrowserAutomation>[0])
   }
-  if (debugFrameOverlay) host.renderer.setDebugFrameOverlay?.(debugFrameOverlay)
+  if (debugFrameOverlay) {
+    (host.renderer as DebugOverlayRenderer).setDebugFrameOverlay?.(debugFrameOverlay)
+  }
   host.root.render(code)
   return host.root
 }

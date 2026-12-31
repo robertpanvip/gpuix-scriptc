@@ -5,8 +5,8 @@ import {
   onCleanup,
   Show,
   useContext,
-  type JSX,
-} from "solid-js"
+} from "../../vendor/solid-js/solid.js"
+import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps } from "@ts-pan/native/host"
 import { jsx } from "../jsx-runtime.js"
@@ -45,7 +45,7 @@ export function TooltipProvider(props: TooltipProviderProps): JSX.Element {
     disableHoverableContent: props.disableHoverableContent ?? false,
     lastClosedAt: { current: Number.NEGATIVE_INFINITY },
   }
-  return createComponent(ProviderContext.Provider, {
+  return createComponent(ProviderContext, {
     value,
     get children() { return props.children },
   })
@@ -60,7 +60,7 @@ interface TooltipState {
   cancelClose(): void
   close(): void
 }
-const TooltipContext = createContext<TooltipState>()
+const TooltipContext = createContext<TooltipState | null>(null)
 function context(name: string): TooltipState {
   const value = useContext(TooltipContext)
   if (!value) throw new Error(`${name} must be used inside Tooltip`)
@@ -112,7 +112,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     close: () => setOpen(false),
   }
   onCleanup(() => { cancelOpen(); cancelClose() })
-  return createComponent(TooltipContext.Provider, {
+  return createComponent(TooltipContext, {
     value: state,
     get children() {
       return jsx("div", {
@@ -146,7 +146,7 @@ export function TooltipTrigger(props: TooltipTriggerProps): JSX.Element {
 export interface TooltipContentProps extends FloatingContentProps {}
 export function TooltipContent(props: TooltipContentProps): JSX.Element {
   const state = context("TooltipContent")
-  return createComponent(Show, {
+  return Show({
     get when() { return state.open() },
     keyed: true,
     get children() {

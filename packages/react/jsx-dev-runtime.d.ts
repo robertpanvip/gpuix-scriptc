@@ -1,9 +1,7 @@
 /// PAN JSX dev-runtime types — mirrors jsx-runtime.d.ts for development builds.
-///
-/// React 19's `react/jsx-dev-runtime` exports only `jsxDEV`, so the aliases here
-/// must match jsx-dev-runtime.js instead of re-exporting `jsx` and `jsxs`.
+/// All runtime exports come from the statically compiled vendor JSX runtime.
 
-import type * as React from "react"
+import type { JsxReactElement } from "./vendor-jsx"
 import type {
   AnchoredProps,
   CodeProps,
@@ -17,16 +15,21 @@ import type {
   VirtualListProps,
 } from "./dist/types/host"
 
-export { jsxDEV, jsxDEV as jsx, jsxDEV as jsxs, Fragment } from "react/jsx-dev-runtime"
+export { jsxDEV, jsxDEV as jsx, jsxDEV as jsxs, Fragment } from "./vendor-jsx"
 
 export namespace JSX {
-  type ElementType = React.JSX.ElementType
-  type Element = React.JSX.Element
-  type ElementClass = React.JSX.ElementClass
-  type ElementAttributesProperty = React.JSX.ElementAttributesProperty
-  type ElementChildrenAttribute = React.JSX.ElementChildrenAttribute
-  type IntrinsicAttributes = React.JSX.IntrinsicAttributes
-  type IntrinsicClassAttributes<T> = React.JSX.IntrinsicClassAttributes<T>
+  type ElementType =
+    | keyof IntrinsicElements
+    | ((props: never) => unknown)
+    | { new (...args: never[]): ElementClass }
+  type Element = JsxReactElement
+  type ElementClass = { render(): JsxReactElement | null }
+  type ElementAttributesProperty = { props: {} }
+  type ElementChildrenAttribute = { children: {} }
+  type IntrinsicAttributes = { key?: string | number | bigint | null }
+  type IntrinsicClassAttributes<T> = {
+    ref?: T | ((instance: T | null) => void) | null
+  }
 
   interface IntrinsicElements {
     div: Props
