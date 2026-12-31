@@ -1,28 +1,51 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "strict": true,
     "noImplicitAny": false,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "jsx": "preserve",
     "jsxImportSource": "@ts-pan/solid",
-    "lib": ["ES2022", "DOM"],
-    "types": ["node"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
     "paths": {
-      "solid-js": ["./vendor/solid-js/solid.js"],
-      "solid-js/internal": ["./vendor/solid-js/internal.js"],
-      "@solidjs/signals": ["./vendor/signals/index.js"],
-      "@solidjs/universal": ["./vendor/universal/universal.js"]
-    }
+      "@ts-pan/solid-types/core": [
+        "./vendor/solid2-core/types/index.d.ts"
+      ],
+      "@ts-pan/solid-types/internal": [
+        "./vendor/solid2-core/types/internal.d.ts"
+      ],
+      "@ts-pan/solid-types/signals": [
+        "./vendor/solid2-signals/types/index.d.ts"
+      ],
+      "@ts-pan/solid-types/universal": [
+        "./vendor/solid2-universal/universal.d.ts"
+      ],
+      "@ts-pan/solid-types/store-utils": [
+        "./vendor/solid2-signals/store/utils.d.ts"
+      ],
+      "@solidjs/signals": [
+        "./vendor/solid2-signals/types/index.d.ts"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strictNullChecks": true
   },
-  "include": ["src/**/*"],
-  "exclude": ["src/__tests__", "dist"]
+  "include": [
+    "src/**/*",
+    "vendor-ambient.d.ts"
+  ],
+  "exclude": [
+    "src/__tests__",
+    "dist"
+  ]
 }

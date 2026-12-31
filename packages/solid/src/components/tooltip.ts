@@ -3,13 +3,13 @@ import {
   createContext,
   createSignal,
   onCleanup,
-  Show,
   useContext,
-} from "../../vendor/solid-js/solid.js"
+} from "#solid"
 import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps } from "@ts-pan/native/host"
 import { jsx } from "../jsx-runtime.js"
+import { Show, withGetters } from "./props.js"
 import {
   FloatingLayer,
   floatingRootStyle,
@@ -60,7 +60,7 @@ interface TooltipState {
   cancelClose(): void
   close(): void
 }
-const TooltipContext = createContext<TooltipState | null>(null)
+const TooltipContext = createContext(null as TooltipState | null)
 function context(name: string): TooltipState {
   const value = useContext(TooltipContext)
   if (!value) throw new Error(`${name} must be used inside Tooltip`)
@@ -115,11 +115,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   return createComponent(TooltipContext, {
     value: state,
     get children() {
-      return jsx("div", {
-        ...props,
-        style: floatingRootStyle(props.style),
-        get children() { return props.children },
-      })
+      return jsx("div", withGetters({ ...props, style: floatingRootStyle(props.style) }, { children: () => { return props.children } }) as Record<string, unknown>)
     },
   })
 }

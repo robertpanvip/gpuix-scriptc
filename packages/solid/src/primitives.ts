@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, type Accessor } from "../vendor/solid-js/solid.js"
+import { createSignal, onCleanup, type Accessor } from "#solid"
 import {
   createTextSearchController,
   observeWindowInsets,

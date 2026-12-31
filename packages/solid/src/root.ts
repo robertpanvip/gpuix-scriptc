@@ -1,4 +1,4 @@
-import { createComponent, createContext, useContext, type Element as SolidElement } from "../vendor/solid-js/solid.js"
+import { createComponent, createContext, useContext, type Element as SolidElement } from "#solid"
 import type { EventPayload } from "@ts-pan/native"
 import {
   createMutationQueue,
@@ -19,7 +19,7 @@ export interface PanContextValue {
   subscribeSelection(callback: (text: string | null) => void): () => void
 }
 
-export const PanContext = createContext<PanContextValue | null>(null)
+export const PanContext = createContext(null as PanContextValue | null)
 
 export function usePan(): PanContextValue | undefined {
   return useContext(PanContext) ?? undefined

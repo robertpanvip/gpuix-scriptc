@@ -3,14 +3,14 @@ import {
   createContext,
   createSignal,
   onCleanup,
-  Show,
   useContext,
-} from "../../vendor/solid-js/solid.js"
+} from "#solid"
 import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps, KeyEvent } from "@ts-pan/native/host"
-import type { HostElement } from "../host.js"
+import type { HostElement } from "../host.ts"
 import { jsx } from "../jsx-runtime.js"
+import { Show, withGetters } from "./props.js"
 import { usePanRequired } from "../root.js"
 import {
   FloatingLayer,
@@ -45,7 +45,7 @@ interface SelectContextValue {
   register(item: ItemRecord): () => void
 }
 
-const SelectContext = createContext<SelectContextValue | null>(null)
+const SelectContext = createContext(null as SelectContextValue | null)
 function context(name: string): SelectContextValue {
   const value = useContext(SelectContext)
   if (!value) throw new Error(`${name} must be used inside Select`)
@@ -68,7 +68,7 @@ export function Select(props: SelectProps): JSX.Element {
   const renderer = usePanRequired()
   const [internalValue, setInternalValue] = createSignal(props.defaultValue)
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false)
-  const [active, setActive] = createSignal<string | null>(null)
+  const [active, setActive] = createSignal(null as string | null)
   const items: ItemRecord[] = []
   const trigger: { current: HostElement | null } = { current: null }
   const value = () => props.value === undefined ? internalValue() : props.value
@@ -121,11 +121,7 @@ export function Select(props: SelectProps): JSX.Element {
   return createComponent(SelectContext, {
     value: valueContext,
     get children() {
-      return jsx("div", {
-        ...props,
-        style: floatingRootStyle(props.style),
-        get children() { return props.children },
-      })
+      return jsx("div", withGetters({ ...props, style: floatingRootStyle(props.style) }, { children: () => { return props.children } }) as Record<string, unknown>)
     },
   })
 }
@@ -145,32 +141,25 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   return renderSlot({
     asChild: props.asChild,
     children: props.children,
-    props: {
-      ...props,
-      ref(element: HostElement) {
+    props: withGetters({ ...props, ref(element: HostElement) {
         state.trigger.current = element
         props.ref?.(element)
-      },
-      get tabIndex() { return disabled() ? -1 : props.tabIndex },
-      get style() {
-        return resolveStyle(props.style, {
-          open: state.open(),
-          disabled: disabled(),
-          placeholder: state.value() === undefined,
-        })
-      },
-      onClick(event: EventPayload) {
+      }, onClick(event: EventPayload) {
         props.onClick?.(event)
         if (!disabled()) state.setOpen(!state.open())
-      },
-      onKeyDown(event: KeyEvent) {
+      }, onKeyDown(event: KeyEvent) {
         props.onKeyDown?.(event)
         if (disabled()) return
         if (event.key === "down") state.open() ? state.move(1) : state.setOpen(true)
         else if (event.key === "up") state.open() ? state.move(-1) : state.setOpen(true)
         else if (event.key === "enter" || event.key === "space") state.setOpen(!state.open())
-      },
-    },
+      } }, { tabIndex: () => { return disabled() ? -1 : props.tabIndex }, style: () => {
+        return resolveStyle(props.style, {
+          open: state.open(),
+          disabled: disabled(),
+          placeholder: state.value() === undefined,
+        })
+      } }) as Record<string, unknown>,
     defaultTabIndex: 0,
   })
 }
@@ -178,13 +167,10 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
 export interface SelectValueProps extends HostProps { children?: JSX.Element; placeholder?: JSX.Element }
 export function SelectValue(props: SelectValueProps): JSX.Element {
   const state = context("SelectValue")
-  return jsx("div", {
-    ...props,
-    get children() {
+  return jsx("div", withGetters({ ...props }, { children: () => {
       const selected = state.value()
       return props.children ?? (selected === undefined ? props.placeholder : (state.labels.get(selected) ?? selected))
-    },
-    })
+    } }) as Record<string, unknown>)
 }
 
 export interface SelectContentProps extends FloatingContentProps {
@@ -202,18 +188,10 @@ export function SelectContent(props: SelectContentProps): JSX.Element {
           state.setOpen(false)
         },
         get children() {
-          return FloatingLayer({
-            ...props,
-            // Focused only to receive keys; the highlighted item shows where
-            // the user is, so the popup gets no focus look of its own.
-            get style() { return { keyboardFocusDim: false, ...props.style } },
-            autoFocus: true,
-            tabIndex: props.tabIndex ?? -1,
-            onMouseDownOutside(event) {
+          return FloatingLayer(withGetters({ ...props, autoFocus: true, tabIndex: props.tabIndex ?? -1, onMouseDownOutside(event) {
               props.onMouseDownOutside?.(event)
               state.setOpen(false, false)
-            },
-            onKeyDown(event) {
+            }, onKeyDown(event) {
               props.onKeyDown?.(event)
               // The popup is modal, like Base UI: Tab stays inside until it closes.
               if (event.key === "tab") event.preventDefault()
@@ -222,8 +200,7 @@ export function SelectContent(props: SelectContentProps): JSX.Element {
               else if ((event.key === "enter" || event.key === "space") && state.active()) {
                 state.select(state.active()!)
               }
-            },
-          })
+            } }, { style: () => { return { keyboardFocusDim: false, ...props.style } } }) as Record<string, unknown>)
         },
       })
     },
@@ -251,19 +228,14 @@ export function SelectItem(props: SelectItemProps): JSX.Element {
     get children() {
       return typeof props.children === "function" ? props.children(itemState()) : props.children
     },
-    props: {
-      ...props,
-      get style() { return resolveStyle(props.style, itemState()) },
-      onMouseEnter(event: EventPayload) {
+    props: withGetters({ ...props, onMouseEnter(event: EventPayload) {
         props.onMouseEnter?.(event)
         if (!itemState().disabled) state.setActive(props.value)
-      },
-      onClick(event: EventPayload) {
+      }, onClick(event: EventPayload) {
         props.onClick?.(event)
         if (!itemState().disabled) state.select(props.value)
-      },
-    },
-  })
+      } }, { style: () => { return resolveStyle(props.style, itemState()) } }) as Record<string, unknown>,
+  } as Record<string, unknown>)
 }
 
 function divComponent(props: HostProps & { children?: JSX.Element }): JSX.Element {

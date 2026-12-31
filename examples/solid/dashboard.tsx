@@ -41,7 +41,7 @@ const BUTTON = {
   backgroundColor: PANEL,
   color: TEXT,
   borderRadius: 8,
-  cursor: "pointer",
+  cursor: "pointer" as const,
 }
 
 function App() {
@@ -118,7 +118,7 @@ function App() {
             </SelectContent>
           </Select>
 
-          <Combobox items={["alpha", "beta", "gamma"]} value={query()} onValueChange={setQuery}>
+          <Combobox items={["alpha", "beta", "gamma"]} value={query()} onValueChange={(v) => setQuery(Array.isArray(v) ? (v[0] ?? "") : (v ?? ""))}>
             <ComboboxInput
               style={{ ...BUTTON, width: 180 }}
               placeholder="Filter..."
@@ -151,7 +151,7 @@ function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setNotice(false)}
-              style={{ width: 240, height: 36, backgroundColor: PANEL, borderRadius: 8, cursor: "pointer" }}
+              style={{ width: 240, height: 36, backgroundColor: PANEL, borderRadius: 8, cursor: "pointer" as const }}
             >
               <text style={{ fontSize: 12, color: TEXT }}>Dismiss motion notice</text>
             </motion.div>

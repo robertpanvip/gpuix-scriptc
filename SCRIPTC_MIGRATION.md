@@ -829,3 +829,26 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 * coverage（带 `--ffi --coverage=reached --fail-on=blockers`）：Solid 2.0 counter **6254/6255**、dashboard **7273/7274**、Solid 1.9 counter **1414/1414**，与 JS 产物完全一致（0 blocker）。
 * 5 个 `scriptc build --ffi` 产物 Xvfb 启动与点击全部 `CLEAN`；`scripts/tsc --noEmit` 0 错误；`cargo test` 23/23。
 * 已知既有问题：`examples/.scriptc/generated/chat.ts` 含 28 处 SVG 默认导入（`SC1012`），在 TS 与 JS 产物下都不可编译，与本次改动无关。
+
+## 7.33 `@ts-pan/solid` 纯 TS / 零 JS / 零实现 `any`
+
+按“TS 必须导入 TS、包内不能有 JS、实现不能有 `any`”的要求，把 `@ts-pan/solid` 的 `dist` 与 vendored Solid 2.0 运行时全量转为 TypeScript：
+
+* `packages/solid/package.json`：`main` / `exports` / `types` 全部指向 `./dist/*.ts`；新增 `./solid-runtime` 导出与 `"imports"` 映射（`#solid*` → `dist/vendor/**/*.ts`）；`files` 收敛为 `["dist", "LICENSE"]`，`build` 改为 `npx tsx ../../scripts/solid-pkg-build.ts`。
+* `scripts/solid-pkg-build.ts`：从 `src/**/*.ts` 原样保留类型输出 `.ts`，相对导入 `.js` → `.ts`，注入 `/// <reference path=".../vendor-ambient.d.ts" />`；复制 `vendor/**/*.ts` 到 `dist/vendor` 并生成 `dist/package.json`（`"type": "module"` + `"imports"`）。当前产出 22 个包实现 `.ts` + 49 个 vendored `.ts`。
+* `packages/solid/vendor-ambient.d.ts` + `packages/solid/tsconfig.json`：`#solid*` 在 TypeScript 侧通过 ambient 声明映射到 `@ts-pan/solid-types/*` 上游 `.d.ts`，ScriptC 侧走 `"imports"` 到 `.ts` 实现，两侧同时严格类型检查通过。
+* vendored 运行时去 `any`：全部 `any` 替换为 `unknown`，动态读取/写入/自增收敛到 `vendor/solid2-signals/dyn.ts`；显式 `self` 参数替代普通函数中的 `this`，`Object.defineProperties` 改 `withGetters` + `Object.defineProperty`，`GlobalQueue` 改对象字面量，避免 ScriptC 0.6.1 TS 模式的 SC1090/SC2001/SC2009/SC2020 等 blocker。
+
+ScriptC 0.6.1 TS 模式下的三处关键运行时修复：
+
+1. **点击事件不更新**：`dynPostInc` 等 helper 在 `unknown` 参数下写入不写回原对象，导致 `runHeap` 游标卡死；改为调用点直接写回类型化字段后，counter 连续点击恢复正常。
+2. **context 传递失败**：ScriptC 对间接 `createComponent(Comp, props)` 插入 `fn_adapt` 检查转换，提前求值 Solid 的惰性 `get children()` getter，使组件体（如 `Tooltip`）在 provider 建立前就被跳过，`TooltipTrigger` 报 `TooltipTrigger must be used inside Tooltip`。`scripts/solid-scriptc.ts` 在 TSX → TS 降级后，把静态可识别的 `_$createComponent(Ident, props)` 内联为 `Ident(props)`（动态组件表达式仍走 `_$createComponent`），等价于 `#solid` 的 `untrack(() => Comp(props || {}))`，保持 getter 惰性。
+3. **checked conversion 收紧**：`Show`/`For` 的 props 透传改 `as never`；`graph.ts` 的 subscriber 链字段 `t: null as unknown`；`dynLen` 用 `unknown[]`；`src/universal.ts` 的 `insertNode` 接受 `anchor: unknown` 并归一化 `null`；`setContext` 使用递增数字 context id。
+
+### 回归
+
+* `dist/*.js` = 0，`examples/solid/generated/*.js` = 0，`dist` 实现代码 `any` = 0，临时探针 = 0。
+* `npx tsc --noEmit -p packages/solid/tsconfig.json` 与 `examples/solid/tsconfig.json` 均 0 错误。
+* coverage（`--ffi --coverage=reached --fail-on=blockers`）：Solid 2.0 counter **5649/5649（100%）**、dashboard **6617/6617（100%）**，0 blocker。
+* `/tmp/pan_counter_v1` 与 `/tmp/pan_dashboard_v1` Xvfb 启动与点击回归 CLEAN：counter 连续 3 次点击数字递增；dashboard 完整渲染，Click me 计数递增、Open dialog 弹窗正常，无异常日志。
+* 已知范围说明：vendored 上游 `.d.ts` 声明中仍保留上游 `any`（约 487 处），实现代码零 `any`。

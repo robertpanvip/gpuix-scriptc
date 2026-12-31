@@ -1,36 +1,35 @@
 import {
   children,
-  createComponent,
   createContext,
   createEffect,
   createSignal,
-  For,
   untrack,
   useContext,
   type Accessor,
   type Signal,
-} from "../../vendor/solid-js/solid.js"
+} from "#solid"
 import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { MotionProps } from "@ts-pan/native/host"
-import { HostElement, setHostProperty } from "../host.js"
+import { HostElement, setHostProperty } from "../host.ts"
+import { createComponent, For } from "./props.js"
 
 export interface PresenceContextValue {
-  isPresent: Accessor<boolean>
+  isPresent: () => boolean
   initial: false | undefined
   safeToRemove(): void
 }
 
-export const PresenceContext = createContext<PresenceContextValue | null>(null)
+export const PresenceContext = createContext(null as PresenceContextValue | null)
 
-export function usePresence(): [Accessor<boolean>, () => void] {
+export function usePresence(): [() => boolean, () => void] {
   const context = useContext(PresenceContext)
   return context
     ? [context.isPresent, context.safeToRemove]
     : [() => true, () => {}]
 }
 
-export function useIsPresent(): Accessor<boolean> {
+export function useIsPresent(): () => boolean {
   return usePresence()[0]
 }
 

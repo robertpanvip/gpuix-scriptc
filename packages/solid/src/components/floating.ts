@@ -1,12 +1,13 @@
-import { createComponent, createContext, onCleanup, useContext } from "../../vendor/solid-js/solid.js"
+import { createComponent, createContext, onCleanup, useContext } from "#solid"
 import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import { pushDismissLayer } from "@ts-pan/native/host"
 import type { DismissLayer, HostProps, KeyEvent, StyleDesc } from "@ts-pan/native/host"
 import { usePanRequired } from "../root.js"
-import { isHostElement } from "../host.js"
+import { isHostElement } from "../host.ts"
 import { jsx } from "../jsx-runtime.js"
 import { spread } from "../universal.js"
+import { withGetters } from "./props.js"
 
 export type FloatingSide = "top" | "right" | "bottom" | "left"
 export type FloatingAlign = "start" | "center" | "end"
@@ -41,7 +42,7 @@ export function floatingRootStyle(style?: StyleDesc): StyleDesc {
   return { display: "flex", position: "relative", alignItems: "start", ...style }
 }
 
-const DismissLayerContext = createContext<DismissLayer | null>(null)
+const DismissLayerContext = createContext(null as DismissLayer | null)
 
 export interface DismissableLayerProps {
   children?: JSX.Element
@@ -97,12 +98,16 @@ export function composeHandlers<Event extends EventPayload>(
  * renders. An explicit `tabIndex` on the part, then on the child, wins. The
  * child's own handlers run before the part's, like React `asChild`.
  */
-export function renderSlot(args: {
-  asChild?: boolean
-  children?: JSX.Element
-  props: Record<string, unknown>
-  defaultTabIndex?: number
-}): JSX.Element {
+/** A `Record<string, unknown>` parameter boundary keeps reactive getters
+ *  intact: ScriptC 0.6.1 in TS mode rejects a getter satisfying a fixed
+ *  data-property shape on the caller's object literal. */
+export function renderSlot(rawArgs: Record<string, unknown>): JSX.Element {
+  const args = rawArgs as {
+    asChild?: boolean
+    children?: JSX.Element
+    props: Record<string, unknown>
+    defaultTabIndex?: number
+  }
   // Descriptors, not a spread, so reactive getters such as `style` stay live.
   const descriptors = Object.getOwnPropertyDescriptors(args.props)
   const tabIndex = descriptors.tabIndex
@@ -144,7 +149,8 @@ export function renderSlot(args: {
   return child as never
 }
 
-export function FloatingLayer(props: FloatingContentProps): JSX.Element {
+export function FloatingLayer(rawProps: Record<string, unknown>): JSX.Element {
+  const props = rawProps as FloatingContentProps
   const side = props.side ?? "bottom"
   const align = props.align ?? "start"
   const alignOffset = props.alignOffset ?? 0
@@ -162,11 +168,7 @@ export function FloatingLayer(props: FloatingContentProps): JSX.Element {
     priority: 1,
     occlude: props.style?.pointerEvents !== "none",
     get children() {
-      return jsx("div", {
-        ...props,
-        style: mergeStyles({ backgroundColor: "#1A1A1A" }, props.style),
-        get children() { return props.children },
-      })
+      return jsx("div", withGetters({ ...props, style: mergeStyles({ backgroundColor: "#1A1A1A" }, props.style) }, { children: () => { return props.children } }) as Record<string, unknown>)
     },
-  })
+  } as Record<string, unknown>)
 }

@@ -11,11 +11,11 @@
  * Node island.
  *
  * The Solid 2.0 runtime and @solidjs/universal are consumed from
- * `packages/solid/vendor` (patched for scriptc), mapped via
+ * `packages/solid/vendor` (patched TypeScript, no JS), mapped via
  * examples/solid/tsconfig.json.
  */
 import { createRequire } from "node:module"
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -40,23 +40,19 @@ const solidPreset: unknown = require(
 
 const generatedDir = resolve(root, "examples/solid/generated")
 
-/** Materialize the entry-side Solid 2.0 runtime used by examples/solid/tsconfig.json.
- *  It shares the exact same @solidjs/signals instance with @ts-pan/solid's
- *  vendored runtime, and stays a local file so scriptc does not treat bare
- *  `solid-js` as a Node island. */
-export function ensureSolid2Runtime(): string {
-  mkdirSync(generatedDir, { recursive: true })
-  const source = readFileSync(
-    resolve(root, "packages/solid/vendor/solid-js/solid.js"),
-    "utf8"
-  )
-  const patched = source.replace(
-    "from '../signals/index.js'",
-    "from '../../../packages/solid/vendor/signals/index.js'"
-  )
-  const out = resolve(generatedDir, "solid-runtime.js")
-  writeFileSync(out, patched)
-  return out
+/**
+ * scriptc 0.6.1's TS mode lowers an indirect `createComponent(Comp, props)`
+ * call through a checked `fn_adapt` conversion that eagerly evaluates the
+ * reactive `get children()` getter before the component body runs, breaking
+ * Solid's context/owner propagation. Calling the statically known component
+ * function directly is semantically equivalent (`createComponent` in
+ * `#solid` is `untrack(() => Comp(props || {}))`) and keeps the props getter
+ * lazy. Dynamic component expressions still go through `_$createComponent`.
+ */
+function inlineCreateComponents(code: string): string {
+  return code
+    .replace(/_\$createComponent\(([A-Za-z_$][\w$]*),\s*\{\s*\}\)/g, "$1()")
+    .replace(/_\$createComponent\(([A-Za-z_$][\w$]*),\s*/g, "$1(")
 }
 
 export function compileSolid2Entry(entryPath: string, outPath?: string): string {
@@ -74,7 +70,7 @@ export function compileSolid2Entry(entryPath: string, outPath?: string): string 
   const target = resolve(
     outPath ?? resolve(generatedDir, basename(filename).replace(/\.[jt]sx$/, ".ts"))
   )
-  writeFileSync(target, result?.code ?? "")
+  writeFileSync(target, inlineCreateComponents(result?.code ?? ""))
   return target
 }
 
@@ -85,6 +81,5 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     console.error("usage: npx tsx scripts/solid-scriptc.ts <entry.tsx> [out.ts]")
     process.exit(2)
   }
-  ensureSolid2Runtime()
   console.log(compileSolid2Entry(entry, process.argv[3]))
 }

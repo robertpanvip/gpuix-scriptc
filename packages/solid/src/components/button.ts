@@ -1,8 +1,8 @@
 /** Headless Base UI-shaped Button: a focusable `div` that acts like `<button>`. */
 
-import { omit } from "../../vendor/solid-js/solid.js"
+import { omit } from "#solid"
 import type { JSX } from "../jsx-runtime.js"
-import { pickProps } from "./props.js"
+import { pickProps, withGetters } from "./props.js"
 import type { EventPayload } from "@ts-pan/native"
 import type { HostProps, KeyEvent } from "@ts-pan/native/host"
 import { renderSlot, resolveStyle, type StateStyle } from "./floating.js"
@@ -51,7 +51,7 @@ export function buttonProps(behavior: ButtonBehavior): Record<string, unknown> {
         behavior.onClick?.(event)
       }
     },
-  }
+  } as Record<string, unknown>
 }
 
 export interface ButtonProps
@@ -70,14 +70,11 @@ export function Button(allProps: ButtonProps): JSX.Element {
   return renderSlot({
     asChild: allProps.asChild,
     children: allProps.children,
-    props: Object.defineProperties(
-      { ...props },
+    props: withGetters(
+      { ...props, ...button },
       {
-        ...Object.getOwnPropertyDescriptors(button),
-        style: {
-          enumerable: true,
-          get: () => resolveStyle(allProps.style, { disabled: behavior.disabled ?? false }),
-        },
+        tabIndex: () => button.tabIndex,
+        style: () => resolveStyle(allProps.style, { disabled: behavior.disabled ?? false }),
       }
     ),
     defaultTabIndex: 0,

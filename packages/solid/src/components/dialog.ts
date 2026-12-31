@@ -4,19 +4,18 @@ import {
   createComponent,
   createContext,
   createSignal,
-  Show,
   omit,
   useContext,
-} from "../../vendor/solid-js/solid.js"
+} from "#solid"
 import type { JSX } from "../jsx-runtime.js"
 import type { EventPayload } from "@ts-pan/native"
 import { resolveFocusTarget } from "@ts-pan/native/host"
 import type { FocusTarget, HostProps, KeyEvent } from "@ts-pan/native/host"
-import type { HostElement } from "../host.js"
+import type { HostElement } from "../host.ts"
 import { jsx } from "../jsx-runtime.js"
 import { usePanRequired } from "../root.js"
 import { buttonProps } from "./button.js"
-import { pickProps } from "./props.js"
+import { pickProps, Show, withGetters } from "./props.js"
 import { DismissableLayer, renderSlot } from "./floating.js"
 
 interface DialogState {
@@ -27,7 +26,7 @@ interface DialogState {
   trigger: { current: HostElement | null }
 }
 
-const DialogContext = createContext<DialogState | null>(null)
+const DialogContext = createContext(null as DialogState | null)
 function context(name: string): DialogState {
   const value = useContext(DialogContext)
   if (!value) throw new Error(`${name} must be used inside Dialog`)
@@ -74,27 +73,31 @@ export interface DialogTriggerProps extends HostProps {
 
 export function DialogTrigger(props: DialogTriggerProps): JSX.Element {
   const state = context("DialogTrigger")
+  const button = buttonProps({
+    get tabIndex() { return props.tabIndex },
+    onKeyDown: (event) => props.onKeyDown?.(event),
+    onKeyUp: (event) => props.onKeyUp?.(event),
+    onClick(event) {
+      props.onClick?.(event)
+      state.setOpen(true)
+    },
+  })
   return renderSlot({
     asChild: props.asChild,
     children: props.children,
-    props: Object.defineProperties(
+    props: withGetters(
       {
         ...props,
+        ...button,
         ref(element: HostElement) {
           state.trigger.current = element
           props.ref?.(element)
         },
-        get "aria-expanded"() { return state.open() },
       },
-      Object.getOwnPropertyDescriptors(buttonProps({
-        get tabIndex() { return props.tabIndex },
-        onKeyDown: (event) => props.onKeyDown?.(event),
-        onKeyUp: (event) => props.onKeyUp?.(event),
-        onClick(event) {
-          props.onClick?.(event)
-          state.setOpen(true)
-        },
-      }))
+      {
+        "aria-expanded": () => state.open(),
+        tabIndex: () => button.tabIndex,
+      }
     ),
     defaultTabIndex: 0,
   })
@@ -114,17 +117,7 @@ export function DialogPortal(props: DialogPortalProps): JSX.Element {
     get when() { return state.open() },
     keyed: true,
     get children() {
-      return jsx("anchored", {
-        ...props,
-        // Native sizes the layer to the viewport, so a resize never leaves an
-        // uncovered strip that clicks could reach.
-        fill: "window",
-        deferred: true,
-        // Below menus and tooltips (priority 1), so a Select inside the popup
-        // opens on top of it.
-        priority: 0,
-        get occlude() { return state.modal() },
-        get style() {
+      return jsx("anchored", withGetters({ ...props, fill: "window", deferred: true, priority: 0 }, { occlude: () => { return state.modal() }, style: () => {
           return {
             display: "flex",
             alignItems: "center",
@@ -134,11 +127,9 @@ export function DialogPortal(props: DialogPortalProps): JSX.Element {
             ...props.style,
             pointerEvents: state.modal() ? props.style?.pointerEvents : "none",
           }
-        },
-        get children() { return props.children },
-      })
+        }, children: () => { return props.children } }) as Record<string, unknown>)
     },
-  })
+  } as Record<string, unknown>)
 }
 
 export interface DialogBackdropProps extends HostProps {
@@ -148,16 +139,12 @@ export interface DialogBackdropProps extends HostProps {
 /** Covers the window behind the popup. A press on it closes the dialog. */
 export function DialogBackdrop(props: DialogBackdropProps): JSX.Element {
   const state = context("DialogBackdrop")
-  return jsx("div", {
-    ...props,
-    get style() {
-      return { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, ...props.style }
-    },
-    onMouseDown(event: EventPayload) {
+  return jsx("div", withGetters({ ...props, onMouseDown(event: EventPayload) {
       props.onMouseDown?.(event)
       if (state.pointerDismissal()) state.setOpen(false)
-    },
-  })
+    } }, { style: () => {
+      return { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, ...props.style }
+    } }) as Record<string, unknown>)
 }
 
 export interface DialogPopupProps extends HostProps {
@@ -186,26 +173,16 @@ export function DialogPopup(allProps: DialogPopupProps): JSX.Element {
         finalFocus: (previous) =>
           resolveFocusTarget(focus.finalFocus, () => state.trigger.current?.id ?? previous),
         get children() {
-          return jsx("div", {
-            ...props,
-            ref(element: HostElement) {
+          return jsx("div", withGetters({ ...props, ref(element: HostElement) {
               popup = element
               props.ref?.(element)
-            },
-            get role() { return props.role ?? "dialog" },
-            get tabIndex() { return props.tabIndex ?? -1 },
-            // A press inside the popup must never reach the backdrop behind it.
-            // The popup is focused so the first Tab enters it; it is a surface,
-            // not a control, so it gets no focus look of its own.
-            get style() { return { pointerEvents: "auto", keyboardFocusDim: false, ...props.style } },
-            onKeyDown(event: KeyEvent) {
+            }, onKeyDown(event: KeyEvent) {
               props.onKeyDown?.(event)
               if (!state.modal() || event.key !== "tab" || event.defaultPrevented || !popup) return
               event.preventDefault()
               if (event.modifiers?.shift) renderer.focusPreviousWithin?.(popup.id)
               else renderer.focusNextWithin?.(popup.id)
-            },
-          })
+            } }, { role: () => { return props.role ?? "dialog" }, tabIndex: () => { return props.tabIndex ?? -1 }, style: () => { return { pointerEvents: "auto", keyboardFocusDim: false, ...props.style } } }) as Record<string, unknown>)
         },
       })
     },
@@ -227,21 +204,19 @@ export interface DialogCloseProps extends HostProps {
 
 export function DialogClose(props: DialogCloseProps): JSX.Element {
   const state = context("DialogClose")
+  const button = buttonProps({
+    get tabIndex() { return props.tabIndex },
+    onKeyDown: (event) => props.onKeyDown?.(event),
+    onKeyUp: (event) => props.onKeyUp?.(event),
+    onClick(event) {
+      props.onClick?.(event)
+      state.setOpen(false)
+    },
+  })
   return renderSlot({
     asChild: props.asChild,
     children: props.children,
-    props: Object.defineProperties(
-      { ...props },
-      Object.getOwnPropertyDescriptors(buttonProps({
-        get tabIndex() { return props.tabIndex },
-        onKeyDown: (event) => props.onKeyDown?.(event),
-        onKeyUp: (event) => props.onKeyUp?.(event),
-        onClick(event) {
-          props.onClick?.(event)
-          state.setOpen(false)
-        },
-      }))
-    ),
+    props: withGetters({ ...props, ...button }, { tabIndex: () => button.tabIndex }),
     defaultTabIndex: 0,
   })
 }

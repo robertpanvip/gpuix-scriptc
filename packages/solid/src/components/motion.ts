@@ -1,17 +1,26 @@
-import { createEffect, merge, omit, useContext } from "../../vendor/solid-js/solid.js"
+import { createEffect, useContext } from "#solid"
+import { merge, omit } from "#solid-store-utils"
 import type { JSX } from "../jsx-runtime.js"
 import type { MotionProps, SolidHostProps } from "../jsx-runtime.js"
 import { createElement, spread } from "../universal.js"
-import { PresenceContext } from "./animate-presence.js"
+import { PresenceContext, type PresenceContextValue } from "./animate-presence.js"
 import { pickProps } from "./props.js"
 
 export interface MotionDivProps extends SolidHostProps, MotionProps {}
 
 function MotionDiv(props: MotionDivProps): JSX.Element {
   const keys = ["initial", "animate", "exit", "transition"] as const
+  // Bind generic Solid runtime helpers to concrete signatures inside the
+  // component so ScriptC lowers the call sites without widening results to any.
+  type MotionKey = (typeof keys)[number]
+  const omitMotion: (props: MotionDivProps, ...keys: readonly MotionKey[]) =>
+    Omit<MotionDivProps, MotionKey> = omit
+  const mergeMotion: (...sources: unknown[]) => Record<string, unknown> = merge
+  const readPresence: (context: typeof PresenceContext) =>
+    PresenceContextValue | null = useContext
   const motionProps = pickProps(props, keys)
-  const hostProps = omit(props, ...keys)
-  const presence = useContext(PresenceContext)
+  const hostProps = omitMotion(props, ...keys)
+  const presence: PresenceContextValue | null = readPresence(PresenceContext)
   createEffect(
     () => ({
       isPresent: presence?.isPresent() ?? true,
@@ -24,7 +33,7 @@ function MotionDiv(props: MotionDivProps): JSX.Element {
   const element = createElement("div")
   let generation = 0
   let targetKey: string | undefined
-  spread(element, merge(hostProps, {
+  spread(element, mergeMotion(hostProps, {
     get motion() {
       const isExit = Boolean(presence && !presence.isPresent() && motionProps.exit)
       const initial = presence?.initial === false ? false : motionProps.initial
@@ -48,7 +57,7 @@ function MotionDiv(props: MotionDivProps): JSX.Element {
       hostProps.onMotionComplete?.(event)
       if (presence && !presence.isPresent()) presence.safeToRemove()
     },
-  }))
+  } as Record<string, unknown>))
   return element as never
 }
 

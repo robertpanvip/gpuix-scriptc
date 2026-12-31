@@ -1,4 +1,4 @@
-import type { Element as SolidElement } from "../vendor/solid-js/solid.js"
+import type { Element as SolidElement } from "#solid"
 import type {
   AnchoredProps,
   CodeProps,

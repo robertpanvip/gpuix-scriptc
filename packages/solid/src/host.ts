@@ -39,6 +39,20 @@ export function isHostPropertyValue<Value>(
     type === "number" || type === "boolean" || type === "function"
 }
 
+/** Local subset of NativeRenderer used by HostElement; keeps ScriptC from
+ *  tracing the cross-package `@ts-pan/native` type through every call site. */
+interface HostNativeMethods {
+  scrollIntoView?: (id: number) => void
+  setImage?: (id: number, bytes: Buffer) => void
+  setImagePixels?: (
+    id: number,
+    width: number,
+    height: number,
+    pixels: Buffer,
+    format?: ImagePixelsOptions["format"]
+  ) => void
+}
+
 export class HostRoot {
   readonly kind = "root" as const
   readonly children: HostNode[] = []
@@ -74,11 +88,13 @@ export class HostElement {
   constructor(readonly type: ElementType) {}
 
   scrollIntoView(): void {
-    this.root?.nativeRenderer.scrollIntoView?.(this.id)
+    const native = this.root?.nativeRenderer as unknown as HostNativeMethods | undefined
+    native?.scrollIntoView?.(this.id)
   }
 
   setImage(bytes: Buffer | Uint8Array): void {
-    this.root?.nativeRenderer.setImage?.(this.id, bytes as Buffer)
+    const native = this.root?.nativeRenderer as unknown as HostNativeMethods | undefined
+    native?.setImage?.(this.id, bytes as Buffer)
   }
 
   setImagePixels(
@@ -87,7 +103,8 @@ export class HostElement {
     pixels: Buffer | Uint8Array,
     options?: ImagePixelsOptions
   ): void {
-    this.root?.nativeRenderer.setImagePixels?.(
+    const native = this.root?.nativeRenderer as unknown as HostNativeMethods | undefined
+    native?.setImagePixels?.(
       this.id,
       width,
       height,

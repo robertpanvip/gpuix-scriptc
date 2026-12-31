@@ -1,5 +1,6 @@
-import { createRoot, type Element as SolidElement } from "../vendor/solid-js/solid.js"
-import { createRenderer } from "../vendor/universal/universal.js"
+import { createRoot, type Element as SolidElement } from "#solid"
+import { createRenderer, type PanRenderer } from "#solid-universal-impl"
+import type { RendererOptions } from "#solid-universal"
 import {
   createHostElement,
   createHostText,
@@ -16,14 +17,14 @@ import {
   type HostParent,
 } from "./host.js"
 
-const runtime = createRenderer<HostNode | HostParent>({
+const options: RendererOptions<HostNode | HostParent> = {
   createElement: createHostElement,
   createTextNode: createHostText,
   replaceText(node, value) {
     if (!isHostText(node)) throw new TypeError("Expected a PAN text node")
     replaceHostText(node, value)
   },
-  setProperty(node, name, value, previous) {
+  setProperty<T>(node, name, value: T, previous?: T) {
     if (
       node.kind !== "root" &&
       isHostPropertyValue(value) &&
@@ -32,11 +33,13 @@ const runtime = createRenderer<HostNode | HostParent>({
       setHostProperty(node, name, value, previous)
     }
   },
-  insertNode(parent, node, anchor) {
-    if (parent.kind === "text" || node.kind === "root" || anchor?.kind === "root") {
+  insertNode(parent: HostNode | HostParent, node: HostNode, anchor: unknown) {
+    if (parent.kind === "text") {
       throw new TypeError("Expected PAN host nodes")
     }
-    insertHostNode(parent, node, anchor)
+    const before: HostNode | undefined =
+      anchor === null || anchor === undefined ? undefined : (anchor as HostNode)
+    insertHostNode(parent as HostParent, node, before)
   },
   isTextNode: isHostText,
   removeNode(parent, node) {
@@ -54,19 +57,28 @@ const runtime = createRenderer<HostNode | HostParent>({
   getNextSibling(node) {
     return node.kind === "root" ? undefined : getNextSibling(node)
   },
-})
+}
+const runtime: PanRenderer = createRenderer(options)
 
 export function universalRender(code: () => SolidElement, root: HostParent): () => void {
   return createRoot((dispose) => {
-    runtime.insert(root, code() as HostNode | HostParent)
+    insert(root, code() as never)
     return dispose
   })
 }
 
 export const effect = runtime.effect
 export const memo = runtime.memo
-export const createComponent = runtime.createComponent
-export const createElement = runtime.createElement
+export function createComponent(component: unknown, props: unknown): SolidElement {
+  const fn = component as (props: unknown) => SolidElement
+  return fn(props)
+}
+export function createElement(
+  tag: string,
+  staticProps?: Record<string, unknown>
+): HostNode {
+  return createHostElement(tag, staticProps)
+}
 export const createTextNode = runtime.createTextNode
 export const insertNode = runtime.insertNode
 export const insert = runtime.insert

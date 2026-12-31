@@ -1,4 +1,4 @@
-import type { Element as SolidElement } from "../vendor/solid-js/solid.js"
+import type { Element as SolidElement } from "#solid"
 import { PanRenderer, type WindowOptions } from "@ts-pan/native"
 import type { NativeRenderer, RootEventHandlers } from "@ts-pan/native/host"
 import {
@@ -60,7 +60,7 @@ export function render(code: () => SolidElement, options: RenderOptions = {}): R
   } = options
   const host = slot()
   if (!host.renderer) {
-    host.renderer = injected ?? createNativeRenderer({
+    const renderer = injected ?? createNativeRenderer({
       onError(error) {
         onUncaughtError?.(
           error instanceof Error ? error : new Error(String(error)),
@@ -68,9 +68,10 @@ export function render(code: () => SolidElement, options: RenderOptions = {}): R
         )
       },
     })
+    host.renderer = renderer as unknown as NativeRenderer
     if (!injected) {
-      (host.renderer as NativeRenderer & { init: (options: WindowOptions) => void })
-        .init(windowOptions)
+      const native = renderer as unknown as { init: (options: WindowOptions) => void }
+      native.init(windowOptions)
     }
   }
   host.root?.unmount()
