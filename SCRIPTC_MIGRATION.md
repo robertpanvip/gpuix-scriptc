@@ -813,3 +813,19 @@ ScriptC 0.6.1 于 2026-12-30 发布（npm `latest` / `next`）。本仓库把 `c
 | `@ts-pan/cli` | `0.11.0` | 37,169 B |
 
 隔离 `npm install` 验证：`@ts-pan/solid@0.12.0` 描述为 Solid 2.0 renderer/component kit，`@ts-pan/solid1@0.11.0` 为 Solid 1.9；`@ts-pan/react@0.11.1` 的 `jsx-runtime.js` / `jsx-dev-runtime.js` 仅导出本地 `./vendor-jsx.js`（3004 B），不导入原生 `react`。注意 `@ts-pan/solid` 与 `@ts-pan/solid1` 的 `solid-js` peer 范围互斥，需分别安装；Node 直接 `import` 两个 Solid 包会因缺少 NAPI `.node` 报 `Cannot find native binding`，属既有环境限制，ScriptC 静态 FFI 产物不依赖该模块。
+
+## 7.32 Solid 构建链改为 TSX → TS（保留全部类型信息）
+
+`babel-preset-solid` 只包装 `@dom-expressions/babel-plugin-jsx`，本身不剥离 TypeScript 类型；此前脚本额外加了 `@babel/preset-typescript` 才把 TSX 编译成了 JS。现在两个脚本只启用 `parserOpts: { plugins: ["typescript", "jsx"] }` + Solid JSX preset，输出 `.ts`：
+
+* `scripts/solid-scriptc.ts`（Solid 2.0）：`examples/solid/counter.tsx` → `examples/solid/generated/counter.ts`，`dashboard.tsx` → `dashboard.ts`。
+* `scripts/solid1-scriptc.ts`（Solid 1.9）：`examples/solid1/counter.tsx` / `chat.tsx` → `examples/.scriptc/generated/counter.ts` / `chat.ts`。
+* `examples/package.json` 四个 Solid 脚本与 `examples/solid/tsconfig.json` 的 `include` 同步改为 `.ts`；保留的 `solid-runtime.js` / `solid-scriptc.js` 是 vendor 运行时源码复制，不是 TSX 编译产物。
+
+带 `interface`、泛型、元组与 props 类型注解的 TSX 探针验证：输出 TS 完整保留这些类型，JSX 降级仍为 Solid 细粒度 `_$createElement` / `_$insert` / `_$effect` / `_$setProp`。
+
+### 回归
+
+* coverage（带 `--ffi --coverage=reached --fail-on=blockers`）：Solid 2.0 counter **6254/6255**、dashboard **7273/7274**、Solid 1.9 counter **1414/1414**，与 JS 产物完全一致（0 blocker）。
+* 5 个 `scriptc build --ffi` 产物 Xvfb 启动与点击全部 `CLEAN`；`scripts/tsc --noEmit` 0 错误；`cargo test` 23/23。
+* 已知既有问题：`examples/.scriptc/generated/chat.ts` 含 28 处 SVG 默认导入（`SC1012`），在 TS 与 JS 产物下都不可编译，与本次改动无关。

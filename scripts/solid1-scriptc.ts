@@ -5,7 +5,9 @@
  * `{count()}` eagerly. Solid needs babel-preset-solid's fine-grained lowering
  * (`insert(el, count)`) so expressions become reactive computations. This
  * script runs Babel at build time (Node is only a build tool, never linked into
- * the native program) and prints the generated .js path for `scriptc build/run`.
+ * the native program) and prints the generated .ts path for `scriptc build/run`.
+ * The TypeScript parser is enabled without @babel/preset-typescript, so all
+ * type annotations, interfaces and generics are preserved in the output.
  *
  * It also materializes a patched copy of solid-js's client runtime at
  * examples/.scriptc/generated/solid-scriptc.js, which examples/tsconfig.json
@@ -32,7 +34,6 @@ interface BabelCore {
 const require = createRequire(import.meta.url)
 const babel = require("@babel/core") as BabelCore
 const solidPreset: unknown = require("babel-preset-solid")
-const typescriptPreset: unknown = require("@babel/preset-typescript")
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const examplesDir = resolve(root, "examples")
@@ -61,14 +62,12 @@ export function compileSolidEntry(entryPath: string, outPath?: string): string {
     filename,
     configFile: false,
     babelrc: false,
+    parserOpts: { plugins: ["typescript", "jsx"] },
     presets: [
       [solidPreset, { generate: "universal", moduleName: "@ts-pan/solid1" }],
-      [typescriptPreset],
     ],
   })
-  // Emit .js: babel-preset-solid inserts spread cache slots (`_p$.e = ...`)
-  // whose TypeScript inference collapses to `undefined` in a .ts file.
-  const target = resolve(outPath ?? resolve(generatedDir, basename(filename).replace(/\.[jt]sx$/, ".js")))
+  const target = resolve(outPath ?? resolve(generatedDir, basename(filename).replace(/\.[jt]sx$/, ".ts")))
   writeFileSync(target, result?.code ?? "")
   return target
 }
@@ -77,7 +76,7 @@ const invokedPath = process.argv[1] ? resolve(process.argv[1]) : ""
 if (invokedPath === fileURLToPath(import.meta.url)) {
   const entry = process.argv[2]
   if (!entry) {
-    console.error("usage: npx tsx scripts/solid1-scriptc.ts <entry.tsx> [out.js]")
+    console.error("usage: npx tsx scripts/solid1-scriptc.ts <entry.tsx> [out.ts]")
     process.exit(2)
   }
   ensureScriptcSolidRuntime()

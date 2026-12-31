@@ -21,5 +21,5 @@
       "@ts-pan/native/runtime": ["../../packages/native/js/scriptc-runtime.ts"]
     }
   },
-  "include": ["./*.tsx", "./generated/*.js"]
+  "include": ["./*.tsx", "./generated/*.ts"]
 }

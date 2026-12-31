@@ -1,9 +1,12 @@
 /**
- * Precompile a Solid 2.0 JSX entry for scriptc's static compiler.
+ * Lower a Solid 2.0 TSX entry to TypeScript (TSX -> TS), preserving all type
+ * annotations, interfaces and generics for scriptc's static compiler.
  *
  * scriptc lowers JSX with React-style `jsx(type, props)` calls, which evaluate
  * expressions eagerly. Solid 2.0 needs babel-preset-solid's fine-grained
  * lowering (`insert(el, count)`) so expressions become reactive computations.
+ * We run only the Solid JSX transform with the TypeScript parser enabled (no
+ * @babel/preset-typescript), so the output is still .ts with full type info.
  * Node is only a build-time tool here; the resulting native program links no
  * Node island.
  *
@@ -29,12 +32,11 @@ interface BabelCore {
 const require = createRequire(import.meta.url)
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const babel = require("@babel/core") as BabelCore
-// Root workspace still pins babel-preset-solid 1.9 for @ts-pan/solid; Solid 2.0
+// Root workspace still pins babel-preset-solid 1.9 for @ts-pan/solid1; Solid 2.0
 // uses the 2.0 preset installed under packages/solid.
 const solidPreset: unknown = require(
   resolve(root, "packages/solid/node_modules/babel-preset-solid")
 )
-const typescriptPreset: unknown = require("@babel/preset-typescript")
 
 const generatedDir = resolve(root, "examples/solid/generated")
 
@@ -64,13 +66,13 @@ export function compileSolid2Entry(entryPath: string, outPath?: string): string 
     filename,
     configFile: false,
     babelrc: false,
+    parserOpts: { plugins: ["typescript", "jsx"] },
     presets: [
       [solidPreset, { generate: "universal", moduleName: "@ts-pan/solid" }],
-      [typescriptPreset],
     ],
   })
   const target = resolve(
-    outPath ?? resolve(generatedDir, basename(filename).replace(/\.[jt]sx$/, ".js"))
+    outPath ?? resolve(generatedDir, basename(filename).replace(/\.[jt]sx$/, ".ts"))
   )
   writeFileSync(target, result?.code ?? "")
   return target
@@ -80,7 +82,7 @@ const invokedPath = process.argv[1] ? resolve(process.argv[1]) : ""
 if (invokedPath === fileURLToPath(import.meta.url)) {
   const entry = process.argv[2]
   if (!entry) {
-    console.error("usage: npx tsx scripts/solid-scriptc.ts <entry.tsx> [out.js]")
+    console.error("usage: npx tsx scripts/solid-scriptc.ts <entry.tsx> [out.ts]")
     process.exit(2)
   }
   ensureSolid2Runtime()
